@@ -1,0 +1,21 @@
+== device_live_7a95c897
+   kernel   22256282
+   ramdisk  519986
+   hdrver   2
+   osver    0x1600014b
+   dtb      1664243
+   cmd      earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.console=ttyMSM0 an
+== hos43_payload_027f88fd
+   kernel   22264379
+   ramdisk  519986
+   hdrver   2
+   osver    0x1600014b
+   dtb      1664243
+   cmd      earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.console=ttyMSM0 an
+== v35_original_93925169
+   kernel   14608889
+   ramdisk  0
+   hdrver   2
+   osver    0x1600014b
+   dtb      1664243
+   cmd      earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.memcg=1 androidboo

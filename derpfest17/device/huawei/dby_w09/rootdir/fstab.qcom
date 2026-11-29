@@ -1,37 +1,51 @@
-# Huawei MatePad 11 (2021), DBY-W09 — Android 17 first-stage candidate
+# Huawei MatePad 11 (2021), DBY-W09 / DBY_W09_VD — Android 17 first-stage candidate
 # <src>       <mnt_point>    <type>  <mnt_flags>  <fs_mgr_flags>
 #
-# super logical volumes confirmed by HOS4.3 preflight:
-#   system, vendor, odm, cust, hw_product
+# Super logical volumes: system, vendor, odm, cust, hw_product.
+# The existing HOS4.3 live-FDT fstab (ROUND65) provides both ext4 and EROFS
+# alternatives for these five volumes. It orders ext4 first and EROFS second.
+# Preserve that order: Android first-stage init tries the next contiguous row
+# for the same mountpoint only if the prior filesystem mount fails.
 #
-# The HOS4.3 preflight super parser reports EROFS signatures on all five
-# logical volumes. The stock live FDT audit also reported ext4/EROFS candidate
-# rows for these mountpoints. Keep both alternatives until the exact live-FDT
-# rows are reconciled; signature detection is not a runtime mount test.
+# HOS4.3 preflight detected EROFS signatures in all five LP images. Thus ext4
+# may fail first on this firmware and EROFS should then be attempted. The stock
+# order is nevertheless retained to preserve its multi-firmware selection
+# behavior rather than inventing a new primary filesystem policy.
 #
-# Mountpoints follow the Huawei layout: /cust and /hw_product are distinct
-# mountpoints (hw_product is NOT renamed to /product).
+# Target Android 17 requires logical partitions mounted during first stage to
+# carry first_stage_mount. This is intentionally added to the stock wait/logical
+# flags for this new initramfs; the original HOS4.3 FDT did not contain that flag
+# on system/vendor/odm/cust/hw_product. cust and hw_product retain stock nofail.
 #
-# AVB is kept enabled in the fstab flags to match the stock device contract.
-# The rebuilt Android 17 vbmeta chain/descriptors must be made coherent with
-# every replaced logical image before any boot attempt. This file is not a
-# justification for disabling AVB or bypassing verification.
+# Stock FDT uses the generic "avb" selector for all five LP pairs. ROUND139
+# confirms a root vbmeta chain to vbmeta_system/vendor/odm/hw_product/cust, with
+# hashtree descriptors in the corresponding child vbmeta images. Keep the
+# stock generic avb flag; do not guess a per-partition avb=vbmeta_* override.
 #
-# This file is only a first-stage configuration candidate. Validate against
-# the exact HOS4.3 live /firmware/android/fstab subtree and final AVB report.
-# Do not flash or package this into a device image until that review passes.
+# The stock FDT also has /metadata as ext4 + first_stage_mount/check/formattable.
+# Its source is a physical by-name path whose exact boot-device prefix has not
+# yet been supplied by the R14 boot-interface handoff. Do not guess that path;
+# metadata is deliberately omitted from this candidate until AI2 confirms it.
+#
+# The stock /version, /preload, /preas, /vendor/preavs and /patch_hw mounts are
+# nofail/auxiliary and are deferred from the first headless Android milestone.
+# They can be added later only after exact by-name paths and service dependencies
+# are established. Do not use this omission to disable AVB.
+#
+# The final DTB/FDT must not silently override these ramdisk rows with the stock
+# /firmware/android/fstab. Reconcile the final FDT before building a FIT image.
 
-system       /system       erofs   ro           wait,logical,first_stage_mount,avb
 system       /system       ext4    ro           wait,logical,first_stage_mount,avb
+system       /system       erofs   ro           wait,logical,first_stage_mount,avb
 
-vendor       /vendor       erofs   ro           wait,logical,first_stage_mount,avb
 vendor       /vendor       ext4    ro           wait,logical,first_stage_mount,avb
+vendor       /vendor       erofs   ro           wait,logical,first_stage_mount,avb
 
-odm          /odm          erofs   ro           wait,logical,first_stage_mount,avb
 odm          /odm          ext4    ro           wait,logical,first_stage_mount,avb
+odm          /odm          erofs   ro           wait,logical,first_stage_mount,avb
 
-cust         /cust         erofs   ro           wait,logical,first_stage_mount,avb
-cust         /cust         ext4    ro           wait,logical,first_stage_mount,avb
+cust         /cust         ext4    ro           wait,nofail,logical,first_stage_mount,avb
+cust         /cust         erofs   ro           wait,nofail,logical,first_stage_mount,avb
 
-hw_product   /hw_product   erofs   ro           wait,logical,first_stage_mount,avb
-hw_product   /hw_product   ext4    ro           wait,logical,first_stage_mount,avb
+hw_product   /hw_product   ext4    ro           wait,nofail,logical,first_stage_mount,avb
+hw_product   /hw_product   erofs   ro           wait,nofail,logical,first_stage_mount,avb

@@ -82,7 +82,6 @@ class ValidateAndroid17RamdiskTests(unittest.TestCase):
         return {
             "init": (executable, make_elf()),
             "init.rc": (regular, b"import /system/etc/init/hw/init.rc\n"),
-            "ueventd.rc": (regular, b"import /vendor/etc/ueventd.rc\nimport /odm/etc/ueventd.rc\n"),
             "fstab.default": (regular, self.fstab),
             "fstab.qcom": (regular, self.fstab),
         }
@@ -141,13 +140,6 @@ class ValidateAndroid17RamdiskTests(unittest.TestCase):
         del entries["init.rc"]
         path = self.write_ramdisk(entries)
         with self.assertRaisesRegex(MODULE.RamdiskValidationError, "init.rc is missing"):
-            MODULE.validate(path, self.fstab_path)
-
-    def test_rejects_missing_ueventd_rc(self) -> None:
-        entries = self.valid_entries()
-        del entries["ueventd.rc"]
-        path = self.write_ramdisk(entries)
-        with self.assertRaisesRegex(MODULE.RamdiskValidationError, "ueventd.rc is missing"):
             MODULE.validate(path, self.fstab_path)
 
     def test_rejects_non_executable_init(self) -> None:

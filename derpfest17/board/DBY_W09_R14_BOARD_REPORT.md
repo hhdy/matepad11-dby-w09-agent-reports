@@ -42,7 +42,7 @@ The older DBY_W09_VG draft (board-id `0x206a`) is not a valid identity source fo
 | UFS LUN inventory | Not captured | UNKNOWN |
 | First-stage UFS enumeration | Not run on device | UNKNOWN |
 
-The prior patch series assumes a supported SM8250 two-domain arrangement (MMCX then GCC UFS_PHY_GDSC) and validates the required-opps provider table. This is a candidate driver contract only; it is not proof that the final HOS4.3 VD FDT supplies that exact arrangement or that runtime RPMh votes are equivalent.
+The prior patch series assumes a supported SM8250 two-domain arrangement (MMCX then GCC UFS_PHY_GDSC) and validates the required-opps provider table. This is a candidate driver contract only; it is not proof that the final HOS4.3 VD FDT supplies that exact arrangement or that runtime RPMh votes are equivalent. Prior ROUND144 analysis on ACK 6.18.33 found the OPP slot-to-MMCX mapping correct but did not establish MMCX-to-MX/CX parent-state propagation; that gap remains open and must be checked against exact R14 RPMhPD source.
 
 ## 3. Memory and reserved-memory handoff
 

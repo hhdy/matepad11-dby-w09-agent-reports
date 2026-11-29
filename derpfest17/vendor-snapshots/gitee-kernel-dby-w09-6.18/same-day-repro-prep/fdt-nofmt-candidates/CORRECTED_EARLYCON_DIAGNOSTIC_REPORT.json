@@ -1,0 +1,18 @@
+{
+  "base_candidate_sha256": "7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070",
+  "candidate_sha256": "d342cd643b203651ea50490c088bd333427a5fc62d376ff16592eeac9dac0840",
+  "image_bytes": 100663296,
+  "old_token": "earlycon=msm_geni_serial,0xa90000",
+  "new_token": "earlycon=qcom_geni,0xa90000",
+  "cmdline_before": "earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 reboot=panic_warm ignore_loglevel panic=0 androidboot.selinux=permissive androidboot.force_normal_boot=1 console=tty0 regulator_ignore_unused pd_ignore_unused clk_ignore_unused nokaslr androidboot.boot_devices=soc/1d84000.ufshc androidboot.vbmeta.device_state=unlocked",
+  "cmdline_after": "earlycon=qcom_geni,0xa90000 androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 reboot=panic_warm ignore_loglevel panic=0 androidboot.selinux=permissive androidboot.force_normal_boot=1 console=tty0 regulator_ignore_unused pd_ignore_unused clk_ignore_unused nokaslr androidboot.boot_devices=soc/1d84000.ufshc androidboot.vbmeta.device_state=unlocked",
+  "header_id_unchanged": true,
+  "header_id_sha1": "9273aaae6c18804ecad84d101f49cf2bc16332f3000000000000000000000000",
+  "kernel_shim_sha256_unchanged": "704fed9059446d631280ef9f42683788ebfdbb26b023a43b68044dc490a4267e",
+  "dtb_pool_sha256_unchanged": "5cdd2df7f6f4e08693a2bc9db2df0251dbabd348301505f4deb25ed056b52c31",
+  "all_bytes_outside_cmdline_unchanged": true,
+  "driver_registration_evidence": "Pinned android17-6.18 qcom_geni_serial.c declares OF_EARLYCON_DECLARE(qcom_geni, qcom,geni-debug-uart); source report says msm_geni_serial is not declared there.",
+  "fdt_uart_evidence": "Inner mainline FDT serial@a90000 is compatible qcom,geni-debug-uart, status okay; stdout-path serial0:115200n8.",
+  "device_tested": false,
+  "status": "HOST_DIAGNOSTIC_ONLY_NOT_DEVICE_TESTED"
+}

@@ -6,7 +6,7 @@
 
 ## 1. 结论
 
-**群主 v35 使用的 system 分区有原始 SHA256 和尺寸，但公开仓库快照没有标明确切 GSI 项目、release tag、构建日期或下载地址。** 用户补充说明：群主在群聊里另行分享了一个约 2 GB 的动态分区镜像相关文件；用户已明确该文件的实际文件名并非 super.img，确切 basename 和扩展名仍待在原下载目录中确认。因此动态分区镜像输入确实由群聊分享，但当前工作区尚未取得原文件本体，仍须核对原文件 SHA256、容器/稀疏格式、LP metadata、分区镜像及 AVB。GSI system 的确切 release identity 仍标为 SYSTEM_GSI_IDENTITY_BLOCKED，不能拿一个“最新版 LineageOS 24 GSI”直接替换，否则内核之外的差异（init、init.rc、VNDK、APEX、SELinux、fstab/system-as-root）会混入首次启动结果。
+**群主 v35 使用的 system 分区有原始 SHA256 和尺寸，但公开仓库快照没有标明确切 GSI 项目、release tag、构建日期或下载地址。** 用户补充说明：群主在群聊分享的实际文件已由 Agent 定位并完成只读审计：真实文件名为 super_a17_aosp_v35_qsee_cma.img，大小 3,025,839,616 B，SHA-256 e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73。它是 Android Sparse 1.0，展开容量 7,516,196,864 B；自写只读 liblp 解析器校验四份 metadata，四个逻辑分区的 raw SHA 与 v35 记录 4/4 匹配。lpdump 尚未交叉核验；AVB 和设备侧 super 容量仍未验证。详见 DYNAMIC_IMAGE_AUDIT_AI1_REVIEW_2026-11-30.zh-CN.md。GSI system 的确切 release identity 仍标为 SYSTEM_GSI_IDENTITY_BLOCKED，不能拿一个“最新版 LineageOS 24 GSI”直接替换，否则内核之外的差异（init、init.rc、VNDK、APEX、SELinux、fstab/system-as-root）会混入首次启动结果。
 
 公开 v35 资产说明称 system 是未修改的公开 GSI，并提供 raw system SHA256；但是说明没有提供可复现的 release URL/build ID。最终 v35 super.img 未被跟踪在公开仓库快照中。
 
@@ -59,8 +59,17 @@
 
 - system GSI release identity：BLOCKED / NOT PINNED
 - cust/odm/vendor raw SHA：STATIC IDENTITY RECORDED
-- 群聊共享动态分区镜像相关文件：USER_REPORTED_PRESENT（约 2 GB；实际文件名不是 super.img，basename 待确认），尚未取得本次工作区文件本体，格式/哈希/LP metadata 未核验
+- 群聊共享动态分区镜像：IDENTIFIED_AND_AUDITED；真实文件名 super_a17_aosp_v35_qsee_cma.img；3,025,839,616 B；SHA-256 e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73；Sparse/LP metadata 已读；四个分区内容 SHA 4/4 MATCH。lpdump、AVB、设备侧容量仍待核验
 - final super.img in public repo：NOT TRACKED
 - rebuilt super with verified LP metadata and AVB：NOT BUILT
 - actual selected FDT + ramdisk no-format gate：NOT RUN on final candidate
 - no flash or device partition operation performed
+
+## 8. 本轮动态分区镜像只读审计结论（2026-11-30）
+
+- 群主真实动态分区文件：super_a17_aosp_v35_qsee_cma.img，3,025,839,616 B，SHA-256 e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73。
+- Android Sparse 1.0；4096-byte block；113 chunks；展开容量 7,516,196,864 B。
+- LP metadata 10.0；逻辑块 4096；group qti_dynamic_partitions；cust/odm/system/vendor；无 _a/_b 后缀；四份 metadata 副本检查一致。
+- 四个逻辑分区 raw SHA 与本文件第 2 节旧记录逐一匹配。super/GSI 输入身份不再是当前主要阻塞。
+- lpdump 未安装；Agent 用自写只读 liblp reader 检查并做 SHA-256 校验锚定，状态记为 PASS_WITH_CUSTOM_READER，lpdump 交叉核验待办。AVB、设备 super 容量、实际分区映射仍不在本次审计范围。
+- 详见 DYNAMIC_IMAGE_AUDIT_AI1_REVIEW_2026-11-30.zh-CN.md。

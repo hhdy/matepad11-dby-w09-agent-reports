@@ -107,6 +107,14 @@ def stage_build_file(build_file: Path, modules: list[str]) -> None:
         text = text[:insert_at] + install + text[insert_at:]
     build_file.write_text(text, encoding="utf-8")
 
+def extract_vmlinux_release(vmlinux: Path) -> str:
+    p = subprocess.run(["strings", "-a", str(vmlinux)], check=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    match = re.search(r"Linux version ([^\s]+)", p.stdout)
+    if not match:
+        raise ValueError("could not extract Linux version string from vmlinux")
+    return match.group(1)
+
 def modinfo(path: Path, field: str) -> str:
     try:
         p = subprocess.run(["modinfo", "-F", field, str(path)], check=False,
@@ -115,7 +123,7 @@ def modinfo(path: Path, field: str) -> str:
     except FileNotFoundError:
         return ""
 
-def inventory(modules_file: Path, build_root: Path, staging_root: Path,
+def inventory(modules_file: Path, build_root: Path, staging_root: Path, vmlinux: Path,
               output_json: Path, output_tsv: Path, report: Path) -> dict:
     modules = [x.strip() for x in modules_file.read_text(encoding="utf-8").splitlines() if x.strip()]
     records = []
@@ -146,6 +154,10 @@ def inventory(modules_file: Path, build_root: Path, staging_root: Path,
         raise ValueError("module vermagic mismatch: " + repr(vermagics))
     if not vermagics:
         raise ValueError("no module vermagic could be read")
+    vmlinux_release = extract_vmlinux_release(vmlinux)
+    module_release = vermagics[0].split()[0]
+    if vmlinux_release != module_release:
+        raise ValueError(f"module vermagic release {module_release} does not match vmlinux release {vmlinux_release}")
 
     metadata_names = ["modules.dep", "modules.alias", "modules.softdep", "modules.builtin", "modules.symbols",
                       "modules.builtin.modinfo", "modules.order", "modules.load"]
@@ -188,6 +200,7 @@ def inventory(modules_file: Path, build_root: Path, staging_root: Path,
         f"- Build target: {result['build_target']}",
         f"- Modules install target: {result['modules_install_target']}",
         f"- Kernel release: {result['kernel_release']}",
+        f"- vmlinux release: {result['vmlinux_release']} (MATCH)",
         f"- Matching module count: {len(records)}",
         f"- Unique vermagic: {'; '.join(vermagics)}",
         f"- Depmod metadata files: {len(metadata)}",\n        f"- modules.dep entries: {len(dep_entries)} (must equal module count)",
@@ -211,6 +224,7 @@ def main() -> int:
     inv.add_argument("--module-list", type=Path, required=True)
     inv.add_argument("--build-root", type=Path, required=True)
     inv.add_argument("--staging-root", type=Path, required=True)
+    inv.add_argument("--vmlinux", type=Path, required=True)
     inv.add_argument("--json", type=Path, required=True)
     inv.add_argument("--tsv", type=Path, required=True)
     inv.add_argument("--report", type=Path, required=True)
@@ -222,7 +236,7 @@ def main() -> int:
             stage_build_file(args.build_file, modules)
             print(f"declared {len(modules)} module_outs and dby_w09_modules_install")
         else:
-            result = inventory(args.module_list, args.build_root, args.staging_root,
+            result = inventory(args.module_list, args.build_root, args.staging_root, args.vmlinux,
                                args.json, args.tsv, args.report)
             print(f"inventoried {result['module_count']} modules; release={result['kernel_release']}")
         return 0

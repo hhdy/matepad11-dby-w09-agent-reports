@@ -1,0 +1,185 @@
+name: Build v35 correct qcom_geni earlycon diagnostic
+on:
+  push:
+    branches: [derpfest17-r14-port]
+    paths: [.github/workflows/build-v35-correct-qcom-geni-earlycon.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+          fetch-depth: 0
+      - name: Fetch exact v35 boot and pinned kernel earlycon source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            rm -rf /tmp/gitee-v35
+            if git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:limit=25m --no-checkout --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-v35; then ok=1; break; fi
+            echo "Gitee clone retry $attempt"
+            sleep $((attempt * 5))
+          done
+          test "$ok" -eq 1
+          HEAD_SHA=$(git -C /tmp/gitee-v35 rev-parse HEAD)
+          test "$HEAD_SHA" = "8a9b6649eb0ef70b3fc7ee19a62a02b709929fab"
+          git -C /tmp/gitee-v35 show HEAD:boot-ramdisk/boot_618_qseecom_cma_v35.img.gz > out/source-boot.img.gz
+          gzip -t out/source-boot.img.gz
+          curl -fsSL https://raw.githubusercontent.com/aosp-mirror/kernel_common/f35dd806b1f7ee47e6217510f6719a52da599ce2/drivers/tty/serial/qcom_geni_serial.c -o out/qcom_geni_serial.c
+          curl -fsSL https://raw.githubusercontent.com/aosp-mirror/kernel_common/f35dd806b1f7ee47e6217510f6719a52da599ce2/drivers/tty/serial/msm_serial.c -o out/msm_serial.c
+          curl -fsSL https://raw.githubusercontent.com/aosp-mirror/kernel_common/f35dd806b1f7ee47e6217510f6719a52da599ce2/drivers/tty/serial/earlycon.c -o out/earlycon.c
+          grep -F 'OF_EARLYCON_DECLARE(qcom_geni, "qcom,geni-debug-uart"' out/qcom_geni_serial.c
+          ! grep -F 'msm_geni_serial' out/qcom_geni_serial.c
+          grep -F 'OF_EARLYCON_DECLARE(msm_serial, "qcom,msm-uart"' out/msm_serial.c
+          grep -F 'if (err == -ENOENT || err == -EALREADY)' out/earlycon.c
+
+      - name: Build cmdline-only corrected earlycon image
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import gzip, struct, hashlib, json, re, subprocess
+          out=Path("out")
+          gz=(out/"source-boot.img.gz").read_bytes()
+          assert hashlib.sha256(gz).hexdigest()=="6617fcbcff807ecc8189bf737d180c951287158a5f5ca4da6f475639a7d36d87"
+          boot=gzip.decompress(gz)
+          assert len(boot)==100663296
+          assert hashlib.sha256(boot).hexdigest()=="93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb"
+          assert boot[:8]==b"ANDROID!"
+          def u32(b,o): return struct.unpack_from("<I",b,o)[0]
+          def align(n,a): return ((n+a-1)//a)*a
+          ks,rs,ss,pg,hv=[u32(boot,o) for o in (8,16,24,36,40)]
+          assert (rs,pg,hv)==(0,4096,2)
+          dtb_size=u32(boot,1648)
+          dtb_off=0x00df0000
+          assert dtb_size==1664243 and dtb_off+dtb_size<=len(boot)
+          kernel_off=pg
+          kernel=boot[kernel_off:kernel_off+ks]
+          assert len(kernel)==ks
+          shim=gzip.decompress(kernel)
+          assert len(shim)==67108864
+          fdt_off=0x4880
+          assert shim[fdt_off:fdt_off+4]==bytes.fromhex("d00dfeed")
+          fdt_size=struct.unpack_from(">I",shim,fdt_off+4)[0]
+          (out/"embedded-mainline-fdt.dtb").write_bytes(shim[fdt_off:fdt_off+fdt_size])
+          subprocess.run(["dtc","-I","dtb","-O","dts","-o",str(out/"embedded-mainline-fdt.dts"),str(out/"embedded-mainline-fdt.dtb")],check=True)
+          dts=(out/"embedded-mainline-fdt.dts").read_text(errors="replace")
+          assert 'serial0 = "/soc/geniqup@ac0000/serial@a90000"' in dts
+          assert 'stdout-path = "serial0:115200n8"' in dts
+          node=re.search(r"serial@a90000\s*\{(.*?)\n\s*\};",dts,re.S)
+          assert node, "serial@a90000 node absent"
+          node_text=node.group(1)
+          assert '"qcom,geni-debug-uart"' in node_text
+          assert re.search(r"reg\s*=\s*<0x0\s+0xa90000\s+0x0\s+0x4000>",node_text)
+          assert re.search(r'status\s*=\s*"okay"',node_text)
+          cmd_a=boot[64:576].split(bytes([0]),1)[0]
+          cmd_b=boot[608:1632].split(bytes([0]),1)[0]
+          cmd=(cmd_a+cmd_b).decode("ascii")
+          old="earlycon=msm_geni_serial,0xa90000"
+          new="earlycon=qcom_geni,0xa90000"
+          assert cmd.split().count(old)==1, cmd
+          fixed=cmd.replace(old,new,1)
+          assert old not in fixed and fixed.split().count(new)==1
+          enc=fixed.encode("ascii")
+          assert len(enc)<1536
+          image=bytearray(boot)
+          image[64:576]=bytes(512)
+          image[608:1632]=bytes(1024)
+          image[64:64+min(512,len(enc))]=enc[:512]
+          if len(enc)>512: image[608:608+len(enc)-512]=enc[512:]
+          image=bytes(image)
+          changed=[i for i,(a,b) in enumerate(zip(boot,image)) if a!=b]
+          allowed=set(range(64,576))|set(range(608,1632))
+          assert all(i in allowed for i in changed)
+          assert boot[kernel_off:kernel_off+ks]==image[kernel_off:kernel_off+ks]
+          assert boot[dtb_off:dtb_off+dtb_size]==image[dtb_off:dtb_off+dtb_size]
+          assert boot[576:608]==image[576:608]
+          dst=out/"boot_618_qseecom_cma_v35_qcom-geni-earlycon_diagnostic.img"
+          dst.write_bytes(image)
+          gzout=out/(dst.name+".gz")
+          with gzout.open("wb") as f:
+              with gzip.GzipFile(filename="",mode="wb",fileobj=f,compresslevel=1,mtime=0) as z:z.write(image)
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          report={
+            "gitee_master_commit":"8a9b6649eb0ef70b3fc7ee19a62a02b709929fab",
+            "source_boot_sha256":sha(boot),
+            "diagnostic_boot_sha256":sha(image),
+            "diagnostic_gzip_sha256":sha(gzout.read_bytes()),
+            "boot_bytes":len(image),
+            "header_version":hv,
+            "page_size":pg,
+            "kernel_size":ks,
+            "ramdisk_size":rs,
+            "dtb_offset":dtb_off,
+            "dtb_size":dtb_size,
+            "cmdline_before":cmd,
+            "cmdline_after":fixed,
+            "changed_bytes":len(changed),
+            "only_cmdline_slots_changed":True,
+            "kernel_shim_unchanged":True,
+            "packaged_dtb_unchanged":True,
+            "embedded_mainline_fdt_sha256":sha(shim[fdt_off:fdt_off+fdt_size]),
+            "stdout_path":"serial0:115200n8",
+            "serial0_path":"/soc/geniqup@ac0000/serial@a90000",
+            "serial0_compatible":"qcom,geni-debug-uart",
+            "serial0_reg":"0xa90000 + 0x4000",
+            "serial0_status":"okay",
+            "kernel_earlycon_handler":"qcom_geni",
+            "note":"Corrects only the earlycon handler name. It does not modify either DTB, kernel/shim payload, ramdisk, or other cmdline options. Host-side candidate only; not yet tested on physical hardware."
+          }
+          (out/"corrected-earlycon-report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding="utf-8")
+          md=[
+            "# v35 corrected qcom_geni earlycon diagnostic image","",
+            f"- Source boot SHA256: `{sha(boot)}`",
+            f"- Diagnostic boot SHA256: `{sha(image)}`",
+            f"- Diagnostic gzip SHA256: `{sha(gzout.read_bytes())}`",
+            f"- Old earlycon: `{old}`",
+            f"- New earlycon: `{new}`",
+            f"- Changed bytes: {len(changed)}; only cmdline storage slots changed: YES",
+            "- Kernel/shim unchanged: YES",
+            "- Packaged boot DTB unchanged: YES",
+            "- Internal mainline FDT unchanged: YES",
+            f"- DT stdout path: `{report['stdout_path']}`",
+            f"- GENI debug UART: `{report['serial0_path']}`, compatible `{report['serial0_compatible']}`, status `okay`",
+            "",
+            "**Safety:** host-side diagnostic candidate only. No flash, erase, format, or device operation was run."
+          ]
+          (out/"corrected-earlycon-report.md").write_text("\n".join(md)+"\n",encoding="utf-8")
+          print(json.dumps(report,indent=2,ensure_ascii=False))
+          PY
+
+      - name: Commit report
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18
+          cp out/corrected-earlycon-report.md derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/V35_QCOM_GENI_EARLYCON_DIAGNOSTIC_REPORT.md
+          cp out/corrected-earlycon-report.json derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/V35_QCOM_GENI_EARLYCON_DIAGNOSTIC_REPORT.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/V35_QCOM_GENI_EARLYCON_DIAGNOSTIC_REPORT.md derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/V35_QCOM_GENI_EARLYCON_DIAGNOSTIC_REPORT.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Build v35 corrected qcom_geni earlycon diagnostic"
+            git fetch origin derpfest17-r14-port
+            git rebase origin/derpfest17-r14-port
+            git push origin HEAD:derpfest17-r14-port
+          fi
+      - name: Upload host-side boot candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: DBY-W09-v35-qcom-geni-earlycon-host-only
+          path: |
+            out/boot_618_qseecom_cma_v35_qcom-geni-earlycon_diagnostic.img
+            out/boot_618_qseecom_cma_v35_qcom-geni-earlycon_diagnostic.img.gz
+            out/corrected-earlycon-report.json
+            out/corrected-earlycon-report.md
+          if-no-files-found: error
+          retention-days: 30

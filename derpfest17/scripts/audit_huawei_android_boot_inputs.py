@@ -340,6 +340,63 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
             if matrix_record.get("level") is not None:
                 framework_levels.add(str(matrix_record["level"]))
 
+    # Device-declared Vendor/ODM HALs that are absent from every global
+    # Android 17 framework FCM may need an optional device-specific framework
+    # matrix entry. This is inventory only; exact checkvintf still decides.
+    framework_hal_keys = {
+        (str(hal.get("format") or "hidl/default"), str(hal.get("name") or ""))
+        for matrix_record in framework_matrix_records
+        for hal in matrix_record.get("hals", [])
+        if hal.get("name")
+    }
+    device_manifest_hals: list[dict[str, Any]] = []
+    for vintf_record in all_vintf:
+        if vintf_record.get("parse") != "ok":
+            continue
+        if vintf_record.get("partition") not in {"vendor", "odm"}:
+            continue
+        if vintf_record.get("root") != "manifest":
+            continue
+        for hal in vintf_record.get("hals", []):
+            if hal.get("name"):
+                device_manifest_hals.append({
+                    "partition": vintf_record["partition"],
+                    "path": vintf_record["path"],
+                    **hal,
+                })
+
+    vendor_hals_missing_from_global_fcm: list[dict[str, Any]] = []
+    seen_unmapped: set[tuple[str, str, str, tuple[str, ...]]] = set()
+    for hal in device_manifest_hals:
+        key = (str(hal.get("format") or "hidl/default"), str(hal.get("name") or ""))
+        if key in framework_hal_keys:
+            continue
+        interface_signature = tuple(
+            sorted(
+                f"{item.get('name')}={','.join(item.get('instances', []))}"
+                for item in hal.get("interfaces", [])
+            )
+        )
+        identity = (key[0], key[1], str(hal.get("partition")), interface_signature)
+        if identity in seen_unmapped:
+            continue
+        seen_unmapped.add(identity)
+        vendor_hals_missing_from_global_fcm.append(hal)
+
+    vendor_main_manifest = next(
+        (
+            record for record in all_vintf
+            if record.get("partition") == "vendor"
+            and record.get("path") == "etc/vintf/manifest.xml"
+            and record.get("root") == "manifest"
+        ),
+        None,
+    )
+    vendor_main_manifest_status = (
+        vendor_main_manifest.get("parse", "missing")
+        if vendor_main_manifest is not None else "missing"
+    )
+
     service_records: list[dict[str, Any]] = []
     counts: Counter[str] = Counter()
     for init_file in all_init:
@@ -465,6 +522,10 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
         "framework_matrix_records": framework_matrix_records,
         "effective_framework_hal_requirements": effective_framework_hal_requirements,
         "framework_matrix_merge_summary": framework_matrix_merge_summary,
+        "vendor_main_manifest_status": vendor_main_manifest_status,
+        "vendor_device_manifest_hals": device_manifest_hals,
+        "vendor_hals_missing_from_global_fcm": vendor_hals_missing_from_global_fcm,
+        "vendor_hals_missing_from_global_fcm_count": len(vendor_hals_missing_from_global_fcm),
         "framework_matrix_merge_policy": framework_matrix_merge_policy,
         "framework_matrix_target_level_match": level_match_status,
         "partitions": partitions,
@@ -524,6 +585,33 @@ def make_markdown(data: dict[str, Any]) -> str:
     lines.extend([
         "",
         "This list shows framework-matrix declarations only. It is not a device-manifest match, checkvintf result, runtime service check, or boot test.",
+        "",
+        "## Vendor/ODM HALs absent from global Android 17 FCM files",
+        "",
+        f"- Main Vendor manifest parse status: **{data.get('vendor_main_manifest_status', 'unknown')}**",
+        f"- Device HAL declarations recovered from supplied Vendor/ODM text files: **{len(data.get('vendor_device_manifest_hals', []))}**",
+        f"- HAL declarations with no package+format name match in any supplied Android 17 FCM: **{data.get('vendor_hals_missing_from_global_fcm_count', 0)}**",
+        "",
+    ])
+    unmapped = data.get("vendor_hals_missing_from_global_fcm", [])
+    if not unmapped:
+        lines.append("- None found in the supplied, parseable Vendor/ODM manifest inputs.")
+    for hal in unmapped:
+        versions = ",".join(hal.get("versions", [])) or "unspecified"
+        interfaces = "; ".join(
+            f"{item.get('name')}[{', '.join(item.get('instances', []))}]"
+            for item in hal.get("interfaces", [])
+        ) or "unspecified"
+        lines.append(
+            f"- {hal.get('partition')}:{hal.get('path')} — {hal.get('format')} "
+            f"{hal.get('name')} versions={versions}; interfaces={interfaces}"
+        )
+    lines.extend([
+        "",
+        "These are candidates for review in DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE. "
+        "A device-specific framework matrix may register such vendor HALs as optional; "
+        "do not generate it from a partial Vendor manifest, and do not mark HALs required "
+        "without evidence. The Android build rejects required HALs in this device-specific matrix.",
         "",
         "## Warnings", "",
     ])

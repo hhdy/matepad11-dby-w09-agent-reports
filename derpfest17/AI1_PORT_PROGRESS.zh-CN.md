@@ -47,7 +47,7 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 
 **最新 FCM 矩阵核实：** DerpFest `android_hardware_interfaces/17` 的构建清单不含 FCM 5，只包含 `6.android17`、7、8、202404、202504、202604；但 Android17 `libvintf` 对高于 target-level 的矩阵采用 optional 合并，所以缺少精确 FCM5 文件并非硬阻塞。若真实 target-level=6，则 FCM6 矩阵中的 HIDL Radio/RadioConfig 声明参与设备 manifest 兼容性检查；这不等同于证明服务进程会启动。当前 target-level 仍未知。未验证前不换 Vendor，也不伪造 target-level。
 
-**新增 VNDK / linker 兼容工作：** 已提交只读 ELF 审计器 `scripts/audit_huawei_vendor_elf_abi.py`，用于提取 Vendor/ODM ELF 的 class/machine、SONAME、DT_NEEDED 和 Build ID，并可与候选 Android17 system/system_ext 目录做库名比较。预检只确认 Vendor Android11、first API30，没有 byte-exact 的 `ro.vndk.version`；不能把它从 first API30 推断出来。DerpFest17 manifest 同步 `packages/modules/vndk`，但当前同步的 VNDK snapshot 是 v31-v34；AOSP upstream main 的 VNDK module tree 仍有 com.android.vndk.v30 定义，尚未证明 DerpFest17 release branch 会构建并安装它。v30 APEX 为 system_ext-specific，而原厂 super inventory 无独立 system_ext LP，所以还要解决 package/install 和分区映射。详见 `VNDK_LINKER_REASSESSMENT.md`。
+**新增 VNDK / linker 兼容工作：** 已提交只读 ELF 审计器 `scripts/audit_huawei_vendor_elf_abi.py`，用于提取 Vendor/ODM ELF 的 class/machine、SONAME、DT_NEEDED 和 Build ID，并可与候选 Android17 system/system_ext 目录做库名比较。预检只确认 Vendor Android11、first API30，没有 byte-exact 的 `ro.vndk.version`；不能把它从 first API30 推断出来。DerpFest17 manifest 同步 `packages/modules/vndk`，但当前同步的 VNDK snapshot 是 v31-v34；AOSP upstream main 的 VNDK module tree 仍有 com.android.vndk.v30 定义，尚未证明 DerpFest17 release branch 会构建并安装它。v30 APEX 为 system_ext-specific；但 AOSP 明确 system_ext 分区可选，没有独立 system_ext 分区时可安装在 system 镜像的 system_ext/ 子目录，因此不必仅为此新增 super LP。仍需确认 DerpFest17 的实际 package/install 路径。详见 `VNDK_LINKER_REASSESSMENT.md`。
 
 ## Critical remaining integration gates
 

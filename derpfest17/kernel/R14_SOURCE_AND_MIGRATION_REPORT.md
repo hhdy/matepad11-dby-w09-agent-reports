@@ -88,8 +88,8 @@ The prior ROUND144 review of ACK 6.18.33 found that `required_dev_index=0` corre
 - Official R14 manifest/tag/commit/tree identity: VERIFIED.
 - 6.18.33 baseline identity: VERIFIED.
 - Nine patch applications in disposable R14 worktree: CLEAN_APPLY.
-- R14 exact manifest full-project sync: being exercised by the R14 build workflow.
-- R14 Clang/Rust/JDK pin discovery: pending workflow result.
+- R14 exact manifest full-project sync: VERIFIED in run `46248680208`; 58 pinned projects synced, `common` and `build/kernel` commit pins matched.
+- R14 toolchain discovery: VERIFIED — JDK 11 from the official manifest, Clang `r584948c` (Android Clang 22.0.1), Rust `1.91.1.p3`, Bazel `8.7.0`.
 - R14 Kleaf target query and Kconfig resolution: pending workflow result.
 - R14 Image build: pending workflow result.
 - Exact R14-vs-6.18.33 regulator/GenPD/RPMhPD/OPP source semantics: VERIFIED STATIC-SOURCE; 8/8 API contract checks passed. The exact diff shows only four regulator-core export additions and one SM8750 UFS PHY init-table addition; the relevant DRMS, GenPD, RPMhPD, OPP and UFS host implementations are unchanged. See [R14 power/OPP semantics report](R14_POWER_OPP_SEMANTICS_REPORT.md).

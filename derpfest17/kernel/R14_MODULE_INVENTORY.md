@@ -53,3 +53,22 @@ Optional or non-critical modules must not be promoted to a required early-load l
 ## Acceptance
 
 This file becomes an accepted inventory only after a matching R14 modules artifact exists and every field above is populated from the artifact or exact build logs. Until then the module gate remains **BLOCKED**, and the kernel handoff must explicitly state the built-in fallback policy.
+
+
+## Kleaf target semantics cross-check (official AOSP documentation)
+
+The R14 workflow's `make_goals += ["modules"]` insertion is not, by itself, proof that a distributable device module set exists. Official Kleaf documentation distinguishes:
+
+1. A `kernel_build` target's `module_outs` attribute, which enumerates the in-tree `.ko` files to build/collect.
+2. External drivers, which use `kernel_module` / `ddk_module` targets and declare their `outs` plus dependencies.
+3. A `kernel_modules_install` target, which stages the selected module targets and runs depmod, producing the module dependency metadata.
+4. Optional initramfs/vendor_boot/system_dlkm packaging targets, which place selected modules and load lists into the corresponding image.
+
+Official references:
+- [Kleaf implementation guide](https://android.googlesource.com/kernel/build/+/refs/heads/main-kernel-2026/kleaf/docs/impl.md)
+- [Kleaf kernel API reference](https://android.git.googlesource.com/kernel/build/+/refs/heads/main-kernel-2026/kleaf/docs/api_reference/kernel.md)
+- [AOSP kernel build instructions](https://source.android.com/docs/setup/build/building-kernels)
+
+Therefore Pass12 step 11 must report more than a successful generic `modules` make goal: it must identify the actual `module_outs`, external module targets (if any), `kernel_modules_install` target and the produced staging/depmod output. If R14 exposes only the common GKI module set and no DBY-W09-specific module install target, report that exact fact and keep the first-stage critical UFS/PHY/clock/regulator/DM/filesystem chain built-in. Do not relabel generic GKI modules as a DBY-W09 vendor module inventory.
+
+The current AI2 task does not add initramfs/vendor_boot/system_dlkm packaging because that crosses into AI1 ramdisk/product ownership and the taskbook prohibits modifying AI1's product/ramdisk tree. The report must still state whether any kernel module would be required before `/metadata` or `/super` is available; if so, it is a hard handoff blocker unless a matching built-in alternative is resolved.

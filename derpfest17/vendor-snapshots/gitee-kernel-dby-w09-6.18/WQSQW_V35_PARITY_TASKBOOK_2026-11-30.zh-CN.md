@@ -1,0 +1,125 @@
+# WQSQW v35 追平路线与基线冻结
+
+日期：2026-11-30（JST）
+目标：Huawei MatePad 11 DBY-W09 / SM8250 / board-id 0x200e
+目标系统：DerpFest / Android 17，先进入系统，再补齐外设
+
+## 0. 追平策略
+
+本分支从现有 R14 工作线分出，专门复现 WQSQW 的 GKI 6.18.33 + v35 真机启动路线。
+**不得把 WQSQW 的内核 overlay 直接覆盖到 ACK R14 内核树。** 两者的上游基线不同，必须先切换到 WQSQW 明确指定的 TUNA/AOSP common 基线，再应用对应 overlay。
+
+当前两条并行目标：
+1. QEMU：用户转述群主最新状态为 `sys_boot_complate=1`，按已进入系统处理；该结果尚未在公开仓库中找到可复现的 guest 输入、runner 和完整串口日志。
+2. 真机：群主已公开 v35 kernel-only boot + 独立 ramdisk 的组合；用户提供的最新串口截图到约 34 秒，群主明确回复 UFS 正常、sda/sde 设备节点存在。当前优先追平其 boot packaging 和 Android init 路线，不再把 UFS 当首要嫌疑。
+
+## 1. 固定的上游和设备移植基线
+
+| 项目 | 冻结值 |
+|---|---|
+| WQSQW Gitee 仓库 | https://gitee.com/wqsqsqw/kernel-dby-w09-6.18 |
+| Gitee master commit | `8a9b6649eb0ef70b3fc7ee19a62a02b709929fab` |
+| 内核上游 | `aosp-mirror/kernel_common` |
+| 内核基线 commit | `f35dd806b1f7ee47e6217510f6719a52da599ce2` |
+| 上游分支说明 | `android17-6.18` |
+| 内核版本 | Linux 6.18.33 |
+| 设备 | DBY-W09 / SM8250 / DBY_W09_VD / board-id 0x200e |
+| 当前 source overlay | 1489 个源代码/配置文件；已确认与此前 source-only 镜像的源内容逐字节一致 |
+| 当前镜像内核 overlay SHA256 | `88422bfc27b1057e0dbfcede11d2817933b7a28d93585ede3d5830e52a5d506d` |
+| 本项目 sanitized source-only archive SHA256 | `3e4a19b44732a558d410fb130a85a4395abf6f749fd634e116975a54549abb74` |
+
+上游 commit 已由 GitHub 上游仓库 API 核验存在。当前项目的旧 R14 线使用 ACK R14 commit `26c72498ee16574e937fb78bfbbdd2c4ddf3e806`，它不是上述 WQSQW 基线；不能混用。
+
+## 2. WQSQW v35 真机包结构
+
+### boot
+- 文件：`boot_618_qseecom_cma_v35.img.gz`
+- 解压后：100,663,296 bytes（96 MiB）
+- 原始 SHA256：`93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb`
+- Android boot header v2，page size 4096
+- kernel-only：ramdisk_size = 0
+- kernel 段内含 64 MiB shim；内部 kernel 是 Linux 6.18.33
+- 外层 boot DTB 容器 1,664,243 bytes，包含 4 个拼接 FDT
+
+### 独立 ramdisk
+- 文件：`ramdisk_initboot_a17_v2.img`
+- 大小 2 MiB；SHA256：`73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172`
+- 文件名虽然包含 initboot，但头部实际为 legacy Android boot image v0 / page 2048，并非标准 v4 init_boot 封装。
+- CPIO 有 `/init` 和 `/first_stage_ramdisk/fstab.qcom`。
+- 当前 `/init` 标记 API 36，而 Android 17 是 API 37；另有尚未解释的 HTML/web 类 rodata 字符串。只能作为分析样本，不作为我们最终可信 PID 1。
+
+### super / vendor
+- Gitee 没有跟踪完整的最终 `super.img`。
+- 仓库提供 cust、odm 和 vendor 分卷；system 来自指定 GSI 基线，需校验 SHA 后重建 super。
+- vendor raw SHA256：`7e9764ae6e4bdecc7d6e294c95c15e06e33a845401a4d93a4ae52ad8b435734e`
+- system raw SHA256：`c0f4a0552b460dec69d62cd074b644b176cf05cef6ea0cce6ca81f20987dbb0e`
+- 重建顺序：cust、odm、system、vendor；logical block size 4096；group `qti_dynamic_partitions`。
+- 不得把旧项目的 system/vendor/super 产物与 v35 boot 混搭。
+
+## 3. 对最新真机日志的处理边界
+
+- 用户提供的是群主当前最新日志，不是此前标注 second init 的旧截图。
+- 群主明确称 UFS 正常，且 sda1–sda20、sde1–sde十几个节点存在。
+- 因此不再把 UFS PHY、电源轨或分区发现列为追平工作的第一步。
+- 最新截图末尾约 34 秒的 EXT4 mounted 是成功挂载提示；单凭截图不能证明 Android 已启动完成，也不能证明挂载错误。
+- sda10 的多次挂载/卸载需要后续结合完整 init/fs_mgr mount trace 核实；不能仅凭内核消息将其定为根因。
+
+## 4. 已发现的 boot cmdline 问题
+
+v35 boot 当前 cmdline 含：
+`earlycon=msm_geni_serial,0xa90000`
+
+固定内核基线 `f35dd806` 的 `qcom_geni_serial.c` 注册名为 `qcom_geni`，匹配 compatible `qcom,geni-debug-uart`；源码中找不到 `msm_geni_serial` 这一 handler 名称。内嵌 FDT 的 stdout path 指向 `/soc/geniqup@ac0000/serial@a90000`。
+
+已启动 host-only 诊断构建：
+- A 方案：只删除 earlycon 参数。产物已在 GitHub Actions 成功生成，但报告标记 PSTORE 尚未达到可刷条件。
+- B 方案：只把 handler 名改为 `earlycon=qcom_geni,0xa90000`。正在修复自动审计脚本的 DTS 文本解析。
+- 两个方案都没有刷写设备，不能声称已真机验证。
+
+## 5. 尚未闭环的关键风险
+
+1. **shim/FDT handoff**：公开 kernel overlay 只显示 `dtb_embed.S` 从构建机路径 incbin 外部 `kona618.dtb`；真正 shim 源码/完整输入未在公开 overlay 中找到。必须证明最终 post-shim FDT 的 RAM banks、reserved-memory、chosen bootargs、initrd start/end、kaslr seed 和所选 DTB 正确。不能只凭内嵌 FDT 静态文件推断运行时 fixup 成功。
+2. **Android 17 PID 1**：必须从固定 API 37 源码重建 /init，审计 ELF note、Build ID、依赖与来源；不直接复用 API 36 样本。
+3. **fstab/metadata**：现有 ramdisk fstab 的 metadata 行带 `check,formattable`。在设备分区表、备份和格式化保护未通过审查前，禁止执行可能触发 metadata 格式化的启动/刷写流程。
+4. **super reproducibility**：完整 super 未入库，需重建并逐项核对 cust/odm/system/vendor SHA、LP metadata、分区大小与 group。
+5. **真实启动证据**：QEMU 与实机要分开记账；QEMU virt 成功不覆盖 ABL、真实板级 DTB、TEE、PMIC、UFS、真实分区和实际 vendor init 顺序。
+
+## 6. 本分支执行顺序
+
+### P0 — 复现 WQSQW 内核源树
+- 从 `aosp-mirror/kernel_common` 固定 commit `f35dd806...`。
+- 应用本仓库内已校验的 source-only overlay（不带 835 个编译产物）。
+- 使用 WQSQW 的 `gki_defconfig` 和 Clang 15 进行 host build。
+- 生成 `Image`、DBY-W09 DTB、最终 `.config`、源树/配置/产物 SHA manifest。
+- 首次构建只验证源码与编译闭环，不组装、不刷写设备镜像。
+
+### P1 — 复刻 v35 boot 容器
+- 对照 v35 boot header v2、96 MiB 长度、kernel-only、DTB pool offset/size 和四个 FDT。
+- 获得并审计确切 shim 源码/二进制输入，恢复其构建流程。
+- 将本分支构建的 Image 与 shim 组合；未验证 handoff 前不得出真机候选包。
+
+### P2 — 重建 Android 17 ramdisk / super
+- API 37 /init 从固定 Android 17 源码重建。
+- 以 DBY_W09_VD 实际分区布局为基准重做 fstab；强制关闭自动格式化路径，特别保护 metadata。
+- 重建 vendor/super，并对各分区 SHA 与 LP metadata 做自动验证。
+
+### P3 — QEMU 与实机验证
+- QEMU 先复现群主 `sys_boot_complate=1` 的 guest userspace 条件；缺失的 runner、initrd、虚拟磁盘和原始日志必须固定版本与哈希。
+- 真机串口保留 ramoops/pstore；一次只改一个变量。
+- 验收至少记录：init 阶段、关键 service、zygote、system_server、`sys.boot_completed=1`。触控/显示/相机等非启动必需硬件后补。
+
+## 7. 安全限制
+
+本分支当前仅做源码、构建和镜像静态验证：
+- 不刷写、不擦除、不 format、不重启设备。
+- 不执行 README 中的 `fastboot format userdata` 或 `fastboot erase metadata` 作为调试动作。
+- 不把 ACK R14 overlay 和 WQSQW TUNA overlay 混合。
+- 不把 host-side build 成功标记为真机启动成功。
+- 未经哈希、来源、分区布局和 no-format gate 全部确认，任何候选 boot/ramdisk/super 都不得进入实机刷写流程。
+
+## 8. Sources
+- WQSQW Gitee: https://gitee.com/wqsqsqw/kernel-dby-w09-6.18
+- WQSQW boot README mirror: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-r14-port/derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_V35_REALBOOT_IMAGE_AUDIT.md
+- Kernel source comparison: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-r14-port/derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_KERNEL_SOURCE_CONTENT_COMPARISON.md
+- Ramdisk review: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-r14-port/derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/RAMDISK_INITBOOT_A17_V2_DEEP_REVIEW_2026-11-29.zh-CN.md
+- FDT handoff audit: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-r14-port/derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_V35_SHIM_FDT_HANDOFF_SOURCE_AUDIT.md

@@ -1,8 +1,8 @@
 # R14 source and patch migration audit
 
-- Date UTC: 2026-11-29T08:49:55Z
-- Workflow run: 46244411905
-- Task branch commit: c5a53851c17aa0be68b9e40558eed52d895cbfa1
+- Date UTC: 2026-11-29T08:51:15Z
+- Workflow run: 46244462432
+- Task branch commit: 40f848611c23202b71366a70211b092248165c69
 - R14 tag: android17-6.18-2026-09_r14
 - R14 expected commit: 26c72498ee16574e937fb78bbdd2c4ddf3e806
 - R14 build ID: 16943748
@@ -13,6 +13,7 @@
 ## Stage state
 - Manifest fetch: success
 - Manifest sync: skipped
+- Trusted mirror fallback: failure
 - Source comparison: skipped
 - Patch application: skipped
 
@@ -113,6 +114,11 @@ MANIFEST_FETCH=BLOCKED
 TRY https://ci.android.com/builds/submitted/16943748/manifest_16943748.xml
 TRY https://ci.android.com/builds/submitted/16943748/kernel_aarch64/latest/manifest_16943748.xml
 TRY https://ci.android.com/builds/submitted/16943748/kernel_aarch64/latest/manifest.xml
+R14_TAG_OBJECT=4ddd8e8c3e672665c51b034b713211c287dcdbaf
+R14_PEELED_COMMIT=26c72498ee16574e937fb78bfbbdd2c4ddf3e806
+R14_TREE=d50844ca0c3ef306d8569b6524df2f8fde7607ce
+linaro	https://gitlab.com/Linaro/lkft/mirrors/android/android-common.git (fetch)
+linaro	https://gitlab.com/Linaro/lkft/mirrors/android/android-common.git (push)
 
 ## Boundary
 This workflow only fetches public source, compares immutable commits and applies patches in a disposable GitHub-hosted worktree. It does not build, package, boot, access a device or write partitions.

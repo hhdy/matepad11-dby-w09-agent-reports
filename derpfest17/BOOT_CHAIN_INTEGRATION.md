@@ -74,10 +74,11 @@ Before using a newly built Android17 ramdisk as the FIT ramdisk component, run t
 python3 derpfest17/scripts/validate_android17_ramdisk.py \
   <PRODUCT_OUT>/ramdisk.img \
   --fstab-source derpfest17/device/huawei/dby_w09/rootdir/fstab.qcom \
+  --init-reference <PRODUCT_OUT>/system/bin/init \
   --json
 ```
 
-A PASS requires a root executable 64-bit little-endian AArch64 ELF `/init`, root `/init.rc`, and byte-identical `/fstab.default` + `/fstab.qcom` aliases that match the reviewed device fstab source. The validator accepts raw newc cpio and gzip(newc cpio), including CRC verification for 070702 entries. For another compression format, validate a decompressed copy; do not change the established FIT compression convention just to satisfy this script.
+The CLI also requires an exact identity pin: pass `--init-reference <PRODUCT_OUT>/system/bin/init` from the same Android17 build (or a captured `--expected-init-sha256`). This is important because the legacy HOS4.3 `/init` is also AArch64; architecture alone does not establish Android17 provenance. A PASS then requires the ramdisk `/init` to byte-match that pinned build output, be a 64-bit little-endian AArch64 ELF, include root `/init.rc`, and carry byte-identical `/fstab.default` + `/fstab.qcom` aliases matching the reviewed device fstab source. The validator accepts raw newc cpio and gzip(newc cpio), including CRC verification for 070702 entries. For another compression format, validate a decompressed copy; do not change the established FIT compression convention just to satisfy this script.
 
 This is a pre-FIT static-content gate only. It does not prove that U-Boot/ABL passes the ramdisk, AVB verification succeeds, the final FDT selects the intended fstab, or Android reaches second stage.
 

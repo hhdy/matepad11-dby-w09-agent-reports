@@ -1,0 +1,147 @@
+name: Audit Gitee v35 real-device boot image
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - .github/workflows/audit-gitee-v35-realboot-image.yml
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout reports
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+      - name: Download only v35 boot image and overview
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/v35
+          curl -fL --retry 5 --connect-timeout 20 https://gitee.com/wqsqsqw/kernel-dby-w09-6.18/raw/master/boot-ramdisk/boot_618_qseecom_cma_v35.img.gz -o /tmp/v35/boot.img.gz
+          curl -fL --retry 5 --connect-timeout 20 https://gitee.com/wqsqsqw/kernel-dby-w09-6.18/raw/master/DBY-W09_6.18.33_移植全景.md -o /tmp/v35/overview.md
+          gzip -t /tmp/v35/boot.img.gz
+      - name: Parse boot header, kernel, DTB and test log notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import gzip, hashlib, struct, re
+
+          src=Path("/tmp/v35/boot.img.gz")
+          data=gzip.open(src,"rb").read()
+          out=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          out.mkdir(parents=True,exist_ok=True)
+          lines=[]
+          def p(x=""): lines.append(str(x))
+          def u32(b,o): return struct.unpack_from("<I",b,o)[0] if len(b)>=o+4 else None
+          def align(n,a): return (n+a-1)//a*a if a else n
+          def safe(s):
+              s=re.sub(r"(?i)(password|passwd|token|api[_-]?key|secret)(\\s*[:=]\\s*)([^\\s#]+)",r"\\1\\2[REDACTED]",s)
+              s=re.sub(r"(?i)(://[^/:\\s@]+:)[^@/\\s]+@",r"\\1[REDACTED]@",s)
+              return s
+          p("# Gitee v35 real-device boot image audit")
+          p("")
+          p("- Compressed file bytes: "+str(src.stat().st_size))
+          p("- Compressed SHA256: "+hashlib.sha256(src.read_bytes()).hexdigest())
+          p("- Decompressed image bytes: "+str(len(data)))
+          p("- Decompressed SHA256: "+hashlib.sha256(data).hexdigest())
+          p("- Android magic: "+str(data[:8]==b"ANDROID!"))
+          p("")
+          if data[:8]==b"ANDROID!":
+              ks,ka,rs,ra,ss,sa,ta,pg,hv=[u32(data,o) for o in (8,12,16,20,24,28,32,36,40)]
+              p("## Android boot header")
+              p("- header_version: "+str(hv))
+              p("- page_size: "+str(pg))
+              p("- kernel_size: "+str(ks))
+              p("- kernel_addr: "+hex(ka or 0))
+              p("- ramdisk_size: "+str(rs))
+              p("- ramdisk_addr: "+hex(ra or 0))
+              p("- second_size: "+str(ss))
+              p("- tags_addr: "+hex(ta or 0))
+              name=data[48:64].split(bytes([0]),1)[0].decode("ascii","replace")
+              cmd=data[64:576].split(bytes([0]),1)[0].decode("ascii","replace")
+              extra=data[608:1632].split(bytes([0]),1)[0].decode("ascii","replace") if len(data)>=1632 else ""
+              p("- board name: "+safe(name))
+              p("- cmdline: "+safe((cmd+" "+extra).strip()))
+              if hv>=1:
+                  rec_size=u32(data,1632)
+                  rec_off=struct.unpack_from("<Q",data,1636)[0] if len(data)>=1644 else 0
+                  p("- recovery_dtbo_size: "+str(rec_size))
+                  p("- recovery_dtbo_offset: "+hex(rec_off))
+              if hv>=2:
+                  p("- header_size: "+str(u32(data,1644)))
+                  dtb_size=u32(data,1648) or 0
+                  dtb_addr=u32(data,1652) or 0
+                  p("- dtb_size: "+str(dtb_size))
+                  p("- dtb_addr: "+hex(dtb_addr))
+              else:
+                  dtb_size=0
+              k_off=pg
+              r_off=k_off+align(ks,pg)
+              s_off=r_off+align(rs,pg)
+              if hv>=1 and rec_size:
+                  dtb_off=align(rec_off+rec_size,pg)
+              else:
+                  dtb_off=s_off+align(ss,pg)
+              p("- kernel offset: "+hex(k_off))
+              p("- ramdisk offset: "+hex(r_off))
+              p("- post-second-stage offset: "+hex(s_off))
+              p("- estimated DTB offset: "+hex(dtb_off))
+              kernel=data[k_off:k_off+ks]
+              p("- kernel payload SHA256: "+hashlib.sha256(kernel).hexdigest())
+              p("- kernel first 64 bytes: "+kernel[:64].hex())
+              if len(kernel)>=64:
+                  p("- arm64 Image magic at +0x38: "+kernel[56:60].hex())
+              vers=re.search(rb"Linux version [^\\x00\\n]{1,160}",kernel)
+              if vers: p("- embedded kernel version: "+vers.group(0).decode("ascii","replace"))
+              if hv>=2 and dtb_size:
+                  dtb=data[dtb_off:dtb_off+dtb_size]
+                  p("- DTB extracted bytes: "+str(len(dtb)))
+                  magic=b"\\xd0\\x0d\\xfe\\xed"
+                  pos=0; indexes=[]
+                  while True:
+                      idx=dtb.find(magic,pos)
+                      if idx<0: break
+                      indexes.append(idx); pos=idx+4
+                  p("- FDT magic offsets within DTB segment: "+", ".join(hex(x) for x in indexes[:32]))
+                  for idx in indexes[:16]:
+                      if idx+8<=len(dtb):
+                          total=struct.unpack_from(">I",dtb,idx+4)[0]
+                          p("- FDT at "+hex(idx)+" total_size="+str(total))
+          else:
+              p("No Android boot image header found.")
+          p("")
+          p("## Overview document: boot and real-device evidence lines")
+          doc=Path("/tmp/v35/overview.md").read_text(errors="replace")
+          patterns=("真机","实机","boot","ramdisk","initboot","6.18.33","loop1","apexd","EXT4-fs","adb","卡住","kernel-only","刷","super","userdata","metadata","QEMU","v99")
+          hits=[]
+          for i,line in enumerate(doc.splitlines(),1):
+              if any(x.lower() in line.lower() for x in patterns):
+                  hits.append(str(i)+": "+safe(line[:500]))
+          for item in hits[:220]: p(item)
+          p("")
+          p("## Assessment boundaries")
+          p("- Header and payload hashes establish file identity, not successful hardware boot.")
+          p("- The ramdisk is separate from this boot image according to the paired README; kernel-only must be confirmed by ramdisk_size=0.")
+          p("- DTB content still needs board-id/DTBO and runtime handoff validation against the user's DBY_W09_VD, board-id 0x200e evidence.")
+          p("- This audit is read-only. No flash, format, or erase command is executed.")
+          (out/"GITEE_V35_REALBOOT_IMAGE_AUDIT.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+          print("v35 boot image audited; decompressed bytes="+str(len(data)))
+          PY
+      - name: Commit report
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_V35_REALBOOT_IMAGE_AUDIT.md
+          git commit -m "Audit Gitee v35 real-device boot image"
+          git push origin HEAD:derpfest17-r14-port

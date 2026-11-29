@@ -1,6 +1,6 @@
 # DBY-W09 DerpFest Android 17 port
 
-**Target:** Huawei MatePad 11 (2021), DBY-W09, Qualcomm SM8250/Kona, booting to the DerpFest Android 17 setup wizard and launcher.
+**Target:** Huawei MatePad 11 (2021), DBY-W09, Qualcomm SM8250/Kona. The immediate goal is to boot DerpFest Android 17 into a stable Android userspace. Touchscreen operation and the full tablet hardware/service stack are explicitly deferred.
 
 This workstream starts from the exact 6.18.32 build string reported for the same-device successful port:
 
@@ -9,6 +9,20 @@ This workstream starts from the exact 6.18.32 build string reported for the same
 - Source commit: `26c72498ee16574e937fb78bfbbdd2c4ddf3e806`
 - CI build ID: `16943748`
 - Page-size variant: 4 KB
+
+## Immediate success criteria
+
+The first meaningful success is **DerpFest Android 17 reaches a stable Android framework/userspace**, verified over a host connection. The preferred evidence is:
+
+- Android 17 system and required logical partitions mount successfully.
+- Android init progresses through second stage.
+- Zygote starts and `system_server` remains alive.
+- `sys.boot_completed=1` is reported, or equivalent logs prove the framework completed boot.
+- ADB or USB ACM provides repeatable host-side logs and shell access.
+
+A visible launcher is a bonus at this stage, not a hard requirement. Touchscreen, Wi-Fi/BT, audio, battery, sensors, suspend/resume, camera and other nonessential hardware services are deferred. A Linux/BusyBox shell, kernel boot, or Android init alone does **not** count as entering Android.
+
+Some core Android framework services are still necessary for a stable boot. The deferral applies to optional hardware HALs and nonessential vendor services; do not disable mandatory framework components indiscriminately.
 
 ## Current status
 
@@ -21,15 +35,17 @@ This workstream starts from the exact 6.18.32 build string reported for the same
 | R14 kernel + matching modules build | NOT BUILT |
 | DBY-W09 DTB/DTBO build | NOT BUILT |
 | Android first-stage init + super/EROFS mounts | NOT BOOT-TESTED |
-| Huawei Vendor / VINTF / SELinux integration | BLOCKED ON COMPLETE BLOB + MANIFEST INPUTS |
-| DRM/GPU/Composer/SurfaceFlinger | NOT IMPLEMENTED |
-| DerpFest UI boot | NOT ACHIEVED |
-
-**Completion means entering the DerpFest Android 17 UI**, not merely booting Linux, a BusyBox shell, Android init, or a boot animation.
+| Minimum Huawei Vendor / VINTF / SELinux integration | BLOCKED ON COMPLETE BLOB + MANIFEST INPUTS |
+| Zygote + system_server + boot-completed validation | NOT ACHIEVED |
+| Display / GPU / launcher visual validation | DEFERRED |
+| Touch and full peripheral service stack | DEFERRED |
 
 ## Scope and safety
 
 - Android 17 DerpFest is the only target. No Android 12 intermediate ROM is planned.
+- Phase-one acceptance does not require touchscreen, full graphics acceleration, Wi-Fi/BT, audio, battery, sensors or other optional hardware services.
+- Prioritize the minimum vendor compatibility needed for init → zygote → system_server and a stable framework.
+- Keep a host-observable recovery/debug channel (USB ACM and/or ADB) because the tablet has no keyboard. Runtime USB ACM/ADB operation is not yet proven.
 - Keep the known-good BusyBox FIT unchanged.
 - All R14 outputs, DTB/DTBO, ramdisk and system images are separate candidates.
 - No device flashing, partition writes, bootloader changes or destructive image operations are authorized by this branch.
@@ -40,7 +56,8 @@ This workstream starts from the exact 6.18.32 build string reported for the same
 
 - `SOURCE_LOCK.md`: exact DerpFest and GKI/R14 source identities.
 - `MIGRATION_MATRIX.md`: what transfers from the previous 6.18.33 work and what must be revalidated.
-- `BUILD_PLAN.md`: end-to-end stages and acceptance conditions.
+- `BUILD_PLAN.md`: staged plan and headless-first acceptance conditions.
+- `MILESTONE_ACCEPTANCE.md`: exact pass/fail evidence for the first boot milestone.
 - `device/huawei/dby_w09/`: initial DerpFest device/product files.
 - `vendor/huawei/dby_w09/README.md`: proprietary blob and VINTF input requirements.
 

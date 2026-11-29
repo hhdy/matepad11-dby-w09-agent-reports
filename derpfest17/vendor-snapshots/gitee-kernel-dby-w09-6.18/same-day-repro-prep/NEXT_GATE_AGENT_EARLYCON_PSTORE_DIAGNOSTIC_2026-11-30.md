@@ -9,7 +9,7 @@
 
 - 原始群主 boot cmdline 确实包含：earlycon=msm_geni_serial,0xa90000。
 - 群主历史/README 记录认为该参数可能让 UART 日志跑到一半表现为冻结；此前去 earlycon 的诊断镜像做过，但尚无真机验证。
-- 旧报告称 UART driver 注册名为 qcom_geni，与 cmdline earlycon 名称 msm_geni_serial 可能不一致；必须按当前 v35 内核源码核对 earlycon setup 名称、console 注册名和 stdout-path，不要只凭字符串下结论。
+- 已从固定内核源码直接确认：qcom_geni_serial.c 注册 OF_EARLYCON_DECLARE(qcom_geni, "qcom,geni-debug-uart", ...)，且该文件不存在 msm_geni_serial 字符串。Inner0 FDT serial@a90000 的 compatible 为 qcom,geni-debug-uart，stdout-path 为 serial0:115200n8。这个参数名称不匹配已有源码证据。
 - v35 shim 内嵌 mainline FDT Inner0（SHA 3b597c068a815ea78742c85cb92e4bf69bba90a4e8fd70e7e6cbdfbd906b0b1b）包含：
   - ramoops@a3800000
   - reg = 0xa3800000 + 0x200000（2 MiB）
@@ -44,10 +44,10 @@
    - console=tty0 的实际 console driver/启动后输出路径
 2. 确认 v35 config 是否启用：
    - CONFIG_PSTORE
-   - CONFIG_PSTORE_RAM
-   - CONFIG_RAMOOPS
+   - CONFIG_PSTORE_RAM（此内核版本中这是 ramoops RAM backend；没有单独 CONFIG_RAMOOPS Kconfig 符号）
+   - CONFIG_PSTORE_CONSOLE
+   - CONFIG_PSTORE_PMSG（若启用，记录即可）
    - CONFIG_PRINTK
-   - CONFIG_MAGIC_SYSRQ（若启用，记录即可）
 3. 检查 Inner0 ramoops reserved-memory 是否带 no-map，最终 shim merge/fixup 是否保留节点；不能把 Inner0 原始 DTB 当作最终运行时 FDT。
 4. 检查 ramoops size 2 MiB 的地址是否与最终 RAM map / reserved-memory overlap，尤其不能只按原始 DTB 的静态 memory tuple 推断。
 
@@ -93,3 +93,23 @@ C. kernel 正常但 Android first-stage / second-stage / zygote 卡住。
 - 或 BLOCKED_SOURCE_EARLYCON_NAME_NOT_RESOLVED
 
 禁止对候选作 READY_TO_FLASH 标记。
+
+
+## 6. AI1 已完成的源码与配置核验
+
+报告：EARLYCON_UART_AND_PSTORE_SOURCE_AUDIT.md
+
+- 当前驱动只注册 earlycon 名称 qcom_geni，匹配 qcom,geni-debug-uart；v35 使用的 msm_geni_serial 不在该驱动中。
+- 精确 GKI defconfig 解析日志（workflow 46281553897）显示 CONFIG_PSTORE=y、CONFIG_PSTORE_CONSOLE=y、CONFIG_PSTORE_RAM=y。
+- 提醒：该 kernel build run 随后的 Image/DTB 编译失败于 qseecom/pfk Clang -Werror；resolved config 的证据存在，但没有成功 Image。
+- Linux 该版本不存在独立 CONFIG_RAMOOPS Kconfig 项，CONFIG_PSTORE_RAM 即 ramoops backend。
+
+## 7. 两个诊断候选已生成（均不得视作可刷）
+
+Artifact workflow 46291079272 / ID 15321559927：
+- corrected handler 候选 SHA-256 d342cd643b203651ea50490c088bd333427a5fc62d376ff16592eeac9dac0840；只替换 earlycon handler 名称为 qcom_geni。
+- no-earlycon 候选 SHA-256 9085da6a76fff49c2d9e3bb53a46d220d4550978bcc1f2c3d2ab6203c5f19186；只删除早期串口参数。
+- 两者只改 cmdline 存储字段；boot header ID、kernel/shim、DTB pool 保持不变。
+- ZIP SHA-256 01a175c4c6e986807df9e2072a0c3d3a68e4b794e0d371f3f38fc145d0e3b9a9。
+
+后续 Agent 仍需确认：最终 post-shim FDT ramoops 节点、reserved-memory overlap 和设备上 pstore 运行状态；设备未在线时不得执行设备操作。

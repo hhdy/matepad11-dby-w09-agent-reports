@@ -40,6 +40,14 @@ jobs:
           grep -F 'OF_EARLYCON_DECLARE(msm_serial, "qcom,msm-uart"' out/msm_serial.c
           grep -F 'if (err == -ENOENT || err == -EALREADY)' out/earlycon.c
 
+      - name: Install device-tree compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y device-tree-compiler
+          dtc --version
+
       - name: Build cmdline-only corrected earlycon image
         shell: bash
         run: |

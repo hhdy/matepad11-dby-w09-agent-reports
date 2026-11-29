@@ -46,10 +46,28 @@ The public research repository has no code license grant. It is used as a techni
 | Device manifest target-level | Main Vendor manifest was not byte-exactly recovered | UNKNOWN |
 | Device matrix XML schema version | version="2.0", type="device" | CONFIRMED; not an FCM level |
 | Merged Vendor+ODM device manifest | Vendor main manifest partly compressed; fragments listed | INCOMPLETE |
-| Framework FCM file selected by target level | Requires the exact target-level and actual DerpFest build matrices | PENDING |
+| Framework FCM file selected by target level | DerpFest 17 branch 17 matrix set excludes FCM 5; includes 6.android17, 7, 8, 202404, 202504, 202604 | TARGET-LEVEL UNKNOWN; MATCH NOT CLOSED |
 | Target DerpFest 17 libvintf result | No exact-target replay performed yet | PENDING |
 | AIDL/HIDL HAL compatibility at target FCM | Must be evaluated from the matching framework/device matrices | PENDING |
 | Init/service runtime compatibility | No Android 17 boot logs yet | PENDING |
+
+## New DerpFest 17 branch finding — FCM 5 is not included
+
+The target ROM's own source was checked, not inferred from a generic AOSP main branch:
+
+- Repository: `https://github.com/DerpFest-AOSP/android_hardware_interfaces/tree/17/compatibility_matrices`
+- Build list: `https://github.com/DerpFest-AOSP/android_hardware_interfaces/blob/17/compatibility_matrices/Android.bp`
+- FCM 6 Android17 special matrix: `https://github.com/DerpFest-AOSP/android_hardware_interfaces/blob/17/compatibility_matrices/compatibility_matrix.6.android17.xml`
+
+The branch `17` build list includes only `6.android17`, `7`, `8`, `202404`, `202504`, `202604` for the Android 17 compatibility matrix set. FCM 5 is absent. The `6.android17` special matrix specifically describes extended support for the HIDL radio interface on devices launching at FCM 6; it is not evidence that FCM 5 is retained.
+
+**Conditional consequence:**
+- If Huawei's merged device manifest has `target-level=5`, the unmodified Vendor does not have a matching FCM 5 matrix in the DerpFest 17 matrix set. Treat direct VINTF compatibility as a hard blocker until an evidence-based compatibility route is designed.
+- If the actual `target-level` is `6` or higher, continue with the corresponding DerpFest 17 matrix and exact target `checkvintf`; the existence of the matrix alone does not prove HAL compatibility.
+- Do not change the manifest to `target-level=6` just to bypass the missing FCM5 file. The device must actually satisfy the target-level 6 contract.
+- The value cannot be inferred solely from `ro.product.first_api_level=30`; recover it from the merged device manifest.
+
+This is why the immediate task is now to recover the exact device `target-level` and compare it to the exact DerpFest branch 17 matrix set. Preserve stock Vendor files while this is measured; do not replace or edit them pre-emptively.
 
 ## Implementation strategy
 
@@ -105,6 +123,8 @@ Because the user's first milestone is headless-capable, display/touch/GPU are no
 - AOSP compatibility matrices: https://source.android.com/docs/core/architecture/vintf/comp-matrices
 - Android 17 libvintf release tag: https://android.googlesource.com/platform/system/libvintf/+/refs/tags/android-17.0.0_r1
 - Android 17 libvintf FCM mapping: https://android.googlesource.com/platform/system/libvintf/+/refs/tags/android-vts-17.0_r1/RuntimeInfo.cpp
+- DerpFest Android 17 branch matrix build list: https://github.com/DerpFest-AOSP/android_hardware_interfaces/blob/17/compatibility_matrices/Android.bp
+- DerpFest Android 17 FCM6 special matrix: https://github.com/DerpFest-AOSP/android_hardware_interfaces/blob/17/compatibility_matrices/compatibility_matrix.6.android17.xml
 - Android 17 hardware interfaces release tag: https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-17.0.0_r1
 - Same-device DBY-W09 API32 research: https://github.com/glasses666/dby-w09-boot-research
 - Same-device exact-target API32 GNSS/VINTF result: https://github.com/glasses666/dby-w09-boot-research/blob/main/docs/API32_GNSS_1_1_SUCCESS.md

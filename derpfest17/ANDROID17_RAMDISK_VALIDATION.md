@@ -6,7 +6,7 @@ Branch: `derpfest17-r14-port`
 
 ## Purpose
 
-Before attaching a newly built Android 17 initramfs to the independent U-Boot/FIT candidate, validate that the build output contains Android 17's own AArch64 PID 1 and the exact DBY-W09 first-stage fstab aliases. This guards against accidentally packaging the legacy HOS4.3 init or stale/incorrect fstab files.
+Before attaching a newly built Android 17 initramfs to the independent U-Boot/FIT candidate, validate that the build output contains Android 17's own AArch64 PID 1, its rootdir payload (including `ueventd.rc`) and the exact DBY-W09 first-stage fstab aliases. This guards against accidentally packaging the legacy HOS4.3 init or stale/incorrect fstab files.
 
 ## Run
 
@@ -32,12 +32,24 @@ The CLI requires exactly one identity pin: `--init-reference <path>` (recommende
 
 - root `/init` exists as a regular executable file;
 - `/init` is a 64-bit little-endian AArch64 ELF (`e_machine=183`);
-- root `/init.rc` exists;
+- root `/init.rc` and `/ueventd.rc` exist as regular files;
 - root `/fstab.default` and `/fstab.qcom` exist;
 - both fstab aliases are byte-identical and byte-identical to the reviewed device fstab source;
 - optional expected /init hash matches, when supplied.
 
-Thirteen synthetic tests cover successful gzip/newc and raw newc inputs, CRC cpio verification, wrong architecture, fstab alias mismatch, stale fstab content, missing init.rc, non-executable init, mismatched init identity pin and path traversal.
+Fourteen synthetic tests cover successful gzip/newc and raw newc inputs, CRC cpio verification, wrong architecture, fstab alias mismatch, stale fstab content, missing init.rc, missing ueventd.rc, non-executable init, mismatched init identity pin and path traversal.
+
+## Ueventd and the UFS by-name dependency
+
+The validator now also requires the standard rootdir `/ueventd.rc` payload. This is a package-content check, not proof that global block symlinks are created. Android's ueventd creates `/dev/block/by-name/<PARTNAME>` only for a device classified as a boot device; that classification depends on `androidboot.boot_part_uuid`, `androidboot.boot_device(s)`, or an Android firmware-node `boot_devices` property. The R14 handoff must therefore prove the actual UFS sysfs parent and resulting metadata/super links at runtime. The existing HOS4.3 `soc/1d84000.ufshc` value remains STATIC-ONLY.
+
+For Android 17 first-stage, do not assume a normal `init.rc on early-init` ConfigFS action can provide logs before `/metadata` and super mount: Android 17 first-stage init runs before SELinux setup and the second-stage init action/trigger sequence. The public svesnav Linux initramfs creates ConfigFS ACM directly in its standalone BusyBox PID 1 before mounting the SD root; that ordering is a useful design reference, but its shell PID1 is not a drop-in replacement for Android's first-stage init. The current safe integration keeps Android's exact `/init`; treat init.rc-based ACM/ADB as a post-first-stage rescue route, and treat pre-first-stage ACM as a separate engineering problem that must not break Android PID1.
+
+Useful primary sources:
+- AOSP Android 17 init sequence and first-stage/second-stage boundary: https://android.googlesource.com/platform/system/core/%2B/refs/tags/android-17.0.0_r1/init/README.md
+- AOSP Android 17 `main.cpp` first-stage dispatch: https://android.googlesource.com/platform/system/core/%2B/refs/tags/android-17.0.0_r1/init/main.cpp
+- AOSP Android 17 ueventd boot-device symlink behaviour: https://android.googlesource.com/platform/system/core/%2B/refs/tags/android-17.0.0_r1/init/README.ueventd.md
+- DBY-W09 Linux initramfs ACM reference: https://github.com/svesnav/linux-dby-w09/blob/main/sd_root_init.sh
 
 ## Evidence boundary
 

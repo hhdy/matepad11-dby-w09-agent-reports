@@ -40,3 +40,19 @@ ACK_COMMIT=8ad08f75ddf056e1ee600e1339e0463c5fcbdc9a
 ## Interpretation limits
 - A source-level API check does not validate the candidate patch, DT schema, board rail topology, runtime votes, or hardware behavior.
 - Any changed R14 implementation must be reviewed before carrying forward 6.18.33 assumptions.
+
+
+## Exact R14-vs-6.18.33 diff disposition
+
+The retained unified diff is SHA-256 `fd86d879b3f42ad0fa6570c24b0d864410e6a8aaad3654ae14ba6c9d9c833ba4`.
+
+Only two files changed in the audited power/OPP source set:
+
+1. `drivers/regulator/core.c`: four added `EXPORT_SYMBOL_GPL()` declarations for `regulator_check_voltage`, `regulator_check_consumers`, `regulator_do_balance_voltage`, and `regulator_coupler_register`. No change to the regulator load/enable/disable DRMS implementation was present in this exact diff.
+2. `drivers/phy/qualcomm/phy-qcom-qmp-ufs.c`: one added `QMP_PHY_INIT_CFG(QPHY_V6_PCS_UFS_PLL_CNTL, 0x33)` entry in the SM8750 UFS PHY PCS initialization table. This is unrelated to the SM8250 DBY-W09 patch hunk; the nine-patch application still independently passed its R14 `git apply --check`.
+
+The following files were unchanged between these exact source pins: `drivers/base/power/common.c`, `drivers/pmdomain/qcom/rpmhpd.c`, `drivers/opp/core.c`, `include/linux/pm_opp.h`, and `drivers/ufs/host/ufs-qcom.c`.
+
+Therefore the prior ROUND144 software conclusion about UFS OPP slot 0 mapping to the first attached MMCX domain remains applicable at the source/API level. The same exact RPMhPD implementation remains in R14, including the SM8250 descriptor selection previously found to use the plain MMCX descriptor without an MX/CX parent. This does **not** establish board-level HOS4.3 ARC parent propagation or runtime RPMh votes.
+
+Source contract checks: 8/8 true. This is static source evidence only; no runtime power test, build, DT schema test or hardware operation was performed in this audit.

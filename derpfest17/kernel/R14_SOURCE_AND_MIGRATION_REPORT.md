@@ -144,3 +144,18 @@ Additional board-side findings are now recorded in [R14_EXTERNAL_CASE_STUDY_2026
 
 
 The AI2 branch advanced 30 commits beyond the Pass12 run head `861f41f1969236b09fa25830ec864dc0798e59d6` while Pass12 remained active. A GitHub compare of that run head to the current report commit shows only nine report/index files changed (`README`, board reports and kernel reports); no source patch, config fragment, build script or workflow input changed. Therefore the running Pass12 build inputs remain the exact frozen run-head snapshot; the later commits are documentation-only and do not invalidate its build provenance.
+
+
+## Pass12 final result — R14 Image and resolved config PASS (2026-11-29)
+
+Pass12 run `46257498598` completed successfully. Exact R14 source commit `26c72498ee16574e937fb78bfbbdd2c4ddf3e806`, GKI build ID `16943748`, and the verified full manifest were used. All ten reviewed patches applied cleanly in the disposable worktree; the storage-first fragment had no duplicate assignments.
+
+- Image SHA-256: `4118668a284d4e24b7fcbc09cdf70d0bc6d02e243e8300cc3bcde58d4631aaf7` (44,751,360 bytes).
+- `.config` SHA-256: `bcff6e773aac0e5f790a9bf32f5ef6034b33669b71f1e694808ded3b77a4aa7b` (237,439 bytes).
+- System.map SHA-256: `167db60813cba9dfbaae3f26900861ee4d9848c89d39637a3fe193e21f552fce`.
+- vmlinux SHA-256: `3dd072479cf9b3330cd8911a6c331acee87c01b6a1caff5f36feb4f5318e6b0b`.
+- Resolved-config validator: PASS, 53 required symbols all `y`; no missing, non-y, duplicate, fragment-missing or fragment-mismatch symbols. This includes 4K pages, UFS/SCSI/QMP, SM8250 clocks, RPMh/regulators, SMMU/QCOM SCM, DM/EROFS/EXT4/DM-VERITY/FEC, USB1 DWC3/QCOM dual-role, QMP Combo, Femto V2 and ConfigFS ACM.
+
+**Module output gap found:** the exact `//common:dby_w09` target declared only `.config`, Image, System.map and vmlinux. The build log contains a Kleaf warning listing **105 modules built but not copied** because `module_outs` was not declared. The discovery report's `module build log entries: 0` came from grepping suppressed `LD [M]` console lines and is not proof that no modules compiled. No `//common:dby_w09_modules_install` target existed; the available `//common:kernel_aarch64_modules_install` belongs to generic GKI and is not accepted as DBY-W09 output. Therefore Pass12 is an accepted Image/config build, **not** an accepted module inventory.
+
+The Pass12 sanitized evidence artifact is attached to Actions run `46257498598` (`r14-dby-w09-build-evidence`). Pass13 run `46261177065` is now executing the follow-up collector: parse the exact 105-module Kleaf warning, declare `module_outs`, create the device-specific `kernel_modules_install` target, capture depmod metadata and module hashes/vermagic/signers, and expand the Kconfig closure checks. The source/build inputs for Pass12 remain frozen; Pass13 uses a new run and new validation.

@@ -1,0 +1,13 @@
+cmdline_old_len 416
+cmdline_new_len 410  (delta -6)
+old = earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 reboot=panic_warm ignore_loglevel panic=0 androidboot.selinux=permissive androidboot.force_normal_boot=1 console=tty0 regulator_ignore_unused pd_ignore_unused clk_ignore_unused nokaslr androidboot.boot_devices=soc/1d84000.ufshc androidboot.vbmeta.device_state=unlocked
+new = earlycon=qcom_geni,0xa90000 androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 reboot=panic_warm ignore_loglevel panic=0 androidboot.selinux=permissive androidboot.force_normal_boot=1 console=tty0 regulator_ignore_unused pd_ignore_unused clk_ignore_unused nokaslr androidboot.boot_devices=soc/1d84000.ufshc androidboot.vbmeta.device_state=unlocked
+diff_bytes 386  outside_cmdline 0
+diff_range 0x49..0x1df
+out_bytes 100663296
+out_sha256 08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446
+out_magic b'ANDROID!' header_version 2
+kernel_sha 704fed9059446d631280ef9f42683788ebfdbb26b023a43b68044dc490a4267e
+dtb_sha    13ea80aa46e3293175aba3ae07495a97fd5913acff8b4e20b7d5a5d26fd528e0
+tail_all_zero True
+SIZE_OK True

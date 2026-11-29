@@ -16,7 +16,7 @@ class DeviceProductWiringTests(unittest.TestCase):
         products = (DEVICE / "AndroidProducts.mk").read_text(encoding="utf-8")
         product = (DEVICE / "lineage_dby_w09.mk").read_text(encoding="utf-8")
         self.assertIn("$(LOCAL_DIR)/lineage_dby_w09.mk", products)
-        choices = re.findall(r"^\s*(lineage_dby_w09-[A-Za-z0-9_\-]+)\s*$", products, re.M)
+        choices = re.findall(r"^[ \t]*(lineage_dby_w09-[A-Za-z0-9_-]+)[ \t]*\\?$", products, re.M)
         self.assertEqual(
             set(choices),
             {"lineage_dby_w09-cp2a-user", "lineage_dby_w09-cp2a-userdebug"},

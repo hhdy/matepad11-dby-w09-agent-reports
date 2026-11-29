@@ -94,3 +94,12 @@ The external svesnav initramfs creates ConfigFS ACM before mounting the SD root;
 ## Safety boundary
 
 No device was flashed, no partition was written, no bootloader was modified, and no AI1 product/ramdisk file was changed. All binaries described above were temporary disposable candidates and are not downloadable deliverables.
+
+
+## UFS voltage / parent metadata is not a runtime vote by itself
+
+The candidate preserves the HOS4.3 VD consumer-side property `vcc-voltage-level = <2504000 2950000>` as firmware-derived metadata. The fixed ACK R14 UFS host parser audit says this vendor property is not consumed by the current host driver path. It must not be presented as a guarantee that R14 programs that voltage range. The provider's L17 `regulator-min-microvolt` / `regulator-max-microvolt` constraints define the regulator voltage constraints; `vcc-max-microamp` is a load request, not voltage programming.
+
+Similarly, `qcom,vccq-parent-supply` points to PM8150L S8 as observed topology metadata, but the current ACK host patch does not consume it as an enable/load vote. Its presence does not prove S8 is enabled. This is why the UFS host and PHY consumer links are retained explicitly while the actual PMIC input-parent network and S8 enable state remain separate unresolved gates.
+
+Kconfig closure must also verify `PM_DEVFREQ`, `PM_OPP`, `PM_GENERIC_DOMAINS`, `PM_GENERIC_DOMAINS_OF`, `QCOM_GDSC`, and `ARM_SMMU_QCOM`; generic `ARM_SMMU` and `QCOM_RPMHPD` alone do not prove these integration dependencies are resolved.

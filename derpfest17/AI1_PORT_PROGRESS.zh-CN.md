@@ -33,6 +33,10 @@ Branch: `derpfest17-r14-port`
 | Android product-tree parse / build | NOT RUN |
 | Device boot | NOT RUN |
 
+## Cross-workstream finding added during integration review
+
+AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD**. Older 6.18.33 drafts were prepared for **DBY_W09_VG** (old board-id `0x206a`) and are not safe to reuse. The AI2 report identifies the current stock VD DTBO entry's board-id as `0x200e`. AI1 therefore leaves board-ID/DTBO fields entirely to the VD-specific kernel handoff; no VG board selector or overlay is imported into the Android device tree.
+
 ## Critical remaining integration gates
 
 1. Compare every fstab row and mountpoint against the exact HOS4.3 live `/firmware/android/fstab` subtree before packaging. If the exact stock FDT row differs, the stock device evidence wins.

@@ -86,6 +86,22 @@ Cleanup 中若 regulator disable 在 detach 时持续失败，管理引用仍可
 - 真实 Kleaf target 编译成功并产出哈希。
 此外，九补丁 source migration 工作流目前只对两份 C 驱动补丁运行 checkpatch，不等于整个系列已通过 dt-schema / dtbs_check。
 
+### 2.5 R14 regulator / GenPD / OPP 核心 API 独立核对
+
+AI2 的 exact-source audit run `46249203290` 成功读取了 R14 与 ACK 6.18.33 两端不可变源文件，完成 8 项核心 API 检查，全部为 PASS：
+- `devm_pm_domain_attach_list()` 返回 attach count；
+- `devm_pm_opp_set_config()` 存在；
+- `required_dev_index` 存在于 OPP config API；
+- `regulator_set_load()` 的 DRMS update 受 enable_count 门控；
+- 第一个 consumer enable 和最后一个 consumer disable 会触发 DRMS 更新；
+- RPMhPD 有 MMCX descriptor 和 SM8250 table。
+
+R14 对照 ACK 6.18.33 的相关 source diff 只有两个文件、共 5 行增量：
+- QMP UFS PHY：SM8750 PCS init table 增加一项 `QPHY_V6_PCS_UFS_PLL_CNTL = 0x33`（不属于 SM8250 专属配置）。
+- Regulator core：为 `regulator_check_voltage`、`regulator_check_consumers`、`regulator_do_balance_voltage`、`regulator_coupler_register` 增加 GPL exports。
+
+该审计增强了“旧 API 结论可作为 R14 参考”的可信度，但它只做源码静态检查，不是 candidate patch compile、dt-schema 或设备运行时测试。
+
 ## 3. 本次必须保持的独立门槛
 
 | 门槛 | 当前状态 |

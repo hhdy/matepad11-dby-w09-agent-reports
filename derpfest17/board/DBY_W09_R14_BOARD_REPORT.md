@@ -181,3 +181,10 @@ However, the HOS4.3 ROUND138 Entry2/Entry8 comparison reports no UART/serial/con
 ### UFS HBA supply clarification
 
 ROUND138 Entry2 carries both `vdd-hba-supply` and `vdd-hba-fixed-regulator`. The UFS binding defines this as an optional regulator supply; it is not synonymous with the SoC node's `power-domains = <&gcc UFS_PHY_GDSC>`. The current candidate deliberately omits the optional HBA supply and retains the inherited GCC GDSC. The ACK platform parser lineage treats an absent optional `vdd-hba` supply as assumed enabled, but the exact R14 `ufshcd-pltfrm.c` hash/line and the HOS4.3 base-FDT phandle target still need to be recorded before promotion. No replacement fixed regulator is invented. The candidate comment was corrected to state this distinction; this remains a source/schema validation gate, not a runtime proof.
+
+
+### UFS HBA optional supply parser semantics — narrowed
+
+The HOS4.3 Entry2 overlay has `vdd-hba-supply` and the zero-length `vdd-hba-fixed-regulator` flag. The R14 relevant-source delta JSON does not list `drivers/ufs/host/ufshcd-pltfrm.c` as a changed relevant path. The ACK parser lineage calls `ufshcd_populate_vreg(dev, "vdd-hba", ...)`; when the optional phandle is absent it logs that the regulator is assumed enabled and leaves `vdd_hba` NULL. That parser does not read `vdd-hba-fixed-regulator`. CoWave's reported-working same-model UFS DTS also omits `vdd-hba-supply`.
+
+The candidate omission is therefore consistent with the inherited platform parser and the CoWave reference. It is **not** evidence that the physical HBA rail is the GCC UFS_PHY_GDSC or that the HOS placeholder phandle resolves to that GDSC. The SoC `power-domains` remains a separate GenPD path; the physical HBA rail/parent stays unknown. No fixed regulator is invented. A final exact R14 source hash and dt-schema/runtime probe remain validation items.

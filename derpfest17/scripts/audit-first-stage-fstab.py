@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Static structural audit for the DBY-W09 Android 17 first-stage fstab.
 
-This checks syntax shape and project invariants only. It does NOT run fs_mgr,
-verify AVB descriptors, inspect a super image, or prove ABL ramdisk packaging.
+This checks project invariants only. It does NOT run Android fs_mgr, verify AVB
+descriptors, inspect super metadata, parse the final DTB, or prove ABL packaging.
 """
-
 from __future__ import annotations
-
 import argparse
 import sys
 from pathlib import Path
@@ -21,11 +19,12 @@ EXPECTED = {
 REQUIRED_FS = {"erofs", "ext4"}
 REQUIRED_FLAGS = {"wait", "logical", "first_stage_mount", "avb"}
 
-
 def audit(path: Path) -> list[str]:
     errors: list[str] = []
     rows: dict[str, dict[str, tuple[str, set[str]]]] = {}
-
+    groups: list[tuple[str, list[int]]] = []
+    previous_mount: str | None = None
+    current_group: list[int] = []
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError as exc:
@@ -39,20 +38,16 @@ def audit(path: Path) -> list[str]:
         if len(fields) != 5:
             errors.append(f"line {line_no}: expected 5 fstab columns, got {len(fields)}")
             continue
-
         source, mount_point, fs_type, mount_flags, fs_mgr_flags = fields
         if source not in EXPECTED:
             errors.append(f"line {line_no}: unexpected source {source!r}")
             continue
         if mount_point != EXPECTED[source]:
-            errors.append(
-                f"line {line_no}: {source} must mount at {EXPECTED[source]}, got {mount_point}"
-            )
+            errors.append(f"line {line_no}: {source} must mount at {EXPECTED[source]}, got {mount_point}")
         if fs_type not in REQUIRED_FS:
             errors.append(f"line {line_no}: unsupported candidate fs type {fs_type!r}")
         if mount_flags != "ro":
             errors.append(f"line {line_no}: logical OS partition must be read-only, got {mount_flags!r}")
-
         flags = set(fs_mgr_flags.split(","))
         missing = REQUIRED_FLAGS - flags
         if missing:
@@ -62,18 +57,31 @@ def audit(path: Path) -> list[str]:
         if source.startswith("/dev/"):
             errors.append(f"line {line_no}: logical fstab source must be the LP name, not a block path")
 
+        if previous_mount != mount_point:
+            if current_group:
+                groups.append((previous_mount or "", current_group))
+            current_group = []
+        current_group.append(line_no)
+        previous_mount = mount_point
+
         by_fs = rows.setdefault(source, {})
         if fs_type in by_fs:
             errors.append(f"line {line_no}: duplicate {source}/{fs_type} row")
         else:
             by_fs[fs_type] = (mount_point, flags)
 
+    if current_group:
+        groups.append((previous_mount or "", current_group))
+
+    group_mounts = [mount for mount, _ in groups]
+    if len(group_mounts) != len(set(group_mounts)):
+        repeated = sorted({m for m in group_mounts if group_mounts.count(m) > 1})
+        errors.append(f"mountpoint alternatives must be consecutive; split groups found: {repeated}")
+
     for source, expected_mount in EXPECTED.items():
         actual = rows.get(source, {})
         if set(actual) != REQUIRED_FS:
-            errors.append(
-                f"{source}: expected exactly ext4+erofs alternatives, found {sorted(actual)}"
-            )
+            errors.append(f"{source}: expected exactly ext4+erofs alternatives, found {sorted(actual)}")
         for fs_type, (mount_point, _flags) in actual.items():
             if mount_point != expected_mount:
                 errors.append(f"{source}/{fs_type}: inconsistent mount point {mount_point}")
@@ -81,31 +89,26 @@ def audit(path: Path) -> list[str]:
     unexpected = set(rows) - set(EXPECTED)
     if unexpected:
         errors.append(f"unexpected logical sources: {sorted(unexpected)}")
-
+    expected_mounts = list(EXPECTED.values())
+    if group_mounts != expected_mounts:
+        errors.append(f"mountpoint groups must appear once and in order {expected_mounts}; found {group_mounts}")
     return errors
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "fstab",
-        nargs="?",
-        type=Path,
-        default=Path(__file__).resolve().parents[1]
-        / "device/huawei/dby_w09/rootdir/fstab.qcom",
+        "fstab", nargs="?", type=Path,
+        default=Path(__file__).resolve().parents[1] / "device/huawei/dby_w09/rootdir/fstab.qcom",
     )
     args = parser.parse_args()
-
     errors = audit(args.fstab)
     if errors:
         for error in errors:
             print(f"FAIL: {error}", file=sys.stderr)
         return 1
-
-    print("PASS: fstab structure and DBY-W09 first-stage invariants are consistent.")
-    print("STATIC-ONLY: fs_mgr parsing, AVB descriptors, LP metadata and ABL packaging remain unverified.")
+    print("PASS: fstab structure, contiguous alternatives and DBY-W09 invariants are consistent.")
+    print("STATIC-ONLY: fs_mgr parsing, AVB descriptors, LP metadata, final DTB and ABL packaging remain unverified.")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

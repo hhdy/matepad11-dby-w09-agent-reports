@@ -217,7 +217,8 @@ jobs:
           repo init -u https://android.googlesource.com/kernel/manifest --repo-url=https://gerrit.googlesource.com/git-repo --depth=1
           cp "$ART/manifest_$R14_BUILD_ID.xml" .repo/manifests/manifest_$R14_BUILD_ID.xml
           repo init -m "manifest_$R14_BUILD_ID.xml" --depth=1
-          repo sync -c --no-tags --no-clone-bundle --optimized-fetch -j4 2>&1 | tee "$ART/repo-sync.log"
+          # This audit only consumes kernel/common; avoid syncing unrelated manifest projects.
+          timeout 20m repo sync -c --no-tags --no-clone-bundle --optimized-fetch -j2 common 2>&1 | tee "$ART/repo-sync.log"
           test -d common/.git
           git -C common remote -v | tee "$ART/common-remotes.txt"
           git -C common fetch --depth=1 aosp "refs/tags/$R14_TAG:refs/tags/$R14_TAG"

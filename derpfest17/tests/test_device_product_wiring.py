@@ -12,18 +12,20 @@ DEVICE = ROOT / "device" / "huawei" / "dby_w09"
 
 
 class DeviceProductWiringTests(unittest.TestCase):
-    def test_android_products_and_lunch_choice_match_the_product_name(self) -> None:
+    def test_android_products_and_cp2a_lunch_choices_match_product_name(self) -> None:
         products = (DEVICE / "AndroidProducts.mk").read_text(encoding="utf-8")
         product = (DEVICE / "lineage_dby_w09.mk").read_text(encoding="utf-8")
         self.assertIn("$(LOCAL_DIR)/lineage_dby_w09.mk", products)
-        match = re.search(r"^COMMON_LUNCH_CHOICES\s*:=\s*\\?\s*\n\s*([A-Za-z0-9_\-]+)", products, re.M)
-        self.assertIsNotNone(match)
-        choice = match.group(1)
-        self.assertRegex(choice, r"^lineage_dby_w09-(user|userdebug|eng)$")
+        choices = re.findall(r"^\s*(lineage_dby_w09-[A-Za-z0-9_\-]+)\s*$", products, re.M)
+        self.assertEqual(
+            set(choices),
+            {"lineage_dby_w09-cp2a-user", "lineage_dby_w09-cp2a-userdebug"},
+        )
         name = re.search(r"^PRODUCT_NAME\s*:=\s*(\S+)", product, re.M)
         self.assertIsNotNone(name)
-        self.assertEqual(choice.rsplit("-", 1)[0], name.group(1))
-        self.assertNotIn("cp2a", choice)
+        for choice in choices:
+            self.assertRegex(choice, r"^lineage_dby_w09-cp2a-(user|userdebug)$")
+            self.assertEqual(choice.split("-cp2a-", 1)[0], name.group(1))
 
     def test_product_inherits_derpfest_tablet_wifi_only_base(self) -> None:
         device = (DEVICE / "device.mk").read_text(encoding="utf-8")

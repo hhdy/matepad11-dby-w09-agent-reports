@@ -1,0 +1,110 @@
+# DBY-W09 R14 board report
+
+Date: 2026-11-29  
+Device target: Huawei MatePad 11 (2021), DBY-W09 VD, KONA / SM8250  
+Kernel target: ACK Android 17, 6.18.32 R14
+
+## Evidence grading
+
+- **VERIFIED** — directly proven by an exact artifact or successful reproducible check.
+- **STATIC-ONLY** — present in a source tree, FDT/DTBO inventory, or static analysis; runtime behavior is not proven.
+- **INFERRED** — a constrained interpretation, not direct runtime evidence.
+- **UNKNOWN** — no acceptable evidence.
+- A BLOCKED gate remains BLOCKED even when related static declarations are known.
+
+## 1. Board identity
+
+| Item | Finding | Grade |
+|---|---|---|
+| Product | Huawei MatePad 11 (2021), DBY-W09 | STATIC-ONLY |
+| Current target variant | DBY_W09_VD | STATIC-ONLY |
+| SoC family | KONA / SM8250 | STATIC-ONLY |
+| Stock Entry 2 root selector | `qcom,board-id = <0x200e 0x0>` | STATIC-ONLY |
+| Stock Entry 2 `qcom,boardid` payload | cells `[8, 2, 0, 6]` | STATIC-ONLY |
+| Stock Entry 2 `qcom,board_name` | `DBY_W09_VD` | STATIC-ONLY |
+| Product name | `DBY-W09` | STATIC-ONLY |
+| Hardware version string | `SH1DBSLM` | STATIC-ONLY |
+| Final post-ABL selected FDT identity | Not captured | UNKNOWN |
+
+The older DBY_W09_VG draft (board-id `0x206a`) is not a valid identity source for the VD target and must not be reused.
+
+## 2. UFS host / PHY and storage
+
+| Item | Finding | Grade |
+|---|---|---|
+| HOS4.3 UFS host node | `/soc/ufshc@1d84000` | STATIC-ONLY |
+| HOS4.3 UFS PHY node | `/soc/ufsphy_mem@1d87000` | STATIC-ONLY |
+| Identified UFS consumer rails | PM8150 L5, L6, L9, L17, S4; PM8150L S8 | STATIC-ONLY |
+| UFS REF_CLK / VDDP consumer semantics | Prior ACK draft adds a Qualcomm host consumer for `qcom,vddp-ref-clk-supply`; exact HOS4.3 rail ownership and runtime vote are not proven | INFERRED |
+| VCCQ-parent | Consumer-side dependency only; not a proven physical PMIC input | STATIC-ONLY |
+| UFS OPP / RPMhPD runtime vote | Not observed | UNKNOWN |
+| Physical UFS block-device name/path | Not observed | UNKNOWN |
+| UFS LUN inventory | Not captured | UNKNOWN |
+| First-stage UFS enumeration | Not run on device | UNKNOWN |
+
+The prior patch series assumes a supported SM8250 two-domain arrangement (MMCX then GCC UFS_PHY_GDSC) and validates the required-opps provider table. This is a candidate driver contract only; it is not proof that the final HOS4.3 VD FDT supplies that exact arrangement or that runtime RPMh votes are equivalent.
+
+## 3. Memory and reserved-memory handoff
+
+<badge>BLOCKED</badge>
+
+The authorized ROUND64 evidence review found no final post-ABL FDT capture. The only attempted `/sys/firmware/fdt` read failed with permission denied; no privilege escalation or retry is authorized. The stock base FDT is pre-ABL and contains an all-zero `/memory/reg` placeholder, which cannot be used as the real RAM map.
+
+The actual kernel entry path (classic FDT vs EFI stub), final RAM tuples, final `/reserved-memory` ranges/attributes, and memory-map reconciliation are UNKNOWN. Prior reports contain differing reserved-memory child counts; this report does not choose a count without a fresh authoritative source artifact.
+
+Do not create or infer a 12 GB `/memory` map from the product RAM capacity, reserved-pool sizes, another SM8250 device, or HOS4.2 DTS. Do not copy the VG board overlay.
+
+## 4. PM8150 physical input-parent topology
+
+<badge>BLOCKED</badge>
+
+ROUND64 confirmed that the authorized HOS4.3 corpus has no board-specific schematic/power-tree source and no explicit `vin-supply`, `vdd-s*-supply`, or `vph-pwr-supply` mapping for the UFS-related PM8150 outputs. ARC level-parent relationships, proxy-supply edges, `qcom,vccq-parent-supply`, and regulator dummy-parent fallback are not accepted as physical electrical input edges.
+
+No physical parent, voltage, current limit, fixed regulator, or parent rail has been invented. The smallest missing authoritative input is a DBY-W09-specific PMIC power tree/schematic identifying the physical input source for PM8150 L5/L6/L9/L17/S4 and PM8150L S8.
+
+## 5. Clocks, resets, PHY, interconnect and power domains
+
+| Item | Finding | Grade |
+|---|---|---|
+| SM8250 GCC / UFS clocks | Candidate ACK source/config path exists; final board merge not built | STATIC-ONLY |
+| UFS reset | Static source/board declaration needs final R14 DTB validation | STATIC-ONLY |
+| QMP UFS PHY supplies | Static HOS4.3 supply declarations identified; physical input topology unresolved | STATIC-ONLY |
+| `vdda-phy-always-on` | Recorded in prior HOS4.3 DTBO analysis; runtime behavior not observed | STATIC-ONLY |
+| UFS interconnect paths | Candidate SM8250 UFS dependencies are in the prior ACK DTS/source review; final R14 DTB not built | STATIC-ONLY |
+| MMCX / UFS_PHY_GDSC attachment | Candidate patch implementation only; no runtime probe evidence | STATIC-ONLY |
+| RPMh ARC / proxy semantics | ACK equivalence not established | UNKNOWN |
+
+The R14 source migration workflow proves only that nine candidate patches apply cleanly in a disposable exact-source checkout. It does not prove schema validity, compile correctness, board rail topology, or runtime power behavior.
+
+## 6. USB debug channel
+
+USB DWC3/QCOM, HS PHY/QMP USB PHY and ConfigFS ACM have not yet reached an evidenced stage for this R14 board candidate.
+
+| Evidence level | Status |
+|---|---|
+| 1. Kconfig symbol present | UNKNOWN |
+| 2. Driver built-in or matching module | UNKNOWN |
+| 3. Controller/PHY probe in kernel log | UNKNOWN |
+| 4. UDC/configfs ACM configured | UNKNOWN |
+| 5. Host enumerates serial device and receives logs | UNKNOWN |
+
+Do not claim USB ACM support works. No device connection or USB test was performed.
+
+## 7. Board report verdict
+
+- Board identity: STATIC-ONLY.
+- UFS node and consumer-rail inventory: STATIC-ONLY.
+- Final memory handoff: BLOCKED.
+- PM8150 physical input-parent topology: BLOCKED.
+- ARC/proxy-to-ACK power compatibility: UNKNOWN.
+- Final DBY-W09 VD DTS/DTB/DTBO: NOT BUILT.
+- USB ACM: UNKNOWN at all five evidence levels.
+- Device boot: NOT RUN.
+
+**No production board DTS or DTB is promoted by this report.** The kernel-only R14 Image build may proceed independently, but first boot remains blocked by the final memory handoff and power-tree evidence gates.
+
+## Evidence sources
+
+- ROUND64 HOS4.3 final memory handoff and PM8150 input-parent evidence: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/firmware-audit-v1/firmware-analysis/round64/round64-dby-w09-hos43-final-memory-and-pm8150-input-evidence.md
+- ROUND61 Phase E board/memory/power review: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/ai2/round159-frozen-dtbo-candidate-review/kernel-baseline/round61/phase-e-board-dts-and-memory-handoff.md
+- ROUND159 frozen Entry 2 DTBO review: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/ai2/round159-frozen-dtbo-candidate-review/firmware-analysis/round159/AI2_ROUND159_INDEPENDENT_FROZEN_DTBO_COMPONENT_REVIEW.md

@@ -106,3 +106,21 @@ cmdline 里另有 `androidboot.vbmeta.device_state=unlocked`。也就是说，**
 2. 或者提供一份与 v35 super 内容对应的 vbmeta（含 boot/ramdisk/vbmeta_system/vbmeta_vendor/odm 的正确 descriptor），
    并用 `avbtool verify_image` 在主机侧自证。
 3. 以上任一成立后，本报告才能从 BLOCKED 改为 PASS，并把具体 hash 写进 release manifest。
+
+
+## 8. AI1 补充：unlocked mode 与 dm-verity 的区别（2026-11-30）
+
+此前“AVB_GATE = BLOCKED”的结果仍然适用于 release/package READY；但原因细化如下，不能简单写成“签名不匹配必然在 bootloader 阶段拒绝启动”：
+
+- AOSP AVB 2.0 对 UNLOCKED 设备允许 verification errors non-fatal；这是 AVB 规范设计，不代表 dm-verity 已关闭。
+- AOSP fs_mgr 的当前实现中，unlocked 时允许 signature / root-digest verification error；若 metadata 的 DSU 路径下存在 `avb_enforce`，即使 unlocked 也会重新强制校验。
+- 若顶层 vbmeta 没有 `HASHTREE_DISABLED` 或 `VERIFICATION_DISABLED` flags，fs_mgr 仍会按 descriptor 创建 dm-verity table。该 table 使用 stock descriptor 的 image_size、tree offset、root digest 与 salt。
+- Android 17 fs_mgr 在 AVB hashtree setup 失败时会跳过对应分区挂载。因此，当前 stock system/vendor/odm descriptors 与 v35 logical partition 大小、内容摘要不匹配仍是关键系统挂载风险。
+- 不能从 boot 镜像 cmdline 的 `androidboot.vbmeta.device_state=unlocked` 推断设备实际 unlocked；也不能从 unlocked 推断 `avb_enforce` 不存在。
+- 设备未连接，当前无法读取实际 `ro.boot.vbmeta.device_state`、`ro.boot.veritymode`、`/metadata/.../avb_enforce` 或 dm-verity mapper/logs。
+
+详细分析：`AVB_UNLOCKED_MODE_ANDROID17_REASSESSMENT.md`。
+
+修正后的 gate：
+`AVB_GATE = BLOCKED_PENDING_DEVICE_EVIDENCE_AND_DM_VERITY_COMPATIBILITY`。
+这不是对最终无法启动的判定；也不允许绕过验证或自动删除 fstab `avb=vbmeta`。

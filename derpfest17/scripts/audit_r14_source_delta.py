@@ -20,7 +20,7 @@ all_changes = git("diff", "--name-status", base, target).splitlines()
 pattern = re.compile(
     r"(arch/arm64/configs/gki_defconfig|arch/arm64/boot/dts/qcom/sm8250|"
     r"drivers/(ufs|phy/qualcomm|usb/(dwc3|gadget|core)|regulator|pmdomain/qcom|opp|"
-    r"clk/qcom/(gcc-sm8250|gdsc)|interconnect/qcom)|"
+    r"clk/qcom/(gcc-sm8250|gdsc|clk-rpmh)|interconnect/qcom|soc/qcom/rpmh|tty/serial)|"
     r"include/dt-bindings/(phy|ufs)|Documentation/devicetree/bindings/(phy|ufs))"
 )
 relevant = []

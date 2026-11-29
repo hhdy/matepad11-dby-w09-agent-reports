@@ -96,7 +96,7 @@ class VendorInputAuditTests(unittest.TestCase):
             "2.0",
         )
 
-    def test_fcm5_target_does_not_match_android17_fcm6_matrix(self) -> None:
+    def test_original_hos12_fcm5_is_not_counted_as_android17_exact_matrix(self) -> None:
         result = MODULE.audit(self.root, self.android17_matrices)
         self.assertEqual(result["framework_fcm_levels_found"], ["6"])
         self.assertEqual(

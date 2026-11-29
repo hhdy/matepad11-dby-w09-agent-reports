@@ -345,6 +345,15 @@
  * HOS4.3 tree. The memory map and reservation handoff are a separate gate
  * before any build/boot attempt or enabling DSP/display/GPU consumers.
  *
+ * USB debug remains deliberately unenabled in this board candidate:
+ *   - the generic SM8250 usb_1 wrapper and its USB2/QMP PHY nodes are
+ *     status = "disabled" in sm8250.dtsi;
+ *   - HOS4.3 stock sys.usb.controller identifies the DWC3 child at 0xa600000,
+ *     but does not provide the exact board-level regulator/PHY supplies,
+ *     dr_mode/role policy or final clock/reset overrides in this review;
+ *   - do not set status = "okay" or invent those properties until the exact
+ *     HOS4.3 final FDT/DTBO evidence is available.
+ *
  * Later stages, intentionally not enabled in this minimal draft:
  *   &uart2 / GENI debug console (qcom,geni-debug-uart)
  *   &uart6 / normal GENI UART (qcom,geni-uart; possible BT serdev)

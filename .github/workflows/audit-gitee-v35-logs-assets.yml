@@ -1,0 +1,110 @@
+name: Audit Gitee real-device boot logs and partition assets
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - .github/workflows/audit-gitee-v35-logs-assets.yml
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout reports
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+      - name: Download small technical records
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gitee-docs
+          base=https://gitee.com/wqsqsqw/kernel-dby-w09-6.18/raw/master
+          for f in history_logs_extract.txt gitee-assets/README.md kernel-port/README.txt kernel-port/filelist.txt launch_v99y.sh prep_v99y.py; do
+            mkdir -p "/tmp/gitee-docs/$(dirname "$f")"
+            curl -fL --retry 4 --connect-timeout 15 "$base/$f" -o "/tmp/gitee-docs/$f"
+          done
+      - name: Extract boot failure evidence and asset reconstruction details
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          root=Path("/tmp/gitee-docs")
+          out=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          out.mkdir(parents=True,exist_ok=True)
+          lines=[]
+          def p(x=""): lines.append(str(x))
+          def redact(s):
+              s=re.sub(r"(?i)(password|passwd|token|api[_-]?key|secret)(\\s*[:=]\\s*)([^\\s#]+)",r"\\1\\2[REDACTED]",s)
+              s=re.sub(r"(?i)(://[^/:\\s@]+:)[^@/\\s]+@",r"\\1[REDACTED]@",s)
+              return s
+          p("# Gitee v35 real-device logs and partition asset audit")
+          p("")
+          for rel in ("gitee-assets/README.md","kernel-port/README.txt","kernel-port/filelist.txt","launch_v99y.sh","prep_v99y.py"):
+              f=root/rel
+              if f.exists():
+                  data=f.read_bytes()
+                  txt=redact(data.decode("utf-8","replace"))
+                  p("## "+rel)
+                  p("- bytes: "+str(len(data))+"; SHA256: "+hashlib.sha256(data).hexdigest())
+                  for line in txt.splitlines()[:180]:
+                      p(line[:500])
+                  p("")
+          log=root/"history_logs_extract.txt"
+          if log.exists():
+              data=log.read_bytes()
+              text=data.decode("utf-8","replace")
+              rows=text.splitlines()
+              p("## history_logs_extract.txt")
+              p("- bytes: "+str(len(data))+"; lines: "+str(len(rows))+"; SHA256: "+hashlib.sha256(data).hexdigest())
+              patterns=[
+                "EXT4-fs (loop1)","loop1","apexd","apex","zygote","netd",
+                "avc: denied","Failed to mount","mount_all","fs_mgr","first_stage",
+                "system_server","adbd","boot_completed","init:","I/O error",
+                "Buffer I/O","VFS:","super","userdata","metadata","vbmeta",
+                "panic","watchdog","hung task","blocked for more than"
+              ]
+              hits=[]
+              for i,line in enumerate(rows):
+                  if any(k.lower() in line.lower() for k in patterns):
+                      hits.append(i)
+              p("- technical hit lines: "+str(len(hits)))
+              # Merge nearby lines into compact windows, preserving chronology.
+              windows=[]
+              for i in hits:
+                  a=max(0,i-3); b=min(len(rows),i+5)
+                  if windows and a<=windows[-1][1]+2:
+                      windows[-1]=(windows[-1][0],max(windows[-1][1],b))
+                  else:
+                      windows.append((a,b))
+              for wi,(a,b) in enumerate(windows[:100],1):
+                  p("")
+                  p("### Log window "+str(wi)+" (lines "+str(a+1)+"-"+str(b)+")")
+                  for j in range(a,b):
+                      p(str(j+1)+": "+redact(rows[j])[:500])
+              if not windows:
+                  p("- No matching technical markers found.")
+          p("")
+          p("## Interpretation guardrails")
+          p("- Historical log extracts may combine runs, devices, QEMU and real-device sessions; timestamp/source attribution is required before treating a line as current v35 evidence.")
+          p("- A line showing EXT4 or loop mount success is not itself a failure; identify the first subsequent error, missing service, or stall.")
+          p("- Super image existence is not assumed from README commands. Compare actual tracked asset inventory with reconstruction inputs and scripts.")
+          p("- Secrets are redacted; this report does not execute scripts, flash partitions, format userdata or erase metadata.")
+          (out/"GITEE_V35_LOGS_AND_PARTITION_ASSETS_AUDIT.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+          PY
+      - name: Commit audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_V35_LOGS_AND_PARTITION_ASSETS_AUDIT.md
+          git commit -m "Audit Gitee v35 boot logs and partition assets"
+          git push origin HEAD:derpfest17-r14-port

@@ -9,3 +9,6 @@ Pass 5: after verified R14 Image and resolved Kconfig, enumerate //common:* Klea
 
 
 Pass 6: rebuild the exact R14 DBY-W09 Image after the AI1 integration review. Explicitly pin and validate CONFIG_ARM64_4K_PAGES=y and CONFIG_EXT4_FS=y (required by the 4 KB ABI and stock /metadata ext4 first-stage mount plus ext4→EROFS alternatives). Use Node 24-compatible checkout/upload-artifact actions. Re-run exact manifest sync, patch migration, Kconfig closure, Image build and module/DTB target discovery; publish the target-discovery report to the branch. Do not select or publish binaries, create a DTBO table image, or perform device writes.
+
+
+Pass 7: supersede the broad all-label cquery scan. Rebuild exact R14 Image with the expanded required config (4K pages, EXT4 first-stage storage, USB1 DWC3/QCOM + QMP Combo + SNPS Femto V2 built-in), and compile all modules selected by this DBY-W09 config using Kleaf modules goal with --allow_undeclared_modules. Discover only ARM64/DBY-W09/module-install/DTB/DTBO targets; publish module build list and declared output paths. Do not package firmware, promote a DTB with unresolved memory/PMIC gates, or flash a device.

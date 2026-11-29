@@ -73,8 +73,13 @@ v35 boot 当前 cmdline 含：
 
 已启动 host-only 诊断构建：
 - A 方案：只删除 earlycon 参数。产物已在 GitHub Actions 成功生成，但报告标记 PSTORE 尚未达到可刷条件。
-- B 方案：只把 handler 名改为 `earlycon=qcom_geni,0xa90000`。正在修复自动审计脚本的 DTS 文本解析。
-- 两个方案都没有刷写设备，不能声称已真机验证。
+- B 方案：只把 handler 名改为 `earlycon=qcom_geni,0xa90000`。host-only 构建已成功。
+  - raw boot SHA256：`1328d0d49d9fdd80723ce36b87ddae960538c73dac1d11956b089b5f7fc1e36b`
+  - gzip SHA256：`9486481eb89fd9286d78de92f6b95d6d4c67e62e8574cd84c5f02a6835298e4f`
+  - GitHub Actions： https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46280778645
+  - 报告：`V35_QCOM_GENI_EARLYCON_DIAGNOSTIC_REPORT.md`
+- B 方案只改 cmdline 存储槽，内核/shim、外层 boot DTB、内部 mainline FDT 均保持原样。
+- 两个方案都没有刷写设备，不能声称已真机验证；在最终编译配置和 post-shim ramoops/FDT handoff 验证前，不允许进入刷写流程。
 
 ## 5. 尚未闭环的关键风险
 

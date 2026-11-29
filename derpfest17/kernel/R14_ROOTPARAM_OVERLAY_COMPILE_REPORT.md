@@ -47,3 +47,13 @@
 };
 ```
 
+
+
+## Follow-up composite attempt
+
+- Run `46256422826` attempted to compile the VD base board DTS and compose this overlay.
+- The overlay source itself had already passed DTC `-@` and `__fixups__/rootparam` validation in run `46256137198`.
+- The composite attempt failed at the base DTS before any DTB was produced: the workflow passed a source file containing C preprocessor `#include` directives directly to DTC, which reported a syntax error at line 22. This is a workflow preprocessing defect; it is not evidence of a valid or invalid board tree.
+- The workflow now runs the kernel-style C preprocessor (`cpp -nostdinc -undef -D__DTS__ -x assembler-with-cpp`) with the exact R14 DTS include paths before invoking DTC. A new run is required.
+- Until that run succeeds, base DTS syntax, base `__symbols__`, and the fdtoverlay composite remain **NOT VERIFIED**.
+- Even a successful disposable composite would only validate source syntax and symbol/fixup wiring. Final HOS4.3 memory/reserved-memory handoff, PM8150 physical input parents, and USB1 DTBO payloads remain unresolved; no production DTB/DTBO is accepted.

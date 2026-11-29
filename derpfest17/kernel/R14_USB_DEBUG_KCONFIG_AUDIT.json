@@ -119,11 +119,7 @@
         ],
         "selects": [],
         "implies": [],
-        "defaults": [
-          "default USB_DWC3_DUAL_ROLE if (USB && USB_GADGET)",
-          "default USB_DWC3_HOST if (USB && !USB_GADGET)",
-          "default USB_DWC3_GADGET if (!USB && USB_GADGET)"
-        ]
+        "defaults": []
       }
     ],
     "USB_ROLE_SWITCH": [
@@ -495,6 +491,58 @@
       "file": "drivers/phy/qualcomm/Makefile",
       "line": 23,
       "text": "obj-$(CONFIG_PHY_QCOM_USB_HS_28NM)\t+= phy-qcom-usb-hs-28nm.o"
+    }
+  ],
+  "driver_compatible_matches": [
+    {
+      "file": "drivers/phy/qualcomm/phy-qcom-qmp-usb.c",
+      "line": 2350,
+      "text": ".compatible = \"qcom,sm8250-qmp-usb3-uni-phy\","
+    },
+    {
+      "file": "drivers/phy/qualcomm/phy-qcom-qmp-combo.c",
+      "line": 4266,
+      "text": ".compatible = \"qcom,sm8250-qmp-usb3-dp-phy\","
+    },
+    {
+      "file": "drivers/usb/dwc3/core.c",
+      "line": 2815,
+      "text": ".compatible = \"snps,dwc3\""
+    },
+    {
+      "file": "drivers/usb/dwc3/dwc3-rtk.c",
+      "line": 181,
+      "text": "\"snps,dwc3\");"
+    },
+    {
+      "file": "drivers/usb/dwc3/dwc3-rtk.c",
+      "line": 291,
+      "text": "\"snps,dwc3\");"
+    },
+    {
+      "file": "drivers/usb/dwc3/dwc3-xilinx.c",
+      "line": 266,
+      "text": "dwc3_np = of_get_compatible_child(np, \"snps,dwc3\");"
+    },
+    {
+      "file": "drivers/usb/dwc3/dwc3-imx8mp.c",
+      "line": 211,
+      "text": "\"snps,dwc3\");"
+    },
+    {
+      "file": "drivers/usb/dwc3/dwc3-qcom-legacy.c",
+      "line": 711,
+      "text": "\"snps,dwc3\");"
+    },
+    {
+      "file": "drivers/usb/dwc3/dwc3-meson-g12a.c",
+      "line": 612,
+      "text": "\"snps,dwc3\");"
+    },
+    {
+      "file": "drivers/usb/dwc3/dwc3-st.c",
+      "line": 232,
+      "text": "\"snps,dwc3\");"
     }
   ],
   "sm8250_soc_usb_nodes": [

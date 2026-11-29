@@ -56,7 +56,6 @@
 
 - Definition: drivers/usb/dwc3/Kconfig:18
 - depends: 'depends on USB_ULPI_BUS=y || USB_ULPI_BUS=USB_DWC3'
-- defaults: 'default USB_DWC3_DUAL_ROLE if (USB && USB_GADGET)'; 'default USB_DWC3_HOST if (USB && !USB_GADGET)'; 'default USB_DWC3_GADGET if (!USB && USB_GADGET)'
 
 ### CONFIG_USB_ROLE_SWITCH
 
@@ -182,6 +181,19 @@
 - drivers/phy/qualcomm/Makefile:21: obj-$(CONFIG_PHY_QCOM_USB_HS) 		+= phy-qcom-usb-hs.o
 - drivers/phy/qualcomm/Makefile:22: obj-$(CONFIG_PHY_QCOM_USB_HSIC) 	+= phy-qcom-usb-hsic.o
 - drivers/phy/qualcomm/Makefile:23: obj-$(CONFIG_PHY_QCOM_USB_HS_28NM)	+= phy-qcom-usb-hs-28nm.o
+
+## Driver compatible matches
+
+- drivers/phy/qualcomm/phy-qcom-qmp-usb.c:2350: .compatible = "qcom,sm8250-qmp-usb3-uni-phy",
+- drivers/phy/qualcomm/phy-qcom-qmp-combo.c:4266: .compatible = "qcom,sm8250-qmp-usb3-dp-phy",
+- drivers/usb/dwc3/core.c:2815: .compatible = "snps,dwc3"
+- drivers/usb/dwc3/dwc3-rtk.c:181: "snps,dwc3");
+- drivers/usb/dwc3/dwc3-rtk.c:291: "snps,dwc3");
+- drivers/usb/dwc3/dwc3-xilinx.c:266: dwc3_np = of_get_compatible_child(np, "snps,dwc3");
+- drivers/usb/dwc3/dwc3-imx8mp.c:211: "snps,dwc3");
+- drivers/usb/dwc3/dwc3-qcom-legacy.c:711: "snps,dwc3");
+- drivers/usb/dwc3/dwc3-meson-g12a.c:612: "snps,dwc3");
+- drivers/usb/dwc3/dwc3-st.c:232: "snps,dwc3");
 
 ## Exact SM8250 SoC USB/PHY node blocks
 

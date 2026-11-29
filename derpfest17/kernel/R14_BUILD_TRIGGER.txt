@@ -12,3 +12,6 @@ Pass 6: rebuild the exact R14 DBY-W09 Image after the AI1 integration review. Ex
 
 
 Pass 7: supersede the broad all-label cquery scan. Rebuild exact R14 Image with the expanded required config (4K pages, EXT4 first-stage storage, USB1 DWC3/QCOM + QMP Combo + SNPS Femto V2 built-in), and compile all modules selected by this DBY-W09 config using Kleaf modules goal with --allow_undeclared_modules. Discover only ARM64/DBY-W09/module-install/DTB/DTBO targets; publish module build list and declared output paths. Do not package firmware, promote a DTB with unresolved memory/PMIC gates, or flash a device.
+
+
+Pass 8: rerun Pass 7 after correcting the Kleaf module-goal patch context to the exact one-line make_goals declaration. Keep the expanded 4K/EXT4/USB1 config, module goal, targeted ARM64/DTB discovery and Node24 actions. Do not promote board DTB/DTBO or flash.

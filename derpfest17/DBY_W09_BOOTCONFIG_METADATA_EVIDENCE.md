@@ -70,17 +70,18 @@ At the R14 first-stage boundary, collect:
 2. UFS host and PHY probe logs plus the exact block uevent DEVPATH and parent platform-device identity (do not assume the HOS4.3 path is unchanged);
 3. `ls -l /dev/block/by-name/metadata` and its resolved target;
 4. metadata partition size and filesystem signature from existing read-only evidence;
-5. FirstStageMain / BlockDevInitializer / DeviceHandler logs proving that platform-local and global metadata/super by-name links were created before DoFirstStageMount, followed by fs_mgr evidence that /metadata mounted ext4 before logical partition creation / second-stage init.
+5. FirstStageMain / BlockDevInitializer / DeviceHandler logs proving that platform-local and global metadata/super by-name links were created before DoFirstStageMount, followed by ordered MountPartitions logs proving that /system mounts first and /metadata mounts as the first non-system fstab row before /vendor in the current candidate.
 
-Do not disable metadata mounting to work around missing by-name discovery. Android 17 R1 creates the first-stage links before mounting: FirstStageMain calls DoCreateDevices; FirstStageMount::InitDevices uses BlockDevInitializer to consume androidboot.boot_devices / androidboot.boot_part_uuid; DeviceHandler creates platform-local links and global /dev/block/by-name links only for the identified boot device. If the global symlink is absent, diagnose the actual UFS block uevent parent and boot-device selector from first-stage logs rather than guessing another block path or blaming the later ueventd daemon. Normal Android17 R1 ueventd config is /system/etc/ueventd.rc, not a root ramdisk /ueventd.rc.
+Do not disable metadata mounting to work around missing by-name discovery. Android17 first-stage creates the required links before mounting: FirstStageMain calls DoCreateDevices; FirstStageMount::InitDevices uses BlockDevInitializer to consume androidboot.boot_devices / androidboot.boot_part_uuid; DeviceHandler creates platform-local links and global /dev/block/by-name links only for the identified boot device. If the global symlink is absent, diagnose the actual UFS block uevent parent and boot-device selector from first-stage logs rather than guessing another block path or blaming the later ueventd daemon. Normal Android17 ueventd config is /system/etc/ueventd.rc, not a root ramdisk /ueventd.rc. In the actual DerpFest branch-17 mount loop, /system is explicitly mounted first by TrySwitchSystemAsRoot(); remaining fstab rows are then processed in order. There is no special /metadata-before-logical hook; the current candidate puts /metadata immediately after /system and before /vendor.
 
-## 5. Android17 R1 source references for first-stage block-device links
+## 5. Exact DerpFest branch-17 source references
 
-- FirstStageMain / DoCreateDevices before DoFirstStageMount: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
-- FirstStageMount::InitDevices / fstab-required partition discovery: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
-- BlockDevInitializer boot_devices / boot_part_uuid handling: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
-- DeviceHandler global by-name link creation for boot devices: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
-- Later ueventd config path / subsequent events: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
+- Manifest maps system/core to DerpFest-AOSP/android_system_core revision 17: https://github.com/DerpFest-AOSP/android_manifest/blob/17/snippets/derp.xml
+- FirstStageMain / DoCreateDevices: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/first_stage_init.cpp
+- FirstStageMount InitDevices / TrySwitchSystemAsRoot / MountPartitions: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/first_stage_mount.cpp
+- BlockDevInitializer boot_devices / boot_part_uuid handling: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/block_dev_initializer.cpp
+- DeviceHandler global by-name link creation: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/devices.cpp
+- Later ueventd config path and subsequent events: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/ueventd.cpp
 
 ## 6. Evidence boundaries
 

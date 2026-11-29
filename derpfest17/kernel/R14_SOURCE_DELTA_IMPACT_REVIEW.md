@@ -20,7 +20,7 @@ The broad exact baseline-to-R14 relevant patch from Pass3 has SHA-256 `9b54b6567
 | `drivers/phy/qualcomm/phy-qcom-qmp-ufs.c` | `8af777f7ddd0385a6bb9d9b9563f0e6329699cd3` | `dda877561f8ca38c2025ad7945002445bf6ba705` | Removes `QPHY_V6_PCS_UFS_PLL_CNTL = 0x33` from the SM8750 PCS table | No SM8250 UFS PHY table hunk; not a DBY-W09-specific change. |
 | `drivers/usb/core/driver.c` | `f470c5d617fba6349e64e75d248fb2ff22af541b` | `74b8bdc27dbf5400dcc61f5d7648d364dd93775a` | Removes Android host-side trace/bypass hooks | This is USB host core, not the tablet's DWC3 UDC or ConfigFS ACM gadget path. |
 | `arch/arm64/boot/dts/qcom/sm8250.dtsi` | `adf6b49b52c48ca05ed6d0c1251f97ace664ef9d` | `50dd11432bb2e8d4e9c811b31192331c424f205c` | Removes CPU7 3.091 GHz OPP | No UFS/USB node hunk. Use exact R14 SoC DTSI; do not re-add the removed OPP without product evidence. |
-| `arch/arm64/configs/gki_defconfig` | `...baseline blob recorded in R14_RELEVANT_SOURCE_DELTA.json...` | `...R14 blob recorded in R14_RELEVANT_SOURCE_DELTA.json...` | Removes NET_APF, HID_HAPTIC, ANDROID_WRAPFD and CoreSight module entries; adds PID_IN_CONTEXTIDR | R14 defconfig is source of truth; restore removed options only with a product requirement and validated ABI impact. |
+| `arch/arm64/configs/gki_defconfig` | `a3e1c0d60d5220b6be8b306157a331fc1696afb0` | `60d1b395005f945e6c6bd3a9dd0793b21bb8b84e` | Removes NET_APF, HID_HAPTIC, ANDROID_WRAPFD and CoreSight module entries; adds PID_IN_CONTEXTIDR | R14 defconfig is source of truth; restore removed options only with a product requirement and validated ABI impact. |
 
 ## Critical paths verified byte-identical at Pass3
 
@@ -34,8 +34,8 @@ The broad exact baseline-to-R14 relevant patch from Pass3 has SHA-256 `9b54b6567
 | `drivers/pmdomain/qcom/rpmhpd.c` | `4c3cbf3abc7504cce3b8211c339b7ada03d65e38` | RPMhPD unchanged |
 | `drivers/interconnect/qcom/sm8250.c` | `cc1b14c1352910fd450c334fa90f2a0b390bb9bc` | SM8250 interconnect unchanged |
 | `drivers/opp/core.c` | `157c84b689feba9ae2c446083e42de63e94a38a6` | OPP core unchanged |
-| `drivers/phy/qualcomm/phy-qcom-qmp-combo.c` | `7b5c... (full ID in source-delta JSON)` | USB1 QMP Combo PHY unchanged |
-| `drivers/phy/qualcomm/phy-qcom-snps-femto-v2.c` | `eb0b... (full ID in source-delta JSON)` | USB1 HS PHY unchanged |
+| `drivers/phy/qualcomm/phy-qcom-qmp-combo.c` | `7b5af30f1d028c592500e723ecd27b54ed554709` | USB1 QMP Combo PHY unchanged |
+| `drivers/phy/qualcomm/phy-qcom-snps-femto-v2.c` | `eb0b0f61d98e03963bf92e5c822334f52636abe7` | USB1 HS PHY unchanged |
 | `drivers/usb/dwc3/dwc3-qcom.c` | `ded2ca86670c0bd7ceadd3cba3fa5ecf9e7e02b5` | DWC3 Qualcomm glue unchanged |
 | `drivers/usb/dwc3/core.c` | `6530557aef6ec0ecfd8190d716b990134c188883` | DWC3 core unchanged |
 | `drivers/usb/gadget/configfs.c` | `cbc301bffb45c45e15bb47476cd0f94067ae8699` | ConfigFS gadget core unchanged |

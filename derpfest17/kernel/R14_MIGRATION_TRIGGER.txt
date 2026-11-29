@@ -2,3 +2,5 @@ Trigger the exact-source R14 manifest, source-delta and patch-application audit.
 Second pass: probe documented CI artifact locations for manifest_16943748.xml and record artifact endpoint response if unavailable.
 
 Third pass: discover CI artifact manifest endpoint from the official artifact page JavaScript.
+
+Fourth pass: fetch and inspect the dynamically loaded Android CI artifact-page bundle to discover the manifest endpoint.

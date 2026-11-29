@@ -4,3 +4,5 @@ Second pass: probe documented CI artifact locations for manifest_16943748.xml an
 Third pass: discover CI artifact manifest endpoint from the official artifact page JavaScript.
 
 Fourth pass: fetch and inspect the dynamically loaded Android CI artifact-page bundle to discover the manifest endpoint.
+
+Fifth pass: if the CI reproduction manifest remains unavailable, verify exact R14 tag object/commit/tree from the Linaro LKFT mirror and run source diff plus nine-patch migration checks.

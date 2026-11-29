@@ -31,13 +31,14 @@ Some core Android framework services are still necessary for a stable boot. The 
 | DerpFest Android 17 manifest identified | SOURCE PINNED |
 | Same-device 6.18.32 R14 kernel source/build identified | SOURCE PINNED |
 | DBY-W09 tablet / Wi-Fi-only product inheritance | IMPLEMENTED; `cp2a` user/userdebug lunch targets registered and static-tested in run 46257612832; full ROM build not run |
-| First-stage fstab candidate (five super LPs + physical metadata) | ADDED; ROUND65/ROUND139 row, order, nofail and AVB chain reconciled; final booted DT fstab/ueventd still pending |
+| First-stage fstab candidate (five super LPs + physical metadata) | ADDED; ROUND65/ROUND139 row, order, nofail and AVB chain reconciled; Android17 BlockDevInitializer boot-device matching must still be verified on R14 before first-stage mounts |
 | Static fstab / suffix-shadow audit | PASS in AI1 CI run 46254823945; 29 synthetic tests; Android fs_mgr runtime / final DTB path not tested |
 | Android17 initramfs pre-FIT validator | IMPLEMENTED; 13 synthetic cases check same-build AArch64 /init, init.rc, exact fstab aliases and cpio integrity; root /ueventd.rc is intentionally not required because Android17 R1 reads /system/etc/ueventd.rc |
 | 6.18.33 → R14 nine-patch migration | CLEAN_APPLY and included in successful exact R14 Image build |
 | R14 kernel Image build (earlier config) | PASS — run 46249453450; exact R14 `//common:dby_w09`; Image SHA-256 `1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e`; **not accepted as expanded 4K/EXT4/USB handoff** |
-| R14 expanded Image/config/modules (Pass12) | IMAGE BUILD IN PROGRESS at latest check; steps 1–8 pass, step 9 in progress, config/module/DTB validation pending — [Actions](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598) |
-| R14 modules package / DTB / DTBO | PENDING separate AI2 Kleaf target discovery / VD board DTS |
+| R14 expanded Image/config (Pass12) | IMAGE BUILD + 53-symbol resolved config PASS; Image SHA-256 `4118668a284d4e24b7fcbc09cdf70d0bc6d02e243e8300cc3bcde58d4631aaf7`, size 44,751,360 B; [Actions](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598) — artifact currently contains hashes/reports, not Image binary |
+| R14 matching modules | No DBY-W09 module outputs built in Pass12; 53 first-stage requirements are built-in; generic GKI module target is not a device package |
+| R14 / VD DTB / DTBO | No DBY-W09 Kleaf DTB target found; VD board DTS/DTBO remains a separate blocked board task |
 | DBY_W09_VD board DTS / DTB / DTBO build | AI2 WORKSTREAM / PENDING; generic Image build does not include final VD board DTS |
 | Android first-stage init + super/EROFS mounts | NOT BOOT-TESTED |
 | Huawei Vendor / FCM | target-level UNKNOWN; higher FCMs are optional for lower target-level; exact check pending |
@@ -50,7 +51,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 AI1's current adaptation work and remaining blockers are summarised in [AI1 adaptation report](AI1_ADAPTATION_REPORT_2026-11-29.zh-CN.md). Important boundaries:
 - The 13-case ramdisk validator checks Android17 /init identity, init.rc, fstab aliases and cpio integrity; Android17 R1's ueventd config is /system/etc/ueventd.rc, not a ramdisk-root file.
 - Android17 PID1 / first-stage sequencing and ConfigFS ACM timing are now documented. A normal second-stage init.rc action is not an early first-stage log path.
-- AI2 Pass12 remains unfinished at the latest job check; no accepted expanded R14 Image, matching modules, production VD DTB/DTBO or Pass12 artifact is available yet.
+- AI2 Pass12 Image build and 53-symbol resolved config validation now PASS. The sanitized artifact has no Image binary; no DBY-W09 matching modules or production VD DTB/DTBO are available yet. See the [AI1 adaptation report](AI1_ADAPTATION_REPORT_2026-11-29.zh-CN.md).
 - No full DerpFest ROM build, real Android17 ramdisk validation, FIT assembly or device boot has been performed.
 
 ## Scope and safety
@@ -98,7 +99,8 @@ AI1's current adaptation work and remaining blockers are summarised in [AI1 adap
 - `AI2_VD_UFS_POWER_DOMAIN_USB_ACM_EVIDENCE_GATE.md`: mandatory evidence gate for the VD-only UFS GenPD override and USB ACM debug chain.
 - `R14_VD_DTS_REVIEW_AI1.zh-CN.md`: AI1 independent review of VD board DTS and UFS dual-GenPD evidence.
 - `AI2_VD_DTS_REVIEW_ACTION_REQUEST.zh-CN.md`: concrete correction request for AI2-owned VD DTS candidate.
-- `AI2_NEXT_TASKBOOK_R14_KERNEL_BOARD_BRINGUP_2026-11-29.zh-CN.md`: latest AI2 taskbook with the current Pass12 state, R14 closeout goals, and links to same-device / SM8250 external cases.
+- `AI2_NEXT_TASKBOOK_R14_KERNEL_BOARD_BRINGUP_2026-11-29.zh-CN.md`: latest AI2 taskbook with Pass12 results, R14 closeout goals, and links to same-device / SM8250 external cases.
+- `AI2_PASS12_IMAGE_ARTIFACT_AND_BOARD_CLOSEOUT_REQUEST.zh-CN.md`: separate AI2 action request to upload the exact R14 Image binary and close the remaining board handoff.
 - `AI1_ADAPTATION_REPORT_2026-11-29.zh-CN.md`: latest consolidated AI1 adaptation changes, exact Pass12 state, first-stage/ueventd/ACM timing, hard blockers and next milestone.
 - `tests/test_audit_huawei_android_boot_inputs.py`: synthetic regression tests proving stock Android12 FCM files are not used as Android17 matrices, Vendor VNDK/sepolicy metadata is captured, and partition fstab suffix shadowing is detected.
 - `tests/test_audit_huawei_vendor_elf_abi.py`: synthetic ELF metadata and DT_NEEDED summary tests.

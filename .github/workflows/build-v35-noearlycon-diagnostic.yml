@@ -209,13 +209,16 @@ jobs:
           ramoops_ok = bool(match and "ramoops" in ramoops_block and re.search(r"reg\s*=\s*<0x0\s+0xa3800000\s+0x0\s+0x200000>", ramoops_block))
           pstore_markers = {}
           image_markers = [m for m in (b"IKCFG_ST", b"IKCFG_ED") if m in shim]
+          embedded_config_text = None
           config_text = None
           ik_start = shim.find(b"IKCFG_ST")
           ik_end = shim.find(b"IKCFG_ED", ik_start + 8) if ik_start >= 0 else -1
           if ik_start >= 0 and ik_end > ik_start:
               try:
-                  config_text = zlib.decompress(shim[ik_start + 8:ik_end]).decode("utf-8", "replace")
+                  embedded_config_text = zlib.decompress(shim[ik_start + 8:ik_end]).decode("utf-8", "replace")
+                  config_text = embedded_config_text
               except Exception:
+                  embedded_config_text = None
                   config_text = None
 
           overlay_file = OUT / "kernel-changes.tar.gz"
@@ -246,7 +249,7 @@ jobs:
                   pstore_markers[key] = m.group(1).strip() if m else ("not-set" if re.search(r"^# " + re.escape(key) + r" is not set$", config_text, re.M) else "not-listed")
           else:
               pstore_markers = {"status": "not-verifiable-from-published-build-config"}
-          final_config_proven = ("IKCFG_ST" in shim and "IKCFG_ED" in shim and config_text is not None)
+          final_config_proven = embedded_config_text is not None
           pstore_ready = final_config_proven and all(pstore_markers.get(k) == "y" for k in ("CONFIG_PSTORE", "CONFIG_PSTORE_RAM", "CONFIG_RAMOOPS"))
           # If only a defconfig was found, explicitly do not treat it as final .config evidence.
           if not final_config_proven:

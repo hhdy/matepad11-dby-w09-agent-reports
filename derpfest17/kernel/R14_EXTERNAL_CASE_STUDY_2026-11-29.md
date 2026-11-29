@@ -175,3 +175,14 @@ Fetched `repack_boot.py`, blob `143c6f4c634a34cd2068ecd3c42cb471b8b832fb`. It va
 ## 8. UART fallback and debug strategy
 
 The stock property capture records `ro.boot.console=ttyMSM0`. SM8250's QUPv3 UART12 is a GENI debug UART at `0x00a90000`, and the Qualcomm GENI serial driver registers the console name `ttyMSM`. This makes UART12 a credible fallback lead, but the generic SoC node is disabled and the HOS4.3 VD board enable/pinctrl/serial alias/physical connector are not yet proven. The final R14 config should verify `SERIAL_QCOM_GENI=y` and `SERIAL_QCOM_GENI_CONSOLE=y` before considering a UART12 console. Do not force a `console=` bootarg or enable UART12 from the generic SoC DTSI alone.
+
+
+### CoWave UART12 board wiring — stronger same-model corroboration
+
+A targeted grep of the actual CoWave board patch (blob `b1addfc8ed92ab9ef8612f637c413dfb2f80f61c`) found:
+- board `/aliases` sets `serial0 = &uart12`;
+- `&uart12` is explicitly set to `status = "okay"`.
+
+This directly confirms that the same DBY-W09 model's Linux 7.3.4/HOS4.2 board implementation used SM8250 QUPv3 UART12 as its serial0. Combined with this unit's stock `ro.boot.console=ttyMSM0` property and the GENI driver's `ttyMSM` console name, UART12 is now the **leading UART fallback candidate**, not merely a generic SoC possibility.
+
+It still cannot be copied as a proven HOS4.3 VD setting: CoWave is HOS4.2 and its board compatible is `qcom,sm8250-mtp`; the exact HOS4.3 Entry2 selected base/overlay must confirm `serial0` alias, UART12 status, pinmux and any clocks/power-domain differences. No UART node is changed in the R14 candidate until that comparison is completed, and the external connector/pad availability is still unknown.

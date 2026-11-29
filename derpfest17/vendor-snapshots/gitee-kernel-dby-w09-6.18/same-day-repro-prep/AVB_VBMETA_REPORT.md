@@ -124,3 +124,24 @@ cmdline 里另有 `androidboot.vbmeta.device_state=unlocked`。也就是说，**
 修正后的 gate：
 `AVB_GATE = BLOCKED_PENDING_DEVICE_EVIDENCE_AND_DM_VERITY_COMPATIBILITY`。
 这不是对最终无法启动的判定；也不允许绕过验证或自动删除 fstab `avb=vbmeta`。
+
+
+## 9. AI1 补充：verification error 与 flags=2 disabled 的区别
+
+AOSP flags 定义：
+- bit 0 / value 1：`HASHTREE_DISABLED`
+- bit 1 / value 2：`VERIFICATION_DISABLED`（官方注释：verification disabled and descriptors not parsed）。
+
+源码状态区别：
+- unlocked + mismatch -> `kVerificationError`；fs_mgr **仍尝试**建立 hashtree；
+- top-level vbmeta flags=2 -> `kVerificationDisabled`；`SetUpAvbHashtree` 返回 disabled，不建立 dm-verity；
+- flags=1 -> `kHashtreeDisabled`；也不建立 dm-verity。
+
+这说明 Agent 历史日志里的 `vbmeta_signed2.img (flags=2)` 是值得找回的线索，但还不是可用候选：文件本体不在当前仓库/本机，目标场景、SHA、key、descriptors 与当前 v35 关系未证。**不要用 stock HOS vbmeta 替代，也不要自行创建 flags=1/2 文件。**
+
+来源：
+- AOSP flags 定义：https://android.googlesource.com/platform/external/avb/+/refs/heads/master/libavb/avb_vbmeta_image.h
+- AOSP fs_mgr AVB state handling：https://android.googlesource.com/platform/system/core/+/main/fs_mgr/libfs_avb/fs_avb.cpp
+- Android 17 fs_mgr skip-mount：https://android.googlesource.com/platform/system/fs/fs_mgr/+/refs/heads/android17-release/fs_mgr.cpp
+
+当前 AVB gate：`BLOCKED_PENDING_LEGACY_VBMETA_FILE_RECOVERY_AND_DEVICE_RUNTIME_EVIDENCE`。

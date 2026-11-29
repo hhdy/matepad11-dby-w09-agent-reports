@@ -3,3 +3,4 @@ R14 DBY-W09 build pass 1: retrieve the exact official GKI build manifest, sync e
 Build pass 2 — 2026-11-29: trigger exact pinned R14 full-manifest Kconfig resolution and Kleaf //common:dby_w09 Image compile using the reviewed nine-patch set plus the committed storage-first fragment. No DTB, device, flash or partition-write operation is included in this pass.
 
 Build pass 3 — 2026-11-29: rerun after fixing Bash set -u local-variable initialization in apply_one(); patch content and immutable R14 source pins are unchanged.
+Build pass 4 — strengthen final .config gate: require DM_VERITY/DM_VERITY_FEC and OF_RESERVED_MEM, compare every explicit fragment assignment with the resolved .config, reject missing/mismatched fragment symbols and duplicate assignments, and emit machine-readable JSON. This validation refinement does not change the kernel source or fragment.

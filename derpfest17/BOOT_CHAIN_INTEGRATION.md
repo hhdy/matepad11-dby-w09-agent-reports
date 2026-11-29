@@ -38,9 +38,10 @@ Required categories:
    - Preserve the five super logical partition names, Huawei mountpoints, and the observed physical `/metadata` first-stage row.
    - ROUND2 HOS4.3 properties show `ro.boot.fstab_suffix=default` and `ro.boot.hardware=qcom`; `default` is the primary suffix, and `qcom` is the hardware fallback. Preserve these values in the R14 FIT bootconfig; do not invent a new selector.
    - Confirm that no earlier `/odm/etc/fstab.default` or `/vendor/etc/fstab.default` shadows the ramdisk copy.
-   - The physical metadata source is the observed `/dev/block/by-name/metadata` link. R14 ueventd must recreate that global link from the verified `androidboot.boot_devices` before fs_mgr mounts metadata.
-   - Include physical `/metadata` using the directly observed `/dev/block/by-name/metadata` symlink; it is ext4, rw with noatime/nosuid/nodev/discard, first_stage_mount/check/formattable, and not AVB/logical. AOSP first-stage init mounts metadata before logical partitions so it can inspect snapshot-merge state. Retain formattable only with a verified block symlink/filesystem; second-stage fs_mgr can format a wiped or encryption-interrupted formattable partition.
-   - Physical metadata source is the observed `/dev/block/by-name/metadata` link; R14 ueventd must recreate it from the verified `androidboot.boot_devices` before fs_mgr mounts metadata.
+   - Include physical `/metadata` using the observed `/dev/block/by-name/metadata` source; it is ext4, rw with noatime/nosuid/nodev/discard, `first_stage_mount/check/formattable`, and not AVB/logical.
+   - Android17 PID1 creates required block nodes/by-name links before any fstab mount through `FirstStageMount::DoCreateDevices()` / `BlockDevInitializer` / `DeviceHandler`; the actual R14 UFS parent must match `androidboot.boot_devices` or the UUID-derived `androidboot.boot_part_uuid`.
+   - In the current DerpFest system/core branch 17, `MountPartitions()` explicitly calls `TrySwitchSystemAsRoot()` first, mounting `/system`; it then processes the remaining fstab rows in order. There is no special metadata-before-logical mount step in this exact branch. The candidate therefore places physical metadata immediately after the `/system` alternatives and before `/vendor`, making it the first non-system mount without claiming it precedes `/system` or logical-partition handling.
+   - Retain `formattable` only with the verified block symlink and filesystem provenance; a failed formattable row is non-fatal in this branch's first-stage mount loop. Do not interpret this as proof that metadata formatting was tested.
    - The final live FDT must not silently override these ramdisk rows with a stale `/firmware/android/fstab`.
    - For each logical mountpoint, ext4 must precede a contiguous EROFS fallback row, matching ROUND65 stock order; both alternatives share identical AVB/fs_mgr flags. `cust` and `hw_product` retain stock `nofail`. AOSP first-stage init tries the next row for that same mountpoint only after the earlier mount fails.
 3. **Init and ueventd configuration**
@@ -99,15 +100,18 @@ Android 17 creates the required block device nodes and symlinks during first-sta
 The existing HOS4.3 capture records `ro.boot.boot_devices=soc/1d84000.ufshc`, `/dev/block/by-name/metadata -> /dev/block/sda32`, and `/dev/block/by-name/super -> /dev/block/sda37`. These are **STATIC-ONLY historical HOS4.3 observations**, not R14 observations. Before treating the physical metadata row or logical super fstab as ready, first-boot logs must show the actual R14 UFS sysfs parent, the resolved boot-device identity/UUID, and both platform-local and global metadata/super symlinks created during first-stage device initialization. Do not infer these solely from the stock properties.
 
 Primary implementation references:
-- Android 17 init entry / first-stage dispatch: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/main.cpp
-- Android 17 init sequence: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/README.md
-- Android 17 ueventd boot-device and by-name behavior: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/README.ueventd.md
-- Android 17 ueventd implementation: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
-- Android 17 first-stage block device setup: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
-- Android 17 fstab-required block device enumeration: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
-- Android 17 by-name link generation: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
+- DerpFest manifest mapping of system/core to the branch-17 source: https://github.com/DerpFest-AOSP/android_manifest/blob/17/snippets/derp.xml
+- DerpFest Android17 PID1 / first-stage dispatch: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/first_stage_init.cpp
+- DerpFest branch-17 `DoCreateDevices`, `TrySwitchSystemAsRoot`, and ordered `MountPartitions`: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/first_stage_mount.cpp
+- DerpFest branch-17 `BlockDevInitializer` boot_devices / boot_part_uuid scanning: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/block_dev_initializer.cpp
+- DerpFest branch-17 `DeviceHandler` by-name link creation: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/devices.cpp
+- DerpFest branch-17 later ueventd implementation: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/ueventd.cpp
 - DBY-W09 Linux initramfs ACM sequencing reference (Linux-only): https://github.com/svesnav/linux-dby-w09/blob/main/sd_root_init.sh
 - Project-specific existing boot-device evidence and acceptance checks: [UEVENTD_BOOT_DEVICE_SYMLINK.md](UEVENTD_BOOT_DEVICE_SYMLINK.md)
+
+## First-stage metadata ordering source correction
+
+An older AOSP source revision `73f5b65...` contained metadata-before-logical code, but it is not the implementation used by the current DerpFest branch 17 manifest. The DerpFest snippet maps `system/core` to `DerpFest-AOSP/android_system_core` revision `17`; the inspected branch HEAD is `aebd6f32d839b383526898f202a4160316c36648`. In this source, `DoCreateDevices()` only initializes devices, and `MountPartitions()` invokes `TrySwitchSystemAsRoot()` first, mounting `/system`, then processes the remaining fstab rows in order. There is no special metadata-before-logical mount step. The candidate fstab was corrected: physical metadata now follows the `/system` ext4/EROFS pair and precedes vendor, making it the first non-system mount. Do not cite metadata-before-logical ordering as a requirement of this DerpFest source tree.
 
 ## Dynamic partition and AVB gates
 

@@ -1,0 +1,127 @@
+name: Compare Gitee kernel source content with previous clean snapshot
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - .github/workflows/compare-gitee-kernel-source-content.yml
+
+permissions:
+  contents: write
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout previous source-only snapshot
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+      - name: Fetch latest Gitee kernel overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            rm -rf /tmp/gitee-current
+            if git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:limit=25m --no-checkout --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-current; then ok=1; break; fi
+            echo "attempt $attempt failed"
+            sleep $((attempt * 5))
+          done
+          test "$ok" -eq 1
+          git -C /tmp/gitee-current show HEAD:kernel-port/kernel-changes.tar.gz > /tmp/current-kernel-changes.tar.gz
+          git -C /tmp/gitee-current rev-parse HEAD > /tmp/gitee-head
+      - name: Compare per-file source hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import tarfile, hashlib, re
+          old=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/kernel-changes-source-only.tar.gz")
+          new=Path("/tmp/current-kernel-changes.tar.gz")
+          if not old.exists():
+              raise SystemExit("previous source-only archive missing from checked-out branch")
+          ignore=(".o",".a",".ko",".cmd",".d",".mod",".mod.c",".symvers",".order")
+          def index(path):
+              result={}
+              with tarfile.open(path,"r:gz") as tf:
+                  for m in tf.getmembers():
+                      if not m.isfile(): continue
+                      name=m.name.replace("\\","/").lstrip("./")
+                      # Remove a single common wrapper directory, when present.
+                      parts=PurePosixPath(name).parts
+                      if len(parts)>1 and parts[0] in ("kernel-changes","kernel-port","source","src"):
+                          name="/".join(parts[1:])
+                      if name.endswith(ignore) or Path(name).name.startswith(".") and Path(name).suffix in (".cmd",".d"):
+                          continue
+                      f=tf.extractfile(m)
+                      if f is None: continue
+                      data=f.read()
+                      result[name]=hashlib.sha256(data).hexdigest()
+              return result
+          a=index(old); b=index(new)
+          # If archive wrappers differ, retry with paths after the first common root component.
+          def align_maps(left,right):
+              def rootsets(m):
+                  return {x.split("/",1)[0] for x in m if "/" in x}
+              if rootsets(left)==rootsets(right): return left,right
+              def strip_one(m):
+                  out={}
+                  for k,v in m.items():
+                      if "/" in k:
+                          out[k.split("/",1)[1]]=v
+                      else: out[k]=v
+                  return out
+              aa,bb=strip_one(left),strip_one(right)
+              return aa,bb
+          oldmap,newmap=align_maps(a,b)
+          added=sorted(set(newmap)-set(oldmap))
+          removed=sorted(set(oldmap)-set(newmap))
+          changed=sorted(k for k in set(newmap)&set(oldmap) if newmap[k]!=oldmap[k])
+          report=[]
+          def p(x=""): report.append(str(x))
+          p("# Gitee kernel overlay source-content comparison")
+          p("")
+          p("- Latest Gitee HEAD: "+Path("/tmp/gitee-head").read_text().strip())
+          p("- Previous source-only archive SHA256: "+hashlib.sha256(old.read_bytes()).hexdigest())
+          p("- Current kernel-changes.tar.gz SHA256: "+hashlib.sha256(new.read_bytes()).hexdigest())
+          p("- Previous source-file count (build outputs excluded): "+str(len(oldmap)))
+          p("- Current source-file count (build outputs excluded): "+str(len(newmap)))
+          p("- Added source paths: "+str(len(added)))
+          for x in added[:300]: p("  + "+x)
+          p("- Removed source paths: "+str(len(removed)))
+          for x in removed[:300]: p("  - "+x)
+          p("- Content-changed existing source paths: "+str(len(changed)))
+          for x in changed[:500]:
+              p("  * "+x)
+              p("    old="+oldmap[x])
+              p("    new="+newmap[x])
+          p("")
+          p("## Interpretation")
+          if not added and not removed and not changed:
+              p("- The source/config file set and all compared contents are byte-identical to the previously mirrored source-only snapshot.")
+              p("- The repository size growth is not a source-code change; build artifacts and image assets account for the difference.")
+          elif not added and not removed and changed:
+              p("- No new/removed source paths, but existing source files have content changes listed above. Treat these as real source updates.")
+          else:
+              p("- Source paths changed; review the added/removed/changed file list before reusing the previous baseline.")
+          p("- This comparison excludes obvious compiled objects, archives, module outputs, and Make command/dependency artifacts.")
+          p("- The result is limited to the files present in the two kernel overlay archives, not the complete TUNA upstream repository.")
+          out=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          (out/"GITEE_KERNEL_SOURCE_CONTENT_COMPARISON.md").write_text("\n".join(report)+"\n",encoding="utf-8")
+          print("added="+str(len(added))+" removed="+str(len(removed))+" changed="+str(len(changed)))
+          PY
+      - name: Commit comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_KERNEL_SOURCE_CONTENT_COMPARISON.md
+          git commit -m "Compare latest Gitee kernel source contents"
+          git fetch origin derpfest17-r14-port
+          git rebase origin/derpfest17-r14-port
+          git push origin HEAD:derpfest17-r14-port

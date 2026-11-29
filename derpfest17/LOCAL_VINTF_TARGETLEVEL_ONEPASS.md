@@ -45,10 +45,15 @@ Therefore:
    - which file supplied the target-level;
    - SHA-256 and byte size of every parsed manifest file;
    - whether Vendor + ODM yield exactly one target-level or conflicting candidates.
-6. Separately record ro.product.first_api_level and ro.vendor.api_level if present, but do not infer target-level from either property.
+6. Separately record ro.product.first_api_level, ro.vendor.api_level, ro.vndk.version, ro.product.vndk.version, ro.apex.updatable and ro.treble.enabled if present. Do not infer target-level from any of these properties.
+7. Do not assume ro.vndk.version=30 solely from first_api_level=30; recover its exact value from Vendor build.prop.
 7. Do not use vendor/etc/vintf/compatibility_matrix.xml version="2.0" as a target-level.
 8. Do not derive an FCM level from the original HOS4.3 system/etc/vintf/compatibility_matrix.4/5/6.xml; those are original Android 12 framework matrices, not DerpFest Android 17 matrices. Also do not infer a hard blocker solely because DerpFest17 has no exact FCM5 matrix; Android17 libvintf combines higher levels as optional when the device target is lower.
 9. Do not edit Vendor/ODM files, rebuild images, run any device commands, connect ADB/Fastboot, or modify partitions.
+
+## Additional ABI evidence (same read-only pass if time permits)
+
+After the VINTF target-level capture, run the new read-only script `scripts/audit_huawei_vendor_elf_abi.py` against the existing Vendor/ODM extraction. Use an already-installed `llvm-readelf` or `readelf`; do not install packages. Create a new private output folder and keep `vendor_elf_abi_audit.json` / `.md` local. This scans ELF headers, DT_SONAME, DT_NEEDED and Build IDs and may compare against a candidate Android17 system tree if available. Do not upload its library names or raw binaries publicly. The ELF scan is supplemental and does not replace the single target-level acceptance report.
 
 ## Required local output
 

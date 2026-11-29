@@ -41,7 +41,8 @@ jobs:
           test "$(git -C "$SRC" rev-parse HEAD)" = "$R14_COMMIT"
           test "$(git -C "$SRC" rev-parse HEAD^{tree})" = "$R14_TREE"
           git -C "$SRC" show -s --format=fuller HEAD > "$ART/r14-source-commit.txt"
-          make -C "$SRC" scripts_dtc 2>&1 | tee "$ART/dtc-build.log"
+          make -C "$SRC" ARCH=arm64 gki_defconfig 2>&1 | tee "$ART/dtc-configure.log"
+          make -C "$SRC" ARCH=arm64 scripts_dtc 2>&1 | tee "$ART/dtc-build.log"
           "$SRC/scripts/dtc/dtc" --version | tee "$ART/dtc-version.txt"
 
       - name: Compile and inspect raw VD rootparam overlay only
@@ -106,7 +107,7 @@ jobs:
           git commit -m "R14: publish raw VD rootparam overlay compile audit" || true
           git push origin HEAD:derpfest17-ai2-r14-kernel || true
           mkdir -p "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence"
-          cp "$ART"/dtc-version.txt "$ART"/dtc-build.log "$ART"/overlay-compile.log "$ART"/overlay-source.sha256 "$ART"/overlay-binary.sha256 "$ART"/overlay-binary.size "$ART"/overlay-decompiled.dts "$ART"/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence/" 2>/dev/null || true
+          cp "$ART"/dtc-version.txt "$ART"/dtc-configure.log "$ART"/dtc-build.log "$ART"/overlay-compile.log "$ART"/overlay-source.sha256 "$ART"/overlay-binary.sha256 "$ART"/overlay-binary.size "$ART"/overlay-decompiled.dts "$ART"/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence/" 2>/dev/null || true
 
       - name: Upload sanitized overlay compile evidence (no DTBO binary)
         if: always()

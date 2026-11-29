@@ -2,13 +2,13 @@
 
 Date: 2026-11-29  
 Target: DerpFest Android 17 / Huawei MatePad 11 DBY-W09 VD / ACK R14  
-Evidence: exact AOSP Android 17 R1 source review + historical ROUND2 HOS4.3 ADB capture
+Evidence: exact DerpFest Android17 branch-17 system/core source review (HEAD aebd6f32d839b383526898f202a4160316c36648) + historical ROUND2 HOS4.3 ADB capture
 
 ## Corrected implementation path
 
 The first-stage global by-name links needed by the physical metadata and super fstab rows are created by Android init's **first-stage BlockDevInitializer**, not by requiring a root-of-ramdisk ueventd.rc.
 
-The relevant AOSP Android 17 R1 source sequence is:
+The relevant DerpFest branch-17 Android17 source sequence is:
 
 1. PID 1 enters FirstStageMain().
 2. FirstStageMount::InitDevices() initializes the block devices needed by first-stage mounts.
@@ -20,7 +20,7 @@ The relevant AOSP Android 17 R1 source sequence is:
 
 This is the mechanism that must satisfy the current /dev/block/by-name/metadata and /dev/block/by-name/super fstab sources before fs_mgr first-stage mounts. The later ueventd daemon uses the same boot-device classification concept for subsequent block events, but it is not the pre-mount creator that should be relied on in the fstab handoff explanation.
 
-## Exact AOSP Android 17 source behavior
+## Exact DerpFest Android17 branch-17 source behavior
 
 ### First-stage dispatch and fstab device initialization
 
@@ -60,13 +60,24 @@ Before claiming the physical /metadata fstab row or logical super discovery is r
 
 If the platform-local link exists but the global link does not, the likely issue is boot-device classification/identity, not a missing root ueventd.rc. Diagnose the actual UFS parent and the boot_devices/boot_part_uuid values first. A platform-local fstab alternative is only acceptable after its exact runtime path has been observed and reviewed; do not guess it.
 
+## Exact DerpFest branch-17 mount order (important for /metadata)
+
+The current DerpFest manifest's `snippets/derp.xml` maps `system/core` to `DerpFest-AOSP/android_system_core` on revision `17`. At inspected HEAD `aebd6f32d839b383526898f202a4160316c36648`:
+
+- `DoCreateDevices()` only initializes physical block devices and symlinks through `InitDevices()`.
+- `DoFirstStageMount()` invokes `MountPartitions()`.
+- `MountPartitions()` calls `TrySwitchSystemAsRoot()` first; if `/system` is present, it explicitly mounts `/system`.
+- It then iterates remaining fstab rows in order.
+- This branch does **not** contain the special `/metadata`-before-logical-partitions step found in a different AOSP revision. The candidate places `/metadata` immediately after `/system` alternatives, so it becomes the first non-system row processed, followed by `/vendor` and other logical volumes.
+
 ## Sources
 
-- AOSP Android 17 first-stage init: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
-- AOSP Android 17 first-stage mount / InitDevices ordering: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
-- AOSP Android 17 BlockDevInitializer: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
-- AOSP Android 17 DeviceHandler / by-name symlink implementation: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
-- AOSP Android 17 ueventd config path and later boot-device processing: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
+- DerpFest manifest mapping: https://github.com/DerpFest-AOSP/android_manifest/blob/17/snippets/derp.xml
+- DerpFest branch-17 first-stage init: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/first_stage_init.cpp
+- DerpFest branch-17 first-stage mount / system-first and fstab loop: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/first_stage_mount.cpp
+- DerpFest branch-17 BlockDevInitializer: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/block_dev_initializer.cpp
+- DerpFest branch-17 DeviceHandler / by-name links: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/devices.cpp
+- DerpFest branch-17 ueventd config and later event handling: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/ueventd.cpp
 - Android dynamic partition boot-device requirements: https://source.android.com/docs/core/ota/dynamic_partitions/implement
 
 ## Evidence boundary

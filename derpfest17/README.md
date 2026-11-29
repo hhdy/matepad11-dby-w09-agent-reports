@@ -69,6 +69,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `FIRST_STAGE_MOUNT.md`: fstab precedence, DTB integration requirements and mount validation gates.
 - `HOS43_FSTAB_AVB_INTEGRATION_REASSESSMENT.md`: exact ROUND65/139 fstab order, nofail, metadata and AVB chain reconciliation.
 - `DBY_W09_BOOTCONFIG_METADATA_EVIDENCE.md`: existing ROUND2 `ro.boot.boot_devices`, fstab selector properties and physical metadata by-name symlink.
+- `UEVENTD_BOOT_DEVICE_SYMLINK.md`: AOSP ueventd boot-device matching requirements for recreating global `/dev/block/by-name/*` links on R14.
 - `BOOT_CHAIN_INTEGRATION.md`: Android 17 PID 1 / initramfs and separate FIT handoff design.
 - `VINTF_REASSESSMENT.md`: correction of the preflight's invalid FCM inference and the exact Vendor-preservation validation path.
 - `VINTF_DEVICE_MATRIX.md`: device-specific framework matrix and `checkUnusedHals` integration; separate from runtime service enablement.

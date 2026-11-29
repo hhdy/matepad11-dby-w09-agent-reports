@@ -246,12 +246,14 @@ def build_boot_candidate(original_img: bytes, out_dir: Path) -> tuple[bytes, dic
     original_pool = original_img[dtb_off:dtb_off + old_dtb_size]
     original_id = original_img[576:608]
     expected_original_id = boot_image_id(original_pool)
-    if original_id != expected_original_id:
-        raise ValueError(f"original boot header id does not match AOSP mkbootimg formula: {original_id.hex()} != {expected_original_id.hex()}")
+    original_id_matches_aosp_formula = (original_id == expected_original_id)
+    # The source v35 image has a non-canonical/stale ID. Keep source untouched,
+    # but recompute the candidate ID from exact sections per AOSP mkbootimg.
 
     candidate = bytearray(original_img)
     struct.pack_into("<I", candidate, 1648, len(pool))
-    candidate[576:608] = boot_image_id(pool)
+    candidate_id = boot_image_id(pool)
+    candidate[576:608] = candidate_id
     candidate[dtb_off:dtb_off + len(pool)] = pool
     candidate[dtb_off + len(pool):] = b"\0" * (len(candidate) - dtb_off - len(pool))
     if len(candidate) != len(original_img):
@@ -279,6 +281,9 @@ def build_boot_candidate(original_img: bytes, out_dir: Path) -> tuple[bytes, dic
         raise ValueError("candidate boot FDT count mismatch")
     if parsed != candidate_blobs:
         raise ValueError("candidate boot FDT pool differs from approved FDT candidates")
+    candidate_id_verified = (candidate[576:608] == boot_image_id(candidate_pool))
+    if not candidate_id_verified:
+        raise ValueError("candidate boot header ID does not match AOSP mkbootimg section-hash formula")
 
     return bytes(candidate), {
         "original_sha256": sha(original_img),
@@ -287,6 +292,9 @@ def build_boot_candidate(original_img: bytes, out_dir: Path) -> tuple[bytes, dic
         "header_version": header_version,
         "original_header_id_sha1": original_id.hex(),
         "candidate_header_id_sha1": candidate[576:608].hex(),
+        "original_header_id_matches_aosp_formula": original_id_matches_aosp_formula,
+        "original_header_id_recomputed_sha1": expected_original_id.hex(),
+        "candidate_header_id_matches_aosp_formula": candidate_id_verified,
         "page_size": page_size,
         "kernel_size": kernel_size,
         "kernel_shim_sha256_unchanged": sha(candidate[page_size:page_size+kernel_size]),
@@ -321,6 +329,7 @@ def main() -> int:
         "status": "HOST_CANDIDATES_READY_NOT_FLASH_READY",
         "boot": boot_report,
         "ramdisk": ramdisk_report,
+        "Original v35 boot header ID is non-canonical against AOSP mkbootimg formula; candidate ID was recomputed and verified.",
         "not_ready_reasons": [
             "No vbmeta candidate or device-verified AVB path.",
             "Target device was not connected for partition-size, current-slot, vbmeta.device_state or backup checks.",

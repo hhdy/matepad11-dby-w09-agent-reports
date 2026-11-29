@@ -39,3 +39,6 @@ Pass 15: run the corrected collector with an early preflight before the expensiv
 
 
 Pass 16: the preflight audit found and corrected an escaped-newline defect in the expanded Kconfig validator's AUDIT_SYMBOLS declaration. Run the py_compile/unit-test preflight from the latest branch commit before any long build. Then rerun the exact R14 Image and device-specific modules_install pipeline with depmod outputs and vmlinux/vermagic match validation. The prior Pass15 queued commit predates this one-line validator repair and is superseded; do not treat it as accepted.
+
+
+Pass 17: repair the second escaped-newline defect in the Kconfig validator result dictionary. The current branch script now has separate valid `required_symbols` and `audit_symbol_values` entries. The next run must execute the py_compile and unit-test preflight first; do not start a long compile if any script preflight fails. Then continue exact R14 Image, module_outs, modules_install, depmod and vmlinux/vermagic checks.

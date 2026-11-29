@@ -1,0 +1,90 @@
+{
+  "baseline_tag": "android17-6.18.33_r00",
+  "baseline_commit": "8ad08f75ddf056e1ee600e1339e0463c5fcbdc9a",
+  "r14_tag": "android17-6.18-2026-09_r14",
+  "r14_commit": "26c72498ee16574e937fb78bfbbdd2c4ddf3e806",
+  "r14_tree": "d50844ca0c3ef306d8569b6524df2f8fde7607ce",
+  "relevant_changed_paths": [
+    {
+      "status": "M",
+      "path": "Documentation/devicetree/bindings/ufs/rockchip,rk3576-ufshc.yaml",
+      "numstat": "3\t4\tDocumentation/devicetree/bindings/ufs/rockchip,rk3576-ufshc.yaml",
+      "changed": true,
+      "patch_sha256": "91e5ebc9b8ef070e0764f574e28be1c8100ac5b31da04722fc7e7e821ea7e31b"
+    },
+    {
+      "status": "M",
+      "path": "arch/arm64/boot/dts/qcom/sm8250.dtsi",
+      "numstat": "0\t5\tarch/arm64/boot/dts/qcom/sm8250.dtsi",
+      "changed": true,
+      "patch_sha256": "c005cc5a3d8466f0dab8d9cd8eb68fe703acbafed6d16c5f394155bd01c1100a"
+    },
+    {
+      "status": "M",
+      "path": "arch/arm64/configs/gki_defconfig",
+      "numstat": "1\t6\tarch/arm64/configs/gki_defconfig",
+      "changed": true,
+      "patch_sha256": "1929e5e973edc22c9b7da54bccfd1bc40fb4898510a29b6eecebba5d2d1c674b"
+    },
+    {
+      "status": "M",
+      "path": "drivers/clk/qcom/gdsc.c",
+      "numstat": "1\t11\tdrivers/clk/qcom/gdsc.c",
+      "changed": true,
+      "patch_sha256": "12dc02907727716a7ec2fd56a4ed42f326bdd7b54d6e8cc1fb736c912b1b2ebc"
+    },
+    {
+      "status": "M",
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-ufs.c",
+      "numstat": "0\t1\tdrivers/phy/qualcomm/phy-qcom-qmp-ufs.c",
+      "changed": true,
+      "patch_sha256": "ce35f9555f3de30250d8084b6fa4d9c6c735ed77bb3bfa5bd8050901f40819ac"
+    },
+    {
+      "status": "M",
+      "path": "drivers/regulator/core.c",
+      "numstat": "0\t4\tdrivers/regulator/core.c",
+      "changed": true,
+      "patch_sha256": "012f11be3ac861fa400504301afc8e4a0497d7c6b0abc4d57f578a213066143c"
+    },
+    {
+      "status": "M",
+      "path": "drivers/regulator/tps65219-regulator.c",
+      "numstat": "40\t95\tdrivers/regulator/tps65219-regulator.c",
+      "changed": true,
+      "patch_sha256": "d9ee43083323adffdd7f4bc54da6c6cb981c0e050a5228c87a00018ac4735562"
+    },
+    {
+      "status": "M",
+      "path": "drivers/ufs/core/ufshcd.c",
+      "numstat": "47\t41\tdrivers/ufs/core/ufshcd.c",
+      "changed": true,
+      "patch_sha256": "174ec72b87b161ebd3e8895604ab34cf5940cf4ac19ead4e93b3699f122f329c"
+    },
+    {
+      "status": "M",
+      "path": "drivers/usb/core/driver.c",
+      "numstat": "0\t12\tdrivers/usb/core/driver.c",
+      "changed": true,
+      "patch_sha256": "50d489148a7c5d5999ad2c2ab5ff6cf88743be4633e62a8abed68ba3879bddcf"
+    },
+    {
+      "status": "M",
+      "path": "drivers/usb/gadget/function/f_midi.c",
+      "numstat": "4\t0\tdrivers/usb/gadget/function/f_midi.c",
+      "changed": true,
+      "patch_sha256": "5b739a519a42771a66008076e11f7d2ba2b0bcef56a0c139015ea77a001ddf8b"
+    },
+    {
+      "status": "M",
+      "path": "drivers/usb/gadget/function/u_audio.c",
+      "numstat": "18\t6\tdrivers/usb/gadget/function/u_audio.c",
+      "changed": true,
+      "patch_sha256": "cfe099cec37704a5b98a2d830f66b00a5d6350b1ea2f6ef744bf6165c28cae28"
+    }
+  ],
+  "relevant_changed_count": 11,
+  "diff_patch_sha256": "d3faea803740a9e00d573084258822e05f2690a1ed6c700d29f2380635e027a5",
+  "all_source_changed_path_count": 998,
+  "evidence_boundary": "Exact source delta only; no semantic/runtime claim without per-hunk review."
+}

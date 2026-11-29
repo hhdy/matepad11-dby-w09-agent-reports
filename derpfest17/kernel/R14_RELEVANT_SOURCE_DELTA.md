@@ -1,0 +1,53 @@
+# R14 vs ACK 6.18.33 — relevant source delta audit
+
+- Baseline: android17-6.18.33_r00 / 8ad08f75ddf056e1ee600e1339e0463c5fcbdc9a
+- Target: android17-6.18-2026-09_r14 / 26c72498ee16574e937fb78bfbbdd2c4ddf3e806
+- R14 tree: d50844ca0c3ef306d8569b6524df2f8fde7607ce
+- Total changed paths in full tree: 998
+- Changed paths in taskbook-relevant source areas: 11
+- Unified relevant diff SHA-256: d3faea803740a9e00d573084258822e05f2690a1ed6c700d29f2380635e027a5
+
+## Relevant changed paths
+
+- M Documentation/devicetree/bindings/ufs/rockchip,rk3576-ufshc.yaml — 3	4	Documentation/devicetree/bindings/ufs/rockchip,rk3576-ufshc.yaml
+- M arch/arm64/boot/dts/qcom/sm8250.dtsi — 0	5	arch/arm64/boot/dts/qcom/sm8250.dtsi
+- M arch/arm64/configs/gki_defconfig — 1	6	arch/arm64/configs/gki_defconfig
+- M drivers/clk/qcom/gdsc.c — 1	11	drivers/clk/qcom/gdsc.c
+- M drivers/phy/qualcomm/phy-qcom-qmp-ufs.c — 0	1	drivers/phy/qualcomm/phy-qcom-qmp-ufs.c
+- M drivers/regulator/core.c — 0	4	drivers/regulator/core.c
+- M drivers/regulator/tps65219-regulator.c — 40	95	drivers/regulator/tps65219-regulator.c
+- M drivers/ufs/core/ufshcd.c — 47	41	drivers/ufs/core/ufshcd.c
+- M drivers/usb/core/driver.c — 0	12	drivers/usb/core/driver.c
+- M drivers/usb/gadget/function/f_midi.c — 4	0	drivers/usb/gadget/function/f_midi.c
+- M drivers/usb/gadget/function/u_audio.c — 18	6	drivers/usb/gadget/function/u_audio.c
+
+## Critical-path unchanged checks
+
+- CHANGED arch/arm64/configs/gki_defconfig
+- CHANGED arch/arm64/boot/dts/qcom/sm8250.dtsi
+- CHANGED drivers/ufs/core/ufshcd.c
+- UNCHANGED drivers/ufs/host/ufs-qcom.c
+- UNCHANGED drivers/ufs/host/ufs-qcom.h
+- CHANGED drivers/phy/qualcomm/phy-qcom-qmp-ufs.c
+- UNCHANGED drivers/phy/qualcomm/phy-qcom-qmp-usb.c
+- UNCHANGED drivers/phy/qualcomm/phy-qcom-qmp-combo.c
+- UNCHANGED drivers/phy/qualcomm/phy-qcom-qusb2.c
+- UNCHANGED drivers/usb/dwc3/Kconfig
+- UNCHANGED drivers/usb/dwc3/Makefile
+- UNCHANGED drivers/usb/dwc3/dwc3-qcom.c
+- UNCHANGED drivers/usb/gadget/Kconfig
+- UNCHANGED drivers/usb/gadget/configfs.c
+- UNCHANGED drivers/usb/gadget/function/f_acm.c
+- CHANGED drivers/usb/core/driver.c
+- CHANGED drivers/regulator/core.c
+- UNCHANGED drivers/pmdomain/qcom/rpmhpd.c
+- UNCHANGED drivers/opp/core.c
+- UNCHANGED drivers/clk/qcom/gcc-sm8250.c
+- CHANGED drivers/clk/qcom/gdsc.c
+
+## Review boundary
+
+- This report is a path/hunk inventory between immutable commits. A changed file is not automatically DBY-W09-relevant; each hunk must be read in context.
+- An unchanged DWC3/QCOM, QMP USB, QUSB2, RPMhPD, OPP or SM8250 GCC source file means no R14-vs-6.18.33 source delta in that file; it does not prove hardware configuration or runtime behavior.
+- Full relevant unified hunks are in R14_RELEVANT_SOURCE_DIFF.patch. Its SHA-256 is recorded above and in the sidecar.
+- No patch was applied, no build was run, no firmware or binary was published, and no device was accessed.

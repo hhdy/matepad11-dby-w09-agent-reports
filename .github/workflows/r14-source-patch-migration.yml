@@ -117,19 +117,33 @@ jobs:
                 name="${name# }"
                 download_base="https://android-build.googleplex.com/builds/submitted/$R14_BUILD_ID/kernel_aarch64/latest"
                 echo "TRY_ARTIFACT_DOWNLOAD=$download_base/$name" | tee -a "$ART/manifest-fetch-attempts.txt"
-                if curl --retry 2 --retry-delay 1 -fsSL "$download_base/$name" -o "$ART/manifest_$R14_BUILD_ID.xml"; then
-                  if python3 - "$ART/manifest_$R14_BUILD_ID.xml" <<'PY'
-          import sys, xml.etree.ElementTree as ET
-          try:
-              root=ET.parse(sys.argv[1]).getroot()
-              raise SystemExit(0 if any(x.get("path")=="common" or x.get("name")=="kernel/common" for x in root.findall("project")) else 1)
-          except Exception:
-              raise SystemExit(1)
+                if curl --retry 2 --retry-delay 1 -fsSL "$download_base/$name" -o "$ART/manifest-viewer.html"; then
+                  python3 - "$ART/manifest-viewer.html" "$ART/manifest-signed-url.txt" <<'PY'
+          import json, re, sys
+          html=open(sys.argv[1],encoding="utf-8",errors="replace").read()
+          m=re.search(r"var JSVariables = (\\{.*?\\});",html,re.S)
+          if not m:
+              raise SystemExit("artifact viewer JSVariables block not found")
+          data=json.loads(m.group(1))
+          url=data.get("artifactUrl")
+          if not url or not url.startswith("https://storage.googleapis.com/"):
+              raise SystemExit("signed artifactUrl missing or unexpected")
+          open(sys.argv[2],"w").write(url)
+          print("SIGNED_ARTIFACT_URL_FOUND",data.get("artifact"),data.get("target"),data.get("buildId"))
           PY
-                  then
-                    echo "FOUND_ARTIFACT $name" | tee -a "$ART/manifest-fetch-attempts.txt"
-                    found=true
-                    break
+                  if [ -s "$ART/manifest-signed-url.txt" ]; then
+                    curl --retry 2 --retry-delay 1 -fsSL "$(cat "$ART/manifest-signed-url.txt")" -o "$ART/manifest_$R14_BUILD_ID.xml"
+                    if python3 - "$ART/manifest_$R14_BUILD_ID.xml" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          root=ET.parse(sys.argv[1]).getroot()
+          if not any(x.get("path")=="common" or x.get("name")=="kernel/common" for x in root.findall("project")):
+              raise SystemExit("downloaded manifest has no kernel/common project")
+          PY
+                    then
+                      echo "FOUND_ARTIFACT $name via signed GCS URL" | tee -a "$ART/manifest-fetch-attempts.txt"
+                      found=true
+                      break
+                    fi
                   fi
                 fi
               done < "$ART/artifact-list-names.txt"

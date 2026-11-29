@@ -67,6 +67,7 @@ jobs:
           test "$ok" -eq 1
           test "$(git -C /tmp/gitee-v35 rev-parse HEAD)" = "8a9b6649eb0ef70b3fc7ee19a62a02b709929fab"
           git -C /tmp/gitee-v35 show HEAD:boot-ramdisk/boot_618_qseecom_cma_v35.img.gz > /tmp/v35-boot.img.gz
+          sudo install -d -o "$(id -un)" -g "$(id -gn)" /home/wqsqw
           python3 - <<'PY'
           from pathlib import Path
           import gzip, hashlib, struct

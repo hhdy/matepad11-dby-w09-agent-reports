@@ -27,6 +27,12 @@
 # yet been supplied by the R14 boot-interface handoff. Do not guess that path;
 # metadata is deliberately omitted from this candidate until AI2 confirms it.
 #
+# ROUND65 confirms a stock physical /metadata ext4 first-stage mount. ROUND2
+# device capture shows /dev/block/by-name/metadata -> /dev/block/sda32 and
+# ro.boot.boot_devices=soc/1d84000.ufshc. Use the observed by-name symlink,
+# not a guessed controller or partition number. This is STATIC-ONLY provenance;
+# Android17 ueventd/FDT must still expose the same symlink before fs_mgr mounts.
+#
 # The stock /version, /preload, /preas, /vendor/preavs and /patch_hw mounts are
 # nofail/auxiliary and are deferred from the first headless Android milestone.
 # They can be added later only after exact by-name paths and service dependencies
@@ -49,3 +55,7 @@ cust         /cust         erofs   ro           wait,nofail,logical,first_stage_
 
 hw_product   /hw_product   ext4    ro           wait,nofail,logical,first_stage_mount,avb
 hw_product   /hw_product   erofs   ro           wait,nofail,logical,first_stage_mount,avb
+
+# Physical metadata partition, first-stage ext4 mount (stock ROUND65 semantics).
+# Source path is backed by the existing read-only ROUND2 /dev/block/by-name capture.
+/dev/block/by-name/metadata  /metadata  ext4  rw,noatime,nosuid,nodev,discard  wait,first_stage_mount,check,formattable

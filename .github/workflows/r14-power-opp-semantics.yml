@@ -91,10 +91,10 @@ jobs:
           reg=read("drivers/regulator/core.c")
           funcs={}
           for name,pat in [
-            ("regulator_set_load",r"\\bint\\s+regulator_set_load\\s*\\("),
-            ("consumer_enable",r"\\bstatic\\s+int\\s+_regulator_handle_consumer_enable\\s*\\("),
-            ("consumer_disable",r"\\bstatic\\s+int\\s+_regulator_handle_consumer_disable\\s*\\("),
-            ("drms_update",r"\\bstatic\\s+int\\s+drms_uA_update\\s*\\(")]:
+            ("regulator_set_load",r"\bint\s+regulator_set_load\s*\("),
+            ("consumer_enable",r"\bstatic\s+int\s+_regulator_handle_consumer_enable\s*\("),
+            ("consumer_disable",r"\bstatic\s+int\s+_regulator_handle_consumer_disable\s*\("),
+            ("drms_update",r"\bstatic\s+int\s+drms_uA_update\s*\(")]:
               b=body(reg,pat); funcs[name]=b
           checks={}
           b=funcs["regulator_set_load"]
@@ -104,7 +104,7 @@ jobs:
           b=funcs["consumer_disable"]
           checks["last_consumer_disable_updates_drms"]=bool(b and "enable_count--" in b and "drms_uA_update" in b)
           pd=read("drivers/base/power/common.c")
-          b=body(pd,r"\\bint\\s+devm_pm_domain_attach_list\\s*\\(")
+          b=body(pd,r"\bint\s+devm_pm_domain_attach_list\s*\(")
           checks["devm_pm_domain_attach_list_returns_attached_count"]=bool(b and "return num_pds" in b)
           opp=read("include/linux/pm_opp.h")
           checks["opp_config_has_required_dev_index"]="required_dev_index" in opp
@@ -123,7 +123,7 @@ jobs:
             "opp_config_has_required_dev_index",
             "devm_pm_opp_set_config_present"]),
             "r14_source_file_sha256":hashes}
-          out.write_text(json.dumps(result,indent=2,sort_keys=True)+"\\n")
+          out.write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
           print(json.dumps(result,indent=2,sort_keys=True))
           if not result["all_core_contract_checks_pass"]: raise SystemExit("one or more R14 core API contract checks require manual review")
           PY

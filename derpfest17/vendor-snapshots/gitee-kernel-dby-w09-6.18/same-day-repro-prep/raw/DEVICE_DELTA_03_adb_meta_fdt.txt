@@ -1,0 +1,29 @@
+### CMD: /d/tools/platform-tools/adb.exe shell ls -la /metadata
+ls: /metadata: Permission denied
+### EXIT: 1
+### CMD: /d/tools/platform-tools/adb.exe shell ls -la /metadata/gsi 2>&1
+ls: /metadata/gsi: No such file or directory
+### EXIT: 1
+### CMD: /d/tools/platform-tools/adb.exe shell ls -la /metadata/aconfig 2>&1
+ls: /metadata/aconfig: No such file or directory
+### EXIT: 1
+### CMD: /d/tools/platform-tools/adb.exe shell dmesg | tail -5
+dmesg: klogctl: Permission denied
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell ls -l /sys/firmware/fdt
+-r-------- 1 root root 800316 2026-11-30 01:58 /sys/firmware/fdt
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell wc -c < /sys/firmware/fdt
+/system/bin/sh: can't open /sys/firmware/fdt: Permission denied
+### EXIT: 1
+### CMD: /d/tools/platform-tools/adb.exe shell blockdev --getsize64 /dev/block/sda37
+blockdev: /dev/block/sda37: Permission denied
+### EXIT: 1
+### CMD: /d/tools/platform-tools/adb.exe shell cat /sys/class/block/sda37/size
+cat: /sys/class/block/sda37/size: Permission denied
+### EXIT: 1
+### CMD: /d/tools/platform-tools/adb.exe shell cat /sys/class/block/sda37/size 2>/dev/null
+### EXIT: 1
+### CMD: /d/tools/platform-tools/adb.exe shell cat /proc/partitions
+cat: /proc/partitions: Permission denied
+### EXIT: 1

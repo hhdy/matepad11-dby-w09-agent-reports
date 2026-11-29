@@ -45,3 +45,9 @@ The Gitiles page reports the tag object above and its target commit `26c72498...
 ## Guardrails
 
 No source was changed. No build was run. No Image/DTB/DTBO/module artifact was created. No device was accessed. No partition write, bootloader change, or flashing occurred. No Huawei firmware or proprietary resource was uploaded.
+
+## Mirror and source-access decision
+
+The old `aosp-mirror/kernel_common` GitHub mirror is archived (owner archived it on 2023-11-08) and is not accepted as the source of truth for this 2026 R14 tag. Its existence or old branch contents cannot establish that it carries this exact R14 object. The official Google Gitiles tag page and Android GKI release-build manifest remain the authoritative evidence used above.
+
+A network attempt from the current execution container to `android.googlesource.com` could not resolve the host. Therefore no local clone/fetch or source-file diff was performed here. Do not report a local remote verification or patch migration as complete based only on the web-visible tag page.

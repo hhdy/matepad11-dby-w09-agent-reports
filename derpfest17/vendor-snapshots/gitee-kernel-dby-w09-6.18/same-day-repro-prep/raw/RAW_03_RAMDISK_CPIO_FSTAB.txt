@@ -1,0 +1,49 @@
+# RAW_03_RAMDISK_CPIO_FSTAB — generated 2026-11-30T00:56:51+08:00 (read-only)
+
+$ python ramdisk_audit.py ramdisk_initboot_a17_v2.img work/ramdisk
+FILE=ramdisk_initboot_a17_v2.img
+SIZE=2097152
+SHA256=73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172
+MAGIC=b'ANDROID!'
+KERNEL_SIZE=0 RAMDISK_SIZE=1716799 PAGE_SIZE=2048 HEADER_VERSION=0 OS_VERSION=0x00000000
+RAMDISK_BYTES=1716799 CPIO_SCAN_SHA256=11714871fdb602b2645ee28a1ec787302867acac11e49d1bbd9ce66a71c57130
+GZIP_OFFSET=0
+CPIO_BYTES=3758592
+CPIO_ENTRIES=12
+  .                                                    dir         0 sha256=e3b0c44298fc1c149afbf4c8996fb924
+  debug_ramdisk                                        dir         0 sha256=e3b0c44298fc1c149afbf4c8996fb924
+  mnt                                                  dir         0 sha256=e3b0c44298fc1c149afbf4c8996fb924
+  first_stage_ramdisk                                  dir         0 sha256=e3b0c44298fc1c149afbf4c8996fb924
+  first_stage_ramdisk/fstab.qcom                       file     2836 sha256=aaa920e038f4fa167a04eb3feb4a5bb7
+  second_stage_resources                               dir         0 sha256=e3b0c44298fc1c149afbf4c8996fb924
+  sys                                                  dir         0 sha256=e3b0c44298fc1c149afbf4c8996fb924
+  proc                                                 dir         0 sha256=e3b0c44298fc1c149afbf4c8996fb924
+  dev                                                  dir         0 sha256=e3b0c44298fc1c149afbf4c8996fb924
+  metadata                                             dir         0 sha256=e3b0c44298fc1c149afbf4c8996fb924
+  init                                                 file  3753960 sha256=791508ed71b84ee8869417ee751966d3
+  TRAILER!!!                                           file        0 sha256=e3b0c44298fc1c149afbf4c8996fb924
+FSTAB_FILE=first_stage_ramdisk/fstab.qcom SIZE=2836 SHA256=aaa920e038f4fa167a04eb3feb4a5bb7602cf21b24527e04f8499fb4aac196ad
+    | system                        /system        ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+    | system                        /system        erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+    | vendor                        /vendor        ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+    | vendor                        /vendor        erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+    | odm                           /odm           ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+    | odm                           /odm           erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+    | cust                          /cust          ext4   ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+    | cust                          /cust          erofs  ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+    | hw_product                    /hw_product    ext4   ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+    | hw_product                    /hw_product    erofs  ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+    | /dev/block/by-name/version    /version       ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+    | /dev/block/by-name/version    /version       erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+    | /dev/block/by-name/preload    /preload       ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+    | /dev/block/by-name/preload    /preload       erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+    | /dev/block/by-name/preas      /preas         ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+    | /dev/block/by-name/preas      /preas         erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+    | /dev/block/by-name/preavs     /vendor/preavs ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+    | /dev/block/by-name/preavs     /vendor/preavs erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+    | /dev/block/by-name/metadata   /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check,formattable
+    | /dev/block/by-name/patch      /patch_hw      ext4   ro                              wait,nofail,avb_keys=/patch_avb_key,first_stage_mount
+    | /dev/block/by-name/patch      /patch_hw      erofs  ro                              wait,nofail,avb_keys=/patch_avb_key,first_stage_mount
+INIT_FILE=init SIZE=3753960 SHA256=791508ed71b84ee8869417ee751966d3bf337ec6a2b99cd34f1d34cc3ec6119b
+INIT_ELF=yes
+INIT_ANDROID_IDENT=(36,)

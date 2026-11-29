@@ -242,7 +242,7 @@ def build_boot_candidate(original_img: bytes, out_dir: Path) -> tuple[bytes, dic
         for section in sections:
             digest.update(section)
             digest.update(struct.pack("<I", len(section)))
-        return digest.digest().ljust(32, b"\\0")
+        return digest.digest().ljust(32, b"\0")
     original_pool = original_img[dtb_off:dtb_off + old_dtb_size]
     original_id = original_img[576:608]
     expected_original_id = boot_image_id(original_pool)
@@ -253,7 +253,7 @@ def build_boot_candidate(original_img: bytes, out_dir: Path) -> tuple[bytes, dic
     struct.pack_into("<I", candidate, 1648, len(pool))
     candidate[576:608] = boot_image_id(pool)
     candidate[dtb_off:dtb_off + len(pool)] = pool
-    candidate[dtb_off + len(pool):] = b"\\0" * (len(candidate) - dtb_off - len(pool))
+    candidate[dtb_off + len(pool):] = b"\0" * (len(candidate) - dtb_off - len(pool))
     if len(candidate) != len(original_img):
         raise ValueError("candidate boot output size mismatch")
     if candidate[:576] != original_img[:576]:

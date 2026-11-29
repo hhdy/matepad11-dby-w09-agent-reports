@@ -12,3 +12,5 @@ Sixth pass: use a shallow tag clone (official Gitiles first, exact-verified Lina
 Seventh pass: verify the annotated tag from the local fetched ref (not ls-remote text parsing) and use the CI artifact-list API to locate the R14 manifest.
 
 Eighth pass: download the manifest candidate from the android-build.googleplex.com artifact host identified in the CI UI bundle.
+
+Ninth pass: resolve the artifact viewer HTML's signed artifactUrl and fetch the actual XML bytes from Google Cloud Storage.

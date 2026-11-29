@@ -95,7 +95,7 @@ Static HOS4.3 evidence identifies UFS consumer rails PM8150 L5/L6/L9/L17/S4 and 
 - GCC clocks, resets, interconnects, UFS PHY and dual GenPD mapping: candidate source/config contract only; final R14 board DTB not built.
 - USB DWC3/QCOM and HS PHY/QMP USB PHY supplies/clocks/resets: not yet audited against a final R14 board tree.
 
-Do not translate ARC/proxy relationships or a UFS consumer `*-supply` link into a physical PMIC input-parent declaration.
+Do not translate ARC/proxy relationships or a UFS consumer `*-supply` link into a physical PMIC input-parent declaration. Prior ACK 6.18.33 ROUND144 source review also found that attaching the UFS OPP slot to MMCX does not by itself establish MMCX-to-MX/CX parent-state propagation. Exact R14 RPMhPD descriptor behavior remains to be revalidated.
 
 ## 9. USB ACM evidence level
 

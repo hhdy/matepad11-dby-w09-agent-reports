@@ -30,6 +30,7 @@ The static migration report is in AI2 branch `derpfest17-ai2-r14-kernel`, path `
 | DTB/DTBO compatible/model/hash and load method | AI2 | AI1 boot/FIT assembly | VD DTB not yet integrated |
 | UFS host controller path | AI2 | AI1 bootargs/fstab device discovery | Pending live/source handoff |
 | `androidboot.boot_devices` | AI2 (live evidence) | AI1 ramdisk/init | Pending; do not guess |
+| `androidboot.hardware` / `androidboot.hardware.platform` / `androidboot.fstab_suffix` | AI2 (final ABL handoff) | AI1 fstab filename selection | Pending; `fstab.qcom` only matches if one selected suffix is `qcom` |
 | Super block device and partition/LUN visibility | AI2 | AI1 first-stage mount configuration | Prior 6.18.33 evidence reported UFS enumeration; exact R14 status pending |
 | Kernel built-in vs module status for UFS/DM/EROFS/EXT4 | AI2 | AI1 first-stage ramdisk module loading | Kconfig run pending |
 | USB ACM/ADB debug availability | AI2 provides kernel channel; AI1 provides Android init/gadget setup | Both | R14 host enumeration pending |
@@ -46,7 +47,8 @@ AI2's report must label each value VERIFIED, STATIC-ONLY, INFERRED or UNKNOWN an
 3. DTB/DTBO hashes, compatible strings and ABL load/selection method.
 4. Exact UFS host/controller path and evidence for `androidboot.boot_devices`.
 5. Confirm the exact current hardware revision from HOS4.3 live FDT/DTBO. Current board evidence is `DBY_W09_VD`, stock DTBO Entry2 board-id `0x200e`; old draft `DBY_W09_VG` / `0x206a` must not be reused.
-6. Final live FDT behavior for `/firmware/android/fstab`: report whether ABL injects or retains it. AOSP first-stage init prefers a DT fstab over the ramdisk default fstab; if the node remains, it must contain the same five logical entries plus `first_stage_mount`, or be proven safe to omit.
+6. Capture the final bootconfig/cmdline fstab selector values: `androidboot.fstab_suffix`, `androidboot.hardware`, and `androidboot.hardware.platform`. Android17 fs_mgr only looks up `fstab.<suffix>` names, so AI1's candidate `fstab.qcom` is not proven selected until one effective suffix is exactly `qcom`.
+7. Final live FDT behavior for `/firmware/android/fstab`: report whether ABL injects or retains it. AOSP first-stage init prefers a DT fstab over the ramdisk default fstab; if the node remains, it must contain the same five logical entries plus `first_stage_mount`, or be proven safe to omit.
 7. Super block device path and observed logical-volume/backing-device discovery.
 8. Built-in vs module status and load ordering for UFS, QMP PHY, regulators, clocks, resets, interconnect, device-mapper, EROFS and ext4.
 9. R14 config evidence for at least:

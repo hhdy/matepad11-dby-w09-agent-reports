@@ -95,13 +95,13 @@ Android-side work now has a concrete tablet product base and first-stage fstab c
 
 ## AI1 增量工作：Android 17 ramdisk 预 FIT 验证
 
-新增只读脚本 `scripts/validate_android17_ramdisk.py` 和 11 项合成回归测试 `tests/test_validate_android17_ramdisk.py`。该验证器在实际 DerpFest Android 17 ramdisk 产出后执行，检查：
+新增只读脚本 `scripts/validate_android17_ramdisk.py` 和 13 项合成回归测试 `tests/test_validate_android17_ramdisk.py`。该验证器在实际 DerpFest Android 17 ramdisk 产出后执行，检查：
 
-- 根目录 `/init` 是可执行的 64 位小端 AArch64 ELF（`e_machine=183`），防止误把 HOS4.3 旧 init 或错误架构程序打入 FIT；
+- 根目录 `/init` 必须与同一次 Android17 构建生成的 `PRODUCT_OUT/system/bin/init` 字节级一致（或使用该二进制的 SHA-256 pin），并且是可执行的 64 位小端 AArch64 ELF（`e_machine=183`）。这一步很重要：HOS4.3 旧 init 同样可能是 AArch64，不能仅凭架构判断来源；
 - 根目录 `/init.rc` 存在；
 - 根目录 `/fstab.default` 与 `/fstab.qcom` 同时存在、字节完全一致，并与已审阅的 DBY-W09 `rootdir/fstab.qcom` 完全一致；
 - 支持 raw newc 与 gzip(newc)，对 070702 CRC cpio 项验证 checksum；可选比对精确 Android17 `/init` SHA-256。
 
-该脚本与测试已推送至本分支；最初 9 项测试的 CI run `46257106063` 已 PASS。随后扩展了 070702 CRC 校验及两项测试，最新提交为 `d90425897f6fd780191000160f81f08dea574189`，其最终 CI 结果尚待确认。
+该脚本与测试已推送至本分支；随后扩展了 070702 CRC 校验，以及同一构建 `/init` 参考文件比对和哈希 pin。CLI 强制指定 `--init-reference` 或 `--expected-init-sha256`，防止只凭 ELF 架构误判旧 HOS init。最终 CI 结果以本节更新的最新 run 为准。
 
 **证据边界：** 目前环境没有完整同步的 DerpFest Android 17 源码树和真实 `out/target/product/dby_w09/ramdisk.img`，所以尚未对真实 ramdisk 执行此验证，也未完成 Android ROM 编译、FIT 组装、ABL/FDT、AVB 或实机启动。该工具仅用于真实 ramdisk 产出后的静态内容校验，不能替代实机 first-stage init / zygote / system_server 证据。具体用法见 `ANDROID17_RAMDISK_VALIDATION.md`。

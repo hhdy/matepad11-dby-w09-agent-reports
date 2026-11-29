@@ -339,6 +339,48 @@
         "implies": [],
         "defaults": []
       }
+    ],
+    "TYPEC": [
+      {
+        "file": "drivers/usb/typec/Kconfig",
+        "line": 3,
+        "depends": [],
+        "selects": [],
+        "implies": [],
+        "defaults": []
+      }
+    ],
+    "DRM": [
+      {
+        "file": "drivers/gpu/drm/Kconfig",
+        "line": 8,
+        "depends": [
+          "depends on (AGP || AGP=n) && !EMULATED_CMPXCHG && HAS_DMA"
+        ],
+        "selects": [
+          "select DRM_PANEL_ORIENTATION_QUIRKS",
+          "select HDMI",
+          "select I2C",
+          "select DMA_SHARED_BUFFER",
+          "select SYNC_FILE",
+          "select KCMP",
+          "select VIDEO"
+        ],
+        "implies": [],
+        "defaults": []
+      }
+    ],
+    "DRM_BRIDGE": [
+      {
+        "file": "drivers/gpu/drm/bridge/Kconfig",
+        "line": 2,
+        "depends": [
+          "depends on DRM"
+        ],
+        "selects": [],
+        "implies": [],
+        "defaults": []
+      }
     ]
   },
   "makefile_object_mappings": [
@@ -495,6 +537,11 @@
   ],
   "driver_compatible_matches": [
     {
+      "file": "drivers/phy/qualcomm/phy-qcom-snps-femto-v2.c",
+      "line": 502,
+      "text": ".compatible\t= \"qcom,usb-snps-hs-7nm-phy\","
+    },
+    {
       "file": "drivers/phy/qualcomm/phy-qcom-qmp-usb.c",
       "line": 2350,
       "text": ".compatible = \"qcom,sm8250-qmp-usb3-uni-phy\","
@@ -535,6 +582,11 @@
       "text": "\"snps,dwc3\");"
     },
     {
+      "file": "drivers/usb/dwc3/dwc3-qcom-legacy.c",
+      "line": 917,
+      "text": "{ .compatible = \"qcom,dwc3\" },"
+    },
+    {
       "file": "drivers/usb/dwc3/dwc3-meson-g12a.c",
       "line": 612,
       "text": "\"snps,dwc3\");"
@@ -545,6 +597,15 @@
       "text": "\"snps,dwc3\");"
     }
   ],
+  "gki_defconfig_usb_phy_related_defaults": {
+    "CONFIG_DRM": "y",
+    "CONFIG_USB_DWC3": "y",
+    "CONFIG_USB_GADGET": "y",
+    "CONFIG_USB_CONFIGFS": "y",
+    "CONFIG_ANDROID_USB_CONFIGFS_UEVENT": "y",
+    "CONFIG_USB_CONFIGFS_ACM": "y",
+    "CONFIG_TYPEC": "y"
+  },
   "sm8250_soc_usb_nodes": [
     {
       "label": "usb_1",

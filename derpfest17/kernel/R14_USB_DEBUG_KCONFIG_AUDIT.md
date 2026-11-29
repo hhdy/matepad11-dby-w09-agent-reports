@@ -149,6 +149,21 @@
 
 - Definition: drivers/usb/gadget/Kconfig:150
 
+### CONFIG_TYPEC
+
+- Definition: drivers/usb/typec/Kconfig:3
+
+### CONFIG_DRM
+
+- Definition: drivers/gpu/drm/Kconfig:8
+- depends: 'depends on (AGP || AGP=n) && !EMULATED_CMPXCHG && HAS_DMA'
+- selects: 'select DRM_PANEL_ORIENTATION_QUIRKS'; 'select HDMI'; 'select I2C'; 'select DMA_SHARED_BUFFER'; 'select SYNC_FILE'; 'select KCMP'; 'select VIDEO'
+
+### CONFIG_DRM_BRIDGE
+
+- Definition: drivers/gpu/drm/bridge/Kconfig:2
+- depends: 'depends on DRM'
+
 ## Makefile object mappings
 
 - drivers/usb/Makefile:12: obj-$(CONFIG_USB_DWC3)		+= dwc3/
@@ -182,8 +197,19 @@
 - drivers/phy/qualcomm/Makefile:22: obj-$(CONFIG_PHY_QCOM_USB_HSIC) 	+= phy-qcom-usb-hsic.o
 - drivers/phy/qualcomm/Makefile:23: obj-$(CONFIG_PHY_QCOM_USB_HS_28NM)	+= phy-qcom-usb-hs-28nm.o
 
+## GKI defconfig USB / PHY / Type-C defaults
+
+- CONFIG_ANDROID_USB_CONFIGFS_UEVENT=y
+- CONFIG_DRM=y
+- CONFIG_TYPEC=y
+- CONFIG_USB_CONFIGFS=y
+- CONFIG_USB_CONFIGFS_ACM=y
+- CONFIG_USB_DWC3=y
+- CONFIG_USB_GADGET=y
+
 ## Driver compatible matches
 
+- drivers/phy/qualcomm/phy-qcom-snps-femto-v2.c:502: .compatible	= "qcom,usb-snps-hs-7nm-phy",
 - drivers/phy/qualcomm/phy-qcom-qmp-usb.c:2350: .compatible = "qcom,sm8250-qmp-usb3-uni-phy",
 - drivers/phy/qualcomm/phy-qcom-qmp-combo.c:4266: .compatible = "qcom,sm8250-qmp-usb3-dp-phy",
 - drivers/usb/dwc3/core.c:2815: .compatible = "snps,dwc3"
@@ -192,6 +218,7 @@
 - drivers/usb/dwc3/dwc3-xilinx.c:266: dwc3_np = of_get_compatible_child(np, "snps,dwc3");
 - drivers/usb/dwc3/dwc3-imx8mp.c:211: "snps,dwc3");
 - drivers/usb/dwc3/dwc3-qcom-legacy.c:711: "snps,dwc3");
+- drivers/usb/dwc3/dwc3-qcom-legacy.c:917: { .compatible = "qcom,dwc3" },
 - drivers/usb/dwc3/dwc3-meson-g12a.c:612: "snps,dwc3");
 - drivers/usb/dwc3/dwc3-st.c:232: "snps,dwc3");
 

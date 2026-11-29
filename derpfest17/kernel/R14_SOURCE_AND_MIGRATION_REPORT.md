@@ -81,6 +81,8 @@ The old VG overlay is not accepted as a VD input. The Linux 7.3.4 CoWave DTS rem
 
 The UFS VDDP REF_CLK consumer, VCCQ-parent metadata, QMP PHY `vdda-phy-always-on`, MMCX/UFS_PHY_GDSC dual-domain ordering, RPMh rail parents and OPP mapping still require correlation with HOS4.3 VD live DTB/DTBO evidence. The source patches do not prove those electrical/runtime assumptions.
 
+The prior ROUND144 review of ACK 6.18.33 found that `required_dev_index=0` correctly maps the single UFS `required-opps` slot to the first attached MMCX domain. It also found that the selected SM8250 plain MMCX RPMhPD descriptor has no parent link, so this mapping alone does not propagate MMCX performance state through the HOS4.3 MMCX → MX/CX ARC hierarchy. This is prior-baseline static evidence; R14-specific RPMhPD and OPP source must still be rechecked because R14 differs from 6.18.33 in power/regulator code.
+
 ## Current validation state
 
 - Official R14 manifest/tag/commit/tree identity: VERIFIED.

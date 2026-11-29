@@ -48,8 +48,8 @@ Branch: `derpfest17-r14-port`
 
 ## Validation performed
 
-- `audit-first-stage-fstab.py` is intended to check the fstab's five-column shape, five logical sources, EROFS/ext4 alternatives, mountpoints and required flags.
-- It is a static structural check only. It does not run Android's `fs_mgr`, check AVB descriptors or prove first-stage behavior.
+- The fstab row set passed a local static structural check: five logical sources, five columns per entry, EROFS/ext4 alternatives, expected mountpoints, read-only mount flags and required fs_mgr flags.
+- The committed `audit-first-stage-fstab.py` provides the repeatable check. This is not an Android `fs_mgr` parse; it does not inspect the final DTB, AVB descriptors, super metadata or ABL packaging.
 - No kernel or ROM compilation has been run in this environment.
 - No device was connected, rebooted, flashed or written.
 - Known-good BusyBox FIT and previous kernel branches are untouched.

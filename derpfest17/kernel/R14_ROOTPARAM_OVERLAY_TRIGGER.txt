@@ -1,0 +1,4 @@
+R14 rootparam overlay compile audit
+Exact kernel common source commit: 26c72498ee16574e937fb78bfbbdd2c4ddf3e806
+Exact source tree: d50844ca0c3ef306d8569b6524df2f8fde7607ce
+Compile dts/dby-w09-ack18-rootparam-vd.dtso.candidate with the exact R14 scripts/dtc host compiler using -@. Verify the rootparam __fixups__ and all five Entry2 identity properties. Record source/binary hashes and DTC version. Delete the raw DTBO after hashing; do not upload or commit the binary. Do not compose against an incomplete base DTB, assign dtbo.img table id/rev, package firmware or flash a device.

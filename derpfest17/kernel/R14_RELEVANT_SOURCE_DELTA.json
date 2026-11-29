@@ -56,6 +56,13 @@
     },
     {
       "status": "M",
+      "path": "drivers/tty/serial/ip22zilog.c",
+      "numstat": "1\t1\tdrivers/tty/serial/ip22zilog.c",
+      "changed": true,
+      "patch_sha256": "a19d396a8f37609edc6495bba81e5e0444fed07cf321652a6901524cc10b9b85"
+    },
+    {
+      "status": "M",
       "path": "drivers/ufs/core/ufshcd.c",
       "numstat": "47\t41\tdrivers/ufs/core/ufshcd.c",
       "changed": true,
@@ -289,8 +296,8 @@
       "r14_blob": "2e999cb9c97447255c14d632ccbbbbfc65972f77"
     }
   ],
-  "relevant_changed_count": 11,
-  "diff_patch_sha256": "d3faea803740a9e00d573084258822e05f2690a1ed6c700d29f2380635e027a5",
+  "relevant_changed_count": 12,
+  "diff_patch_sha256": "9b54b656704dd0f9569167f82b718570618aa80a36136f92d13bed5689515df7",
   "all_source_changed_path_count": 998,
   "evidence_boundary": "Exact source delta only; no semantic/runtime claim without per-hunk review."
 }

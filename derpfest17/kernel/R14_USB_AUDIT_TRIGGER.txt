@@ -4,3 +4,5 @@ Inspect USB_DWC3_QCOM, DWC3 core, Qualcomm QMP USB and USB2 HS PHY alternatives,
 Source audit only: do not alter the storage-first fragment, invent board USB wiring, build or publish binaries, or claim runtime ACM functionality.
 
 Pass 2: refine the exact-source audit to include fs/configfs Kconfig, DWC3 host/gadget/dual-role symbols, and exact SM8250 SoC USB1/USB2 node blocks only; label other SM8250 board files as reference patterns, not DBY-W09 wiring.
+
+Pass 3: map the exact SM8250 USB compatible strings to R14 Qualcomm PHY/DWC3 driver of_match tables, and keep Kconfig parsing bounded at choice/conditional structural blocks.

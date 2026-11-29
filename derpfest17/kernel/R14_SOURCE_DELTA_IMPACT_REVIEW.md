@@ -74,3 +74,19 @@ Do not invent `vph_pwr`, fixed-voltage parents, or ARC/proxy edges. The physical
 No hardware runtime test is claimed. No device was flashed, no partition was written, no bootloader was changed, and no AI1 product/ramdisk tree was modified.
 
 R14 also changes `drivers/usb/gadget/function/f_midi.c` (serializes IN-request FIFO release and returns queue errors) and `u_audio.c` (adds sound-card private cleanup). These are MIDI/audio gadget-function fixes; `configfs.c` and `f_acm.c` are byte-identical, so they do not change the ACM function path.
+
+
+## Pass4 regulator dummy / OF source closure
+
+Pass4 audit run `46263536475` succeeded. Exact baseline/R14 blob identities confirm the software dummy-parent path is fully inherited:
+
+| Path | Same baseline/R14 blob SHA-1 | Result |
+|---|---|---|
+| `drivers/regulator/Makefile` | `b3101376029d71b0e8e2133dd28aa6660815fee0` | UNCHANGED — `dummy.o` remains built under `CONFIG_REGULATOR` |
+| `drivers/regulator/Kconfig` | `d84f3d054c59d86d91d859808aa73a3b609d16d0` | UNCHANGED — regulator core config contract inherited |
+| `drivers/regulator/dummy.c` | `e5197ec7234d01518b26844c555f3900a4ee5750` | UNCHANGED — dummy provider implementation inherited |
+| `drivers/of/base.c` | `57420806c1a2b9a3c67b5dcc0f95610a87c2e46f` | UNCHANGED — populated-DT detection inherited |
+| `include/linux/of.h` | `9bbdcf25a2b448ba4ec5ddee8b35a105ca4aab8b` | UNCHANGED — OF API inherited |
+| `include/linux/regulator/driver.h` | `3f63da8c4b141258ee55f6da9c35e23561b79011` | UNCHANGED — regulator driver API inherited |
+
+Together with the `drivers/regulator/core.c` hunk (four export removals only) and unchanged `qcom-rpmh-regulator.c`, this confirms that on the populated-DT target the no-parent RPMh provider can use the inherited dummy-regulator fallback. A completely absent parent mapping can therefore register without a software-only defer. A present but dangling supply phandle may still defer. This closes the **software registration** gate; it does not establish the physical input rail, voltage/current capability, or board schematic. The PMIC electrical parent gate remains blocked.

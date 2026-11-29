@@ -1,0 +1,263 @@
+name: R14 DBY-W09 Kconfig and Image build
+
+on:
+  push:
+    branches: [derpfest17-ai2-r14-kernel]
+    paths: ["derpfest17/kernel/R14_BUILD_TRIGGER.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: r14-dby-w09-kleaf-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 210
+    env:
+      R14_TAG: android17-6.18-2026-09_r14
+      R14_COMMIT: 26c72498ee16574e937fb78bfbbdd2c4ddf3e806
+      R14_TAG_OBJECT: 4ddd8e8c3e672665c51b034b713211c287dcdbaf
+      R14_TREE: d50844ca0c3ef306d8569b6524df2f8fde7607ce
+      R14_BUILD_ID: "16943748"
+      ACK_633_COMMIT: 8ad08f75ddf056e1ee600e1339e0463c5fcbdc9a
+      ACK_633_TAG_OBJECT: 369fecee1ecf4c78af4889640c618cc9a19f3921
+      PRIOR_COMMIT: aafae6b55b001f7e992514e457070c550bb58a45
+    steps:
+      - name: Checkout R14 task branch
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-ai2-r14-kernel
+
+      - name: Prepare build workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/r14-build"
+          ART="$RUNNER_TEMP/r14-build-artifacts"
+          PRIOR="$RUNNER_TEMP/prior-patches"
+          mkdir -p "$WORK" "$ART" "$PRIOR"
+          printf 'WORK=%s\nART=%s\nPRIOR=%s\n' "$WORK" "$ART" "$PRIOR" >> "$GITHUB_ENV"
+          nproc | tee "$ART/runner-cpu.txt"
+          free -h | tee "$ART/runner-memory.txt"
+          df -h "$RUNNER_TEMP" | tee "$ART/runner-disk.txt"
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libelf-dev libssl-dev libncurses-dev libtinfo5 libxml2-utils python3-dev python3-venv rsync unzip zip curl git
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$RUNNER_TEMP/repo"
+          sudo install -m 0755 "$RUNNER_TEMP/repo" /usr/local/bin/repo
+          repo --version | tee "$ART/repo-version.txt"
+          git config --global user.name "R14 Build Agent"
+          git config --global user.email "r14-build@users.noreply.github.com"
+          git init "$PRIOR"
+          git -C "$PRIOR" remote add origin https://github.com/hhdy/matepad11-dby-w09-agent-reports.git
+          git -C "$PRIOR" fetch --depth=1 origin "$PRIOR_COMMIT"
+          git -C "$PRIOR" checkout --detach FETCH_HEAD
+          test "$(git -C "$PRIOR" rev-parse HEAD)" = "$PRIOR_COMMIT"
+
+      - name: Fetch and verify official R14 build manifest
+        id: manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://ci.android.com/builds/submitted/$R14_BUILD_ID"
+          curl --retry 2 --retry-delay 1 -fsSL -X POST -H "Content-Type: application/json" --data-binary '["16943748","kernel_aarch64","latest"]' https://ci.android.com/api/buildartifacts/list -o "$ART/artifact-list.json"
+          python3 - "$ART/artifact-list.json" "$ART/artifact-list-names.txt" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1])); vals=[]
+          def walk(x):
+              if isinstance(x,str):
+                  if x not in vals: vals.append(x)
+              elif isinstance(x,list):
+                  for y in x: walk(y)
+              elif isinstance(x,dict):
+                  for y in x.values(): walk(y)
+          walk(data)
+          open(sys.argv[2],"w").write("\\n".join(x for x in vals if "manifest" in x.lower() or x.lower().endswith(".xml"))+"\\n")
+          PY
+          found=false
+          while IFS= read -r name; do
+            [ -n "$name" ] || continue
+            if curl --retry 2 --retry-delay 1 -fsSL "$base/kernel_aarch64/latest/$name" -o "$ART/manifest-viewer.html"; then
+              if python3 - "$ART/manifest-viewer.html" "$ART/manifest-url.txt" <<'PY'
+          import json,re,sys
+          s=open(sys.argv[1],encoding="utf-8",errors="replace").read()
+          m=re.search(r"var JSVariables = (\\{.*?\\});",s,re.S)
+          if not m: raise SystemExit(1)
+          u=json.loads(m.group(1)).get("artifactUrl","")
+          if not u.startswith("https://storage.googleapis.com/"): raise SystemExit(1)
+          open(sys.argv[2],"w").write(u)
+          PY
+              then
+                curl --retry 2 --retry-delay 1 -fsSL "$(cat "$ART/manifest-url.txt")" -o "$ART/manifest_$R14_BUILD_ID.xml"
+                if python3 - "$ART/manifest_$R14_BUILD_ID.xml" <<'PY'
+          import sys,xml.etree.ElementTree as ET
+          r=ET.parse(sys.argv[1]).getroot()
+          raise SystemExit(0 if any(p.get("path")=="common" and p.get("revision")=="26c72498ee16574e937fb78bfbbdd2c4ddf3e806" for p in r.findall("project")) else 1)
+          PY
+                then found=true; break; fi
+              fi
+            fi
+          done < "$ART/artifact-list-names.txt"
+          test "$found" = true
+          python3 - "$ART/manifest_$R14_BUILD_ID.xml" "$ART/R14_BUILD_MANIFEST.json" "$R14_COMMIT" <<'PY'
+          import sys,xml.etree.ElementTree as ET,json,hashlib
+          raw=open(sys.argv[1],"rb").read(); root=ET.fromstring(raw); projects=[]
+          for p in root.findall("project"): projects.append({"path":p.get("path"),"name":p.get("name"),"revision":p.get("revision")})
+          common=[p for p in projects if p["path"]=="common"]
+          if len(common)!=1 or common[0]["revision"]!=sys.argv[3]: raise SystemExit("R14 common revision mismatch")
+          obj={"kernel":"Android Common Kernel","tag":"android17-6.18-2026-09_r14","commit":sys.argv[3],"tag_object":"4ddd8e8c3e672665c51b034b713211c287dcdbaf","tree":"d50844ca0c3ef306d8569b6524df2f8fde7607ce","gki_build_id":"16943748","manifest_sha256":hashlib.sha256(raw).hexdigest(),"manifest_project_count":len(projects),"projects":projects,"status":"MANIFEST_VERIFIED; BUILD_PENDING"}
+          json.dump(obj,open(sys.argv[2],"w"),indent=2); open(sys.argv[2],"a").write("\\n")
+          PY
+          sha256sum "$ART/manifest_$R14_BUILD_ID.xml" | tee "$ART/manifest.sha256"
+          echo "MANIFEST_OK=true" >> "$GITHUB_ENV"
+
+      - name: Sync exact manifest project set
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          repo init -u https://android.googlesource.com/kernel/manifest --repo-url=https://gerrit.googlesource.com/git-repo --depth=1
+          cp "$ART/manifest_$R14_BUILD_ID.xml" .repo/manifests/manifest_$R14_BUILD_ID.xml
+          repo init -m "manifest_$R14_BUILD_ID.xml" --depth=1
+          timeout 65m repo sync -c --no-tags --no-clone-bundle --optimized-fetch -j4 2>&1 | tee "$ART/repo-sync.log"
+          test "$(git -C common rev-parse HEAD)" = "$R14_COMMIT"
+          test "$(git -C build/kernel rev-parse HEAD)" = "51911a7e45cc39009963e4fedaa46590893cb3df"
+          test -z "$(git -C common status --porcelain)"
+          test -x tools/bazel
+          repo manifest -r > "$ART/manifest-resolved.xml"
+          sha256sum "$ART/manifest-resolved.xml" | tee "$ART/manifest-resolved.sha256"
+
+      - name: Discover R14-pinned JDK, Clang and Rust
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          jdk_java="$(find -L prebuilts/jdk/jdk11 -type f -path '*/bin/java' -print -quit)"
+          test -n "$jdk_java"
+          JAVA_HOME="$(dirname "$(dirname "$(realpath "$jdk_java")")")"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          "$JAVA_HOME/bin/java" -version 2>&1 | tee "$ART/java-version.txt"
+          tools/bazel version 2>&1 | tee "$ART/bazel-version.txt"
+          constants="$WORK/common/build.config.constants"
+          test -s "$constants"
+          sha256sum "$constants" | tee "$ART/build-config-constants.sha256"
+          CLANG_VERSION="$(awk -F= '$1=="CLANG_VERSION" {gsub(/"/,"",$2); print $2; exit}' "$constants")"
+          RUSTC_VERSION="$(awk -F= '$1=="RUSTC_VERSION" {gsub(/"/,"",$2); print $2; exit}' "$constants")"
+          test -n "$CLANG_VERSION" && test -n "$RUSTC_VERSION"
+          clang_bin="$WORK/prebuilts/clang/host/linux-x86/clang-$CLANG_VERSION/bin/clang"
+          rust_bin="$WORK/prebuilts/rust-toolchain/linux-x86/$RUSTC_VERSION/bin/rustc"
+          test -x "$clang_bin" && test -x "$rust_bin"
+          printf 'CLANG_VERSION=%s\nRUSTC_VERSION=%s\n' "$CLANG_VERSION" "$RUSTC_VERSION" | tee "$ART/toolchain-pins.txt"
+          "$clang_bin" --version | tee "$ART/clang-version.txt"
+          "$rust_bin" --version | tee "$ART/rust-version.txt"
+
+      - name: Apply reviewed patches and stage provisional storage-first fragment
+        shell: bash
+        run: |
+          set -euo pipefail
+          apply_one() {
+            local rel="$1" label="$2" file="$PRIOR/$rel"
+            test -s "$file"
+            git -C "$WORK/common" apply --check "$file" 2>&1 | tee "$ART/$label.apply-check.log"
+            git -C "$WORK/common" apply "$file"
+            git -C "$WORK/common" diff --check
+            printf '%s\\tCLEAN_APPLY\\n' "$label" | tee -a "$ART/patch-application.tsv"
+          }
+          : > "$ART/patch-application.tsv"
+          apply_one kernel-baseline/round36/0001-dt-bindings-ufs-allow-sm8250-dual-power-domains.patch.draft 01-round36-dual-genpd
+          apply_one kernel-baseline/round61/patches/round52-0001-context-corrected.patch 02-round52-ufs-supplies-binding
+          apply_one kernel-baseline/round61/patches/round36-corrected-power-domain-range.patch 03-round36-pd-range
+          apply_one kernel-baseline/round61/patches/round32-corrected-sc7180-clock-names.patch 04-round32-clock-names
+          apply_one kernel-baseline/round61/patches/round33-checkpatch-clean.patch 05-round33-dual-genpd-ufs-driver
+          apply_one kernel-baseline/round61/patches/round52-0002-checkpatch-clean.patch 06-round52-ufs-supplies-driver
+          apply_one kernel-baseline/round61/patches/round63-0002-qmp-ufs-phy-binding.patch 07-round63-phy-binding
+          apply_one kernel-baseline/round61/patches/round63-0001-phy-qcom-qmp-ufs-always-on.patch 08-round63-phy-always-on
+          apply_one kernel-baseline/round61/patches/round58-kleaf-target.patch 09-round58-kleaf-target
+          install -m 0644 "$GITHUB_WORKSPACE/derpfest17/kernel/dby_w09_storage_first.fragment.draft" "$WORK/common/arch/arm64/configs/dby_w09_storage_first.fragment"
+          git -C "$WORK/common" diff --check
+          git -C "$WORK/common" diff --stat | tee "$ART/r14-candidate-source-diff-stat.txt"
+
+      - name: Static checks and Bazel target analysis
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          perl "$WORK/common/scripts/checkpatch.pl" --no-tree --no-signoff --strict < "$PRIOR/kernel-baseline/round61/patches/round33-checkpatch-clean.patch"
+          perl "$WORK/common/scripts/checkpatch.pl" --no-tree --no-signoff --strict < "$PRIOR/kernel-baseline/round61/patches/round52-0002-checkpatch-clean.patch"
+          tools/bazel query //common:dby_w09 2>&1 | tee "$ART/bazel-query.log"
+          tools/bazel cquery //common:dby_w09 --output=files 2>&1 | tee "$ART/cquery-output-files.txt"
+
+      - name: Build R14 DBY-W09 Image
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          set -o pipefail
+          tools/bazel build --jobs=3 --verbose_failures //common:dby_w09 2>&1 | tee "$ART/r14-kernel-build.log"
+
+      - name: Validate resolved R14 config and hash outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          config="$(grep -E '(^|/)\.config$' "$ART/cquery-output-files.txt" | head -n1)"
+          image="$(grep -E '(^|/)Image$' "$ART/cquery-output-files.txt" | head -n1)"
+          system_map="$(grep -E '(^|/)System\\.map$' "$ART/cquery-output-files.txt" | head -n1)"
+          vmlinux="$(grep -E '(^|/)vmlinux$' "$ART/cquery-output-files.txt" | head -n1)"
+          test -n "$config" && test -n "$image" && test -n "$system_map" && test -n "$vmlinux"
+          case "$config" in /*) ;; *) config="$WORK/$config" ;; esac
+          case "$image" in /*) ;; *) image="$WORK/$image" ;; esac
+          case "$system_map" in /*) ;; *) system_map="$WORK/$system_map" ;; esac
+          case "$vmlinux" in /*) ;; *) vmlinux="$WORK/$vmlinux" ;; esac
+          python3 "$GITHUB_WORKSPACE/derpfest17/scripts/check_r14_dby_w09_config.py" "$config" | tee "$ART/final-config-validation.json"
+          sha256sum "$image" "$system_map" "$vmlinux" "$config" | tee "$ART/r14-build-output-hashes.txt"
+          stat -c '%n %s bytes' "$image" "$system_map" "$vmlinux" "$config" | tee "$ART/r14-build-output-sizes.txt"
+
+      - name: Publish sanitized R14 build reports
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          mkdir -p "$ART"
+          {
+            echo "# R14 DBY-W09 kernel config and Image build"
+            echo
+            echo "- Run: $GITHUB_RUN_ID"
+            echo "- Trigger commit: $GITHUB_SHA"
+            echo "- R14: $R14_TAG / $R14_COMMIT"
+            echo "- GKI build ID: $R14_BUILD_ID"
+            echo
+            for f in patch-application.tsv toolchain-pins.txt clang-version.txt rust-version.txt bazel-version.txt final-config-validation.json r14-build-output-hashes.txt r14-build-output-sizes.txt; do
+              if [ -f "$ART/$f" ]; then echo "## $f"; cat "$ART/$f"; echo; fi
+            done
+            if [ -f "$ART/r14-kernel-build.log" ]; then echo "## Build log tail"; tail -n 120 "$ART/r14-kernel-build.log"; fi
+          } > "$ART/R14_KERNEL_CONFIG_REPORT.md"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin derpfest17-ai2-r14-kernel
+          git checkout derpfest17-ai2-r14-kernel
+          git reset --hard FETCH_HEAD
+          [ ! -f "$ART/R14_BUILD_MANIFEST.json" ] || cp "$ART/R14_BUILD_MANIFEST.json" derpfest17/kernel/R14_BUILD_MANIFEST.json
+          cp "$ART/R14_KERNEL_CONFIG_REPORT.md" derpfest17/kernel/R14_KERNEL_CONFIG_REPORT.md
+          git add derpfest17/kernel/R14_BUILD_MANIFEST.json derpfest17/kernel/R14_KERNEL_CONFIG_REPORT.md 2>/dev/null || true
+          git commit -m "R14: publish pinned build manifest and config report" || true
+          git push origin HEAD:derpfest17-ai2-r14-kernel || true
+          mkdir -p "$GITHUB_WORKSPACE/r14-build-evidence"
+          cp "$ART"/*.sha256 "$GITHUB_WORKSPACE/r14-build-evidence/" 2>/dev/null || true
+          cp "$ART"/*.txt "$GITHUB_WORKSPACE/r14-build-evidence/" 2>/dev/null || true
+          cp "$ART"/*.json "$GITHUB_WORKSPACE/r14-build-evidence/" 2>/dev/null || true
+          cp "$ART"/*.md "$GITHUB_WORKSPACE/r14-build-evidence/" 2>/dev/null || true
+          cp "$ART"/*.log "$GITHUB_WORKSPACE/r14-build-evidence/" 2>/dev/null || true
+
+      - name: Upload sanitized build evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r14-dby-w09-build-evidence
+          path: r14-build-evidence/
+          if-no-files-found: warn
+          retention-days: 30

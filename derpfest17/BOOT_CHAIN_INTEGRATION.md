@@ -66,6 +66,21 @@ Required categories:
 7. AOSP defines `TARGET_COPY_OUT_RAMDISK := ramdisk`; its generic ramdisk rule packages the `TARGET_RAMDISK_OUT` tree with `mkbootfs` into `ramdisk.img`. The product tree's fstab.default / fstab.qcom copies therefore land at the root of that generated initramfs. This is the source for a new FIT ramdisk component only; it is **not** proof that stock Huawei `ramdisk` partition should be rebuilt or written.
 8. Do not write that generated ramdisk into the stock 2 MiB Huawei `ramdisk` partition. Keep it as a separate FIT ramdisk component and preserve the known-good BusyBox FIT.
 
+## Pre-FIT ramdisk validation
+
+Before using a newly built Android17 ramdisk as the FIT ramdisk component, run the read-only validator from the repository root:
+
+```sh
+python3 derpfest17/scripts/validate_android17_ramdisk.py \
+  <PRODUCT_OUT>/ramdisk.img \
+  --fstab-source derpfest17/device/huawei/dby_w09/rootdir/fstab.qcom \
+  --json
+```
+
+A PASS requires a root executable 64-bit little-endian AArch64 ELF `/init`, root `/init.rc`, and byte-identical `/fstab.default` + `/fstab.qcom` aliases that match the reviewed device fstab source. The validator accepts raw newc cpio and gzip(newc cpio), including CRC verification for 070702 entries. For another compression format, validate a decompressed copy; do not change the established FIT compression convention just to satisfy this script.
+
+This is a pre-FIT static-content gate only. It does not prove that U-Boot/ABL passes the ramdisk, AVB verification succeeds, the final FDT selects the intended fstab, or Android reaches second stage.
+
 ## Dynamic partition and AVB gates
 
 - Android fstab logical entries use the logical partition **name** in the `dev` field; do not hardcode a block path before device-mapper creates the logical device.

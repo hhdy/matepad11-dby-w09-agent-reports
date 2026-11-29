@@ -107,9 +107,9 @@ jobs:
             echo
             echo "## Composite rootparam subtree"
             echo
-            echo "```dts"
+            printf '%s\\n' '```dts'
             sed -n '/rootparam: rootparam {/,/^\s*};/p' "$ART/composite-decompiled.dts"
-            echo "```"
+            printf '%s\\n' '```'
           } > "$ART/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md"
           rm -f "$BASE_DTB" "$OVERLAY_DTB" "$COMPOSITE"
 

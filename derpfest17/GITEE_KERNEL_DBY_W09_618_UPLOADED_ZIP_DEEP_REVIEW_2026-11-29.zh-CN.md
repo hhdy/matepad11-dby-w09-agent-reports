@@ -138,3 +138,16 @@ Gitee 仓库未声明 repository-level LICENSE。大量文件带 SPDX（以 GPL-
 
 ### 安全红线
 不刷机、不写分区、不改 bootloader；不动已知良好的 BusyBox FIT 和原厂 HOS4.3 镜像。不要把含 VM 凭据的外层历史文件公开复制进 GitHub。
+
+
+## 9. GitHub 源码镜像落地确认（2026-11-29）
+
+GitHub Actions 已成功从固定 Gitee HEAD 克隆并完成清理导入，run：46268244881（success）。
+
+目录：
+derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/
+
+该目录实际包含 README.txt、filelist.txt、tracked-changes.patch、source-only.FILELIST、SHA256SUMS、MIRROR_PROVENANCE.md 和 kernel-changes-source-only.tar.gz。GitHub 镜像 tar.gz 大小 2,934,234 bytes，SHA-256 为：
+3e4a19b44732a558d410fb130a85a4395abf6f749fd634e116975a54549abb74
+
+注意：第 1 节中的 c5cb... 是 AI1 在当前会话本地生成的清理包哈希；GitHub Actions 在 Ubuntu runner 上用同样的源码过滤规则重新打包，归档元数据/压缩结果不同，因此 GitHub 上实际文件的规范哈希是本节的 3e4a...。两个包均只包含保留的源文件，不包含外层泄露凭据的 VM/QEMU helper/history/panorama 文件。以 GitHub SHA256SUMS 中的哈希作为 AI2 拉取项目镜像时的校验值。

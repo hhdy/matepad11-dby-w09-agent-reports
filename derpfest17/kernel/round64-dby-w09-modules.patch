@@ -1,10 +1,8 @@
 diff --git a/BUILD.bazel b/BUILD.bazel
 --- a/BUILD.bazel
 +++ b/BUILD.bazel
-@@ -1360,5 +1360,5 @@ kernel_build(
-     arch = "arm64",
-     defconfig = "arch/arm64/configs/gki_defconfig",
--    make_goals = ["Image"],
-+    make_goals = ["Image", "modules"],
-     makefile = ":Makefile",
-     post_defconfig_fragments = ["arch/arm64/configs/dby_w09_storage_first.fragment"],
+@@ -1365,3 +1365,4 @@
+     make_goals = [
+         "Image",
++        "modules",
+     ],

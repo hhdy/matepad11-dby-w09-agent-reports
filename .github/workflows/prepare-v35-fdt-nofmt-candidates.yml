@@ -139,7 +139,7 @@ jobs:
                   if not (dev or mount or flags_m):
                       continue
                   if not (dev and mount and flags_m):
-                      raise RuntimeError("partial Android fstab metadata node missing dev/mount_point/fsmgr_flags")
+                      raise RuntimeError("partial Android fstab metadata node missing dev/mount_point/fsmgr_flags: " + repr((dev.group(1) if dev else None, mount.group(1) if mount else None, flags_m.group(1) if flags_m else None)) + " BLOCK=" + block[:1200])
                   if dev.group(1) != "/dev/block/by-name/metadata" or mount.group(1) != "/metadata":
                       raise RuntimeError("unexpected metadata mapping: " + repr((dev.group(1), mount.group(1))))
                   before = flags_m.group(1)

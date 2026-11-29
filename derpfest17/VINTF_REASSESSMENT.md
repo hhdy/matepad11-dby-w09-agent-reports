@@ -63,16 +63,16 @@ The target ROM's own source was checked directly:
 The branch 17 build list includes `6.android17`, `7`, `8`, `202404`, `202504`, and `202604`; it does not include FCM 5. The important part is the `CompatibilityMatrix::combine()` and `addAllAsOptional()` logic in the exact Android 17 `libvintf` source:
 
 - FCM levels lower than the device `target-level` contribute kernel requirements (when a kernel FCM level is known).
-- The matrix whose level equals the device `target-level` contributes mandatory requirements.
-- FCM levels higher than the device target are merged as **optional** HAL/XML/kernel requirements; higher-level sepolicy and AVB requirements are not imported as mandatory constraints.
+- The matrix whose level equals the device `target-level` contributes the target-level VINTF compatibility declarations. For HAL entries, compatibility matching checks that the device manifest declares matching interfaces/instances; this is not evidence that the service process actually starts.
+- FCM levels higher than the device target are merged through `addAllAsOptional()` as optional matrix requirements; higher-level sepolicy and AVB requirements are not imported as mandatory constraints.
 
 Therefore, if Huawei's true merged device manifest says `target-level=5`, the absence of an explicit FCM5 XML file is **not itself a NO-GO**. DerpFest17's FCM6-and-newer requirements are merged as optional for that target. We do not need to invent or inject an empty compatibility_matrix.5.xml merely to satisfy the filename. The real compatibility outcome still depends on the merged Huawei device compatibility matrix, Android17 framework manifest, runtime `libvintf`, kernel requirements and concrete init/service dependencies.
 
-The FCM6 Android17 special matrix requires HIDL Radio/RadioConfig interfaces for devices that actually target FCM6. If the Huawei merged manifest says `target-level=6`, verify the required radio instances against the main Vendor manifest; the existing preflight's partial fragment extraction did not establish whether those instances are present.
+The FCM6 Android17 special matrix contains HIDL Radio/RadioConfig declarations (`IRadio`, `ISap`, `IRadioConfig`). If the Huawei merged manifest says `target-level=6`, those entries participate in target-level compatibility matching, so compare their versions/instances with the complete Vendor manifest. Passing that manifest-level check still does not prove the Radio/RadioConfig services start at runtime; runtime service state is a separate validation.
 
 **Consequences:**
 - `target-level=5`: no hard blocker merely because FCM5 has no same-numbered file; run exact target `checkvintf` and test the combined framework matrix.
-- `target-level=6`: FCM6 is mandatory; specifically compare the HIDL radio/RadioConfig requirements as well as all other HALs.
+- `target-level=6`: the FCM6 matrix is the target-level matrix; compare its HIDL Radio/RadioConfig declarations and all other HAL declarations against the merged Vendor+ODM manifest. Do not infer runtime service success from matrix compatibility.
 - `target-level>=7`: use that exact mandatory FCM plus optional higher levels and inspect all required HALs.
 - Never change `target-level` to a higher value to make checks appear to pass. It must reflect the actual launch/upgrade contract.
 - The value cannot be inferred solely from `ro.product.first_api_level=30`; recover it from the merged device manifest.
@@ -113,7 +113,7 @@ Do not promote all legacy HIDL HALs to AIDL manually. New AIDL-only framework re
 
 Use the extracted init rc and VINTF inventory to separate:
 - framework/core startup services;
-- mandatory vendor services required by the matching device compatibility matrix or by system_server;
+- Vendor HAL declarations needed for target-level VINTF compatibility, separately from service processes actually required by `system_server` or init;
 - optional hardware services such as display composer, audio, Wi-Fi, Bluetooth, camera, sensors, GNSS, health, and thermal.
 
 Do not disable anything based on its name alone. At boot, classify a service as deferrable only when logs show that it is not required to reach stable zygote/system_server and it does not provide an interface required by the selected VINTF matrix.

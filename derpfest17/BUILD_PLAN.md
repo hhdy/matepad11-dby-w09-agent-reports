@@ -58,11 +58,14 @@ Exit criteria:
 
 ## Phase 3 — retain Huawei Vendor and prove Android 17 VINTF compatibility
 
-1. Preserve the HOS4.3 Vendor/ODM/Cust/HW_PRODUCT images unchanged; inventory their properties, VINTF XML, init rc, linker namespace and policy metadata locally.
+1. Preserve the HOS4.3 Vendor/ODM/Cust/HW_PRODUCT images unchanged; inventory their properties, VINTF XML, init rc, linker namespace, ELF and SELinux policy metadata locally.
 2. Recover the merged device manifest target-level. Do not infer FCM level from compatibility_matrix version=2.0; that is an XML schema version.
-3. Load the exact Android 17 framework compatibility matrices selected by that target-level, then run exact DerpFest 17 checkvintf / target libvintf against the untouched device Vendor/ODM manifests.
-4. If the exact target check reports a mismatch, isolate the single required HAL/version/instance or duplicate declaration and make the smallest evidence-backed framework-side correction first. Do not globally convert HIDL to AIDL or replace Vendor without proof.
-5. Use init logs and service dependencies to separate core framework requirements from optional hardware services. Defer optional services only when evidence shows they do not block stable Zygote/system_server.
+3. Recover exact Vendor/ODM ro.vndk.version, ro.product.vndk.version and plat_sepolicy_vers.txt before deciding whether a legacy VNDK APEX or old SELinux mapping is needed.
+4. Load the exact Android 17 framework compatibility matrices selected by that target-level, then run exact DerpFest 17 checkvintf / target libvintf against the untouched device Vendor/ODM manifests.
+5. If the exact target check reports a mismatch, isolate the single HAL/version/instance or duplicate declaration and make the smallest evidence-backed framework-side correction first. Do not globally convert HIDL to AIDL or replace Vendor without proof.
+6. If a legacy VNDK APEX version is required, verify the matching versioned APEX is built and mounted. A missing versioned VNDK path can leave LinkerConfig variables undefined; some no-default Var() lookups then fail generation. A default-empty fallback is only a bootstrap guard and does not replace the missing libraries.
+7. Check exact vendor policy version against Android17 compatibility mappings and run policy build/neverallow validation. Do not relabel policy version or disable SELinux.
+8. Use init logs and service dependencies to separate core framework requirements from optional hardware services. Defer optional services only when evidence shows they do not block stable Zygote/system_server.
 
 Exit criteria:
 - Zygote starts.

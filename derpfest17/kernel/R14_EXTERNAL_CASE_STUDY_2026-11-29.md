@@ -138,3 +138,40 @@ Relevant reusable observations:
 - Xiaomi's board partitions, dynamic partition sizing, AVB keys, vendor properties, Type-C power configuration and memory layout are not copied.
 
 This case was used only to cross-check the SM8250 DWC3 controller address and Android integration layering. No Xiaomi board DTS or kernel patch was transplanted.
+
+
+## 7. Detailed build/config/DTBO/boot-repack review (taskbook follow-through)
+
+### CoWave defconfig and build script
+
+Fetched:
+- `kernel/defconfig`, blob `4d3bb3765d4581a38939d53b61b7c7dbb9e9e580`;
+- `scripts/build-kernel.sh`, blob `0fff1a6e7320c8affc904ad00da115a9963871ee`.
+
+Important observations:
+- CoWave's defconfig enables UFS core/platform/Qualcomm, QCOM GENI + GENI console, legacy MSM + MSM console, USB gadget + ConfigFS ACM, EXT4, and Femto V2. Its older USB PHY symbols include `PHY_QCOM_QMP_USB=m`; this is not the R14 SM8250 QMP Combo PHY symbol selected by the target node audit.
+- CoWave's `CONFIG_BLK_DEV_DM=m`, while `EROFS_FS` is absent from the inspected defconfig. That configuration is not a safe first-stage super/logical-partition baseline for this DerpFest target. Do not copy it.
+- The defconfig is extremely broad and enables unrelated architectures/drivers. It is a Linux 7.3.4 device defconfig, not a minimal R14 GKI delta.
+- The build script runs `dby-w09_defconfig`, then `make Image dtbs`, gzip-compresses Image and copies the board DTB. It does **not** run `modules_install`, produce a depmod tree, or generate a module distribution artifact. The public CoWave success report therefore cannot be used as proof of a matching R14 modules inventory.
+
+### svesnav DTBO packer
+
+Fetched `pack_dtbo.py`, blob `210f27355cf034c7cbe8313e4ca66e73dd4d15bc`. It creates a single-entry Android DT table with:
+- DT table magic `0xd7b7ab1e`;
+- header size 32 bytes;
+- entry size 32 bytes;
+- one entry, entry id/rev zero;
+- page size 4096;
+- DTBO payload immediately after the 64-byte header+entry.
+
+This is a concise format example, not proof that this table's id/rev/board selector is correct for HOS4.3 VD. The project overlay identifies VG / 0x206a, so neither its rootparam nor its entry metadata is transplanted. The independent ROUND159 ABL selector review remains the stronger project-specific evidence for the one-entry table acceptance boundary; its raw overlay/table hashes are in the source/migration report.
+
+### svesnav boot repacker — stale AVB risk
+
+Fetched `repack_boot.py`, blob `143c6f4c634a34cd2068ecd3c42cb471b8b832fb`. It validates a private stock boot backup hash and 96 MiB partition size, unpacks a v2 boot image, optionally substitutes kernel/DTB/cmdline, and in `--full-partition` mode overlays the new payload onto the original partition bytes while preserving the old tail/footer bytes.
+
+**Do not reuse this flow for the target.** If the boot payload changes while the original AVB hash descriptor/footer remains unchanged, the preserved AVB metadata may no longer authenticate the modified partition. The script's byte-preservation checks and footer retention are not an AVB re-sign/rehash operation. A correct target repack requires the actual HOS4.3 AVB/vbmeta chain, signing policy and permitted key/verification path; those are UNKNOWN and outside this AI2 phase. No boot image or partition image is generated.
+
+## 8. UART fallback and debug strategy
+
+The stock property capture records `ro.boot.console=ttyMSM0`. SM8250's QUPv3 UART12 is a GENI debug UART at `0x00a90000`, and the Qualcomm GENI serial driver registers the console name `ttyMSM`. This makes UART12 a credible fallback lead, but the generic SoC node is disabled and the HOS4.3 VD board enable/pinctrl/serial alias/physical connector are not yet proven. The final R14 config should verify `SERIAL_QCOM_GENI=y` and `SERIAL_QCOM_GENI_CONSOLE=y` before considering a UART12 console. Do not force a `console=` bootarg or enable UART12 from the generic SoC DTSI alone.

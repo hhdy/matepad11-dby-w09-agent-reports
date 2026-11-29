@@ -228,6 +228,7 @@ jobs:
             --module-list "$ART/dby_w09_module_outs.txt" \
             --build-root "$BAZEL_BIN/common/dby_w09" \
             --staging-root "$BAZEL_BIN/common/dby_w09_modules_install" \
+            --vmlinux "$BAZEL_BIN/common/dby_w09/vmlinux" \
             --json "$ART/r14-module-inventory.json" \
             --tsv "$ART/r14-module-inventory.tsv" \
             --report "$ART/R14_MODULE_INVENTORY.md"

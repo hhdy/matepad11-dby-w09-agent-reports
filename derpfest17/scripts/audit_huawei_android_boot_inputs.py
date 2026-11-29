@@ -297,16 +297,43 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
         warnings.append("Conflicting device manifest target-level values found; resolve manifest merge/override order.")
 
     target_level_values = {str(entry["target_level"]) for entry in target_levels}
+    framework_matrix_merge_policy = (
+        "Android 17 libvintf: FCM levels below the device target level contribute "
+        "kernel requirements when a kernel FCM level is known; the exact target-level "
+        "matrix contributes mandatory requirements; higher FCM levels are merged as "
+        "optional requirements. Absence of an exact same-numbered FCM file alone is "
+        "not a VINTF NO-GO."
+    )
     if not target_levels:
         level_match_status = "UNKNOWN_DEVICE_TARGET_LEVEL"
     elif len(target_level_values) > 1:
         level_match_status = "CONFLICTING_DEVICE_TARGET_LEVELS"
     elif matrix_root is None:
         level_match_status = "NOT_EVALUATED_NO_ANDROID17_MATRIX_ROOT"
-    elif next(iter(target_level_values)) in framework_levels:
-        level_match_status = "TARGET_LEVEL_PRESENT_IN_SUPPLIED_ANDROID17_MATRICES"
     else:
-        level_match_status = "TARGET_LEVEL_NOT_FOUND_IN_SUPPLIED_ANDROID17_MATRICES"
+        target_level = next(iter(target_level_values))
+        if target_level in framework_levels:
+            level_match_status = "EXACT_TARGET_MATRIX_PRESENT"
+        else:
+            try:
+                target_numeric = int(target_level)
+                numeric_levels = sorted(
+                    int(level) for level in framework_levels if str(level).isdigit()
+                )
+            except ValueError:
+                target_numeric = None
+                numeric_levels = []
+            if target_numeric is None:
+                level_match_status = "NO_EXACT_MATRIX_TARGET_LEVEL_FORMAT_UNRESOLVED"
+            else:
+                higher_levels = [level for level in numeric_levels if level > target_numeric]
+                lower_levels = [level for level in numeric_levels if level < target_numeric]
+                if higher_levels:
+                    level_match_status = "NO_EXACT_MATRIX_HIGHER_FCMS_OPTIONAL"
+                elif lower_levels:
+                    level_match_status = "NO_EXACT_MATRIX_ONLY_LOWER_FCMS_KERNEL_RULES"
+                else:
+                    level_match_status = "NO_EXACT_MATRIX_NO_OTHER_FCMS_LEVELS"
 
     return {
         "schema": "dby-w09-android-boot-input-audit-v1",
@@ -317,6 +344,7 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
         "device_target_level_candidates": target_levels,
         "device_compatibility_matrix_schema_versions": device_matrix_schema,
         "framework_fcm_levels_found": sorted(framework_levels),
+        "framework_matrix_merge_policy": framework_matrix_merge_policy,
         "framework_matrix_target_level_match": level_match_status,
         "partitions": partitions,
         "vintf_files": all_vintf,
@@ -340,7 +368,8 @@ def make_markdown(data: dict[str, Any]) -> str:
         "", f"- Device manifest target-level candidates: {json.dumps(data.get('device_target_level_candidates', []), ensure_ascii=False)}",
         f"- Device compatibility-matrix schema versions: {json.dumps(data.get('device_compatibility_matrix_schema_versions', []), ensure_ascii=False)}",
         f"- Framework FCM levels found: {', '.join(data.get('framework_fcm_levels_found', [])) or 'none found'}",
-        f"- Static level-match indicator: **{data.get('framework_matrix_target_level_match')}**",
+        f"- Static matrix-merge indicator: **{data.get('framework_matrix_target_level_match')}**",
+        f"- Matrix merge policy: {data.get('framework_matrix_merge_policy')}",
         "", "The compatibility-matrix root version is an XML schema version; do not treat it as target-level.",
         "", "## Init service inventory", "", "| Category | Count |", "|---|---:|",
     ])

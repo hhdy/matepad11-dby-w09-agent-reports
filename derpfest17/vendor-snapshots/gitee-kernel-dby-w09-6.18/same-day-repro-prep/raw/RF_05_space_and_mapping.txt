@@ -1,0 +1,14 @@
+### 2026-11-29T19:02:42Z 空间与接口
+Filesystem        1B-blocks         Used   Available Use% Mounted on
+D:             785120935936 762658807808 22462128128  98% /d
+--- adb ---
+List of devices attached
+<REDACTED_SERIAL>       device product:DBY-W09 model:DBY_W09 device:HWDBY transport_id:7
+
+--- root/su ---
+uid=0(root) gid=0(root) groups=0(root) context=u:r:ksu:s0
+--- super mapping ---
+lrwxrwxrwx 1 root root       16 2026-11-29 17:01 /dev/block/by-name/super -> /dev/block/sda37
+brw------- 1 root root 259,  21 2026-11-29 17:01 /dev/block/sda37
+--- get size pre ---
+7692353536

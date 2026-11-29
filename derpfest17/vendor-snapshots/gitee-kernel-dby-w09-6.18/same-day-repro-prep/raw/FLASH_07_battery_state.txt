@@ -1,0 +1,18 @@
+### battery
+Current Battery Service state:
+  AC powered: false
+  USB powered: true
+  Wireless powered: false
+  Max charging current: 500000
+  Max charging voltage: 5000000
+  Charge counter: 3478284
+  status: 2
+  health: 2
+  present: true
+  level: 49
+  scale: 100
+### boot state
+orange
+0
+### vbmeta live sha (recheck)
+e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d  /dev/block/sde12

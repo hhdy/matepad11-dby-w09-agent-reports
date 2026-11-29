@@ -43,6 +43,14 @@ Do not convert the generic Image PASS into a board boot-ready statement.
 
 ## 3. Finish the current target-discovery run
 
+Existing ROUND2 read-only capture also establishes static boot configuration:
+- ro.boot.boot_devices=soc/1d84000.ufshc
+- ro.boot.fstab_suffix=default
+- ro.boot.hardware=qcom
+- /dev/block/by-name/metadata -> /dev/block/sda32
+
+Revalidate these under the R14 first-stage environment. In particular, ensure the qcom hardware suffix candidate is not shadowed by an earlier fstab.default in ODM/Vendor and that ueventd creates the same metadata symlink.
+
 Workflow run 46252056842 was created to:
 1. sync exact R14 pinned manifest;
 2. apply the same nine patches and storage-first fragment;

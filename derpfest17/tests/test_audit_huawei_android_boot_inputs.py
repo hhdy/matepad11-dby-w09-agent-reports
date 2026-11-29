@@ -76,7 +76,11 @@ class VendorInputAuditTests(unittest.TestCase):
         # The DerpFest Android 17 branch uses FCM 6.android17 and above.
         # It does not include an FCM 5 framework matrix.
         (self.android17_matrices / "compatibility_matrix.6.android17.xml").write_text(
-            '<compatibility-matrix version="1.0" type="framework" level="6"/>',
+            '<compatibility-matrix version="1.0" type="framework" level="6">'
+            '<hal format="hidl"><name>android.hardware.radio</name>'
+            '<version>1.6</version><interface><name>IRadio</name>'
+            '<instance>slot1</instance></interface></hal>'
+            '</compatibility-matrix>',
             encoding="utf-8",
         )
 
@@ -103,6 +107,12 @@ class VendorInputAuditTests(unittest.TestCase):
             result["framework_matrix_target_level_match"],
             "NO_EXACT_MATRIX_HIGHER_FCMS_OPTIONAL",
         )
+        self.assertEqual(result["framework_matrix_merge_summary"]["mandatory_hal_requirement_count"], 0)
+        self.assertEqual(result["framework_matrix_merge_summary"]["optional_hal_requirement_count"], 1)
+        self.assertEqual(
+            result["effective_framework_hal_requirements"][0]["requirement_class"],
+            "OPTIONAL_HIGHER_FCM",
+        )
 
     def test_fcm5_target_uses_higher_fcm6_as_optional_not_hard_blocker(self) -> None:
         result = MODULE.audit(self.root, self.android17_matrices)
@@ -122,6 +132,11 @@ class VendorInputAuditTests(unittest.TestCase):
         self.assertEqual(
             result["framework_matrix_target_level_match"],
             "EXACT_TARGET_MATRIX_PRESENT",
+        )
+        self.assertEqual(result["framework_matrix_merge_summary"]["mandatory_hal_requirement_count"], 1)
+        self.assertEqual(
+            result["effective_framework_hal_requirements"][0]["requirement_class"],
+            "MANDATORY_IN_EXACT_TARGET_FCM",
         )
 
     def test_init_inventory_is_informational(self) -> None:

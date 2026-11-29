@@ -329,8 +329,8 @@ def main() -> int:
         "status": "HOST_CANDIDATES_READY_NOT_FLASH_READY",
         "boot": boot_report,
         "ramdisk": ramdisk_report,
-        "Original v35 boot header ID is non-canonical against AOSP mkbootimg formula; candidate ID was recomputed and verified.",
         "not_ready_reasons": [
+            "Original v35 boot header ID is non-canonical against AOSP mkbootimg formula; candidate ID was recomputed and verified.",
             "No vbmeta candidate or device-verified AVB path.",
             "Target device was not connected for partition-size, current-slot, vbmeta.device_state or backup checks.",
             "Runtime-selected VD board-id 0x200e base FDT/DTBO remains unverified.",

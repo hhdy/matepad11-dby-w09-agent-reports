@@ -47,7 +47,7 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 
 **最新 FCM 矩阵核实：** DerpFest `android_hardware_interfaces/17` 的构建清单不含 FCM 5，只包含 `6.android17`、7、8、202404、202504、202604；但 Android17 `libvintf` 对高于 target-level 的矩阵采用 optional 合并，所以缺少精确 FCM5 文件并非硬阻塞。若真实 target-level=6，则 FCM6 矩阵中的 HIDL Radio/RadioConfig 声明参与设备 manifest 兼容性检查；这不等同于证明服务进程会启动。当前 target-level 仍未知。未验证前不换 Vendor，也不伪造 target-level。
 
-**First-stage fstab / AVB 对照更新：** ROUND65 确认 system/vendor/odm/cust/hw_product 的 ext4→EROFS 连续备选顺序；cust 与 hw_product 具备 nofail，system/vendor/odm 不具备。ROUND139 确认 root vbmeta 链接 vbmeta_system/vendor/odm/hw_product/cust，stock FDT 对五个 LP 都使用 generic `avb`。候选 fstab 已对齐这一顺序与 nofail 范围；Android17 所需 first_stage_mount 是新系统适配项。ROUND65 的 `/metadata` ext4 first-stage 条目也已恢复；ROUND2 ADB 采集证实 `ro.boot.boot_devices=soc/1d84000.ufshc`、`ro.boot.fstab_suffix=default`、`ro.boot.hardware=qcom`，以及 `/dev/block/by-name/metadata -> /dev/block/sda32`。候选已加入 physical metadata row，保留 `check,formattable`，不加 AVB/logical。`device.mk` 把同一 fstab 同时复制成 ramdisk `fstab.default` 与 `fstab.qcom`，匹配默认 suffix 和 qcom 硬件 fallback。R14 仍须验证 ueventd 重建 global by-name metadata link、无 Vendor/ODM fstab.default shadowing。详见 `HOS43_FSTAB_AVB_INTEGRATION_REASSESSMENT.md`。
+**First-stage fstab / AVB 对照更新：** ROUND65 确认 system/vendor/odm/cust/hw_product 的 ext4→EROFS 连续备选顺序；cust 与 hw_product 具备 nofail，system/vendor/odm 不具备。ROUND139 确认 root vbmeta 链接 vbmeta_system/vendor/odm/hw_product/cust，stock FDT 对五个 LP 都使用 generic `avb`。候选 fstab 已对齐这一顺序与 nofail 范围；Android17 所需 first_stage_mount 是新系统适配项。ROUND65 的 `/metadata` ext4 first-stage 条目也已恢复；ROUND2 ADB 采集证实 `ro.boot.boot_devices=soc/1d84000.ufshc`、`ro.boot.fstab_suffix=default`、`ro.boot.hardware=qcom`，以及 `/dev/block/by-name/metadata -> /dev/block/sda32`。候选已加入 physical metadata row，保留 `check,formattable`，不加 AVB/logical。`device.mk` 把同一 fstab 同时复制成 ramdisk `fstab.default` 与 `fstab.qcom`，匹配默认 suffix 和 qcom 硬件 fallback。R14 仍须验证 Android17 first-stage BlockDevInitializer 根据实际 boot_devices/boot_part_uuid 和 UFS sysfs parent，在 DoFirstStageMount 前创建 global by-name metadata link；另需核实无 Vendor/ODM fstab.default shadowing。详见 `HOS43_FSTAB_AVB_INTEGRATION_REASSESSMENT.md`。
 
 **新增 VNDK / linker 兼容工作：** 已提交只读 ELF 审计器 `scripts/audit_huawei_vendor_elf_abi.py`，用于提取 Vendor/ODM ELF 的 class/machine、SONAME、DT_NEEDED 和 Build ID，并可与候选 Android17 system/system_ext 目录做库名比较。预检只确认 Vendor Android11、first API30，没有 byte-exact 的 `ro.vndk.version`；不能把它从 first API30 推断出来。精确核对 Android17 R1 的 `packages/modules/vndk/apex/Android.bp`，其默认 APEX 仅含 v31-v34，没有 v30；但 AOSP Android15 release 仍提供 v30 snapshot，官方 `android-15.0.0_r30` commit 为 `5f9884aa352825291757dfd6694b874ad8c1805e`。公开 Android17 Redmi 9A 旧 Vendor case 使用相同模式补入 v29 APEX，并配合旧 sepolicy mapping 和 linkerconfig bootstrap 改动。该案例证明旧 Vendor Android17 启动可行，但 Huawei 是否需要 v30/30.0 mapping 仍必须等本地属性和策略版本证据。详见 `VNDK_LINKER_REASSESSMENT.md` 与 `ANDROID17_LEGACY_VENDOR_CASE_STUDY.md`。
 
@@ -61,7 +61,7 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 
 ## Critical remaining integration gates
 
-1. Fstab source/alternative order/nofail/AVB rows and physical metadata flags have been reconciled against ROUND65/ROUND139/ROUND2. R14 ueventd global symlink and final DTB `/firmware/android/fstab` behavior remain pending AI2.
+1. Fstab source/alternative order/nofail/AVB rows and physical metadata flags have been reconciled against ROUND65/ROUND139/ROUND2. Android17 first-stage BlockDevInitializer must create the global metadata/super by-name links from the actual R14 boot-device identity before DoFirstStageMount; final DTB `/firmware/android/fstab` precedence also remains pending AI2.
 2. ROUND139 descriptor-level stock AVB chain mapping is now reconciled against `fstab.qcom`: root vbmeta chains to vbmeta_system/vendor/odm/hw_product/cust, the matching child hashtree descriptors are present, and the candidate retains stock generic `avb`. Any replaced image still requires a coherent new signed/verified vbmeta chain; do not remove AVB flags.
 3. Receive AI2's R14 kernel interface report, especially:
    - exact UFS controller/host path and `androidboot.boot_devices`;
@@ -144,43 +144,6 @@ AI2 已新增同型号 CoWave UFS/PMIC/USB 案例审计：
 该审计确认可借鉴的是“明确 UFS consumer rail + 不虚构 PMIC 物理输入 parent”的结构思路；CoWave 的 HOS4.2 / Linux 7.3.4 HPM、always-on、boot-on、电流限制和 memory values 不能直接复制到本项目 HOS4.3 VD / R14。AI1 不会把外部案例状态记成本机运行证据。
 
 截至本次核查，AI2 Pass 12（run `46257498598`）仍在执行 R14 Image build 阶段；最终 config、modules/DTB target discovery 和 AI1 handoff 尚未形成可接收的终态产物。
-
-## AI1 增量工作：Android 17 first-stage 与调试时序核对（2026-11-29）
-
-根据 exact AOSP Android 17 R1 源码重新核对第一阶段启动与 USB ACM 调试路线，避免把普通 Android `init.rc` 的 `early-init` 误当成 kernel/first-stage initramfs 阶段：
-
-1. AOSP Android 17 的 `/init` 入口先执行 `FirstStageMain()`；完成 first-stage 挂载后才执行 SELinux setup，再进入 second-stage init 的 `init.rc` action/trigger 序列。正常 `on early-init` ConfigFS 动作不能作为 UFS/super 尚未挂载时的第一阶段日志保证。
-2. 同型号 svesnav Linux 7.0 的 `sd_root_init.sh` 确实在自定义 BusyBox PID1 中、挂载 SD root 之前挂载 configfs 并创建 ACM gadget。这证明的是 Linux 自定义 initramfs 方案，不是可直接替换 Android 17 `/init` 的代码。
-3. 当前安全方向是保留与 DerpFest 同一次构建完全一致的 Android 17 `/init`，不直接把 Linux shell initramfs 搬入 Android。基于 `init.rc` 的 ConfigFS ACM / ADB 只能先作为 first-stage 完成之后的 rescue 通道。若需要 first-stage 之前提供 ACM，必须单独设计并实测不破坏 Android PID1 的链式启动方案；此工作尚未实现。
-4. AOSP ueventd 为 block device 建立全局 `/dev/block/by-name/<PARTNAME>` 链接时，必须先把对应 block device 识别为 boot device；AOSP 推荐 `androidboot.boot_part_uuid`，也允许 `androidboot.boot_devices`。如果二者同时存在，boot-partition UUID 优先。现有 HOS4.3 `soc/1d84000.ufshc` 与 `metadata/super` symlink 只标为 STATIC-ONLY；R14 实际 UFS parent、bootconfig 和 global symlink 尚未验证。
-5. ramdisk 预 FIT validator 已新增根目录 `/ueventd.rc` regular-file 检查及对应缺失文件测试；目前 validator 专属测试数为 14。该检查只保证标准 rootdir payload 在包中，**不等于**证明 R14 ueventd 已创建 metadata/super by-name 链接。
-
-相关提交：
-- validator 增补：`589d02e1a30282eb17114204995b389335c61312`
-- 新增缺失 ueventd.rc 回归测试：`df5acf416102a9aeadfb1fa32a78d13308ff6fde`
-- 更新验证文档与 AOSP first-stage/ueventd/ACM 时序说明：`3bd790bc4e173edfc8284899c3c6bd0883d63c60`
-
-主源码参考：
-- AOSP Android 17 init README：https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/README.md
-- AOSP Android 17 init main：https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/main.cpp
-- AOSP Android 17 ueventd README：https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/README.ueventd.md
-- AOSP Android 17 ueventd implementation：https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
-- 同型号早期 ACM 实现参考：https://github.com/svesnav/linux-dby-w09/blob/main/sd_root_init.sh
-
-**验证边界：** 这轮只修改了校验脚本、合成测试和文档；没有 DerpFest full build、没有实际 ramdisk 可供验证、没有 R14 UFS/runtime USB 测试、没有 FIT 组装或设备操作。新提交触发的 Actions 结果尚未独立读回，因此不提前标记 CI PASS。
-
-## AI1 适配阶段汇总（2026-11-29）
-
-本轮综合报告：[AI1 Android17 适配增量与剩余门禁](AI1_ADAPTATION_REPORT_2026-11-29.zh-CN.md)。
-
-新增的实际工程变化：
-- ramdisk pre-FIT validator 要求根目录包含 /ueventd.rc，并新增缺失文件测试；当前共 14 个 synthetic cases，新增测试 CI 尚未读回。
-- 精确核对 AOSP Android 17 的 PID1 first-stage → SELinux setup → second-stage 顺序，纠正了普通 init.rc on early-init 可用于 first-stage 前 ACM console 的错误假设。
-- 明确 Android17 在 DoFirstStageMount 前通过 BlockDevInitializer / DeviceHandler 建立必须的 block node/by-name links；androidboot.boot_devices / androidboot.boot_part_uuid 与真实 UFS sysfs parent 决定全局 by-name link。HOS4.3 的 soc/1d84000.ufshc 与 metadata/super 路径仍为 STATIC-ONLY，R14 需 first-stage 实机证据。
-- 更新 BOOT_CHAIN_INTEGRATION.md 和项目 README，加入 first-stage、ueventd、ACM 的时序与交付边界。
-- 更新 AI2 任务书，要求继续查同型号/SM8250/上游案例，重点完成 Pass12、R14 modules、VD UFS/power/DTB 和日志通道。
-
-截至报告写入时，AI2 Pass12 最新检查仍为 step 1–8 success、step 9 Image build in progress、step 10–11 pending。没有 expanded Image/config/modules artifact 可供 AI1 集成。完整 DerpFest ROM build、真实 Android17 ramdisk、FIT 组装、R14/VD first-stage 实机测试均未完成。
 
 ## AI1 源码纠正：Android17 first-stage block-device links（2026-11-29）
 

@@ -13,7 +13,7 @@ Do not make touchscreen, a fully working display/GPU stack, or every vendor serv
 5. `sys.boot_completed=1` is observed, or equivalent logs prove the framework reached completed boot.
 6. ADB or USB ACM gives a repeatable host-side observation/control path.
 
-A visible launcher is welcome but not mandatory for this first milestone. Boot animation alone, kernel shell, BusyBox, or first-stage init alone is not a pass. Required Android framework components must remain enabled; optional hardware HALs and nonessential vendor services may be deferred or selectively stubbed/disabled when logs prove they are not required for boot.
+A visible launcher is welcome but not mandatory for this first milestone. Boot animation alone, kernel shell, BusyBox, or first-stage init alone is not a pass. Required Android framework components must remain enabled; nonessential vendor services may be deferred only when applicable VTS/VSR and runtime logs prove they are not required; the Android16+ matrix HAL optional attribute is not a service-disable mechanism.
 
 ## Phase 0 — freeze inputs and source tree
 

@@ -2,14 +2,16 @@
 
 ## Current Android-side implementation
 
-- Candidate file: `device/huawei/dby_w09/rootdir/fstab.qcom`
-- Product copy destination: `$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom` (Android build staging directory name is `ramdisk`; when assembled as the FIT initramfs this becomes `/fstab.qcom` at the ramdisk root).
+- Candidate source: `device/huawei/dby_w09/rootdir/fstab.qcom`
+- Product copy destinations: `$(TARGET_COPY_OUT_RAMDISK)/fstab.default` and `$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom` (both are the same bytes, matching ROUND2 `ro.boot.fstab_suffix=default` and `ro.boot.hardware=qcom`).
+- The candidate contains five logical LP groups plus the physical `/metadata` first-stage ext4 row.
 - `fs_mgr::GetFstabPath()` selects `fstab.<fstab_suffix>`, `fstab.<hardware>`, then `fstab.<hardware.platform>`; for each it checks `/odm/etc`, `/vendor/etc`, `/system/etc`, `/first_stage_ramdisk/system/etc`, `/`, and `/first_stage_ramdisk` locations.
 - The current filename `fstab.qcom` is discoverable only if one of those boot-config suffix values resolves to `qcom`; the exact R14 bootconfig/cmdline value remains unverified and must come from AI2 or a captured boot artifact. Do not assume the filename alone guarantees it is selected.
-- Logical sources: `system`, `vendor`, `odm`, `cust`, `hw_product`
+- Logical sources: `system`, `vendor`, `odm`, `cust`, `hw_product`; physical first-stage source: `/dev/block/by-name/metadata` → `/metadata`.
 - Each source has ext4 and EROFS alternatives, in the stock order. Android first-stage init groups consecutive entries with the same mountpoint: it tries the first row and only tries subsequent rows for that same mountpoint if the previous mount failed. The ext4-first/EROFS-second order and contiguous grouping are therefore intentional, not cosmetic.
-- Required flags: `wait,logical,first_stage_mount,avb`
-- Mountpoints: `/system`, `/vendor`, `/odm`, `/cust`, `/hw_product`
+- Logical required flags: `wait,logical,first_stage_mount,avb`; `cust` and `hw_product` additionally keep stock `nofail`.
+- Logical mountpoints: `/system`, `/vendor`, `/odm`, `/cust`, `/hw_product`.
+- Metadata: ext4, `rw,noatime,nosuid,nodev,discard`, `wait,first_stage_mount,check,formattable`; no `logical` or `avb` flag.
 - No A/B slot selection is configured.
 
 This is a static Android-side candidate. The separate Huawei `ramdisk` partition and ABL's final ramdisk-loading behavior still need to be integrated.

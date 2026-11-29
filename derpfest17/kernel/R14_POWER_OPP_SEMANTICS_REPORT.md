@@ -12,9 +12,7 @@ R14_TREE=d50844ca0c3ef306d8569b6524df2f8fde7607ce
 ACK_TAG=android17-6.18.33_r00
 ACK_COMMIT=8ad08f75ddf056e1ee600e1339e0463c5fcbdc9a
 
- drivers/phy/qualcomm/phy-qcom-qmp-ufs.c | 1 +
- drivers/regulator/core.c                | 4 ++++
- 2 files changed, 5 insertions(+)
+NOTE: the narrow artifact below was generated in reverse order (R14 -> ACK), so its '+' lines describe additions in the 6.18.33 baseline, not R14. The correct baseline -> R14 direction is the broader unified diff cited below: R14 removes one SM8750-only QMP UFS init write and four regulator-core export annotations.
 
 {
   "all_core_contract_checks_pass": true,
@@ -42,14 +40,14 @@ ACK_COMMIT=8ad08f75ddf056e1ee600e1339e0463c5fcbdc9a
 - Any changed R14 implementation must be reviewed before carrying forward 6.18.33 assumptions.
 
 
-## Exact R14-vs-6.18.33 diff disposition
+## Exact R14-vs-6.18.33 diff disposition — direction corrected
 
-The retained unified diff is SHA-256 `fd86d879b3f42ad0fa6570c24b0d864410e6a8aaad3654ae14ba6c9d9c833ba4`.
+The narrow artifact retained by run `46249203290` has SHA-256 `fd86d879b3f42ad0fa6570c24b0d864410e6a8aaad3654ae14ba6c9d9c833ba4`, but its patch direction is **R14 -> ACK**, despite the earlier report heading. Its four `+` lines in `drivers/regulator/core.c` and one `+` line in `phy-qcom-qmp-ufs.c` are additions in the ACK baseline, not in R14.
 
-Only two files changed in the audited power/OPP source set:
+The correct baseline -> R14 direction is recorded in the broader exact-path diff from run `46254149594`, SHA-256 `d3faea803740a9e00d573084258822e05f2690a1ed6c700d29f2380635e027a5`, and in [R14_RELEVANT_SOURCE_DELTA.md](R14_RELEVANT_SOURCE_DELTA.md). In that direction:
 
-1. `drivers/regulator/core.c`: four added `EXPORT_SYMBOL_GPL()` declarations for `regulator_check_voltage`, `regulator_check_consumers`, `regulator_do_balance_voltage`, and `regulator_coupler_register`. No change to the regulator load/enable/disable DRMS implementation was present in this exact diff.
-2. `drivers/phy/qualcomm/phy-qcom-qmp-ufs.c`: one added `QMP_PHY_INIT_CFG(QPHY_V6_PCS_UFS_PLL_CNTL, 0x33)` entry in the SM8750 UFS PHY PCS initialization table. This is unrelated to the SM8250 DBY-W09 patch hunk; the nine-patch application still independently passed its R14 `git apply --check`.
+1. `drivers/regulator/core.c`: R14 **removes** four `EXPORT_SYMBOL_GPL()` annotations for `regulator_check_voltage`, `regulator_check_consumers`, `regulator_do_balance_voltage`, and `regulator_coupler_register`. The regulator load/enable/disable DRMS implementation and parent-supply fallback logic are unchanged.
+2. `drivers/phy/qualcomm/phy-qcom-qmp-ufs.c`: R14 **removes** the `QMP_PHY_INIT_CFG(QPHY_V6_PCS_UFS_PLL_CNTL, 0x33)` entry from the SM8750 UFS PHY PCS table. This is unrelated to the SM8250 DBY-W09 table.
 
 The following files were unchanged between these exact source pins: `drivers/base/power/common.c`, `drivers/pmdomain/qcom/rpmhpd.c`, `drivers/opp/core.c`, `include/linux/pm_opp.h`, and `drivers/ufs/host/ufs-qcom.c`.
 

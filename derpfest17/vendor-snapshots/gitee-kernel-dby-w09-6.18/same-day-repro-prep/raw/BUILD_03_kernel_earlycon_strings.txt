@@ -1,0 +1,176 @@
+compressed_kernel_bytes 14608889
+decompressed_bytes 67108864 arm64_image_magic @0x38 = 41524d64 0x644d5241
+  STR: "/soc/geniqup@8c0000/spi@884000
+  STR: "/soc@0/geniqup@8c0000/spi@884000
+  STR: (/soc/geniqup@8c0000/spi@888000
+  STR: (/soc@0/geniqup@8c0000/spi@888000
+  STR: ./soc/geniqup@8c0000/spi@88c000
+  STR: ./soc@0/geniqup@8c0000/spi@88c000
+  STR: /soc/geniqup@8c0000/i2c@880000
+  STR: /soc/geniqup@8c0000/i2c@884000
+  STR: /soc/geniqup@8c0000/i2c@888000
+  STR: /soc/geniqup@8c0000/i2c@88c000
+  STR: /soc/geniqup@8c0000/i2c@890000
+  STR: /soc/geniqup@8c0000/i2c@894000
+  STR: /soc/geniqup@8c0000/spi@880000
+  STR: /soc/geniqup@9c0000/i2c@998000
+  STR: /soc/geniqup@9c0000/i2c@99c000
+  STR: /soc/geniqup@9c0000/spi@980000
+  STR: /soc/geniqup@9c0000/spi@984000
+  STR: /soc/geniqup@9c0000/spi@988000
+  STR: /soc/geniqup@9c0000/spi@98c000
+  STR: /soc/geniqup@9c0000/spi@990000
+  STR: /soc/geniqup@9c0000/spi@994000
+  STR: /soc/geniqup@9c0000/spi@998000
+  STR: /soc/geniqup@9c0000/spi@99c000
+  STR: /soc/geniqup@ac0000/i2c@a80000
+  STR: /soc/geniqup@ac0000/i2c@a84000
+  STR: /soc/geniqup@ac0000/i2c@a88000
+  STR: /soc/geniqup@ac0000/i2c@a8c000
+  STR: /soc/geniqup@ac0000/i2c@a90000
+  STR: /soc/geniqup@ac0000/i2c@a94000
+  STR: /soc/geniqup@ac0000/spi@a80000
+  STR: /soc/geniqup@ac0000/spi@a84000
+  STR: /soc/geniqup@ac0000/spi@a88000
+  STR: /soc/geniqup@ac0000/spi@a8c000
+  STR: /soc/geniqup@ac0000/spi@a90000
+  STR: /soc/geniqup@ac0000/spi@a94000
+  STR: /soc@0/geniqup@8c0000/i2c@880000
+  STR: /soc@0/geniqup@8c0000/i2c@884000
+  STR: /soc@0/geniqup@8c0000/i2c@888000
+  STR: /soc@0/geniqup@8c0000/i2c@88c000
+  STR: /soc@0/geniqup@8c0000/i2c@890000
+  STR: /soc@0/geniqup@8c0000/i2c@894000
+  STR: /soc@0/geniqup@8c0000/spi@880000
+  STR: /soc@0/geniqup@9c0000/i2c@998000
+  STR: /soc@0/geniqup@9c0000/i2c@99c000
+  STR: /soc@0/geniqup@9c0000/spi@980000
+  STR: /soc@0/geniqup@9c0000/spi@984000
+  STR: /soc@0/geniqup@9c0000/spi@988000
+  STR: /soc@0/geniqup@9c0000/spi@98c000
+  STR: /soc@0/geniqup@9c0000/spi@990000
+  STR: /soc@0/geniqup@9c0000/spi@994000
+  STR: /soc@0/geniqup@9c0000/spi@998000
+  STR: /soc@0/geniqup@9c0000/spi@99c000
+  STR: /soc@0/geniqup@ac0000/i2c@a80000
+  STR: /soc@0/geniqup@ac0000/i2c@a84000
+  STR: /soc@0/geniqup@ac0000/i2c@a88000
+  STR: /soc@0/geniqup@ac0000/i2c@a8c000
+  STR: /soc@0/geniqup@ac0000/i2c@a90000
+  STR: /soc@0/geniqup@ac0000/i2c@a94000
+  STR: /soc@0/geniqup@ac0000/spi@a80000
+  STR: /soc@0/geniqup@ac0000/spi@a84000
+  STR: /soc@0/geniqup@ac0000/spi@a88000
+  STR: /soc@0/geniqup@ac0000/spi@a8c000
+  STR: /soc@0/geniqup@ac0000/spi@a90000
+  STR: /soc@0/geniqup@ac0000/spi@a94000
+  STR: 2qcom,geni-debug-uart
+  STR: 2qcom,geni-i2c
+  STR: 2qcom,geni-se-qup
+  STR: 2qcom,geni-spi
+  STR: 2qcom,geni-uart
+  STR: 3genirq: Failed to request resources for %s (irq %d) on irqchip %s
+  STR: 3genirq: Failed to setup NMI delivery: irq %u
+  STR: 3genirq: Flags mismatch irq %d. %08x (%s) vs. %08x (%s)
+  STR: 3genirq: Invalid attempt to share NMI for %s (irq %d) on irqchip %s.
+  STR: 3genirq: Overlapping affinities for %s (irq %d) on irqchip %s.
+  STR: 3genirq: Setting trigger mode %lu for irq %u failed (%pS)
+  STR: 3genirq: Threaded irq requested with handler=NULL and !ONESHOT for %s (irq %d)
+  STR: 3genirq: exiting task "%s" (%d) is an active IRQ thread (irq %d)
+  STR: 4/soc/geniqup@8c0000/spi@890000
+  STR: 4/soc@0/geniqup@8c0000/spi@890000
+  STR: 4OF: fdt: earlycon: stdout-path %.*s not found
+  STR: 4earlycon: [%s] bad address
+  STR: 4earlycon: [%s] unsupported earlycon uart clkrate option
+  STR: 4earlycon: [%s] unsupported reg-io-width
+  STR: 4genirq/ipi: Can't reserve IPI, failed to alloc descs
+  STR: 4genirq/ipi: Can't reserve IPI, failed to alloc hw irqs
+  STR: 4genirq/ipi: Destination mask has holes
+  STR: 4genirq/ipi: Reservation for empty destination mask
+  STR: 4genirq/ipi: Reservation is not in possible_cpu_mask
+  STR: 4genirq/ipi: Reservation on a non IPI domain
+  STR: 4genirq/ipi: Trying to destroy a non IPI domain!
+  STR: 4genirq: irq %d uses trigger mode %u; requested %u
+  STR: 4genirq: irq_chip %s did not update eff. affinity mask of irq %u
+  STR: 6earlycon: %s%d at I/O port 0x%lx (options '%s')
+  STR: 6earlycon: %s%d at MMIO%s %pa (options '%s')
+  STR: :/soc/geniqup@8c0000/spi@894000
+  STR: :/soc@0/geniqup@8c0000/spi@894000
+  STR: @/soc/geniqup@ac0000/serial@a90000
+  STR: @/soc@0/geniqup@ac0000/serial@a90000
+  STR: Cmd overrun, check GENI cmd-state machine
+  STR: ENGENIO
+  STR: Geni-I2C
+  STR: Geniatech
+  STR: Illegal cmd, check GENI cmd-state machine
+  STR: Invalid geni-se protocol: %d
+  STR: Lqcom,geni-debug-uart
+  STR: Lqcom,geni-i2c
+  STR: Lqcom,geni-se-qup
+  STR: Lqcom,geni-spi
+  STR: Lqcom,geni-uart
+  STR: aead_exit_geniv
+  STR: aead_geniv_alloc
+  STR: aead_init_geniv
+  STR: crypto/geniv.c
+  STR: d/soc/geniqup@9c0000/i2c@980000
+  STR: d/soc@0/geniqup@9c0000/i2c@980000
+  STR: drivers/soc/qcom/qcom-geni-se.c
+  STR: drivers/tty/serial/qcom_geni_serial.c
+  STR: earlycon
+  STR: geni_i2c
+  STR: geni_icc_disable
+  STR: geni_icc_enable
+  STR: geni_icc_get
+  STR: geni_icc_set_bw
+  STR: geni_icc_set_tag
+  STR: geni_load_se_firmware
+  STR: geni_se_clk_freq_match
+  STR: geni_se_clk_tbl_get
+  STR: geni_se_config_packing
+  STR: geni_se_get_qup_hw_version
+  STR: geni_se_init
+  STR: geni_se_qup
+  STR: geni_se_resources_off
+  STR: geni_se_resources_on
+  STR: geni_se_rx_dma_prep
+  STR: geni_se_rx_dma_unprep
+  STR: geni_se_rx_init_dma
+  STR: geni_se_select_mode
+  STR: geni_se_tx_dma_prep
+  STR: geni_se_tx_dma_unprep
+  STR: geni_se_tx_init_dma
+  STR: geni_spi
+  STR: geniqup@8c0000
+  STR: geniqup@9c0000
+  STR: geniqup@ac0000
+  STR: geniv        : <none>
+  STR: i/soc/geniqup@9c0000/i2c@984000
+  STR: i/soc@0/geniqup@9c0000/i2c@984000
+  STR: microsoft,vmgenid
+  STR: n/soc/geniqup@9c0000/i2c@988000
+  STR: n/soc@0/geniqup@9c0000/i2c@988000
+  STR: qcom,geni-debug-uart
+  STR: qcom,geni-i2c
+  STR: qcom,geni-i2c-master-hub
+  STR: qcom,geni-se-i2c-master-hub
+  STR: qcom,geni-se-qup
+  STR: qcom,geni-spi
+  STR: qcom,geni-uart
+  STR: qcom,sa8255p-geni-se-qup
+  STR: qcom_geni
+  STR: qcom_geni_console
+  STR: qcom_geni_serial
+  STR: qcom_geni_serial_%s%d
+  STR: qcom_geni_serial_stop_tx_dma
+  STR: qcom_geni_uart
+  STR: s/soc/geniqup@9c0000/i2c@98c000
+  STR: s/soc@0/geniqup@9c0000/i2c@98c000
+  STR: spi_geni_release_dma_chan
+  STR: uart_parse_earlycon
+  STR: vmgenid
+  STR: x/soc/geniqup@9c0000/i2c@990000
+  STR: x/soc@0/geniqup@9c0000/i2c@990000
+  STR: }/soc/geniqup@9c0000/i2c@994000
+  STR: }/soc@0/geniqup@9c0000/i2c@994000
+count 173

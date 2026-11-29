@@ -37,7 +37,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 | R14 kernel + matching modules build | AI2 WORKSTREAM / PENDING |
 | DBY-W09 DTB/DTBO build | AI2 WORKSTREAM / PENDING |
 | Android first-stage init + super/EROFS mounts | NOT BOOT-TESTED |
-| Minimum Huawei Vendor / VINTF / SELinux integration | BLOCKED ON COMPLETE BLOB + MANIFEST INPUTS |
+| Huawei Vendor strategy | PRESERVE ORIGINAL VENDOR; exact target FCM / `checkvintf` still PENDING |
 | Zygote + system_server + boot-completed validation | NOT ACHIEVED |
 | Display / GPU / launcher visual validation | DEFERRED |
 | Touch and full peripheral service stack | DEFERRED |
@@ -66,6 +66,8 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `PARALLEL_INTEGRATION_CONTRACT.zh-CN.md`: kernel ↔ Android handoff contract.
 - `AI1_PORT_PROGRESS.zh-CN.md`: AI1 implementation decisions, evidence levels and blockers.
 - `FIRST_STAGE_MOUNT.md`: fstab precedence, DTB integration requirements and mount validation gates.
+- `VINTF_REASSESSMENT.md`: correction of the preflight's invalid FCM inference and the exact Vendor-preservation validation path.
+- `scripts/audit_huawei_android_boot_inputs.py`: read-only local VINTF / properties / init-service inventory.
 - AI2 kernel task lives on the separate branch `derpfest17-ai2-r14-kernel`.
 - `device/huawei/dby_w09/`: Android product/device files and first-stage fstab candidate.
 - `vendor/huawei/dby_w09/README.md`: proprietary blob and VINTF input requirements.

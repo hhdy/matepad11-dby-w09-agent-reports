@@ -218,6 +218,18 @@
       "r14_blob": "765bd1b5deb3a27b73e1c9e1bc675bc1e3600cfd"
     },
     {
+      "path": "drivers/regulator/Makefile",
+      "status": "UNCHANGED",
+      "baseline_blob": "b3101376029d71b0e8e2133dd28aa6660815fee0",
+      "r14_blob": "b3101376029d71b0e8e2133dd28aa6660815fee0"
+    },
+    {
+      "path": "drivers/regulator/Kconfig",
+      "status": "UNCHANGED",
+      "baseline_blob": "d84f3d054c59d86d91d859808aa73a3b609d16d0",
+      "r14_blob": "d84f3d054c59d86d91d859808aa73a3b609d16d0"
+    },
+    {
       "path": "drivers/regulator/dummy.c",
       "status": "UNCHANGED",
       "baseline_blob": "e5197ec7234d01518b26844c555f3900a4ee5750",
@@ -234,6 +246,24 @@
       "status": "UNCHANGED",
       "baseline_blob": "32e88cada47a254c3b184f3d1d6d8c1dccdfcc28",
       "r14_blob": "32e88cada47a254c3b184f3d1d6d8c1dccdfcc28"
+    },
+    {
+      "path": "drivers/of/base.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "57420806c1a2b9a3c67b5dcc0f95610a87c2e46f",
+      "r14_blob": "57420806c1a2b9a3c67b5dcc0f95610a87c2e46f"
+    },
+    {
+      "path": "include/linux/of.h",
+      "status": "UNCHANGED",
+      "baseline_blob": "9bbdcf25a2b448ba4ec5ddee8b35a105ca4aab8b",
+      "r14_blob": "9bbdcf25a2b448ba4ec5ddee8b35a105ca4aab8b"
+    },
+    {
+      "path": "include/linux/regulator/driver.h",
+      "status": "UNCHANGED",
+      "baseline_blob": "3f63da8c4b141258ee55f6da9c35e23561b79011",
+      "r14_blob": "3f63da8c4b141258ee55f6da9c35e23561b79011"
     },
     {
       "path": "drivers/pmdomain/qcom/rpmhpd.c",

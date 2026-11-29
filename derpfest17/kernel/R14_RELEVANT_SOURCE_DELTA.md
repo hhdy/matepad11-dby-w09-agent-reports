@@ -45,9 +45,14 @@
 - UNCHANGED drivers/usb/gadget/function/u_serial.c (baseline blob 1cce5317181a5bcda0542cdbe1305bca9c32f2a2; R14 blob 1cce5317181a5bcda0542cdbe1305bca9c32f2a2)
 - CHANGED drivers/usb/core/driver.c (baseline blob f470c5d617fba6349e64e75d248fb2ff22af541b; R14 blob 74b8bdc27dbf5400dcc61f5d7648d364dd93775a)
 - CHANGED drivers/regulator/core.c (baseline blob 39d317ad73a33c4aa27e179cc436d8bf4daf5bcc; R14 blob 765bd1b5deb3a27b73e1c9e1bc675bc1e3600cfd)
+- UNCHANGED drivers/regulator/Makefile (baseline blob b3101376029d71b0e8e2133dd28aa6660815fee0; R14 blob b3101376029d71b0e8e2133dd28aa6660815fee0)
+- UNCHANGED drivers/regulator/Kconfig (baseline blob d84f3d054c59d86d91d859808aa73a3b609d16d0; R14 blob d84f3d054c59d86d91d859808aa73a3b609d16d0)
 - UNCHANGED drivers/regulator/dummy.c (baseline blob e5197ec7234d01518b26844c555f3900a4ee5750; R14 blob e5197ec7234d01518b26844c555f3900a4ee5750)
 - UNCHANGED drivers/regulator/qcom-rpmh-regulator.c (baseline blob 109f0aae09b1df431d2e14d45a64d115e87cdec4; R14 blob 109f0aae09b1df431d2e14d45a64d115e87cdec4)
 - UNCHANGED drivers/regulator/of_regulator.c (baseline blob 32e88cada47a254c3b184f3d1d6d8c1dccdfcc28; R14 blob 32e88cada47a254c3b184f3d1d6d8c1dccdfcc28)
+- UNCHANGED drivers/of/base.c (baseline blob 57420806c1a2b9a3c67b5dcc0f95610a87c2e46f; R14 blob 57420806c1a2b9a3c67b5dcc0f95610a87c2e46f)
+- UNCHANGED include/linux/of.h (baseline blob 9bbdcf25a2b448ba4ec5ddee8b35a105ca4aab8b; R14 blob 9bbdcf25a2b448ba4ec5ddee8b35a105ca4aab8b)
+- UNCHANGED include/linux/regulator/driver.h (baseline blob 3f63da8c4b141258ee55f6da9c35e23561b79011; R14 blob 3f63da8c4b141258ee55f6da9c35e23561b79011)
 - UNCHANGED drivers/pmdomain/qcom/rpmhpd.c (baseline blob 4c3cbf3abc7504cce3b8211c339b7ada03d65e38; R14 blob 4c3cbf3abc7504cce3b8211c339b7ada03d65e38)
 - UNCHANGED drivers/opp/core.c (baseline blob 157c84b689feba9ae2c446083e42de63e94a38a6; R14 blob 157c84b689feba9ae2c446083e42de63e94a38a6)
 - UNCHANGED drivers/clk/qcom/gcc-sm8250.c (baseline blob 1c59d70e0f96c5b01282daf8f40f527fe4ee0f8a; R14 blob 1c59d70e0f96c5b01282daf8f40f527fe4ee0f8a)
@@ -65,8 +70,3 @@
 - An unchanged DWC3/QCOM, QMP USB, QUSB2, RPMhPD, OPP or SM8250 GCC source file means no R14-vs-6.18.33 source delta in that file; it does not prove hardware configuration or runtime behavior.
 - Full relevant unified hunks are in R14_RELEVANT_SOURCE_DIFF.patch. Its SHA-256 is recorded above and in the sidecar.
 - No patch was applied, no build was run, no firmware or binary was published, and no device was accessed.
-
-
-## Pass3 audit completion
-
-Pass3 source audit run `46262239062` completed successfully. The expanded unified patch SHA-256 is `9b54b656704dd0f9569167f82b718570618aa80a36136f92d13bed5689515df7`; the uploaded artifact archive digest is `sha256:b837a8b36582813ce8173ab33f369630688fe26841f7fef9e0b6c61cdcd371c3`. The audit covers 34 critical paths with exact baseline/R14 blob IDs, including Qualcomm GENI/MSM UART, RPMh clock/provider, interconnect and all USB/PHY paths. All Qualcomm UART and RPMh clock/provider paths are byte-identical. The only extra serial-directory hunk is `drivers/tty/serial/ip22zilog.c` (an unrelated MIPS/SGI driver), not the Qualcomm console path.

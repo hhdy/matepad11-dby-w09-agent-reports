@@ -59,7 +59,7 @@ jobs:
           stat -c '%s' "$OVERLAY" > "$ART/overlay-binary.size"
           grep -q '__fixups__' "$ART/overlay-decompiled.dts"
           grep -q 'rootparam' "$ART/overlay-decompiled.dts"
-          for prop in qcom,boardid qcom,board_name qcom,product_name hardware_version huawei,modem_id; do
+          for prop in qcom,board-id qcom,boardid qcom,board_name qcom,product_name hardware_version huawei,modem_id; do
             grep -q "$prop" "$ART/overlay-decompiled.dts"
           done
           {
@@ -74,7 +74,7 @@ jobs:
             echo "- Compiled raw DTBO size: $(cat "$ART/overlay-binary.size") bytes"
             echo "- DTC -@ compile: PASS"
             echo "- __fixups__/rootparam: PASS"
-            echo "- Five Entry2 identity payload properties: PASS"
+            echo "- Six board/Entry2 identity properties: PASS"
             echo
             echo "## Acceptance boundary"
             echo

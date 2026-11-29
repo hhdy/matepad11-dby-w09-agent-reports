@@ -1,0 +1,10 @@
+sparse_magic 0xed26ff3a version 1.0
+file_hdr_sz 28 chunk_hdr_sz 12 blk_sz 4096 total_blks 1835008 total_chunks 113 image_checksum 0x00000000
+expanded_bytes_measured 7516192768
+taskbook_stated_expanded 7516196864  delta 4096
+physical_super 7692353536  margin 176160768  fits=True
+sparse_file_bytes 3025839616
+sparse_sha256 e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73
+chunk_types {'0xcac2': 38, '0xcac1': 70, '0xcac3': 5}
+walked_to 3025839616  file_end 3025839616  exact=True
+blocks_summed 1835008  total_blks 1835008  equal=True

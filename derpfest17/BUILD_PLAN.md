@@ -56,13 +56,13 @@ Exit criteria:
 - Required logical partitions mount read-only with correct ownership/labels.
 - AVB behavior is intentional and documented; no blind verification bypass.
 
-## Phase 3 — minimum Huawei Vendor and framework compatibility
+## Phase 3 — retain Huawei Vendor and prove Android 17 VINTF compatibility
 
-1. Extract/inventory the exact HOS4.3 Vendor/ODM/Cust/HW_Product inputs and proprietary libraries.
-2. Decode the Vendor manifest, framework compatibility matrix, vendor matrix and device manifest.
-3. Identify only the VINTF, linker namespace, VNDK/API, init RC and SELinux gaps that actually block Android 17 framework startup.
-4. Implement the smallest evidence-based compatibility changes needed for init, servicemanager, zygote and system_server.
-5. Defer optional peripheral HALs and nonessential vendor services; do not treat every missing hardware service as a phase-one blocker.
+1. Preserve the HOS4.3 Vendor/ODM/Cust/HW_PRODUCT images unchanged; inventory their properties, VINTF XML, init rc, linker namespace and policy metadata locally.
+2. Recover the merged device manifest target-level. Do not infer FCM level from compatibility_matrix version=2.0; that is an XML schema version.
+3. Load the exact Android 17 framework compatibility matrices selected by that target-level, then run exact DerpFest 17 checkvintf / target libvintf against the untouched device Vendor/ODM manifests.
+4. If the exact target check reports a mismatch, isolate the single required HAL/version/instance or duplicate declaration and make the smallest evidence-backed framework-side correction first. Do not globally convert HIDL to AIDL or replace Vendor without proof.
+5. Use init logs and service dependencies to separate core framework requirements from optional hardware services. Defer optional services only when evidence shows they do not block stable Zygote/system_server.
 
 Exit criteria:
 - Zygote starts.

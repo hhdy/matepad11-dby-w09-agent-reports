@@ -1,0 +1,10 @@
+no exact match; closest length candidates:
+   delta=42 level=6 memLevel=7 strategy=0 len=1716757
+   delta=60 level=8 memLevel=8 strategy=0 len=1716859
+   delta=329 level=9 memLevel=8 strategy=0 len=1716470
+   delta=611 level=9 memLevel=6 strategy=0 len=1717410
+   delta=1180 level=8 memLevel=6 strategy=0 len=1717979
+   delta=1328 level=7 memLevel=8 strategy=0 len=1718127
+   delta=1428 level=7 memLevel=7 strategy=0 len=1715371
+   delta=2764 level=8 memLevel=7 strategy=0 len=1714035
+target_len 1716799

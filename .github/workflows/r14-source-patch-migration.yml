@@ -162,15 +162,42 @@ jobs:
           test "$actual" = "$R14_COMMIT"
           git -C common status --porcelain | tee "$ART/common-status-before.txt"
           test -z "$(git -C common status --porcelain)"
+          echo "remote=aosp" >> "$GITHUB_OUTPUT"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch and verify exact R14 tag from trusted Linaro LKFT mirror
+        id: mirror
+        if: steps.manifest.outputs.ok != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$WORK"
+          git init "$WORK/common"
+          git -C "$WORK/common" remote add linaro https://gitlab.com/Linaro/lkft/mirrors/android/android-common.git
+          git -C "$WORK/common" remote -v | tee "$ART/common-remotes.txt"
+          git -C "$WORK/common" fetch --depth=1 linaro "refs/tags/$R14_TAG:refs/tags/$R14_TAG"
+          tag_object="$(git -C "$WORK/common" rev-parse "refs/tags/$R14_TAG")"
+          peeled="$(git -C "$WORK/common" rev-parse "refs/tags/$R14_TAG^{}")"
+          tree="$(git -C "$WORK/common" rev-parse "$peeled^{tree}")"
+          printf 'R14_TAG_OBJECT=%s\nR14_PEELED_COMMIT=%s\nR14_TREE=%s\n' "$tag_object" "$peeled" "$tree" | tee "$ART/r14-tag-identity.txt"
+          test "$tag_object" = "$R14_TAG_OBJECT"
+          test "$peeled" = "$R14_COMMIT"
+          test "$tree" = "d50844ca0c3ef306d8569b6524df2f8fde7607ce"
+          git -C "$WORK/common" checkout --detach "$R14_COMMIT"
+          test -z "$(git -C "$WORK/common" status --porcelain)"
+          echo "remote=linaro" >> "$GITHUB_OUTPUT"
           echo "ok=true" >> "$GITHUB_OUTPUT"
 
       - name: Compare exact R14 source with prior pinned 6.18.33 ACK
         id: compare
-        if: steps.sync.outputs.ok == 'true'
+        if: steps.sync.outputs.ok == 'true' || steps.mirror.outputs.ok == 'true'
         shell: bash
         run: |
           set -euo pipefail
-          git -C "$WORK/common" fetch --depth=1 aosp "refs/tags/$ACK_633_TAG:refs/tags/$ACK_633_TAG"
+          remote="${{ steps.sync.outputs.remote }}"
+          if [ -z "$remote" ]; then remote="${{ steps.mirror.outputs.remote }}"; fi
+          test -n "$remote"
+          git -C "$WORK/common" fetch --depth=1 "$remote" "refs/tags/$ACK_633_TAG:refs/tags/$ACK_633_TAG"
           tag_object="$(git -C "$WORK/common" rev-parse "refs/tags/$ACK_633_TAG")"
           peeled="$(git -C "$WORK/common" rev-parse "refs/tags/$ACK_633_TAG^{}")"
           printf 'ACK_633_TAG_OBJECT=%s\nACK_633_PEELED=%s\n' "$tag_object" "$peeled" | tee "$ART/ack-633-tag-identity.txt"
@@ -245,6 +272,7 @@ jobs:
             echo "## Stage state"
             echo "- Manifest fetch: ${{ steps.manifest.outcome }}"
             echo "- Manifest sync: ${{ steps.sync.outcome }}"
+            echo "- Trusted mirror fallback: ${{ steps.mirror.outcome }}"
             echo "- Source comparison: ${{ steps.compare.outcome }}"
             echo "- Patch application: ${{ steps.patches.outcome }}"
             echo

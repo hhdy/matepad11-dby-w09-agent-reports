@@ -99,7 +99,8 @@ Static HOS4.3 evidence identifies UFS consumer rails PM8150 L5/L6/L9/L17/S4 and 
 - VDDP REF_CLK supply ownership and load behavior: STATIC-ONLY candidate contract; runtime unverified.
 - QMP UFS PHY `vdda-phy-always-on` behavior: STATIC-ONLY declaration; runtime unverified.
 - GCC clocks, resets, interconnects, UFS PHY and dual GenPD mapping: candidate source/config contract only; final R14 board DTB not built.
-- Stock USB gadget properties: `sys.usb.controller=a600000.dwc3`, `sys.usb.configfs=1`, `sys.usb.config=hisuite,mtp,mass_storage,adb` — STATIC-ONLY from ROUND2 ADB getprop. This proves stock ConfigFS gadget selection, not the kernel driver probe or ACM function.\n- USB DWC3/QCOM and HS PHY/QMP USB PHY supplies/clocks/resets: not yet audited against a final R14 board tree.
+- Stock USB gadget properties: `sys.usb.controller=a600000.dwc3`, `sys.usb.configfs=1`, `sys.usb.config=hisuite,mtp,mass_storage,adb` — STATIC-ONLY from ROUND2 ADB getprop. This proves stock ConfigFS gadget selection, not the kernel driver probe or ACM function.
+- USB DWC3/QCOM and HS PHY/QMP USB PHY supplies/clocks/resets: not yet audited against a final R14 board tree.
 
 Do not translate ARC/proxy relationships or a UFS consumer `*-supply` link into a physical PMIC input-parent declaration. Exact R14 source comparison now confirms that the OPP, GenPD and RPMhPD implementation files are unchanged from ACK 6.18.33; the prior ROUND144 finding still applies: the UFS OPP slot maps to MMCX, but the selected SM8250 MMCX descriptor has no MX/CX parent link. This remains a source-level limitation, not proof of the board's ARC runtime behavior.
 

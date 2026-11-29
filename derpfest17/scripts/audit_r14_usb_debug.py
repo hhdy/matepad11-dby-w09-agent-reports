@@ -43,7 +43,7 @@ symbols = [
     "USB_CONFIGFS", "USB_CONFIGFS_ACM", "USB_CONFIGFS_UEVENT", "ANDROID_USB_CONFIGFS_UEVENT",
     "TTY", "EXTCON", "USB_ULPI_BUS", "PHY_QCOM_QMP", "PHY_QCOM_QMP_USB",
     "PHY_QCOM_QMP_COMBO", "PHY_QCOM_QMP_USB_LEGACY", "PHY_QCOM_QUSB2",
-    "PHY_QCOM_USB_HS", "CONFIGFS_FS", "USB_LIBCOMPOSITE", "USB_U_SERIAL", "USB_F_ACM"
+    "PHY_QCOM_USB_HS", "CONFIGFS_FS", "USB_LIBCOMPOSITE", "USB_U_SERIAL", "USB_F_ACM", "TYPEC", "DRM", "DRM_BRIDGE"
 ]
 found = {s: blocks.get(s, []) for s in symbols}
 
@@ -101,7 +101,8 @@ qmp_options = [s for s in ["PHY_QCOM_QMP_USB", "PHY_QCOM_QMP_COMBO", "PHY_QCOM_Q
 hs_options = [s for s in ["PHY_QCOM_QUSB2", "PHY_QCOM_USB_HS"] if found[s]]
 driver_match_hits = []
 driver_tokens = ["qcom,sm8250-qmp-usb3-dp-phy", "qcom,sm8250-qmp-usb3-uni-phy",
-                 "qcom,sm8250-usb-hs-phy", "qcom,sm8250-dwc3", "snps,dwc3"]
+                 "qcom,sm8250-usb-hs-phy", "qcom,usb-snps-hs-7nm-phy",
+                 "qcom,sm8250-dwc3", "qcom,dwc3", "snps,dwc3"]
 for base in [root / "drivers/phy/qualcomm", root / "drivers/usb/dwc3"]:
     if not base.exists():
         continue
@@ -114,6 +115,17 @@ for base in [root / "drivers/phy/qualcomm", root / "drivers/usb/dwc3"]:
             if any(token in line for token in driver_tokens):
                 driver_match_hits.append({"file": str(path.relative_to(root)), "line": n, "text": line.strip()})
 
+gki_defaults = {}
+gki_path = root / "arch/arm64/configs/gki_defconfig"
+if gki_path.exists():
+    for line in gki_path.read_text(errors="replace").splitlines():
+        m = re.match(r"^(CONFIG_(?:TYPEC|DRM|DRM_BRIDGE|EXTCON|USB_GADGET|USB_DWC3|PHY_QCOM_QMP|PHY_QCOM_QUSB2|USB_CONFIGFS|USB_CONFIGFS_ACM|ANDROID_USB_CONFIGFS_UEVENT))=(.*)$", line)
+        if m:
+            gki_defaults[m.group(1)] = m.group(2)
+        m = re.match(r"^# (CONFIG_(?:TYPEC|DRM|DRM_BRIDGE|EXTCON|USB_GADGET|USB_DWC3|PHY_QCOM_QMP|PHY_QCOM_QUSB2|USB_CONFIGFS|USB_CONFIGFS_ACM|ANDROID_USB_CONFIGFS_UEVENT)) is not set$", line)
+        if m:
+            gki_defaults[m.group(1)] = "n"
+
 result = {
     "source_commit": "26c72498ee16574e937fb78bfbbdd2c4ddf3e806",
     "source_tree": "d50844ca0c3ef306d8569b6524df2f8fde7607ce",
@@ -124,6 +136,7 @@ result = {
     "symbols": found,
     "makefile_object_mappings": makefile_hits,
     "driver_compatible_matches": driver_match_hits,
+    "gki_defconfig_usb_phy_related_defaults": gki_defaults,
     "sm8250_soc_usb_nodes": soc_nodes,
     "sm8250_board_reference_lines": board_ref_lines,
     "evidence_boundary": {
@@ -169,6 +182,9 @@ for sym in symbols:
     lines.append("")
 lines += ["## Makefile object mappings", ""]
 lines += [f"- {x['file']}:{x['line']}: {x['text']}" for x in makefile_hits] or ["- No matching object mappings found."]
+lines += ["", "## GKI defconfig USB / PHY / Type-C defaults", ""]
+for key in sorted(gki_defaults):
+    lines.append("- " + key + "=" + gki_defaults[key])
 lines += ["", "## Driver compatible matches", ""]
 for x in driver_match_hits:
     lines.append("- " + x["file"] + ":" + str(x["line"]) + ": " + x["text"])

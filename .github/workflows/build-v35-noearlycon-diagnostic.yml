@@ -231,12 +231,14 @@ jobs:
           image_markers = [m for m in (b"IKCFG_ST", b"IKCFG_ED") if m in shim]
           embedded_config_text = None
           config_text = None
+          config_source = "not-found"
           ik_start = shim.find(b"IKCFG_ST")
           ik_end = shim.find(b"IKCFG_ED", ik_start + 8) if ik_start >= 0 else -1
           if ik_start >= 0 and ik_end > ik_start:
               try:
                   embedded_config_text = zlib.decompress(shim[ik_start + 8:ik_end]).decode("utf-8", "replace")
                   config_text = embedded_config_text
+                  config_source = "embedded-IKCONFIG"
               except Exception:
                   embedded_config_text = None
                   config_text = None
@@ -247,10 +249,12 @@ jobs:
               raise SystemExit("STOP: kernel overlay SHA256 differs from audited v35 source")
           with tarfile.open(overlay_file, "r:gz") as tf:
               members = [m for m in tf.getmembers() if m.isfile()]
+              normalized_names = {id(m): m.name.lstrip("./") for m in members}
               exact_candidates = [m for m in members if
-                  m.name.endswith("/.config") or m.name == ".config" or
-                  m.name.endswith("/include/config/auto.conf") or
-                  m.name.endswith("/include/generated/autoconf.h")]
+                  normalized_names[id(m)] == ".config" or
+                  normalized_names[id(m)].endswith("/.config") or
+                  normalized_names[id(m)].endswith("/include/config/auto.conf") or
+                  normalized_names[id(m)].endswith("/include/generated/autoconf.h")]
               def candidate_text(m):
                   f = tf.extractfile(m)
                   return f.read().decode("utf-8", "replace") if f else ""
@@ -259,16 +263,19 @@ jobs:
                       candidate = candidate_text(m)
                       if "CONFIG_PSTORE" in candidate or "CONFIG_RAMOOPS" in candidate:
                           config_text = candidate
+                          config_source = normalized_names[id(m)]
                           break
-              defconfig_members = [m for m in members if m.name.endswith("/arch/arm64/configs/gki_defconfig")]
+              defconfig_members = [m for m in members if normalized_names[id(m)].endswith("arch/arm64/configs/gki_defconfig")]
               if config_text is None and defconfig_members:
                   config_text = candidate_text(defconfig_members[0])
+                  config_source = normalized_names[id(defconfig_members[0])]
           if config_text:
               for key in ("CONFIG_PSTORE", "CONFIG_PSTORE_RAM", "CONFIG_PSTORE_CONSOLE", "CONFIG_PSTORE_PMSG"):
                   m = re.search(r"^" + re.escape(key) + r"=(.*)$", config_text, re.M)
                   pstore_markers[key] = m.group(1).strip() if m else ("not-set" if re.search(r"^# " + re.escape(key) + r" is not set$", config_text, re.M) else "not-listed")
           else:
               pstore_markers = {"status": "not-verifiable-from-published-build-config"}
+              config_source = "not-verifiable-from-published-build-config"
           final_config_proven = embedded_config_text is not None
           pstore_ready = (final_config_proven and ramoops_ok and ramoops_console_size > 0 and ramoops_record_size > 0
               and all(pstore_markers.get(k) == "y" for k in ("CONFIG_PSTORE", "CONFIG_PSTORE_RAM", "CONFIG_PSTORE_CONSOLE")))
@@ -307,10 +314,13 @@ jobs:
               "embedded_fdt_sha256": sha(fdt),
               "embedded_fdt_totalsize": fdt_total,
               "embedded_fdt_ramoops_node_found": bool(match),
+              "embedded_fdt_ramoops_reg_cells": [hex(x) for x in ramoops_reg_cells],
               "embedded_fdt_ramoops_reg_matches_0xa3800000_2mib": ramoops_ok,
               "embedded_fdt_ramoops_console_size": ramoops_console_size,
               "embedded_fdt_ramoops_record_size": ramoops_record_size,
               "pstore_config_markers": pstore_markers,
+              "pstore_config_source": config_source,
+              "ramoops_fdt_node_excerpt": ramoops_block,
               "final_build_config_embedded_and_verified": final_config_proven,
               "pstore_ready_for_flash": pstore_ready,
               "important_limit": "This is only a host-side diagnostic boot candidate. Do not flash until the exact final build config confirms PSTORE=y, PSTORE_RAM=y and PSTORE_CONSOLE=y, the ramoops FDT node has non-zero record-size and console-size, and the final post-shim FDT preserves the reservation."

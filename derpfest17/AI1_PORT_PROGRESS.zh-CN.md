@@ -1,0 +1,59 @@
+# AI1 Android 17 port progress — first implementation pass
+
+Date: 2026-11-29
+Owner: AI1 / ChatGPT
+Branch: `derpfest17-r14-port`
+
+## Work completed in this pass
+
+1. Replaced the temporary generic phone product inheritance with DerpFest Android 17's actual `common_full_tablet_wifionly.mk`.
+   - This base sets the tablet build flag and inherits the large-screen/tablet and Wi-Fi-only configuration.
+   - Telephony/phone-only inheritance is no longer used.
+2. Added `rootdir/fstab.qcom` as a first-stage logical-partition candidate.
+   - Covers all five HOS4.3 super logical volumes: `system`, `vendor`, `odm`, `cust`, `hw_product`.
+   - Uses both EROFS and ext4 alternatives based on the stock FDT's alternate filesystem entries.
+   - Keeps `wait,logical,first_stage_mount,avb`; no A/B `slotselect` assumption.
+   - Uses Huawei mountpoints `/cust` and `/hw_product`; `hw_product` is not incorrectly renamed `/product`.
+3. Added `PRODUCT_USE_DYNAMIC_PARTITIONS := true` and copied the fstab to the Android ramdisk build output.
+4. Set the new Android 17 `system` output filesystem to EROFS; this is a build-output choice, not a claim that the original HOS4.3 system volume is EROFS.
+5. Kept unknown partition sizes, super groups, kernel offsets, AVB keys and rollback indices unset.
+6. Added a static fstab audit script.
+
+## Evidence level
+
+| Item | Current level |
+|---|---|
+| HOS4.3 super logical-volume names | CONFIRMED by existing preflight |
+| vendor and odm EROFS signatures | CONFIRMED by existing preflight |
+| stock FDT offers ext4/EROFS variants | REPORTED by existing live-DTB audit; must compare exact rows before image packaging |
+| `/hw_product` mountpoint | SUPPORTED by DBY-W09/HarmonyOS 4.x public device-side path evidence |
+| `/cust` mountpoint | Huawei layout reference; exact DBY-W09 FDT row still needs comparison |
+| AVB descriptors / chained vbmeta mapping | BLOCKED / not closed |
+| Android first-stage parsing of this exact split-ramdisk package | NOT TESTED |
+| Android product-tree parse / build | NOT RUN |
+| Device boot | NOT RUN |
+
+## Critical remaining integration gates
+
+1. Compare every fstab row and mountpoint against the exact HOS4.3 live `/firmware/android/fstab` subtree before packaging. If the exact stock FDT row differs, the stock device evidence wins.
+2. Finish descriptor-level AVB inspection and generate a matching, coherent vbmeta chain for any replaced logical images. Do not remove AVB flags to make the image boot.
+3. Receive AI2's R14 kernel interface report, especially:
+   - exact UFS controller/host path and `androidboot.boot_devices`;
+   - super block discovery and device-mapper support;
+   - built-in status for UFS/QMP/clock/regulator/interconnect dependencies;
+   - `CONFIG_BLK_DEV_DM`, `CONFIG_EROFS_FS`, `CONFIG_EXT4_FS`, `CONFIG_DM_VERITY` and FEC support;
+   - Image/modules/DTB/DTBO hashes, vermagic and module inventory.
+4. Establish how Huawei ABL combines/loads the separate `ramdisk` partition for Android 17 first-stage init. `TARGET_COPY_OUT_RAMDISK` only states the Android build destination; it does not prove final partition packing.
+5. Get complete Vendor/ODM/CUST/HW_PRODUCT VINTF/init/property inputs locally. Do not publish proprietary blobs.
+
+## Validation performed
+
+- `audit-first-stage-fstab.py` is intended to check the fstab's five-column shape, five logical sources, EROFS/ext4 alternatives, mountpoints and required flags.
+- It is a static structural check only. It does not run Android's `fs_mgr`, check AVB descriptors or prove first-stage behavior.
+- No kernel or ROM compilation has been run in this environment.
+- No device was connected, rebooted, flashed or written.
+- Known-good BusyBox FIT and previous kernel branches are untouched.
+
+## Outcome
+
+Android-side work now has a concrete tablet product base and first-stage fstab candidate. It is **not yet a bootable DerpFest image**. The next step is the exact live-FDT/AVB row reconciliation and AI2's R14 kernel contract, followed by building the Android source tree once the full source/build environment and proprietary inputs are available.

@@ -15,8 +15,9 @@ The user's existing HOS4.3 report establishes:
   https://github.com/DerpFest-AOSP/android_hardware_interfaces/blob/17/compatibility_matrices/Android.bp
 
 Therefore:
-- If the merged device manifest has target-level="5", the stock Vendor has a real FCM matrix gap with DerpFest 17.
-- If it has target-level="6" or higher, continue checking that exact matrix and its HAL requirements.
+- If the merged device manifest has target-level="5", DerpFest 17 has no same-numbered FCM5 file, but Android17 libvintf merges higher FCM levels as optional for this older target. This is not automatically a compatibility failure.
+- If it has target-level="6", the DerpFest FCM6 Android17 matrix is mandatory and includes HIDL Radio/RadioConfig requirements; check the complete Vendor manifest for those instances.
+- If it has target-level="7" or higher, check the corresponding exact target matrix and HAL requirements.
 - Do not change target-level to 6 merely to bypass a missing matrix.
 
 ## Inputs already known
@@ -46,7 +47,7 @@ Therefore:
    - whether Vendor + ODM yield exactly one target-level or conflicting candidates.
 6. Separately record ro.product.first_api_level and ro.vendor.api_level if present, but do not infer target-level from either property.
 7. Do not use vendor/etc/vintf/compatibility_matrix.xml version="2.0" as a target-level.
-8. Do not derive an FCM level from the original HOS4.3 system/etc/vintf/compatibility_matrix.4/5/6.xml; those are original Android 12 framework matrices, not DerpFest Android 17 matrices.
+8. Do not derive an FCM level from the original HOS4.3 system/etc/vintf/compatibility_matrix.4/5/6.xml; those are original Android 12 framework matrices, not DerpFest Android 17 matrices. Also do not infer a hard blocker solely because DerpFest17 has no exact FCM5 matrix; Android17 libvintf combines higher levels as optional when the device target is lower.
 9. Do not edit Vendor/ODM files, rebuild images, run any device commands, connect ADB/Fastboot, or modify partitions.
 
 ## Required local output

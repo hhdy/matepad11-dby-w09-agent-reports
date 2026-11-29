@@ -150,3 +150,19 @@ No device was accessed; no bootloader, partition, or firmware was modified; no i
 - Exact R14 USB dual-role source audit passed in `46255717084`; Kconfig availability and SoC compatible mapping are static evidence only. The USB1 SoC nodes remain disabled in the inherited DTSI, and the HOS4.3 Entry2 extcon/qmp-phy-init-seq raw values and board-level role wiring are unresolved. No USB ACM runtime claim is made.
 - The R14 workflow now uses Node 24-compatible `actions/checkout@v6` and `actions/upload-artifact@v6`; the earlier Node 20 deprecation annotation is addressed in the current workflow definition.
 - No matching module inventory, vermagic/ABI checks, production board DTB/DTBO, dt-schema validation, device probe, or hardware USB enumeration is accepted. No device was accessed or written; no boot package or DTBO table image was produced.
+
+
+## AI2 continuation update — 2026-11-29 (Pass12)
+
+Pass12 run 46257498598 supersedes the earlier queued Pass11 state. Latest Actions inspection shows steps 1–8 successful, step 9 exact R14 Image build still in progress, and steps 10–11 (resolved config/hash validation and module/DTB Kleaf discovery) pending. No artifact was published at the latest check. Do not use the earlier Pass4 Image as the final AI1 kernel handoff.
+
+New AI2 reports:
+- [R14 kernel config report](../kernel/R14_KERNEL_CONFIG_REPORT.md) — intended built-in config and pending final resolution.
+- [R14 module inventory](../kernel/R14_MODULE_INVENTORY.md) — no accepted matching module set yet.
+- [R14 external case study](../kernel/R14_EXTERNAL_CASE_STUDY_2026-11-29.md) — CoWave, svesnav, youzjuzi and SM8250 Android reference findings.
+- [R14 minimal boot DTS report](DBY_W09_R14_MINIMAL_BOOT_DTS_REPORT.md) — disposable DTC/fixup results and board gates.
+- [CoWave power/UFS/USB audit](R14_COWAVE_POWER_UFS_USB_REFERENCE_AUDIT.md) — HOS4.3 per-rail mode-policy comparison and ACM timing analysis.
+
+The external ACM comparison clarifies the early-console handoff: CoWave's ACM+ECM service starts from the normal rootfs at multi-user target; svesnav creates an ACM-only gadget in initramfs before SD-root mount. AI2 does not modify AI1 ramdisk; the latter is the recommended pattern for AI1 to integrate after the R14 UDC/PHY driver and VD board wiring are validated.
+
+Current acceptance remains KERNEL_READY PARTIAL, BOARD_CANDIDATE_READY BLOCKED, DEBUG_READY BLOCKED. No production DTB/DTBO or matching modules are accepted. No AI1 branch, product tree, ramdisk, bootloader or device partition has been modified.

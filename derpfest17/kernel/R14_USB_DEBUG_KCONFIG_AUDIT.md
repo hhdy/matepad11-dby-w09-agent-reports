@@ -589,3 +589,15 @@
 - USB ACM must not be reported as working until evidence level 5 (host enumerates and receives logs) is observed.
 
 See R14_USB_DEBUG_KCONFIG_AUDIT.json for machine-readable details.
+
+
+## Exact USB1 driver-to-Kconfig mapping
+
+The SM8250 USB1 node's actual compatibles map to these exact R14 drivers and Kconfig symbols:
+
+- DWC3 Qualcomm wrapper: `qcom,sm8250-dwc3` / fallback `qcom,dwc3`; Kconfig `CONFIG_USB_DWC3_QCOM=y`, with generic DWC3 core/gadget already enabled by GKI.
+- USB3/DP PHY: `qcom,sm8250-qmp-usb3-dp-phy` → `phy-qcom-qmp-combo.c` → `CONFIG_PHY_QCOM_QMP_COMBO=y` (with `CONFIG_PHY_QCOM_QMP=y`). The separate `qcom,sm8250-qmp-usb3-uni-phy` maps to `phy-qcom-qmp-usb.c`, but that is not the USB1 DP-combo node.
+- USB2 HS PHY: `qcom,usb-snps-hs-7nm-phy` → `phy-qcom-snps-femto-v2.c` → `CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2=y` (Kconfig definition at `drivers/phy/qualcomm/Kconfig:180`, object mapping at `drivers/phy/qualcomm/Makefile:25`). `PHY_QCOM_QUSB2` and `PHY_QCOM_USB_HS` are not the matched driver for this exact USB1 HS PHY node.
+- GKI defconfig already enables `USB_GADGET`, `USB_DWC3`, `USB_CONFIGFS`, `USB_CONFIGFS_ACM`, `ANDROID_USB_CONFIGFS_UEVENT`, `DRM` and `TYPEC`; these satisfy the core gadget and QMP Combo dependency path.
+
+These are source/config prerequisites only. The generic SoC USB1 wrapper and both PHY nodes remain disabled until exact HOS4.3 board-level status/supply/role wiring is established. No USB1 probe or ACM host enumeration is proven.

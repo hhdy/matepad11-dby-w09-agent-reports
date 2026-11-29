@@ -20,6 +20,7 @@ Official sources:
 Important manifest audit result:
 
 - `default.xml` includes `snippets/derp.xml` and `snippets/lineage.xml`.
+- `snippets/derp.xml` maps project path `vendor/lineage` to `DerpFest-AOSP/android_vendor_derpfest` (remote `derp`, branch `17`). Therefore the device's `vendor/lineage/config/common_full_tablet_wifionly.mk` inheritance resolves to the DerpFest vendor tree; the commented-out LineageOS `android_vendor_lineage` entry in `snippets/lineage.xml` is not a missing dependency.
 - `snippets/kernel-6.18.xml` exists, but it is **not directly included by the inspected default.xml**.
 - That kernel snippet points its `kernel/common` project at `android17-6.18-2026-06`, not at the R14 tag.
 - Therefore do not assume the DerpFest repo sync automatically gives the required R14 kernel. The ROM system tree and the device kernel must be independently pinned and connected through an explicit device build integration.

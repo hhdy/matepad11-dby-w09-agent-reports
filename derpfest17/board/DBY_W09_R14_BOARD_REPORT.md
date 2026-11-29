@@ -108,3 +108,17 @@ Do not claim USB ACM support works. No device connection or USB test was perform
 - ROUND64 HOS4.3 final memory handoff and PM8150 input-parent evidence: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/firmware-audit-v1/firmware-analysis/round64/round64-dby-w09-hos43-final-memory-and-pm8150-input-evidence.md
 - ROUND61 Phase E board/memory/power review: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/ai2/round159-frozen-dtbo-candidate-review/kernel-baseline/round61/phase-e-board-dts-and-memory-handoff.md
 - ROUND159 frozen Entry 2 DTBO review: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/ai2/round159-frozen-dtbo-candidate-review/firmware-analysis/round159/AI2_ROUND159_INDEPENDENT_FROZEN_DTBO_COMPONENT_REVIEW.md
+
+
+## 8. VD-specific rootparam overlay candidate
+
+A separate raw overlay candidate now exists at `dts/dby-w09-ack18-rootparam-vd.dtso.candidate`. It uses only the current HOS4.3 Entry 2 identity evidence:
+
+- root `qcom,board-id = <0x200e 0x0>`;
+- `qcom,boardid = <0x08 0x02 0x00 0x06>`;
+- `qcom,board_name = "DBY_W09_VD"`;
+- `qcom,product_name = "DBY-W09"`;
+- `hardware_version = "SH1DBSLM"`;
+- `huawei,modem_id = <0xffffffff 0x00>`.
+
+This explicitly avoids the older VG/0x206a draft. The new file is a source candidate only: it has not been compiled or composite-applied against the R14 base DTB. No Android DTBO table id/rev is assigned; HOS4.3 ABL table-selection behavior remains UNKNOWN. The existing base board DTS candidate still contains unresolved final memory and PMIC physical-parent gates, so neither candidate is promoted to production.

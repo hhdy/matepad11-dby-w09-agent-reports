@@ -46,7 +46,7 @@ The prior patch series assumes a supported SM8250 two-domain arrangement (MMCX t
 
 ## 3. Memory and reserved-memory handoff
 
-<badge>BLOCKED</badge>
+**BLOCKED**
 
 The authorized ROUND64 evidence review found no final post-ABL FDT capture. The only attempted `/sys/firmware/fdt` read failed with permission denied; no privilege escalation or retry is authorized. The stock base FDT is pre-ABL and contains an all-zero `/memory/reg` placeholder, which cannot be used as the real RAM map.
 
@@ -56,7 +56,7 @@ Do not create or infer a 12 GB `/memory` map from the product RAM capacity, rese
 
 ## 4. PM8150 physical input-parent topology
 
-<badge>BLOCKED</badge>
+**BLOCKED**
 
 ROUND64 confirmed that the authorized HOS4.3 corpus has no board-specific schematic/power-tree source and no explicit `vin-supply`, `vdd-s*-supply`, or `vph-pwr-supply` mapping for the UFS-related PM8150 outputs. ARC level-parent relationships, proxy-supply edges, `qcom,vccq-parent-supply`, and regulator dummy-parent fallback are not accepted as physical electrical input edges.
 

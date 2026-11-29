@@ -1,0 +1,127 @@
+# R14 external case study — DBY-W09 UFS / PMIC / memory / USB ACM
+
+Date: 2026-11-29  
+Target under development: DBY-W09 VD / HOS4.3 / 12 GB / ACK Android 17 R14  
+Branch: derpfest17-ai2-r14-kernel
+
+## Executive result
+
+Three same-model public ports were inspected beyond their README/status summaries. CoWave provides the strongest reported UFS + USB ACM runtime reference, svesnav provides the clearest initramfs-first ACM setup, and youzjuzi documents an owner-specific memory include and a broader Linux 7.2.10 system. None is a direct source for the target VD/HOS4.3/12 GB board tree. The external results are reference evidence only.
+
+The detailed CoWave PMIC/UFS/USB review, including the HOS4.3 rail-policy comparison, is in [R14_COWAVE_POWER_UFS_USB_REFERENCE_AUDIT.md](../board/R14_COWAVE_POWER_UFS_USB_REFERENCE_AUDIT.md).
+
+## 1. CoWave-Fall — Linux 7.3.4 / HOS4.2
+
+Inspected:
+- Project: https://github.com/CoWave-Fall/linux-on-arm-matepad11
+- Board patch: https://github.com/CoWave-Fall/linux-on-arm-matepad11/blob/main/kernel/patches/0002-arm64-dts-qcom-add-dby-w09.patch
+- Status: https://github.com/CoWave-Fall/linux-on-arm-matepad11/blob/main/docs/status.md
+- Host ACM tool: https://github.com/CoWave-Fall/linux-on-arm-matepad11/blob/main/tools/host/usb-console.py
+- Device ACM service: https://github.com/CoWave-Fall/linux-on-arm-matepad11/blob/main/rootfs/usr/local/sbin/dby-console.sh
+- Service unit: https://github.com/CoWave-Fall/linux-on-arm-matepad11/blob/main/rootfs/etc/systemd/system/dby-console.service
+
+Fetched file identities:
+- DTS patch blob: b1addfc8ed92ab9ef8612f637c413dfb2f80f61c
+- Status blob: d4466f5401f3d96896891191976b039402379186
+- Device console script blob: f726d82cbc5611c6c02f3e7498a191094ebb677a
+- Host console tool blob: 7315c2bbbec82f1a0b412634be8e60a2984f8877
+- systemd unit blob: 09626d5096da8ebe8494a897a03850fcbb527d07
+
+### Findings
+
+- Its status page identifies DBY-W09 / SM8250 / HarmonyOS 4.2.0.213 / Linux 7.3.4.
+- It reports UFS enumeration and USB ACM console / ECM / USB 3.0 / Type-C dual-role / DP operation. This is maintainer-reported external device status, not raw logs independently reproduced by AI2.
+- Its board patch defines PM8150 RPMh output rails, uses explicit UFS host consumer supplies VCC/VCCQ/VCCQ2 and UFS PHY supplies VDDA-PHY/PLL, and does not declare the full PMIC input-parent property set found in some SM8250 reference DTS files.
+- Its UFS host uses L17/L6/S4; PHY uses L5/L9. It marks many rails always-on + boot-on and selects HPM. The target HOS4.3 VD candidate has different per-rail mode policy (L5/L9 HPM, L6/L17 LPM, S8 RET, S4 no mode metadata) and a different VCC voltage window. These settings are not copied.
+- Its DWC3 uses OTG/role-switch and HS + QMP Combo PHYs, and it adds a DWC3 register window override. That override is not copied without R14 resource and register-access proof.
+
+### ACM timing clarification
+
+The CoWave device-side service is a normal rootfs systemd service:
+- unit ordering: After/Wants sys-kernel-config.mount;
+- target: multi-user.target;
+- script creates ConfigFS ACM + ECM functions, binds the first available UDC, waits for /dev/ttyGS0, then runs a command loop.
+
+This is useful for post-rootfs rescue. It is not itself proof of an initramfs/first-stage console before rootfs is mounted. The taskbook's early-debug target requires the gadget to be created by AI1's initramfs after UDC availability and before switch_root.
+
+## 2. svesnav — Linux 7.0 / HOS4.2 / VG
+
+Inspected:
+- Project: https://github.com/svesnav/linux-dby-w09
+- Board DTS: https://github.com/svesnav/linux-dby-w09/blob/main/sm8250-huawei-dby-w09.dts
+- Rootparam overlay: https://github.com/svesnav/linux-dby-w09/blob/main/dby-w09-rootparam.dtso
+- Initramfs: https://github.com/svesnav/linux-dby-w09/blob/main/sd_root_init.sh
+- USB/Type-C notes: https://github.com/svesnav/linux-dby-w09/blob/main/usb/README.md
+- Type-C DTSI: https://github.com/svesnav/linux-dby-w09/blob/main/usb/typec.dtsi
+
+Fetched file identities:
+- Rootparam overlay blob: f7f3d5dfc370ecaafdd78cc04274d21735c9eeb1
+- Initramfs blob: a3d85fc0ccd89c9436edef8b530a1177ff0128ca
+- USB Type-C DTSI blob: 1ca7d877622a141e1be9be2d7b2d0d7149c4a833
+
+### Findings
+
+- The board DTS / overlay explicitly identifies DBY_W09_VG and board-id 0x206a, based on HOS4.2. This identity must not be copied to the HOS4.3 VD target (0x200e).
+- Its initramfs mounts devtmpfs/proc/sysfs/configfs, creates an ACM-only gadget, binds the first UDC, and only then searches/mounts the ext4 SD root. It relies on serial-getty@ttyGS0 after switch_root; the script itself documents why a long-lived shell loop is not started in initramfs.
+- Its USB README says USB/Type-C drivers are built-in so the initramfs can expose the serial gadget.
+- Its Type-C DTSI describes PM8150B TCPM, USB1 DWC3, QMP Combo PHY, redriver and AUX switch. These details are reference-only and need exact HOS4.3 VD evidence.
+- Its PMIC input parent links and memory map are tied to the HOS4.2/VG board. Do not transplant.
+
+### Reusable idea
+
+The initramfs-first ConfigFS sequence is the most useful early-console pattern. AI2 should deliver built-in R14 USB controller/PHY/gadget support and evidence-backed board nodes. AI1 owns the actual Android initramfs ConfigFS setup and getty integration; AI2 must not modify AI1's ramdisk/product tree.
+
+## 3. youzjuzi — Linux 7.2.10 / HOS4.2-derived device project
+
+Inspected:
+- Project: https://github.com/youzjuzi/dby-w09-linux
+- Kernel source repo: https://github.com/youzjuzi/dby-w09-kernel
+- Status: https://github.com/youzjuzi/dby-w09-linux/blob/main/docs/status.md
+- Kernel README/build provenance: https://github.com/youzjuzi/dby-w09-kernel/blob/main/README.md
+
+Fetched file identities:
+- Hub status blob: d9574c7db49bd094584bfc4a8ff7992b94e3089a
+- Kernel README blob: d5539d11ca5f4ba3c5ee8b51bee403cb57f87949
+
+### Findings
+
+- The hub status records scoped H/R evidence from one DBY-W09 and explicitly distinguishes hardware observations from offline build checks and unverified items.
+- Its kernel README describes 21 patches on Linux 7.2.10 and requires the owner to supply a private memory include derived from their own supported stock runtime FDT. The memory include is not distributed.
+- It reports USB network/SSH and USB3 regression checks, but this inspected status does not establish an initramfs ACM serial console at the required early-boot evidence level.
+- The project is based on its own firmware/board inputs and is not evidence for HOS4.3 VD/12 GB.
+
+### Reusable idea
+
+Keep the memory include owner-specific and provenance-checked. A same-model project does not make its memory tuples portable. The explicit evidence grading is also useful: offline build results must not be promoted to hardware evidence.
+
+## 4. Cross-case applicability matrix
+
+| Topic | CoWave | svesnav | youzjuzi | R14 VD decision |
+|---|---|---|---|---|
+| UFS enumeration | Reported working on HOS4.2 / Linux 7.3.4 | Linux 7.0 port includes UFS setup | Linux 7.2.10 board source includes UFS | Use only to guide review; no R14 runtime claim |
+| PMIC parent links | Omits broad provider input-parent declarations | Has explicit vph_pwr and parent links | Owner-specific port; no target proof | Do not fabricate physical parent; exact R14 dummy/defer behavior and schema still need validation |
+| Rail policy | Many rails always-on/boot-on HPM | HOS4.2-specific modes and parent links | HOS4.2-derived | Preserve HOS4.3 VD per-rail evidence; do not copy policy |
+| Memory | HOS4.2 map | HOS4.2/VG map | Private owner-specific memory include | No external memory tuples copied |
+| Board identity | DBY-W09 but not verified as VD/HOS4.3 | Explicit VG / 0x206a | HOS4.2-derived | Use only VD / 0x200e |
+| USB ACM | Rootfs systemd service after configfs mount | Initramfs gadget before SD-root mount | Not established at early ACM level in inspected evidence | AI2 kernel/board support; AI1 initramfs implementation |
+| Evidence quality | Maintainer-reported status | Port documentation and source | Explicit H/R/O/U grades | External results never promoted to our device evidence |
+
+## 5. Search and source-review notes
+
+Search terms used included:
+- DBY-W09 UFS VCC VCCQ VCCQ2 RPMh regulator DTS;
+- DBY-W09 USB ACM ttyGS0 initramfs ConfigFS;
+- DBY-W09 board-id VD VG HOS4.3 DTBO;
+- PM8150 RPMh regulator input supply mapping and regulator dummy parent;
+- DBY-W09 12 GB memory reserved-memory runtime FDT.
+
+Original patch/source files and scripts were inspected rather than relying solely on README summaries. The three projects use different kernel and firmware baselines. No patch, voltage, memory address, DTBO selector, rootparam, or board identity from these projects is copied into the R14 production candidate.
+
+## 6. Remaining R14 actions
+
+1. Finish Pass12 and validate the resolved R14 .config / Image release / 4K / EXT4 requirements.
+2. Discover actual Kleaf module and DTB targets from the exact R14 target graph; do not infer target names.
+3. Validate the HOS4.3 VD provider supply resolution and no-parent fallback behavior against exact R14 source and dt-schema.
+4. Keep production memory/DTBO blocked until final ABL FDT and selected table evidence are available.
+5. Keep USB1 disabled in the board candidate until VD-specific supplies, role-switch/extcon payload, clocks/resets and QMP init sequence are supported by evidence.
+6. Hand AI1 the early ConfigFS ACM sequence as an integration note; do not modify AI1 files.

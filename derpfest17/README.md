@@ -91,3 +91,5 @@ AI2 working reports (current R14 branch):
 - [R14 kernel config report](kernel/R14_KERNEL_CONFIG_REPORT.md) adds the exact PM_DEVFREQ/OPP/GenPD/GDSC/SMMU, DM_VERITY/FEC, reserved-memory and UART GENI symbol acceptance matrix. All resolved values remain pending Pass12 output.
 - Latest Pass12 inspection: run `46257498598` is still in progress at step 9; no artifact is available. No duplicate build was launched.
 - The stock `ro.boot.console=ttyMSM0` property suggests UART12 GENI as a possible fallback, but HOS4.3 VD board enable, pinmux and physical host accessibility remain UNKNOWN. No UART node or bootargs were changed.
+
+- [R14 USB ACM / UART12 debug transport audit](board/DBY_W09_R14_DEBUG_TRANSPORT_AUDIT.md) — five-level ACM evidence and same-model UART12 fallback.

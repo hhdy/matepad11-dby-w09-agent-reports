@@ -59,7 +59,8 @@ def main():
         "ok": not cfg_dupes and not frag_dupes and not missing and not not_y
               and not fragment_missing and not fragment_mismatch,
         "required_count": len(REQUIRED_SYMBOLS),
-        "required_symbols": list(REQUIRED_SYMBOLS),\n        "audit_symbol_values": {s: (cfg[s][0] if s in cfg else "absent") for s in AUDIT_SYMBOLS},
+        "required_symbols": list(REQUIRED_SYMBOLS),
+        "audit_symbol_values": {s: (cfg[s][0] if s in cfg else "absent") for s in AUDIT_SYMBOLS},
         "config_duplicates": cfg_dupes,
         "fragment_duplicates": frag_dupes,
         "missing_required": missing,

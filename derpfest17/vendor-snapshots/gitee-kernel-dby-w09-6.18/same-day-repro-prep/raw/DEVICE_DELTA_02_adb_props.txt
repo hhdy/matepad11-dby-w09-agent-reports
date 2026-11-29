@@ -1,0 +1,76 @@
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.boot.vbmeta.device_state
+
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.boot.verifiedbootstate
+orange
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.boot.veritymode
+
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.boot.vbmeta.digest
+
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.boot.vbmeta.size
+
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.boot.boot_devices
+soc/1d84000.ufshc
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.boot.slot_suffix
+
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.build.version.sdk
+31
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.build.version.release
+12
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.build.fingerprint
+HUAWEI/DBY-W09/HWDBY:12/HUAWEIDBY-W09/104.3.0.196C00:user/release-keys
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.product.device
+HWDBY
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.boot.hardware
+qcom
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.boot.mode
+
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.boot.bootreason
+recovery
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell id
+uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid) context=u:r:shell:s0
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell cat /proc/cmdline
+cat: /proc/cmdline: Permission denied
+### EXIT: 1
+### CMD: /d/tools/platform-tools/adb.exe shell cat /proc/bootconfig
+cat: /proc/bootconfig: No such file or directory
+### EXIT: 1
+### CMD: /d/tools/platform-tools/adb.exe shell ls -l /dev/block/by-name/super /dev/block/by-name/boot /dev/block/by-name/ramdisk /dev/block/by-name/vbmeta /dev/block/by-name/dtbo
+lrwxrwxrwx 1 root root 15 2026-11-29 17:01 /dev/block/by-name/boot -> /dev/block/sde9
+lrwxrwxrwx 1 root root 16 2026-11-29 17:01 /dev/block/by-name/dtbo -> /dev/block/sde13
+lrwxrwxrwx 1 root root 16 2026-11-29 17:01 /dev/block/by-name/ramdisk -> /dev/block/sda22
+lrwxrwxrwx 1 root root 16 2026-11-29 17:01 /dev/block/by-name/super -> /dev/block/sda37
+lrwxrwxrwx 1 root root 16 2026-11-29 17:01 /dev/block/by-name/vbmeta -> /dev/block/sde12
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell ls -l /dev/block/mapper
+total 0
+drwxr-xr-x 2 root root 140 2026-11-29 17:02 by-uuid
+lrwxrwxrwx 1 root root  15 2026-11-29 17:01 cust -> /dev/block/dm-0
+lrwxrwxrwx 1 root root  15 2026-11-29 17:01 hw_product -> /dev/block/dm-1
+lrwxrwxrwx 1 root root  15 2026-11-29 17:01 odm -> /dev/block/dm-2
+lrwxrwxrwx 1 root root  15 2026-11-29 17:01 system -> /dev/block/dm-3
+lrwxrwxrwx 1 root root  15 2026-11-29 17:01 vendor -> /dev/block/dm-4
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell ls -la /metadata
+ls: E:/workbuddy/versions/5.12.1/resources/vendor/PortableGit/metadata: No such file or directory
+### EXIT: 1
+### CMD: /d/tools/platform-tools/adb.exe shell uptime
+ 02:04:15 up  9:02,  0 users,  load average: 11.16, 11.14, 11.08
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop sys.boot_completed
+1
+### EXIT: 0

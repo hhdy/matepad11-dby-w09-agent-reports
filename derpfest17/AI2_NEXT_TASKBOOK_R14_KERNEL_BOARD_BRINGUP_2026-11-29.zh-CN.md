@@ -111,6 +111,14 @@ AI1 负责 Android 17 产品树、ramdisk、first-stage init、Vendor/VINTF/SELi
 | 实机 DerpFest Android 17 启动 | 未开始 |
 
 
+### 2.5 专项后续任务书
+
+AI2 必须优先完成这份精确任务书，避免把“Image 编译成功”误认为已向 AI1 交付内核二进制：
+
+[Pass12 后续任务：发布 R14 Image 并完成 VD 板级交付闭环](AI2_PASS12_IMAGE_ARTIFACT_AND_BOARD_CLOSEOUT_REQUEST.zh-CN.md)
+
+该请求已把 Pass12 实际 Image / .config 哈希、53-symbol 全 built-in 结果、无 device-specific module package、无 DBY-W09 Kleaf DTB target 和 sanitized artifact 不含 Image binary 的证据逐项列出。不要重复 Pass12；先发布可供 AI1 下载的 Image artifact，然后更新 interface/board reports。
+
 ### 2.4 Pass12 后的新工作优先级
 
 1. 产出可供 AI1 下载的 exact R14 Image 二进制 artifact。当前 Actions artifact 只含 hashes / reports / cquery metadata，不含 44.75 MB Image 文件；不要声称已有可交付 kernel binary。建议单独 artifact `dby-w09-r14-image`，附 Image SHA、size、source commit、manifest SHA、build ID、resolved config SHA 和 kernel release 证据。
@@ -422,4 +430,4 @@ Huawei ABL 的 selector 行为以本项目反汇编和本机实际证据优先�
 
 ## 9. 发给 AI2 的启动提示词
 
-请读取并执行 `AI2_NEXT_TASKBOOK_R14_KERNEL_BOARD_BRINGUP_2026-11-29.zh-CN.md`。先检查 Pass12 当前 Actions 终态和最新 AI2 branch HEAD，接着已有工作做，不要重开已经完成的旧检查。重点研究 CoWave-Fall 的 DBY-W09 实际 DTS / UFS / RPMh regulator / USB ACM 成功案例，尤其评估“不虚构 PMIC 物理 parent、保留启动时 regulator 状态”的可行方案；同时对比 svesnav 和 youzjuzi 的同型号项目。遇到任何问题主动搜索互联网中的同型号、SM8250 和上游案例，查看源码/patch/issue，不要局限于 GitHub README。所有结论必须区分当前 VD/HOS4.3/12GB 与外部案例的差异。只在 `derpfest17-ai2-r14-kernel` 分支工作，禁止刷机和写分区。做完把报告、代码、哈希、Actions 与交给 AI1 的接口写入 GitHub，最后返回提交和报告链接。
+请读取并执行 `AI2_NEXT_TASKBOOK_R14_KERNEL_BOARD_BRINGUP_2026-11-29.zh-CN.md`，再优先执行 [AI2_PASS12_IMAGE_ARTIFACT_AND_BOARD_CLOSEOUT_REQUEST.zh-CN.md](AI2_PASS12_IMAGE_ARTIFACT_AND_BOARD_CLOSEOUT_REQUEST.zh-CN.md)。Pass12 已完成：exact R14 Image build PASS，resolved config 53/53 symbols all y；但 sanitized artifact 不含 Image binary，DBY-W09 matching module output 为零，Kleaf graph 无 DBY-W09 DTB/DTBO target。不要重跑 Pass12。先发布 exact Image binary artifact，然后修正所有 stale reports，明确 built-in first-stage 存储链与缺失模块包的影响。重点研究 CoWave-Fall 的 DBY-W09 实际 DTS / UFS / RPMh regulator / USB ACM 案例，尤其评估不虚构 PMIC physical parent 的可行方案；遇到问题主动搜索同型号、SM8250 和上游案例，不局限 GitHub。所有结论区分当前 VD/HOS4.3/12GB 与外部案例。只在 derpfest17-ai2-r14-kernel 分支工作，禁止刷机和写分区。完成后把报告、代码、哈希、Actions 与 AI1 handoff 更新到 GitHub。

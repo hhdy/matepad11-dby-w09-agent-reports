@@ -1,0 +1,50 @@
+{
+  "status": "HOST_CANDIDATES_READY_NOT_FLASH_READY",
+  "boot": {
+    "original_sha256": "93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb",
+    "candidate_sha256": "727b2eee9f916f5c5ff1013de97b76fbe3408456be86d9693eaf5168a85f4fd7",
+    "image_bytes": 100663296,
+    "header_version": 2,
+    "page_size": 4096,
+    "kernel_size": 14608889,
+    "kernel_shim_sha256_unchanged": "704fed9059446d631280ef9f42683788ebfdbb26b023a43b68044dc490a4267e",
+    "original_dtb_pool_offset": 14614528,
+    "original_dtb_pool_bytes": 1664243,
+    "candidate_dtb_pool_bytes": 1664183,
+    "dtb_size_delta": -60,
+    "fdt_count": 4,
+    "fdt_candidate_sha256": [
+      "11d399f3eaa36344e749809863149bb91dd2176db7637d9cf35ba4dfdacc30fa",
+      "64321bb4c606e35ebdaae6b36c2f49ba0ac834e8e46555ad4615f0e172aceb9a",
+      "757bbcf6ea55c771f31ef499474da0242cf0f806a5c8930a4b98cd27b943fbd4",
+      "c09a56af62d9897e87d64b71f4fd750ace969f2f167ec82839bb8abeb96f4f57"
+    ],
+    "all_non_target_boot_bytes_unchanged": true
+  },
+  "ramdisk": {
+    "original_sha256": "73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172",
+    "candidate_sha256": "5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118",
+    "image_bytes": 2097152,
+    "header_version": 0,
+    "page_size": 2048,
+    "original_ramdisk_size": 1716799,
+    "candidate_ramdisk_size": 1716462,
+    "original_gzip_sha256": "11714871fdb602b2645ee28a1ec787302867acac11e49d1bbd9ce66a71c57130",
+    "candidate_gzip_sha256": "8d3b78568a116c5e1e545a70f120d25494323fa3c8baa604c0bcf6dbebfcd006",
+    "original_cpio_bytes": 3758592,
+    "candidate_cpio_bytes": 3758576,
+    "original_fstab_sha256": "aaa920e038f4fa167a04eb3feb4a5bb7602cf21b24527e04f8499fb4aac196ad",
+    "candidate_fstab_sha256": "257113718c34072cbdad9fb20fa82037fbc6d1f218b429c23c8c04e362b8805b",
+    "cpio_entry_count": 12,
+    "non_target_cpio_entries_byte_identical": true,
+    "init_sha256_unchanged": true,
+    "api_ident_note": "The /init payload is unchanged; prior audit identifies its note as API 36, not API 37."
+  },
+  "not_ready_reasons": [
+    "No vbmeta candidate or device-verified AVB path.",
+    "Target device was not connected for partition-size, current-slot, vbmeta.device_state or backup checks.",
+    "Runtime-selected VD board-id 0x200e base FDT/DTBO remains unverified.",
+    "The unchanged /init payload is API 36 per prior audit, not certified API 37.",
+    "No image has been flashed and no final release manifest/user authorization exists."
+  ]
+}

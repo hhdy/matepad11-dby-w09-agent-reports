@@ -57,7 +57,7 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
    - Image/modules/DTB/DTBO hashes, vermagic and module inventory.
 4. Establish how Huawei ABL combines/loads the separate `ramdisk` partition for Android 17 first-stage init. `TARGET_COPY_OUT_RAMDISK` only states the Android build destination; it does not prove final partition packing.
 5. Run `scripts/audit_huawei_android_boot_inputs.py` on a local read-only extraction; recover exact device manifest `target-level`, merged Vendor+ODM manifests, init rc and linker namespace inputs. Supply a **separate exact DerpFest 17 framework matrix directory** using `--framework-matrix-root`; the script no longer reuses the stock Android 12 system's FCM files as Android 17 evidence. Do not publish proprietary blobs.
-6. Run exact DerpFest 17 checkvintf / target libvintf with the untouched Huawei Vendor first; only patch the smallest proven mismatch.
+6. Compare exact target-level with DerpFest17 FCM set. If target-level=5, build a HAL gap inventory before selecting a compatibility bridge; if target-level>=6, run exact DerpFest 17 checkvintf / target libvintf with the untouched Huawei Vendor first.
 
 ## Validation performed
 

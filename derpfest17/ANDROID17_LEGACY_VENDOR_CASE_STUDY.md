@@ -40,6 +40,9 @@ https://source.android.com/docs/core/architecture/vndk
 The official AOSP Android 15 release manifest includes a prebuilts/vndk/v30 project:
 https://android.googlesource.com/platform/manifest/+/refs/heads/android15-release/default.xml
 
+An immutable official snapshot tag inspected for this report is android-15.0.0_r30: commit 5f9884aa352825291757dfd6694b874ad8c1805e, tree b4003df94aa31ffc53655ff075857b3486b9ff3d.
+https://android.googlesource.com/platform/prebuilts/vndk/v30/+/refs/tags/android-15.0.0_r30/
+
 The prebuilt repository remains available:
 https://android.googlesource.com/platform/prebuilts/vndk/v30/
 

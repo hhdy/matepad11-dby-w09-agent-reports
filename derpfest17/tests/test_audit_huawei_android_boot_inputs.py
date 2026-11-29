@@ -88,7 +88,7 @@ class VendorInputAuditTests(unittest.TestCase):
         self.android17_matrices = Path(self.temp.name) / "android17" / "compatibility_matrices"
         self.android17_matrices.mkdir(parents=True)
         # DerpFest Android17 branch has the special FCM6 Android17 matrix and
-        # newer FCMs; the FCM6 matrix declarations are merged as higher-FCM optional requirements for target-level 5.
+        # newer FCMs; the FCM6 matrix declarations are merged through libvintf's higher-FCM optional path for target-level 5.
         (self.android17_matrices / "compatibility_matrix.6.android17.xml").write_text(
             '<compatibility-matrix version="1.0" type="framework" level="6">'
             '<hal format="hidl"><name>android.hardware.radio</name>'
@@ -142,7 +142,7 @@ class VendorInputAuditTests(unittest.TestCase):
         # Higher-FCM merge is distinct from the XML HAL optional attribute, which is ignored in Android17.
         self.assertFalse(summary["hal_requirements_enforced_by_libvintf_compatibility_check"])
 
-    def test_fcm6_exact_target_matrix_is_reported_as_declaration_not_boot_requirement(self) -> None:
+    def test_fcm6_exact_target_matrix_is_reported_as_declaration_not_vintf_service_presence_requirement(self) -> None:
         manifest = self.root / "vendor" / "etc" / "vintf" / "manifest.xml"
         manifest.write_text(
             '<manifest version="1.0" type="device" target-level="6"/>',

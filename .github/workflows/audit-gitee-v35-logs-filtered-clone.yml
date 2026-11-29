@@ -1,0 +1,154 @@
+name: Audit Gitee v35 real-device logs and deliverable inventory
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - .github/workflows/audit-gitee-v35-logs-filtered-clone.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout project reports
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+          fetch-depth: 0
+
+      - name: Filtered shallow clone of Gitee metadata and small records
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            rm -rf /tmp/gitee-small
+            if git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:limit=2m --no-checkout --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-small; then
+              ok=1
+              break
+            fi
+            echo "filtered Gitee clone attempt $attempt failed"
+            sleep $((attempt * 5))
+          done
+          test "$ok" -eq 1
+          mkdir -p /tmp/gitee-records
+          for f in history_logs_extract.txt boot-ramdisk/README.md gitee-assets/README.md kernel-port/README.txt kernel-port/filelist.txt launch_v99y.sh prep_v99y.py; do
+            if git -C /tmp/gitee-small cat-file -e "HEAD:$f" 2>/dev/null; then
+              git -C /tmp/gitee-small show "HEAD:$f" > "/tmp/gitee-records/$(echo "$f" | tr '/' '_')"
+            fi
+          done
+          git -C /tmp/gitee-small ls-tree -rl HEAD > /tmp/gitee-records/tracked-tree.txt
+          git -C /tmp/gitee-small rev-parse HEAD > /tmp/gitee-records/head.txt
+          git -C /tmp/gitee-small log -1 --format=%s > /tmp/gitee-records/subject.txt
+
+      - name: Extract redacted log windows and check deliverables
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, re, os
+
+          root = Path("/tmp/gitee-records")
+          out = Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          out.mkdir(parents=True, exist_ok=True)
+          report = []
+          def p(s=""): report.append(str(s))
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          def redact(s):
+              s = re.sub(r"(?i)(password|passwd|token|api[_-]?key|secret)(\\s*[:=]\\s*)([^\\s#]+)", r"\\1\\2[REDACTED]", s)
+              s = re.sub(r"(?i)(://[^/:\\s@]+:)[^@/\\s]+@", r"\\1[REDACTED]@", s)
+              s = re.sub(r"(?i)(authorization\\s*[:=]\\s*)([^\\s]+)", r"\\1[REDACTED]", s)
+              return s
+          p("# Gitee v35 log evidence and deliverable inventory audit")
+          p("")
+          if (root/"head.txt").exists():
+              p("- Gitee HEAD: " + (root/"head.txt").read_text().strip())
+              p("- Commit subject: " + (root/"subject.txt").read_text().strip())
+          p("- Source repository: https://gitee.com/wqsqsqw/kernel-dby-w09-6.18")
+          p("- Inspection is read-only; no device or partition operation.")
+          p("")
+          p("## 1. Tracked deliverable presence")
+          tree = (root/"tracked-tree.txt").read_text(errors="replace") if (root/"tracked-tree.txt").exists() else ""
+          tracked_paths = []
+          for line in tree.splitlines():
+              parts = line.split("\\t", 1)
+              if len(parts) == 2:
+                  tracked_paths.append(parts[1])
+          patterns = ("super", "vendor.img", "odm.img", "cust.img", "boot_618", "ramdisk_initboot", "initboot", "vbmeta", "dtbo", "lpmake", "build_super", "mkfs_v")
+          for pat in patterns:
+              hits = [x for x in tracked_paths if pat.lower() in x.lower()]
+              p("- " + pat + ": " + (", ".join(hits[:40]) if hits else "NO MATCH"))
+          p("")
+          p("## 2. Technical README records")
+          for name in ("boot-ramdisk_README.md", "gitee-assets_README.md", "kernel-port_README.txt", "kernel-port_filelist.txt", "launch_v99y.sh", "prep_v99y.py"):
+              f = root/name
+              if not f.exists():
+                  continue
+              lines = redact(f.read_text(errors="replace")).splitlines()
+              p("### " + name)
+              p("- bytes: " + str(f.stat().st_size) + "; SHA256: " + sha(f))
+              for i, line in enumerate(lines, 1):
+                  if re.search(r"super|userdata|metadata|ramdisk|fastboot|format|erase|flash|vbmeta|avb|vendor|odm|cust|qemu|boot|init|image|lpmake|partition|sha256|md5", line, re.I):
+                      p(str(i) + ": " + line[:500])
+              p("")
+          p("## 3. Extracted historical log")
+          logs = root/"history_logs_extract.txt"
+          if not logs.exists():
+              p("- history_logs_extract.txt not present in current Gitee tree or could not be fetched.")
+          else:
+              raw = logs.read_bytes()
+              rows = raw.decode("utf-8", "replace").splitlines()
+              p("- bytes: " + str(len(raw)) + "; lines: " + str(len(rows)) + "; SHA256: " + sha(logs))
+              terms = [
+                  "EXT4-fs", "loop1", "apexd", "apex", "zygote", "netd",
+                  "avc: denied", "Failed to mount", "mount_all", "fs_mgr",
+                  "first_stage", "system_server", "adbd", "boot_completed",
+                  "I/O error", "Buffer I/O", "VFS:", "super", "userdata",
+                  "metadata", "vbmeta", "panic", "watchdog", "hung task",
+                  "blocked for more than", "qseecom", "keymaster", "tee",
+                  "Failed to", "FATAL", "SIGABRT", "error:"
+              ]
+              indices = [i for i, line in enumerate(rows) if any(t.lower() in line.lower() for t in terms)]
+              p("- matched technical lines: " + str(len(indices)))
+              windows = []
+              for i in indices:
+                  a, b = max(0, i-3), min(len(rows), i+5)
+                  if windows and a <= windows[-1][1] + 2:
+                      windows[-1] = (windows[-1][0], max(windows[-1][1], b))
+                  else:
+                      windows.append((a,b))
+              for wi, (a,b) in enumerate(windows[:120], 1):
+                  p("")
+                  p("### Log window " + str(wi) + " (source lines " + str(a+1) + "-" + str(b) + ")")
+                  for j in range(a,b):
+                      p(str(j+1) + ": " + redact(rows[j])[:600])
+          p("")
+          p("## 4. Attribution / confidence rules")
+          p("- If log headers identify QEMU, VM, virtio or a named test launcher, do not attribute those lines to real-device v35.")
+          p("- If the extract lacks session markers, treat its chronology and hardware attribution as unresolved.")
+          p("- An EXT4 mount success line is not itself an error; diagnosis needs the first later failure or missing progress marker.")
+          p("- A tracked build script is not evidence that its output image was actually produced or delivered.")
+          p("- No flash, format, erase, reboot, ADB, fastboot, partition read or partition write was executed.")
+          p("")
+          (out/"GITEE_V35_LOG_AND_DELIVERABLE_AUDIT.md").write_text("\\n".join(report)+"\\n", encoding="utf-8")
+          print("report lines=" + str(len(report)) + "; tracked paths=" + str(len(tracked_paths)) + "; log present=" + str(logs.exists()))
+          PY
+
+      - name: Commit report
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_V35_LOG_AND_DELIVERABLE_AUDIT.md
+          git commit -m "Audit latest Gitee v35 logs and super deliverables"
+          git fetch origin derpfest17-r14-port
+          git rebase origin/derpfest17-r14-port
+          git push origin HEAD:derpfest17-r14-port

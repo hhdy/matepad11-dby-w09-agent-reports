@@ -4,3 +4,5 @@ Build pass 2 — 2026-11-29: trigger exact pinned R14 full-manifest Kconfig reso
 
 Build pass 3 — 2026-11-29: rerun after fixing Bash set -u local-variable initialization in apply_one(); patch content and immutable R14 source pins are unchanged.
 Build pass 4 — strengthen final .config gate: require DM_VERITY/DM_VERITY_FEC and OF_RESERVED_MEM, compare every explicit fragment assignment with the resolved .config, reject missing/mismatched fragment symbols and duplicate assignments, and emit machine-readable JSON. This validation refinement does not change the kernel source or fragment.
+
+Pass 5: after verified R14 Image and resolved Kconfig, enumerate //common:* Kleaf labels and capture cquery-declared module/DTB outputs. Discovery only; do not publish binaries.

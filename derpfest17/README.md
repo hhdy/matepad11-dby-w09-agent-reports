@@ -33,8 +33,8 @@ Some core Android framework services are still necessary for a stable boot. The 
 | DBY-W09 tablet / Wi-Fi-only product inheritance | IMPLEMENTED, NOT BUILD-TESTED |
 | First-stage fstab candidate for five super logical volumes | ADDED, STATIC STRUCTURAL CHECK PASSED; LIVE FDT / AVB PENDING |
 | Static fstab structural audit | PASSED; Android fs_mgr / DTB path not tested |
-| 6.18.33 → 6.18.32 patch migration | NOT STARTED / REQUIRES SOURCE CHECKOUT |
-| R14 kernel + matching modules build | AI2 WORKSTREAM / PENDING |
+| 6.18.33 → R14 nine-patch migration | CLEAN_APPLY in disposable worktree; source diff reviewed, not yet build-proven |
+| R14 kernel + matching modules build | AI2 WORKFLOW: manifest/toolchain/patch/static checks passed; Image build in progress at last poll; final config/hash pending |
 | DBY-W09 DTB/DTBO build | AI2 WORKSTREAM / PENDING |
 | Android first-stage init + super/EROFS mounts | NOT BOOT-TESTED |
 | Huawei Vendor / FCM | target-level UNKNOWN; higher FCMs are optional for lower target-level; exact check pending |

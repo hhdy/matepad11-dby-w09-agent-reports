@@ -162,3 +162,27 @@ Artifact 独立回读确认 candidate boot/ramdisk 文件 SHA 与报告一致。
 
 新的 Agent 任务书：`NEXT_GATE_AGENT_AVB_DEVICE_EVIDENCE_AND_LEGACY_VBMETA_RECOVERY_2026-11-30.md`。
 总体 release status 仍为 `NOT READY`，不得刷写。
+
+
+## 13. AI1 补充：earlycon handler 与 pstore 主机证据（2026-11-30）
+
+源码核对发现 v35 原 cmdline 的 earlycon handler 名称与当前内核注册项不一致：
+- 原 token：earlycon=msm_geni_serial,0xa90000
+- 固定内核 qcom_geni_serial.c 的声明：OF_EARLYCON_DECLARE(qcom_geni, "qcom,geni-debug-uart", ...)
+- 同一驱动文件不存在 msm_geni_serial 字符串。
+- Inner0 FDT 的 serial@a90000 compatible 为 qcom,geni-debug-uart，stdout-path 为 serial0:115200n8。
+
+已生成两个独立诊断 boot（均从唯一有效 no-format boot 候选派生，cmdline 单变量）：
+- Corrected GENI earlycon：SHA-256 d342cd643b203651ea50490c088bd333427a5fc62d376ff16592eeac9dac0840；只将 handler 改成 qcom_geni。
+- No earlycon：SHA-256 9085da6a76fff49c2d9e3bb53a46d220d4550978bcc1f2c3d2ab6203c5f19186；只删除原 earlycon token。
+- 两者 header ID、kernel/shim、DTB pool 均保持不变；独立比对确认差异只在 cmdline [64,576) 字段。
+- Artifact run 46291079272 / ID 15321559927 / ZIP SHA-256 01a175c4c6e986807df9e2072a0c3d3a68e4b794e0d371f3f38fc145d0e3b9a9。
+
+pstore：
+- 精确 GKI defconfig 解析后日志显示 CONFIG_PSTORE=y、CONFIG_PSTORE_CONSOLE=y、CONFIG_PSTORE_RAM=y。
+- Linux 6.18.33 Kconfig 没有独立 CONFIG_RAMOOPS 项；CONFIG_PSTORE_RAM 是 ramoops RAM backend。
+- Inner0 FDT 有 ramoops@a3800000、no-map、reg 2 MiB、console-size 1.5 MiB、record-size 128 KiB、pmsg-size 256 KiB。
+- 但是 kernel parity build 46281553897 后续 Image/DTB 编译因 qseecom/pfk Clang -Werror 失败；只有 gki_defconfig 成功，不是成功 Image。
+- 最终 post-shim FDT 是否保留该节点、RAM 是否无重叠、设备上 ramoops 是否注册仍 UNRESOLVED。
+
+说明：两个 boot 均为 host-only 诊断候选，尚未真机测试。Release 仍 NOT READY。

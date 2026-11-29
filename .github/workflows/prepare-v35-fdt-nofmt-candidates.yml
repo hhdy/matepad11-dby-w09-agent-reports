@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   prepare:
@@ -284,6 +284,24 @@ jobs:
           print(json.dumps(report,indent=2,ensure_ascii=False))
           PY
 
+          DEST="derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/same-day-repro-prep/fdt-nofmt-candidates"
+          mkdir -p "$DEST"
+          cp out/fdt-nofmt/FDT_NOFORMAT_CANDIDATE_REPORT.md "$DEST/"
+          cp out/fdt-nofmt/FDT_NOFORMAT_CANDIDATE_REPORT.json "$DEST/"
+          cp out/fdt-nofmt/ramdisk_fstab_original.qcom "$DEST/"
+          cp out/fdt-nofmt/ramdisk_fstab_candidate.noformat.qcom "$DEST/"
+          cat > "$DEST/DELIVERY_INDEX.md" <<EOF
+          # FDT no-format candidate delivery index
+
+          - Branch: `derpfest17-wqsqw-v35-parity`
+          - Directory: `same-day-repro-prep/fdt-nofmt-candidates/`
+          - Workflow run: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          - Binary FDT candidates and source DTBs: workflow artifact `WQSQW-v35-FDT-noformat-candidates` from the linked run
+          - Text audit and both ramdisk fstab versions are committed in this directory.
+          - This is a host-only candidate; no final boot/ramdisk repack or device write was performed.
+          - Runtime-selected FDT/DTBO, VD board-id binding, API 37 init, AVB and device partition map remain separate gates.
+          EOF
+
       - name: Upload host-only FDT candidate evidence
         uses: actions/upload-artifact@v4
         with:
@@ -291,3 +309,17 @@ jobs:
           path: out/fdt-nofmt/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Commit text reports to same-day delivery directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/same-day-repro-prep/fdt-nofmt-candidates/
+          if git diff --cached --quiet; then
+            echo "No report changes to commit"
+          else
+            git commit -m "Deliver v35 no-format FDT candidate audit"
+            git push origin HEAD:derpfest17-wqsqw-v35-parity
+          fi

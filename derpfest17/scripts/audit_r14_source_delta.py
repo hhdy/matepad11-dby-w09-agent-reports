@@ -45,6 +45,68 @@ patch_text = "\n".join(patch_parts)
 (outdir / "R14_RELEVANT_SOURCE_DIFF.patch").write_text(patch_text)
 patch_hash = hashlib.sha256(patch_text.encode()).hexdigest()
 (outdir / "R14_RELEVANT_SOURCE_DIFF.sha256").write_text(f"{patch_hash}  R14_RELEVANT_SOURCE_DIFF.patch\n")
+critical_paths = [
+    "arch/arm64/configs/gki_defconfig",
+    "arch/arm64/boot/dts/qcom/sm8250.dtsi",
+    "drivers/ufs/core/ufshcd.c",
+    "drivers/ufs/host/ufshcd-pltfrm.c",
+    "drivers/ufs/host/ufs-qcom.c",
+    "drivers/ufs/host/ufs-qcom.h",
+    "drivers/phy/qualcomm/phy-qcom-qmp-ufs.c",
+    "drivers/phy/qualcomm/phy-qcom-qmp-usb.c",
+    "drivers/phy/qualcomm/phy-qcom-qmp-combo.c",
+    "drivers/phy/qualcomm/phy-qcom-qusb2.c",
+    "drivers/phy/qualcomm/phy-qcom-snps-femto-v2.c",
+    "drivers/usb/dwc3/Kconfig",
+    "drivers/usb/dwc3/Makefile",
+    "drivers/usb/dwc3/dwc3-qcom.c",
+    "drivers/usb/dwc3/core.c",
+    "drivers/usb/gadget/Kconfig",
+    "drivers/usb/gadget/configfs.c",
+    "drivers/usb/gadget/function/f_acm.c",
+    "drivers/usb/gadget/function/u_serial.c",
+    "drivers/usb/core/driver.c",
+    "drivers/regulator/core.c",
+    "drivers/regulator/dummy.c",
+    "drivers/regulator/qcom-rpmh-regulator.c",
+    "drivers/regulator/of_regulator.c",
+    "drivers/pmdomain/qcom/rpmhpd.c",
+    "drivers/opp/core.c",
+    "drivers/clk/qcom/gcc-sm8250.c",
+    "drivers/clk/qcom/gdsc.c",
+    "drivers/clk/qcom/clk-rpmh.c",
+    "drivers/interconnect/qcom/sm8250.c",
+    "drivers/interconnect/qcom/icc-rpmh.c",
+    "drivers/soc/qcom/rpmh.c",
+    "drivers/tty/serial/qcom_geni_serial.c",
+    "drivers/tty/serial/msm_serial.c",
+]
+critical_path_details = []
+for path in critical_paths:
+    def blob_at(rev, file_path):
+        try:
+            return git("rev-parse", f"{rev}:{file_path}").strip()
+        except subprocess.CalledProcessError:
+            return None
+    base_blob = blob_at(base, path)
+    r14_blob = blob_at(target, path)
+    if base_blob is None and r14_blob is None:
+        status = "MISSING_BOTH"
+    elif base_blob is None:
+        status = "ADDED"
+    elif r14_blob is None:
+        status = "REMOVED"
+    elif base_blob == r14_blob:
+        status = "UNCHANGED"
+    else:
+        status = "CHANGED"
+    critical_path_details.append({
+        "path": path,
+        "status": status,
+        "baseline_blob": base_blob,
+        "r14_blob": r14_blob,
+    })
+
 result = {
     "baseline_tag": "android17-6.18.33_r00",
     "baseline_commit": base,
@@ -52,6 +114,7 @@ result = {
     "r14_commit": target,
     "r14_tree": "d50844ca0c3ef306d8569b6524df2f8fde7607ce",
     "relevant_changed_paths": details,
+    "critical_path_status": critical_path_details,
     "relevant_changed_count": len(details),
     "diff_patch_sha256": patch_hash,
     "all_source_changed_path_count": len(all_changes),
@@ -76,32 +139,11 @@ if details:
 else:
     lines.append("- No changed paths matched the audited areas.")
 changed = {d["path"] for d in details}
-critical = [
-    "arch/arm64/configs/gki_defconfig",
-    "arch/arm64/boot/dts/qcom/sm8250.dtsi",
-    "drivers/ufs/core/ufshcd.c",
-    "drivers/ufs/host/ufs-qcom.c",
-    "drivers/ufs/host/ufs-qcom.h",
-    "drivers/phy/qualcomm/phy-qcom-qmp-ufs.c",
-    "drivers/phy/qualcomm/phy-qcom-qmp-usb.c",
-    "drivers/phy/qualcomm/phy-qcom-qmp-combo.c",
-    "drivers/phy/qualcomm/phy-qcom-qusb2.c",
-    "drivers/usb/dwc3/Kconfig",
-    "drivers/usb/dwc3/Makefile",
-    "drivers/usb/dwc3/dwc3-qcom.c",
-    "drivers/usb/gadget/Kconfig",
-    "drivers/usb/gadget/configfs.c",
-    "drivers/usb/gadget/function/f_acm.c",
-    "drivers/usb/core/driver.c",
-    "drivers/regulator/core.c",
-    "drivers/pmdomain/qcom/rpmhpd.c",
-    "drivers/opp/core.c",
-    "drivers/clk/qcom/gcc-sm8250.c",
-    "drivers/clk/qcom/gdsc.c",
-]
+critical = critical_paths
 lines += ["", "## Critical-path unchanged checks", ""]
-for path in critical:
-    lines.append(f"- {'CHANGED' if path in changed else 'UNCHANGED'} {path}")
+for item in critical_path_details:
+    lines.append(f"- {item['status']} {item['path']} (baseline blob {item['baseline_blob'] or 'missing'}; R14 blob {item['r14_blob'] or 'missing'})")
+
 lines += [
     "",
     "## Review boundary",

@@ -78,10 +78,10 @@
 - fstab metadata 行必须不再包含 formattable；
 - 不得出现另一条对同一 metadata 分区的 format 路径；
 - first_stage_mount 必须保留；
-- /init SHA 必须仍为 791508ed71b84ee8869417ee751966d3bf337edb1d?（以既有报告冻结值为准：791508ed71b84ee8869417ee751966d3bf337edb1b?）；
+- /init SHA 必须仍为 791508ed71b84ee8869417ee751966d3bf337ec6a2b99cd34f1d34cc3ec6119b；
 - ramdisk 整体 SHA 必须为 5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118。
 
-注意：若 /init 的 SHA 校验文本与既有报告记录不一致，应回读 RAMDISK_INIT_ELF_API36_AUDIT.md 与原始 manifest，不得采用本任务书中的任何疑似抄写错误作为替代值。已有冻结 /init SHA 为 791508ed71b84ee8869417ee751966d3bf337ed1b1b? 不可自行补全。
+该 /init SHA 已与 RAMDISK_INIT_ELF_API36_AUDIT.md 回读确认：791508ed71b84ee8869417ee751966d3bf337ec6a2b99cd34f1d34cc3ec6119b。若本机解包结果不一致，立即停止并查明候选文件身份，不得刷写。
 
 ### 3.2 DTBO 首轮策略
 

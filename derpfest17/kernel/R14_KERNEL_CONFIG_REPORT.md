@@ -126,3 +126,17 @@ Pass12's resolved config audit should record:
 - `CONFIG_SERIAL_MSM_CONSOLE`.
 
 Only the driver matching the final HOS4.3 VD UART node compatible should be required. For the UART12 GENI path, the expected candidate is QCOM GENI built-in + console built-in; do not force-enable a legacy MSM UART driver without node/compatible evidence. This config addition alone does not authorize UART12 DTS enablement or a new kernel command line.
+
+
+## Additional first-stage integrity / reserved-memory symbols
+
+The earlier Pass4 validator was strengthened to require these options; the Pass12 resolved config must still be read directly and reported, not inferred from the prior build:
+
+| Symbol | Requirement | Resolved R14 value |
+|---|---|---|
+| `CONFIG_DM_VERITY` | Built-in when the actual AVB/fstab chain requires dm-verity before mounting logical partitions | PENDING |
+| `CONFIG_DM_VERITY_FEC` | Built-in when the actual descriptors/fstab require FEC | PENDING |
+| `CONFIG_OF_RESERVED_MEM` | Device Tree reserved-memory support for the SoC/board handoff | PENDING |
+| `CONFIG_BLK_DEV_DM` | Built-in for first-stage logical partition mapping | PENDING |
+
+These symbols establish kernel capability only. They do not prove that the actual boot image's AVB descriptors select dm-verity/FEC, that first-stage passes the correct dm table, or that the final ABL memory reservations are complete. Those remain separate integration gates.

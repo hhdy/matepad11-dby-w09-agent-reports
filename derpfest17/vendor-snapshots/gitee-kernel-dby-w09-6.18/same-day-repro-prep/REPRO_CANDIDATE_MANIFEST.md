@@ -93,3 +93,15 @@
 本文件与 `WQSQW_V35_FIRST_REPRO_INPUT_MANIFEST_2026-11-30.zh-CN.md` 的三项身份完全一致；
 额外补充的是：仓库侧对应物的 blob 身份、boot 的 64 MiB 容器内自证、
 以及四个 LP 分区内容哈希的 4/4 复核。
+
+
+## 6. AI1 补充：no-format 主机候选已生成（不等于可刷包）
+
+- Original v35 boot / ramdisk / super 都未修改。
+- Ramdisk 原始 CPIO 中的完整 fstab 已提取；候选只移除 metadata 行的 `check,formattable`，候选 SHA-256 `257113718c34072cbdad9fb20fa82037fbc6d1f218b429c23c8c04e362b8805b`。
+- Boot 中 FDT0/1/2 的 metadata `fsmgr_flags` 已通过 libfdt/fdtput 在二进制 DTB 中定点修改，候选 SHA 分别见 `fdt-nofmt-candidates/FDT_NOFORMAT_CANDIDATE_REPORT.md`。
+- 对应 workflow 对三份 DTB 做源 DTS 与 candidate round-trip DTS 全文比较，仅允许 metadata `fsmgr_flags` 不同；均通过。
+- 候选 DTB 和源 DTB 位于 artifact `WQSQW-v35-FDT-noformat-candidates`（ID `15320507883`），不是最终 boot.img。
+- 未重打包 ramdisk、未替换 boot header/DTB pool、未生成 vbmeta，也未刷写。
+
+当前候选状态：`HOST_NOFORMAT_CANDIDATES_READY`；总体 package 仍为 `NOT READY`。

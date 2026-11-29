@@ -33,7 +33,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 | DBY-W09 tablet / Wi-Fi-only product inheritance | IMPLEMENTED; `cp2a` user/userdebug lunch targets registered and static-tested in run 46257612832; full ROM build not run |
 | First-stage fstab candidate (five super LPs + physical metadata) | ADDED; ROUND65/ROUND139 row, order, nofail and AVB chain reconciled; final booted DT fstab/ueventd still pending |
 | Static fstab / suffix-shadow audit | PASS in AI1 CI run 46254823945; 29 synthetic tests; Android fs_mgr runtime / final DTB path not tested |
-| Android17 initramfs pre-FIT validator | IMPLEMENTED; now covers 14 synthetic cases including root ueventd.rc presence; historical run 46257353844 passed the earlier 13-case version; latest extra test CI result not yet confirmed |
+| Android17 initramfs pre-FIT validator | IMPLEMENTED; 13 synthetic cases check same-build AArch64 /init, init.rc, exact fstab aliases and cpio integrity; root /ueventd.rc is intentionally not required because Android17 R1 reads /system/etc/ueventd.rc |
 | 6.18.33 → R14 nine-patch migration | CLEAN_APPLY and included in successful exact R14 Image build |
 | R14 kernel Image build (earlier config) | PASS — run 46249453450; exact R14 `//common:dby_w09`; Image SHA-256 `1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e`; **not accepted as expanded 4K/EXT4/USB handoff** |
 | R14 expanded Image/config/modules (Pass12) | IMAGE BUILD IN PROGRESS at latest check; steps 1–8 pass, step 9 in progress, config/module/DTB validation pending — [Actions](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598) |
@@ -48,7 +48,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 ## Latest verified state (2026-11-29)
 
 AI1's current adaptation work and remaining blockers are summarised in [AI1 adaptation report](AI1_ADAPTATION_REPORT_2026-11-29.zh-CN.md). Important boundaries:
-- The 14-case ramdisk validator is implemented, but the added missing-ueventd regression has not yet had its CI result independently confirmed.
+- The 13-case ramdisk validator checks Android17 /init identity, init.rc, fstab aliases and cpio integrity; Android17 R1's ueventd config is /system/etc/ueventd.rc, not a ramdisk-root file.
 - Android17 PID1 / first-stage sequencing and ConfigFS ACM timing are now documented. A normal second-stage init.rc action is not an early first-stage log path.
 - AI2 Pass12 remains unfinished at the latest job check; no accepted expanded R14 Image, matching modules, production VD DTB/DTBO or Pass12 artifact is available yet.
 - No full DerpFest ROM build, real Android17 ramdisk validation, FIT assembly or device boot has been performed.
@@ -79,7 +79,7 @@ AI1's current adaptation work and remaining blockers are summarised in [AI1 adap
 - `FIRST_STAGE_MOUNT.md`: fstab precedence, dual suffix aliases, metadata-before-logical mount, DTB integration requirements and mount validation gates.
 - `HOS43_FSTAB_AVB_INTEGRATION_REASSESSMENT.md`: exact ROUND65/139 fstab order, nofail, metadata and AVB chain reconciliation.
 - `DBY_W09_BOOTCONFIG_METADATA_EVIDENCE.md`: existing ROUND2 `ro.boot.boot_devices`, fstab selector properties and physical metadata by-name symlink.
-- `UEVENTD_BOOT_DEVICE_SYMLINK.md`: AOSP ueventd boot-device matching requirements for recreating global `/dev/block/by-name/*` links on R14.
+- `UEVENTD_BOOT_DEVICE_SYMLINK.md`: Android17 first-stage BlockDevInitializer / DeviceHandler boot-device matching and pre-mount `/dev/block/by-name/*` creation requirements; later ueventd config path.
 - `BOOT_CHAIN_INTEGRATION.md`: Android 17 PID 1 / initramfs and separate FIT handoff design.
 - `VINTF_REASSESSMENT.md`: correction of the preflight's invalid FCM inference and the exact Vendor-preservation validation path.
 - `VINTF_DEVICE_MATRIX.md`: device-specific framework matrix and `checkUnusedHals` integration; separate from runtime service enablement.

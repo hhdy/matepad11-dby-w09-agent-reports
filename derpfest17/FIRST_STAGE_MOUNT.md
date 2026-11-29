@@ -12,6 +12,10 @@
 
 This is a static Android-side candidate. The separate Huawei `ramdisk` partition and ABL's final ramdisk-loading behavior still need to be integrated.
 
+## Board identity gate before final DT integration
+
+AI2's current R14 migration inventory identifies the user's board evidence as **DBY_W09_VD** and lists stock DTBO Entry2 board-id `0x200e`. An older local candidate was built for **DBY_W09_VG** / `0x206a`; it must not be reused for this VD target. AI1 does not set board-id, rootparam or DTBO selection values. Those are owned by AI2 and must be derived from the current HOS4.3 VD live FDT/DTBO.
+
 ## Critical: DT fstab can take precedence over ramdisk fstab
 
 AOSP first-stage init attempts to read the fstab from the device tree. If a DT fstab is found, it uses that; otherwise it falls back to the default fstab in the ramdisk. The source path is `/firmware/android/fstab` in the flattened device tree.

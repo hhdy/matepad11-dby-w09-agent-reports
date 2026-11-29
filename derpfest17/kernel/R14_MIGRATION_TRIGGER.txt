@@ -24,3 +24,5 @@ Twelfth pass: validate kernel/common revision directly from the downloaded CI ma
 Thirteenth pass: normalize the manifest XML revision and expected SHA before exact comparison, log repr on mismatch, then continue the frozen R14 source audit.
 
 Fourteenth pass: correct the R14_COMMIT constant to the exact 40-character peeled tag commit verified by Google Gitiles and the CI manifest, then rerun sync, source delta and nine-patch migration checks.
+
+Fifteenth pass: manifest is authoritative and already verified. Sync only the `common` project (`repo sync ... common`) with a bounded timeout; do not sync unrelated projects for this source-only patch audit. Keep tag-object, peeled commit, tree hash, clean worktree and patch checks mandatory.

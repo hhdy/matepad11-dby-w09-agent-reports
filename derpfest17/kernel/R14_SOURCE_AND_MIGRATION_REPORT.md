@@ -141,3 +141,6 @@ Official Kleaf docs were reviewed:
 See [R14_MODULE_INVENTORY.md](R14_MODULE_INVENTORY.md) for the acceptance criteria and official links. A `modules` make goal alone is not sufficient evidence of a module inventory.
 
 Additional board-side findings are now recorded in [R14_EXTERNAL_CASE_STUDY_2026-11-29.md](R14_EXTERNAL_CASE_STUDY_2026-11-29.md): CoWave's defconfig has `BLK_DEV_DM=m` and no EROFS, its build script only runs `Image dtbs` without modules_install, and svesnav's boot repacker preserves the old partition tail/footer without recomputing AVB metadata. None of those workflows is copied. The stock `ttyMSM0` property also led to a UART12 GENI fallback audit; see the updated boot interface.
+
+
+The AI2 branch advanced 30 commits beyond the Pass12 run head `861f41f1969236b09fa25830ec864dc0798e59d6` while Pass12 remained active. A GitHub compare of that run head to the current report commit shows only nine report/index files changed (`README`, board reports and kernel reports); no source patch, config fragment, build script or workflow input changed. Therefore the running Pass12 build inputs remain the exact frozen run-head snapshot; the later commits are documentation-only and do not invalidate its build provenance.

@@ -62,7 +62,8 @@ Required categories:
 4. Add the initramfs as the FIT ramdisk component through the already-working U-Boot FIT format and load-address convention. Do not invent kernel/ramdisk addresses or compression settings; inherit only from the verified existing FIT packaging recipe and re-check the FIT description/hash.
 5. Confirm that U-Boot passes the Android 17 initramfs as the kernel initrd and that the final FDT has the correct fstab behavior.
 6. Pass the verified UFS `androidboot.boot_devices` path and other Android bootconfig/cmdline values from AI2's interface report. Do not use a guessed UFS path.
-7. The Android build's `TARGET_COPY_OUT_RAMDISK` output is an intermediate build artifact; it is **not** by itself proof that the stock Huawei `ramdisk` partition has been rebuilt or should be written.
+7. AOSP defines `TARGET_COPY_OUT_RAMDISK := ramdisk`; its generic ramdisk rule packages the `TARGET_RAMDISK_OUT` tree with `mkbootfs` into `ramdisk.img`. The product tree's fstab.default / fstab.qcom copies therefore land at the root of that generated initramfs. This is the source for a new FIT ramdisk component only; it is **not** proof that stock Huawei `ramdisk` partition should be rebuilt or written.
+8. Do not write that generated ramdisk into the stock 2 MiB Huawei `ramdisk` partition. Keep it as a separate FIT ramdisk component and preserve the known-good BusyBox FIT.
 
 ## Dynamic partition and AVB gates
 
@@ -91,6 +92,8 @@ Display, touch, GPU acceleration and peripheral HAL completeness are not accepta
 ## Source references
 
 - Android dynamic partition fstab requirements: https://source.android.com/docs/core/ota/dynamic_partitions/implement
+- AOSP `TARGET_COPY_OUT_RAMDISK` destination: https://android.googlesource.com/platform/build/+/3e3456bb7273cf4dcba73d627b5b40f359b4d705/core/envsetup.mk
+- AOSP generic `mkbootfs` ramdisk image rule: https://android.googlesource.com/platform/build/+/refs/heads/master/core/Makefile
 - AOSP first-stage init / logical mount and same-mountpoint fallback flow: https://android.googlesource.com/platform/system/core/+/c7ea8817ea5b832f388495ce741b3ca547e85820/init/first_stage_mount.cpp
 - AOSP first-stage metadata-before-logical ordering: https://android.googlesource.com/platform/system/core/+/73f5b65ed439a2484f408ee426dcdff3c538706b/init/first_stage_mount.cpp
 - AOSP `fs_mgr::GetFstabPath()` suffix and first-stage ramdisk lookup order: https://android.googlesource.com/platform/system/core/+/d741c23288096e47928e64a2a27ed764487fe694/fs_mgr/libfstab/fstab.cpp

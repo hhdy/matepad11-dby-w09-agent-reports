@@ -1,1 +1,2 @@
 Trigger the exact-source R14 manifest, source-delta and patch-application audit. No build or device operation is authorized by this trigger.
+Second pass: probe documented CI artifact locations for manifest_16943748.xml and record artifact endpoint response if unavailable.

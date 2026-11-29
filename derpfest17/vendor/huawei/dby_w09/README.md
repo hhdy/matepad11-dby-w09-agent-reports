@@ -18,7 +18,7 @@ device/huawei/dby_w09/rootdir/fstab.qcom.
 
 Do not assume Android 11/HIDL automatically makes the Vendor unusable with Android 17. Do not infer a device Target FCM level from compatibility-matrix version="2.0": that is the XML schema version of a device compatibility matrix, not the manifest's target level.
 
-The device Target FCM is declared by target-level in the merged device manifest. The current preflight did not byte-exactly recover the compressed main Vendor manifest, so the value is still UNKNOWN and must be extracted. DerpFest's own Android 17 branch 17 does not include an FCM 5 framework matrix. If the actual merged Huawei manifest target-level is 5, this is a real matrix gap; if it is 6 or newer, use that exact matrix and validate HALs. Do not bump target-level without proving the device meets the higher contract.
+The device Target FCM is declared by target-level in the merged device manifest. The current preflight did not byte-exactly recover the compressed main Vendor manifest, so the value is still UNKNOWN and must be extracted. DerpFest's own Android 17 branch 17 does not list an FCM 5 matrix, but Android17 libvintf merges higher FCM levels as optional requirements when the device target-level is lower. Therefore target-level 5 is not automatically a hard blocker. Target-level 6 would make the special FCM6 matrix mandatory, including HIDL Radio/RadioConfig requirements that must be checked against the full Vendor manifest. Do not bump target-level without proving the device meets the higher contract.
 
 Use scripts/audit_huawei_android_boot_inputs.py on locally extracted partition directories to inventory:
 - build properties and vendor API hints;
@@ -52,12 +52,13 @@ Touch, display acceleration, Wi-Fi, Bluetooth, audio, camera, sensors, battery, 
 ## Compatibility validation order
 
 1. Recover the merged device manifest target-level; do not infer it from Android release number, first API level or device-matrix XML schema version.
-2. Compare it to DerpFest 17's actual FCM set: 6.android17, 7, 8, 202404, 202504, 202604. FCM 5 is absent.
-3. If target-level is 5, record a formal FCM matrix gap; do not simply relabel the device to 6. Determine the required HAL delta before selecting a bridge or vendor adaptation.
-4. If target-level is 6 or higher, match Android 17 framework manifest against the original Vendor device compatibility matrix.
-5. Run exact DerpFest target checkvintf and, for disputed behavior, an exact target libvintf replay.
-6. Change only the smallest specific manifest/init/property input that the target check or boot logs prove to be wrong.
-7. Rebuild coherent image/AVB metadata for any changed authenticated partition; do not edit vendor EROFS or retain stale AVB descriptors.
+2. Compare it to DerpFest 17's actual FCM set: 6.android17, 7, 8, 202404, 202504, 202604. The exact Android17 libvintf merge treats higher levels as optional when the target-level is lower; absence of FCM5 alone is not a blocker.
+3. If target-level is 5, let Android17 combine the higher FCMs as optional and run the exact combined `checkvintf`; do not invent a blank FCM5 matrix.
+4. If target-level is 6, the special FCM6 matrix is mandatory; explicitly compare its HIDL Radio/RadioConfig requirements against the full Vendor manifest.
+5. For target-level 7 or higher, match the corresponding exact mandatory framework matrix and the original Vendor device compatibility matrix.
+6. Run exact DerpFest target checkvintf and, for disputed behavior, an exact target libvintf replay.
+7. Change only the smallest specific manifest/init/property input that the target check or boot logs prove to be wrong.
+8. Rebuild coherent image/AVB metadata for any changed authenticated partition; do not edit vendor EROFS or retain stale AVB descriptors.
 
 Do not use Motorola SM8250 proprietary blobs. Do not copy protected scripts or patches from the same-device public API32 research project; its public repository has no code license grant. Its published technical result can be used as a reference, with attribution.
 

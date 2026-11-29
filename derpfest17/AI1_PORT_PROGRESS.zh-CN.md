@@ -55,7 +55,7 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 
 关键边界：UFS dual-GenPD helper 在最终 Host 节点仍为单域时不会执行；九补丁没有 DBY_W09_VD board DTS，AI2 后续正在查找 Kleaf DTB/modules targets。VDDP L6 会被驱动 get/load/enable；VCCQ-parent S8 当前只是 DT binding metadata，driver 不消费。MMCX→MX ARC 等价和 PM8150 物理 rail parent 仍未解决。
 
-**最新验证/构建进展（2026-11-29）：** AI1 静态 CI 最新 run `46254823945` 已成功：Python compileall、29 项 synthetic tests、first-stage fstab audit、device-specific matrix XML 均 PASS。新增测试验证 Vendor `fstab.default` 会在 ramdisk `/fstab.default` 前形成 shadow risk；审计工具也会对本地解出的 ODM/Vendor/System `fstab.default` 与 `fstab.qcom` 文件做路径、SHA 和挂载点盘点。AI2 R14 Pass 4 (`46249453450`) 的通用 Image/config 已成功；Pass 5 (`46252056842`) 已通过新的 4K/ext4 fragment Image build 和最终 config/hash 检查，目前正运行 Kleaf module/DTB target discovery。Pass 6 (`46252758015`) 仍排队，不能当成已运行或通过。之前 shell `set -u` local 初始化故障已由后续 workflow 修复；旧失败 run `46248680208` 和取消 run `46249226052` 不作为最新状态。AI1 另外完成了对 R14 VD DTS 候选的独立审查，已将未被 VD Entry2 证实的 MMCX+GCC 双 GenPD 覆盖列为撤回项，并交由 AI2 修正。ROUND159 现已静态闭合 Entry2 rootparam、单项 DTBO 表和 ABL selector（one-entry index 0），但不覆盖 UFS Host power-domains、AVB/boot-v2 或实机启动；详见 `R14_VD_DTS_REVIEW_AI1.zh-CN.md`。AI2 的精确 R14 USB Kconfig 源审计也已通过，但仍缺少实际 DBY-W09 VD USB 节点、DTB 和 host 枚举证据。
+**最新验证/构建进展（2026-11-29）：** AI1 静态 CI 的历史 run `46254823945` 已成功（29 项 synthetic tests、fstab audit、device matrix XML）；AI1 之后更新的 validator/document commits 尚未独立读回新的 CI PASS。AI2 Pass12 (`46257498598`) 已完成所有 job steps 1–13：exact R14 `//common:dby_w09` Image build PASS，775 Bazel actions，Image 44,751,360 bytes，SHA-256 `4118668a284d4e24b7fcbc09cdf70d0bc6d02e243e8300cc3bcde58d4631aaf7`；resolved `.config` validator `ok=true`，53/53 required symbols 均为 `y`，覆盖 4K、UFS/PHY/clock/regulator/interconnect/DM/EROFS/EXT4/DM-VERITY/FEC 和 USB dual-role / ConfigFS ACM。Pass12 artifact `15310055935` 是 48.7 KB sanitized evidence，**不含 Image binary**。Kleaf discovery 同时确认 DBY-W09 module outputs 为 0、generic GKI `kernel_aarch64_modules_install` 不是设备模块包、没有 DBY-W09 DTB target。AI1 已向 AI2 下达后续任务，要求单独上传 Image binary artifact、按 built-in dependency 闭合 first-stage、修正旧 handoff/README 状态并继续 VD board work。
 
 **R14 核心 API 二次审查：** AI2 run `46249203290` 已对 R14 regulator/GenPD/OPP 固定源做 8 项源码契约检查，全部通过：devm domain attach count、OPP required-device index/config、RPMhPD MMCX descriptor、DRMS load/consumer enable/disable 行为。R14 相比旧 6.18.33 的相应 regulator/OPP 代码仅 2 个文件、5 行增量（额外 GPL exports 和一条 SM8750 PHY 表项）。这支持继续使用旧的源码审查结论，但仍不是候选补丁编译或实机测试。详见 `R14_PATCH_REVIEW_AI1.zh-CN.md`。
 
@@ -63,12 +63,12 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 
 1. Fstab source/alternative order/nofail/AVB rows and physical metadata flags have been reconciled against ROUND65/ROUND139/ROUND2. Android17 first-stage BlockDevInitializer must create the global metadata/super by-name links from the actual R14 boot-device identity before DoFirstStageMount; final DTB `/firmware/android/fstab` precedence also remains pending AI2.
 2. ROUND139 descriptor-level stock AVB chain mapping is now reconciled against `fstab.qcom`: root vbmeta chains to vbmeta_system/vendor/odm/hw_product/cust, the matching child hashtree descriptors are present, and the candidate retains stock generic `avb`. Any replaced image still requires a coherent new signed/verified vbmeta chain; do not remove AVB flags.
-3. Receive AI2's R14 kernel interface report, especially:
+3. AI2's exact R14 Image/config report is now available; the next needed deliverable is a separately downloadable Image binary artifact and corrected boot-interface report, especially:
    - exact UFS controller/host path and `androidboot.boot_devices`;
    - super block discovery and device-mapper support;
    - built-in status for UFS/QMP/clock/regulator/interconnect dependencies;
    - `CONFIG_BLK_DEV_DM`, `CONFIG_EROFS_FS`, `CONFIG_EXT4_FS`, `CONFIG_DM_VERITY` and FEC support;
-   - Image/modules/DTB/DTBO hashes, vermagic and module inventory.
+   - Image/modules/DTB/DTBO hashes, vermagic and module inventory. Pass12 has no DBY-W09 modules or DTB outputs; treat the first-stage core chain as built-in if the dependency review confirms it.
 4. Establish how Huawei ABL combines/loads the separate `ramdisk` partition for Android 17 first-stage init. `TARGET_COPY_OUT_RAMDISK` only states the Android build destination; it does not prove final partition packing.
 5. Run `scripts/audit_huawei_android_boot_inputs.py` on a local read-only extraction; recover exact device manifest `target-level`, merged Vendor+ODM manifests, init rc and linker namespace inputs. Supply a **separate exact DerpFest 17 framework matrix directory** using `--framework-matrix-root`; the script no longer reuses the stock Android 12 system's FCM files as Android 17 evidence. Do not publish proprietary blobs.
 6. Use Android17 `libvintf` merge semantics rather than treating a missing exact FCM5 file as a blocker: higher FCMs are optional for a lower target-level. If target-level=6, check the FCM6 HIDL Radio/RadioConfig declarations against the merged Vendor manifest; validate runtime service startup separately. Then run exact DerpFest 17 `checkvintf` / target `libvintf` with untouched Huawei Vendor first.
@@ -169,5 +169,16 @@ AI2 已新增同型号 CoWave UFS/PMIC/USB 案例审计：
 - https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
 - https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
 - https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
+
+## AI1 增量工作：Pass12 成功后的并行收敛（2026-11-29）
+
+AI2 Pass12 的具体结果和剩余交付限制见 [AI1 适配增量报告](AI1_ADAPTATION_REPORT_2026-11-29.zh-CN.md)。本次新增结论：
+- 扩展 R14 Image 与 53 个 first-stage 必需 config symbols 已真实构建/验证通过；
+- Image binary 尚未发布到 artifact，当前仅有 SHA256/size 的 sanitized evidence；
+- DBY-W09 特有 modules 输出为空，Kleaf graph 中的 generic GKI module-install target 不能冒充设备模块包；
+- 关键 first-stage UFS/PHY/clock/regulator/interconnect/DM/filesystem 驱动的配置已 built-in，可以先不让 optional modules 阻塞首启；
+- 没有 DBY-W09 DTB/DTBO Kleaf target，VD board DTS 仍独立处理；
+- 已新增专项请求，要求 AI2 上传可下载 Image 并更新模块、boot-interface、board report：
+  [AI2 Pass12 Image artifact and board closeout request](AI2_PASS12_IMAGE_ARTIFACT_AND_BOARD_CLOSEOUT_REQUEST.zh-CN.md)。
 
 

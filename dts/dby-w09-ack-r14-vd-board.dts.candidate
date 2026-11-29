@@ -277,9 +277,13 @@
 	 * Preserve the pinned R14 SM8250 DTSI's inherited Host power-domain
 	 * property. ROUND138's selected DBY_W09_VD Entry 2 has no fragment that
 	 * modifies power-domains on /soc/ufshc@1d84000; no primary evidence proves
-	 * an MMCX + GCC two-domain sequence for this board. The dual-GenPD UFS
-	 * special path and required-opps -> MMCX mapping therefore remain dormant.
-	 * The exact R14 base DTSI supplies the Host's GCC UFS_PHY_GDSC domain.
+	 * an MMCX + GCC two-domain GenPD sequence for this board. Do not add
+	 * a second MMCX power-domains phandle without board evidence. The inherited
+	 * operating-points-v2 table and its required-opps references to RPMhPD
+	 * remain present and are consumed by ufshcd_opp_set_rate() via
+	 * dev_pm_opp_set_opp(); this OPP vote path is distinct from a second GenPD
+	 * attachment. The actual HOS4.3 ARC/proxy propagation and runtime RPMh vote
+	 * are unproven. The Host's explicit GenPD remains GCC UFS_PHY_GDSC.
 	 */
 
 	vcc-supply = <&vreg_l17a_3p0>;

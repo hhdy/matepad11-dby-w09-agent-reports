@@ -102,6 +102,6 @@ Android-side work now has a concrete tablet product base and first-stage fstab c
 - 根目录 `/fstab.default` 与 `/fstab.qcom` 同时存在、字节完全一致，并与已审阅的 DBY-W09 `rootdir/fstab.qcom` 完全一致；
 - 支持 raw newc 与 gzip(newc)，对 070702 CRC cpio 项验证 checksum；可选比对精确 Android17 `/init` SHA-256。
 
-该脚本与测试已推送至本分支；随后扩展了 070702 CRC 校验，以及同一构建 `/init` 参考文件比对和哈希 pin。CLI 强制指定 `--init-reference` 或 `--expected-init-sha256`，防止只凭 ELF 架构误判旧 HOS init。最终 CI 结果以本节更新的最新 run 为准。
+该脚本与测试已推送至本分支；随后扩展了 070702 CRC 校验，以及同一构建 `/init` 参考文件比对和哈希 pin。CLI 强制指定 `--init-reference` 或 `--expected-init-sha256`，防止只凭 ELF 架构误判旧 HOS init。最终验证：GitHub Actions run `46257353844` PASS（提交 `6b7a07cc06127d96286277f67d585f4a1f7e79fa`）；全套 43 项测试通过，其中 ramdisk 验证器专属 13 项；Python compileall、first-stage fstab audit、device-specific matrix XML 均 PASS。
 
 **证据边界：** 目前环境没有完整同步的 DerpFest Android 17 源码树和真实 `out/target/product/dby_w09/ramdisk.img`，所以尚未对真实 ramdisk 执行此验证，也未完成 Android ROM 编译、FIT 组装、ABL/FDT、AVB 或实机启动。该工具仅用于真实 ramdisk 产出后的静态内容校验，不能替代实机 first-stage init / zygote / system_server 证据。具体用法见 `ANDROID17_RAMDISK_VALIDATION.md`。

@@ -121,7 +121,7 @@ jobs:
                   python3 - "$ART/manifest-viewer.html" "$ART/manifest-signed-url.txt" <<'PY'
           import json, re, sys
           html=open(sys.argv[1],encoding="utf-8",errors="replace").read()
-          m=re.search(r"var JSVariables = (\\{.*?\\});",html,re.S)
+          m=re.search(r"var JSVariables = (\{.*?\});",html,re.S)
           if not m:
               raise SystemExit("artifact viewer JSVariables block not found")
           data=json.loads(m.group(1))

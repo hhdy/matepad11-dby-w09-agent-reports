@@ -12,3 +12,5 @@ Pass 4: verify generic/specific DWC3 and SM8250 HS PHY compatible matches and re
 Pass 5: verify the exact Kconfig and Makefile symbol for the SM8250 USB2 HS PHY compatible qcom,usb-snps-hs-7nm-phy (Femto V2); do not assume PHY_QCOM_QUSB2 is the matching driver.
 
 Pass 6: inspect exact PHY_QCOM_USB_SNPS_FEMTO_V2 Kconfig/Makefile mapping (the correct symbol name; not PHY_QCOM_SNPS_FEMTO_V2).
+
+Pass 7: audit the dual-role USB-C configuration path (USB + USB_GADGET + USB_DWC3_DUAL_ROLE + EXTCON + USB_ROLE_SWITCH + Type-C DP/TBT alt modes) and exact QMP Combo/Femto V2 drivers; compare against the historical dby_w09.config candidate but do not treat it as stock HOS4.3 evidence.

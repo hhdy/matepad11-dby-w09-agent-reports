@@ -2,3 +2,5 @@ R14 USB debug source audit pass 1.
 Audit exact commit 26c72498ee16574e937fb78bfbbdd2c4ddf3e806 and tree d50844ca0c3ef306d8569b6524df2f8fde7607ce.
 Inspect USB_DWC3_QCOM, DWC3 core, Qualcomm QMP USB and USB2 HS PHY alternatives, USB ConfigFS ACM and their Kconfig dependencies, Makefile object mappings, and SM8250 USB/PHY DTSI source references.
 Source audit only: do not alter the storage-first fragment, invent board USB wiring, build or publish binaries, or claim runtime ACM functionality.
+
+Pass 2: refine the exact-source audit to include fs/configfs Kconfig, DWC3 host/gadget/dual-role symbols, and exact SM8250 SoC USB1/USB2 node blocks only; label other SM8250 board files as reference patterns, not DBY-W09 wiring.

@@ -89,7 +89,8 @@ The stock /version, /preload, /preas, /vendor/preavs, and /patch_hw mounts are a
 2. Preserved stock nofail for cust and hw_product only.
 3. Kept first_stage_mount on the five logical LP groups for Android17 first-stage behavior.
 4. Kept generic avb on all five LP groups, matching stock flags and the root vbmeta chain layout.
-5. Strengthened scripts/audit-first-stage-fstab.py and added synthetic tests in tests/test_audit_first_stage_fstab.py for alternative order, flag consistency, adjacency, slotselect rejection, and nofail scope.
+5. Strengthened scripts/audit-first-stage-fstab.py and added synthetic tests in tests/test_audit_first_stage_fstab.py for alternative order, flag consistency, adjacency, slotselect rejection, nofail scope, and the separate physical metadata source/flags.
+6. Confirmed AOSP first-stage init mounts /metadata before CreateLogicalPartitions(), so the metadata row is placed in the first-stage fstab rather than deferred.
 
 ## Evidence boundaries
 

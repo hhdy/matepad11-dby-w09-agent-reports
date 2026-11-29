@@ -159,12 +159,13 @@ jobs:
         run: |
           set -euo pipefail
           apply_one() {
-            local rel="$1" label="$2" file="$PRIOR/$rel"
+            local rel="$1" label="$2"
+            local file="$PRIOR/$rel"
             test -s "$file"
             git -C "$WORK/common" apply --check "$file" 2>&1 | tee "$ART/$label.apply-check.log"
             git -C "$WORK/common" apply "$file"
             git -C "$WORK/common" diff --check
-            printf '%s\\tCLEAN_APPLY\\n' "$label" | tee -a "$ART/patch-application.tsv"
+            printf '%s\tCLEAN_APPLY\n' "$label" | tee -a "$ART/patch-application.tsv"
           }
           : > "$ART/patch-application.tsv"
           apply_one kernel-baseline/round36/0001-dt-bindings-ufs-allow-sm8250-dual-power-domains.patch.draft 01-round36-dual-genpd

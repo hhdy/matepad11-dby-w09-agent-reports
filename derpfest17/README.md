@@ -59,6 +59,10 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `BUILD_PLAN.md`: staged plan and headless-first acceptance conditions.
 - `MILESTONE_ACCEPTANCE.md`: exact pass/fail evidence for the first boot milestone.
 - `REFERENCE_CASES.zh-CN.md`: public same-device Android/Linux cases and reusable bring-up guidance.
+- `PARALLEL_WORKSTREAMS.zh-CN.md`: AI1/AI2 ownership and work split.
+- `AI1_ANDROID_BOOT_WORK_PACKAGE.zh-CN.md`: AI1 Android userspace task.
+- `PARALLEL_INTEGRATION_CONTRACT.zh-CN.md`: kernel ↔ Android handoff contract.
+- AI2 kernel task lives on the separate branch `derpfest17-ai2-r14-kernel`.
 - `device/huawei/dby_w09/`: initial DerpFest device/product files.
 - `vendor/huawei/dby_w09/README.md`: proprietary blob and VINTF input requirements.
 

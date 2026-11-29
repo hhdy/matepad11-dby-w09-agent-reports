@@ -134,3 +134,45 @@ root 轮把「四个 BLOCKED」一次性变成「一个 PASS、三个有证据�
 1. 按新 SHA 重新冻结，还是提供 `7ecb1c4a…` 以便按其参数重做；
 2. 是否保持 `androidboot.veritymode=enforcing` 不动（单变量原则，建议不动）；
 3. 电量充至 ≥60% 后再进 Fastboot。
+
+---
+
+## 8. 重新冻结 + 最终预检追加（2026-11-30 03:00–03:40 UTC+8）— `REFREEZE_PREFLIGHT`
+
+任务书：`AGENT_FINAL_PREFLIGHT_AND_CONTROLLED_FLASH_REFREEZE_2026-11-30.md`。§7.4 的三个待决项中，第 1 项已由审核方拍板（接受新 SHA 并重新冻结），第 2 项按任务书 §2 保持不动，第 3 项本轮实测仍不达标。
+
+| Gate | 状态 | 依据 |
+|---|---|---|
+| `CANDIDATE_IDENTITY_BOOT` | **PASS** | `08a756b0…a9349446` / 100,663,296 |
+| `CANDIDATE_IDENTITY_RAMDISK` | **PASS** | `3318a38f…5c704ff9` / 2,097,152 |
+| `CANDIDATE_IDENTITY_SUPER` | **PASS** | `e2e5de8c…0c544c73` / 3,025,839,616 |
+| `VERIFY_40_OF_40` | **PASS** | `checks 40 pass 40 fail 0`，EXIT=0 |
+| `DEEP_CHECK_54_OF_54` | **PASS** | `deep_checks 54 pass 54 fail 0`，EXIT=0 |
+| `SUPER_FULL_BACKUP` | **PASS**（原 BLOCKED） | 7,692,353,536 B / `4c08967d…`，stream==disk |
+| `BACKUP_FREE_SPACE` | **PASS** | 18,123,169,792 ≥ 11,538,530,304，未删文件 |
+| `SUPER_CAPACITY_PRE_POST` | **PASS** | 读前读后均 7,692,353,536 |
+| `SUPER_EXPANDED_FITS` | **PASS** | 7,516,192,768 ≤ 7,692,353,536 |
+| `DTBO_POLICY` | **PASS（不写）** | 9 条目 / `dtbo_idx=2` / entry2 `board-id 0x200e` / rootparam 五项与 live FDT 逐字节一致 |
+| `AVB_POLICY` | **PASS（不写）** | live vbmeta 仍 `e9b6e8ac…` |
+| `BOOTLOADER_CHAIN_ACCEPTANCE` | **UNVERIFIED** | 不得表述为「AVB 不是门槛」 |
+| `DEVICE_BATTERY` | **FAIL** | 46%（02:52 为 49%，USB 500 mA 下缓降） |
+| `FASTBOOT_GETVAR` | **NOT_ENTERED** | §6 触发 |
+| `FLASH_PERFORMED` | **NO** | 0 次 fastboot，0 个分区被写 |
+| `FLASH_TEST_OVERALL` | **PREFLIGHT_BLOCKED** | 唯一阻断：电量 |
+
+### 8.1 本轮新增的两处事实更正
+
+1. **内嵌 DTB 区不是单个 FDT，而是 4 个**：offset 14,614,528 起共 1,664,243 B，由 4 个首尾相接的 FDT 组成（556,524 / 556,520 / 551,026 / 173），第 4 个结束于 1,664,243，精确等于头部 `dtb_size`。任务书 §1.5 的「4 项内嵌 DTB/FDT 数据」即指此。
+2. **super sparse expanded 实测 7,516,192,768，任务书写 7,516,196,864**，差 4,096 B（正好 1 block）。以头部 `total_blks × blk_sz` 与 113 个 chunk 累加双重核对为准；两者都远小于物理 7,692,353,536，不影响适配判定。
+
+### 8.2 备份口径纠正落地
+
+§6.1 指出「8/8 备份通过 ≠ 含 super」。本轮已补齐物理 super 全量备份，此前的表述不再适用：「8/8」只对应 boot/ramdisk/vbmeta×4/dtbo/FDT 八个对象，super 为独立一项。
+
+### 8.3 工程教训
+
+单条 `adb exec-out` 长管道两次停滞（5,841,616,896 B / 4,294,967,296 B），均无法自愈。现固定方案：64 MiB 分段 + 120 s 看门狗 + 断点续传，续传前后各做一次 SHA 自洽校验。
+
+### 8.4 复跑条件
+
+电量 ≥60% → `getvar` 8 项核对 → super → ramdisk → boot 各写一次 → 一次 reboot → ≤180 s 首启判定。

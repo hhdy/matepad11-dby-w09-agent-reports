@@ -1,0 +1,94 @@
+API37_INIT_DEPENDENCY_MAP
+=======================
+生成时间: 2026-11-30 02:12 (UTC+8) / 03:12 (JST)
+方法: ELF DT_NEEDED (system init) + 在 v35 system.img (ext4) 内逐路径核验
+工具: _nd30/elfaudit.py + _nd30/ext4_ra.py (只读, 未挂载, 未使用 ldd)
+镜像: super_a17_aosp_v35_qsee_cma.img  sha256=e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73
+system extent: start_sector=120832 size=1904779264 sha256=c0f4a0552b460dec69d62cd074b644b176cf05cef6ea0cce6ca81f20987dbb0e
+
+[SUBJECT]
+/system/bin/init
+  bytes  = 2606296
+  sha256 = 016f6f222a7760671655788133bb933e0afe6af769d4c8be7690b66c86b8c654
+  type   = ELF64 AArch64 PIE (DYN)
+  interp = /system/bin/bootstrap/linker64
+  build  = 37ed4b3521c306e4b312de5fd2058918
+  api    = 37
+
+[LEVEL 0] 解释器 (PT_INTERP, 必须在 /system 挂载后可达)
+/system/bin/bootstrap/linker64
+  status = PRESENT
+  bytes  = 2420544
+  sha256 = 28a4f1f55aa26e308f9333aad1f3ef44af57afd54d1ed9d847cc02aad80fd090
+  mode   = 0100755
+  说明   = 这是 bootstrap linker, 位于 /system 内; 与之并列的 /system/bin/linker64
+           是符号链接 -> /apex/com.android.runtime/bin/linker64 (运行时由 APEX 提供)
+
+[LEVEL 1] DT_NEEDED 直连依赖 (18 项, 按 ELF 顺序)
+ 1 libbase.so
+     /system/lib64/libbase.so                        PRESENT  218520  sha256=0e6dda3d0f8df2a653bbb549e32b19f6c857ff9c1289ff39a0b9f4302782ed65
+ 2 libcutils.so
+     /system/lib64/libcutils.so                      PRESENT  118336  sha256=63302b4c41a189dd4b55fbbddf4c20e83e9dec6c91183bf261564e85402f5484
+ 3 libext4_utils.so
+     /system/lib64/libext4_utils.so                  PRESENT   51376  sha256=fe32b7d0b19729272d90010e96a7139ed8aa1fad9f85e3db72f1af3d0548350e
+ 4 libfs_mgr.so
+     /system/lib64/libfs_mgr.so                      PRESENT  614392  sha256=1ff10f08d029fafe45f9bb7ac84b09de2484fe5b74999fe2704c32897d7bb47b
+ 5 libgsi.so
+     /system/lib64/libgsi.so                         PRESENT   35824  sha256=6a634e51cfb6d849208e41426ef9c6c3a3cdb46c9aca17fad374cb60d1e48a59
+ 6 liblog.so
+     /system/lib64/liblog.so                         PRESENT  102624  sha256=28cf34df0995ed9880dce6940680247ed85b650281b1f0d7d77621f405a7df55
+ 7 liblogwrap.so
+     /system/lib64/liblogwrap.so                     PRESENT   51512  sha256=09b53bf7341f8072b2192bb084d6f37868f11b37088c18aff908c04d8af74535
+ 8 liblp.so
+     /system/lib64/liblp.so                          PRESENT  201216  sha256=ba4e958fc72d9b96eab6be93935c8fc0349d761c182c66b9ff156982a53932ea
+ 9 libprocessgroup.so
+     /system/lib64/libprocessgroup.so                PRESENT  383624  sha256=f1873479e3c14c1588c816feca80aa803cdad2ae82a283d49c1ddae288c0bac5
+10 libprocessgroup_setup.so
+     /system/lib64/libprocessgroup_setup.so          PRESENT   53208  sha256=252349a4d413d21cc6b0f7838a122b09673a442b759900b80ea8ef25bdda020f
+11 libselinux.so
+     /system/lib64/libselinux.so                     PRESENT  135440  sha256=9fe2832914907726b58d3a6ea89d5e8bb9e796b6cea8e3641b4f8cbcf5fa0b95
+12 libunwindstack.so
+     /system/lib64/libunwindstack.so                 PRESENT  738840  sha256=2889b75e0862175ee106be9b6cfddb40254466548ea0b03310f60e499b0df1bd
+13 libutils.so
+     /system/lib64/libutils.so                       PRESENT  168784  sha256=9d56a4d04c5ea8975ddd5cc994706dd0c73411a7ffd3d75aa9b7a903446edcf9
+14 libvendorsupport.so
+     /system/lib64/libvendorsupport.so               PRESENT   35376  sha256=7fce44262bfbfefaf8ec7937ef6989d79021de678ff12e18774c151c5fd9484a
+15 libc++.so
+     /system/lib64/libc++.so                         PRESENT 1152760  sha256=cb118e98c74d3454858921123b9b51ba13df9cad7dfa141dd892c453661a4d78
+16 libc.so
+     /system/lib64/libc.so                           SYMLINK -> /apex/com.android.runtime/lib64/bionic/libc.so
+                                                     APEX_RESOLVED_AT_RUNTIME  (system.img 内无实体)
+17 libm.so
+     /system/lib64/libm.so                           SYMLINK -> /apex/com.android.runtime/lib64/bionic/libm.so
+                                                     APEX_RESOLVED_AT_RUNTIME
+18 libdl.so
+     /system/lib64/libdl.so                          SYMLINK -> /apex/com.android.runtime/lib64/bionic/libdl.so
+                                                     APEX_RESOLVED_AT_RUNTIME
+
+[LEVEL 2] init 运行时需要但不在 DT_NEEDED 的关键路径
+/system/etc/init/hw/init.rc
+  status = PRESENT
+  bytes  = 56559
+  sha256 = 8b8d9d9c2c17fcb1f907b0a369aae03632976dff8f4cf603b1d5ef83cad78225
+/system/bin/init_second_stage
+  status = ABSENT   (该构建已把 second stage 合并进单一 init 二进制)
+/apex
+  status = 目录存在 (mode 040755), 但内容由运行时 apexd 挂载, system.img 内为空目录
+
+[RAMDISK 侧对照]
+ramdisk /init
+  bytes  = 3753960
+  sha256 = 791508ed71b84ee8869417ee751966d3bf337ec6a2b99cd34f1d34cc3ec6119b
+  type   = ELF64 AArch64 EXEC (static)
+  interp = (none)
+  needed = (none)
+  build  = 611ea1904a96019098ce0c44375b61ed
+  api    = 36
+  cpio 内条目数 = 12, 无 linker64, 无 /system/lib64, 无 APEX
+
+[结论]
+system init 的可运行前提是三件事同时成立:
+  (a) /system 已挂载 (ext4 或 erofs)
+  (b) /system/bin/bootstrap/linker64 可执行 (本镜像 PRESENT)
+  (c) /apex/com.android.runtime 已由 apexd 挂载 -> 提供 libc/libm/libdl
+first stage (ramdisk) 阶段 (a)(c) 都不成立, 因此 system init 无法替代 ramdisk /init。

@@ -113,3 +113,13 @@ Artifact workflow 46291079272 / ID 15321559927：
 - ZIP SHA-256 01a175c4c6e986807df9e2072a0c3d3a68e4b794e0d371f3f38fc145d0e3b9a9。
 
 后续 Agent 仍需确认：最终 post-shim FDT ramoops 节点、reserved-memory overlap 和设备上 pstore 运行状态；设备未在线时不得执行设备操作。
+
+
+## 8. AI1 已完成的静态 overlap 检查
+
+Inner0 FDT 的 ramoops reg = 0xa3800000 + 2 MiB：
+- 与 Inner0 FDT 的其他 21 个 reserved-memory reg 子项静态区间没有重叠；
+- 位于该 FDT 的第一个静态 RAM bank [0x80000000, 0xbbb00000) 内；
+- no-map / console-size / record-size / pmsg-size 均存在。
+
+详细证据：EARLYCON_UART_AND_PSTORE_SOURCE_AUDIT.md。这里只代表原始 Inner0 FDT 静态布局，不代表 shim fixup 后或设备运行时最终 FDT。

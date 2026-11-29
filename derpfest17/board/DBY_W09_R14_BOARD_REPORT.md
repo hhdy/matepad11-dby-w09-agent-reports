@@ -50,9 +50,25 @@ The prior patch series assumes a supported SM8250 two-domain arrangement (MMCX t
 
 The authorized ROUND64 evidence review found no final post-ABL FDT capture. The only attempted `/sys/firmware/fdt` read failed with permission denied; no privilege escalation or retry is authorized. The stock base FDT is pre-ABL and contains an all-zero `/memory/reg` placeholder, which cannot be used as the real RAM map.
 
-The actual kernel entry path (classic FDT vs EFI stub), final RAM tuples, final `/reserved-memory` ranges/attributes, and memory-map reconciliation are UNKNOWN. Prior reports contain differing reserved-memory child counts; this report does not choose a count without a fresh authoritative source artifact.
+The actual kernel entry path (classic FDT vs EFI stub), final post-ABL RAM tuples, and final `/reserved-memory` ranges/attributes remain UNKNOWN. The earlier 34-child count is superseded by the ROUND64 Phase E direct-enumeration report, which records 37 children in the stock base FDT. A separate ROUND153 candidate-DTB revalidation found 18 children in that ACK candidate; these are different artifacts and must not be conflated.
 
 Do not create or infer a 12 GB `/memory` map from the product RAM capacity, reserved-pool sizes, another SM8250 device, or HOS4.2 DTS. Do not copy the VG board overlay.
+
+### Supplemental same-device RAM / reserved-memory candidate arithmetic (ROUND153)
+
+A frozen ACK 6.18.33 candidate-DTB revalidation reports a proposed same-unit map of three windows:
+
+| Base | Size | End (exclusive) | MiB |
+|---|---|---|---:|
+| `0x80000000` | `0x39900000` | `0xb9900000` | 921 |
+| `0xc0000000` | `0xc0000000` | `0x180000000` | 3,072 |
+| `0x200000000` | `0x200000000` | `0x400000000` | 8,192 |
+
+The ranges are arithmetically ordered, non-overlapping, 64 KiB aligned and total 12,185 MiB. ROUND153 correlates them to the published ROUND151 same-device `/proc/iomem` windows (grade C). This is useful candidate arithmetic, **not** proof of the final ABL-to-Linux FDT/EFI handoff. The inspected candidate DTB still contains only the zero-size `/memory@80000000` placeholder; the report explicitly leaves the ABL memory-fill hypothesis unresolved. The report was also produced by a WorkBuddy-side executor rather than the assigned independent Agent2 process, so it must not be labelled an independent Agent2 verification.
+
+The same candidate DTB has 18 reserved-memory children with 18 non-overlapping intervals contained in the proposed RAM windows, but the report identifies 7 stock-static-only reservations and 12 dynamic pools absent from that candidate, plus 40.080 MiB stock-only fixed reservation coverage. Its 70 MiB `cdsp_secure_heap@8bf00000` has no phandle/consumer in that candidate. This 18-node candidate census is **not** the stock base-FDT 37-child census and is not a complete HOS4.3 final reserved-memory handoff. Do not copy those 18 nodes into the R14 board DTS as a complete replacement.
+
+The frozen candidate's expected DTB SHA-256 string was 63 hex characters and therefore malformed; the actual candidate hash was `cab82fe3901bdb40533197eeb48b2d99b08b46e5d5497ff1a6f688e9938db77e`. Its DTB was built without `-@`, so it lacked `/__symbols__` and a `rootparam` phandle. For the R14 overlay candidate that uses `target = <&rootparam>`, the eventual base DTB build must use `dtc -@` and the composite must verify `__fixups__` resolution.
 
 ## 4. PM8150 physical input-parent topology
 

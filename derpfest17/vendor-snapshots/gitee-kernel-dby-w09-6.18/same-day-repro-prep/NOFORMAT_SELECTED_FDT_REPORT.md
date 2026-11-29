@@ -121,3 +121,14 @@ R2 不得含 `formattable`；R3 不得含 `check`；R4 不得含 `format`/`mkfs`
 
 未格式化/清除/重建 metadata 或 userdata；未编译任何 fstab 修改版镜像；
 未用 QEMU 的 `ro.hw_timeout_multiplier`、`set-app-zygote-preload-timeout` 之类 workaround 冒充真机结论。
+
+
+## 7. 后续生成结果（覆盖本报告开头“未生成”状态）
+
+本文件记录的是 Agent 最初的原始输入门禁检查；随后 AI1 已生成独立 host-only no-format candidate：
+- Ramdisk candidate fstab SHA-256：`257113718c34072cbdad9fb20fa82037fbc6d1f218b429c23c8c04e362b8805b`。
+- FDT0/1/2 candidate SHA-256、metadata flags 和验证输出见 `fdt-nofmt-candidates/FDT_NOFORMAT_CANDIDATE_REPORT.md`。
+- 完整 boot candidate：SHA-256 `7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070`；boot v2 ID 已按 AOSP mkbootimg 重算并验证。
+- 完整 ramdisk candidate：SHA-256 `5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118`。
+- 最新 artifact/workflow：run `46289630063` / artifact `15320703831`。
+- 这些都是主机候选；运行时 selected FDT/DTBO、AVB/dm-verity、设备物理容量、回滚备份和刷写授权仍未通过。

@@ -127,3 +127,8 @@ Important distinction: an entirely absent parent `*-supply` property can use the
 ## UFS OPP / GenPD distinction
 
 The inherited R14 SM8250 UFS host retains `operating-points-v2 = <&ufs_opp_table>`. The 37.5 MHz and 300 MHz OPP entries reference `rpmhpd_opp_low_svs` and `rpmhpd_opp_nom`; `ufshcd_opp_set_rate()` calls `dev_pm_opp_set_opp()`, so the required-opps request path remains active. This is separate from the host's explicit `power-domains` property. The candidate keeps the inherited GCC `UFS_PHY_GDSC` domain and does not add a second MMCX GenPD phandle because the selected VD DTBO does not prove that attachment. Actual RPMhPD/MMCX vote propagation through HOS4.3 ARC/proxy semantics remains untested. See [R14 power/OPP semantics](../kernel/R14_POWER_OPP_SEMANTICS_REPORT.md).
+
+
+## Kleaf DTB target discovery boundary
+
+Pass12's exact R14 Bazel query found `//common:dby_w09` as the device kernel build target, but no DBY-W09-specific DTB or DTBO build target. The discovered DTB-related labels were generic source files (`arch/microblaze/.../linked_dtb.S`, `scripts/Makefile.dtbs`, `scripts/Makefile.dtbinst`, etc.), not DTB artifacts. Do not interpret these source labels as a board DTB target. The Pass19 discovery step will re-run after module target staging; a dedicated DBY-W09 DTB target should be added only after the stock-preserving VD base/overlay and schema gates are resolved.

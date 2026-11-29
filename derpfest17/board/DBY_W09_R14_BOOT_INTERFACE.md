@@ -2,7 +2,7 @@
 
 Date: 2026-11-29  
 Target: DBY-W09 VD / KONA / SM8250  
-Status: **INCOMPLETE — static contract only; no R14 Image/DTB/module package has yet been accepted**
+Status: **INCOMPLETE — R14 Image compiled successfully, but module/DTB outputs and final first-stage config closure are not yet accepted**
 
 Each field is graded VERIFIED, STATIC-ONLY, INFERRED or UNKNOWN. VERIFIED means the exact artifact or output exists and has been checked. A target requirement or source-code declaration is not a built artifact.
 
@@ -30,7 +30,7 @@ Manifest-pinned build tools have now been discovered and verified: JDK 11, Andro
 
 ## 3. First-stage storage requirements
 
-A provisional storage-first config fragment has been added to this branch as `derpfest17/kernel/dby_w09_storage_first.fragment.draft`. It is copied only into a disposable R14 build worktree. Its final resolved .config is not yet accepted.
+A provisional storage-first config fragment is maintained at `derpfest17/kernel/dby_w09_storage_first.fragment.draft` and copied only into a disposable R14 build worktree. Pass 4 resolved a prior revision with 35 required storage symbols and passed its validator. The fragment was subsequently strengthened to require `CONFIG_ARM64_4K_PAGES=y` and `CONFIG_EXT4_FS=y`: 4K is the frozen kernel ABI, and ext4 is required by AI1's ext4→EROFS first-stage fallback plus the stock ext4 `/metadata` mount. This strengthened revision still requires a fresh R14 Kconfig/Image run; Pass 4's `.config` is not the final interface config.
 
 | Function | Intended state | Current grade |
 |---|---|---|
@@ -41,7 +41,7 @@ A provisional storage-first config fragment has been added to this branch as `de
 | IOMMU / ARM SMMU | Built-in `=y` | INFERRED until R14 .config validation |
 | Device mapper | Built-in `=y` | STATIC-ONLY from prior GKI/ACK config review; R14 resolution pending |
 | EROFS | Built-in `=y` | STATIC-ONLY from prior GKI/ACK config review; R14 resolution pending |
-| EXT4 | Not selected in current candidate | STATIC-ONLY |
+| EXT4 | Newly required as built-in `=y` in the strengthened fragment; not yet resolved by a build | PENDING |
 | AVB / dm-verity / FEC | Base GKI expected to supply; actual R14 resolved values and boot policy pending | UNKNOWN for target runtime policy |
 
 No pre-super-mount module list is approved yet. The current candidate keeps the core UFS/PHY/storage dependency chain built-in because the actual first-stage ramdisk module layout is not proven.
@@ -117,7 +117,7 @@ The following prevent a PASS or a first-boot-ready handoff:
 1. Final ABL-to-Linux memory handoff is unavailable. The only `/sys/firmware/fdt` attempt failed with permission denied; the stock pre-ABL FDT contains only an all-zero memory placeholder.
 2. PM8150 physical input-parent topology is unavailable; do not invent input rails or fixed regulators.
 3. HOS4.3 ARC/proxy power semantics are not proven equivalent to ACK RPMh regulator/RPMhPD behavior.
-4. R14 Kconfig resolution and Image compilation are pending.
+4. R14 Image compilation passed in run `46249453450`; strengthened 4K/ext4 Kconfig resolution and rebuild are pending.
 5. No production VD board DTB/DTBO has been built or schema-validated.
 6. Physical UFS block-device path, LUNs, runtime UFS enumeration and exact `androidboot.boot_devices` remain UNKNOWN.
 7. Actual AVB descriptors, first-stage fstab policy and dm-verity/FEC runtime requirements remain UNKNOWN.
@@ -126,4 +126,4 @@ The following prevent a PASS or a first-boot-ready handoff:
 
 This file is an **incomplete static interface contract**, not an instruction to package or boot. AI1 may use the immutable R14 source identity and the explicitly graded static node names, but must not consume any 6.18.33 binary/module, assume an unverified boot-device path, or treat the candidate board DTS/config as production-ready.
 
-No device was accessed; no bootloader, partition, or firmware was modified; no image was flashed.
+No device was accessed; no bootloader, partition, or firmware was modified; no image was flashed.\n\n## Latest build evidence and acceptance boundary\n\nPass 4 run `46249453450` completed successfully, including exact 58-project manifest sync, pinned toolchain discovery, nine patch applications, Bazel analysis, `//common:dby_w09` Image compilation, and the then-current 35-symbol Kconfig closure validator. Its Image and `.config` hashes are listed above. This proves a reproducible R14 Image compile for that earlier fragment revision only.\n\nThe interface was then tightened after comparing against AI1's current first-stage fstab contract: `CONFIG_EXT4_FS=y` is required for the stock `/metadata` ext4 first-stage mount and retained ext4→EROFS alternatives; `CONFIG_ARM64_4K_PAGES=y` is now explicitly pinned and validated. A new build must pass this expanded closure before the Image is promoted to AI1.\n\nThe current Pass 5 target-discovery run is `46252056842`; it is still in progress. Its results must be published and checked before any module/DTB target is selected. No modules or production DBY-W09 VD DTB/DTBO are currently accepted.

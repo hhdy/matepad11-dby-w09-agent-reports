@@ -80,3 +80,8 @@ In the inherited core:
 - The RPMh provider sets `rdesc.supply_name` from each rail descriptor and registers the provider, so missing upstream `vdd-*-supply` is handled by a dummy parent on a populated-DT system.
 
 This makes a no-parent RPMh provider DTS shape **software-compatible** with the inherited R14 core; it is not evidence of an electrical parent. The dummy regulator assumes the upstream input is physically present and enabled, and the OS has no control/telemetry for it. Therefore do not fabricate `vph_pwr`, fixed-voltage rails or ARC/proxy parent edges. Keep the PMIC physical-parent/electrical validation gate open, while removing the earlier software-only defer concern. The UFS consumer VCC/VCCQ/VCCQ2 supply references remain explicit and separate from provider input-parent resolution.
+
+
+### Pass4 exact-source wiring confirmation
+
+Pass4 audit run `46263536475` confirms byte-identical baseline/R14 blobs for `drivers/regulator/Makefile` (`b3101376029d71b0e8e2133dd28aa6660815fee0`), `drivers/regulator/Kconfig` (`d84f3d054c59d86d91d859808aa73a3b609d16d0`), `drivers/regulator/dummy.c` (`e5197ec7234d01518b26844c555f3900a4ee5750`), `drivers/of/base.c` (`57420806c1a2b9a3c67b5dcc0f95610a87c2e46f`), `include/linux/of.h` (`9bbdcf25a2b448ba4ec5ddee8b35a105ca4aab8b`) and `include/linux/regulator/driver.h` (`3f63da8c4b141258ee55f6da9c35e23561b79011`). The `CONFIG_REGULATOR` Makefile still builds `dummy.o`, and the populated-DT full-constraints implementation is unchanged. The software no-parent fallback is now source-closed for R14; physical PMIC input rails remain unknown.

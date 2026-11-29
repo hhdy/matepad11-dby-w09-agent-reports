@@ -116,3 +116,32 @@ Android-side work now has a concrete tablet product base and first-stage fstab c
 - `lineage_dby_w09-cp2a-userdebug`
 
 并强化产品树测试，要求两个 cp2a 目标都存在且与 `PRODUCT_NAME := lineage_dby_w09` 对齐。依据及平板对照案例已加入 `SOURCE_LOCK.md` 与 `REFERENCE_CASES.zh-CN.md`。该修正已通过 GitHub Actions run `46257612832`（43 项测试、Python compileall、first-stage fstab audit、device-specific matrix XML 全部 PASS）。产品树尚未进入真实 DerpFest 全量解析/编译。
+
+## AI1 增量工作：设备树构建入口与文档一致性修复（2026-11-29）
+
+对 Android 产品树的公开说明做了第二轮对照，发现设备目录 README 仍残留旧的 `lineage_dby_w09-userdebug` lunch 名称，并把已经加入的 first-stage fstab、R14 kernel 基础和产品继承文件错误地列为“缺失”。这会让下一位构建执行者从错误入口开始。
+
+已完成：
+1. 重写 `device/huawei/dby_w09/README.md`，明确当前正式注册项为 `lineage_dby_w09-cp2a-user` / `lineage_dby_w09-cp2a-userdebug`，并标注构建命令 `m derp`。
+2. 将设备 README 的状态改为与仓库事实一致：tablet/Wi-Fi-only 产品继承、fstab 双别名和 ramdisk 预 FIT 验证已实现；完整 ROM build、R14/VD DTB、FIT 与实机 Android userspace 仍未完成。
+3. 在 `test_device_product_wiring.py` 增加回归测试，检查 README 与 `AndroidProducts.mk` 的 cp2a lunch target 一致，并阻止旧 target 名称重新出现。
+4. 在根 README 增加最新 AI2 R14 bring-up taskbook 的入口链接。
+5. 已复核 Android 官方 EROFS build 文档：当前 `BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs` 是标准设备配置写法；暂不添加非必要的重复 EROFS 开关，也不设置未经 super/AVB 证据支持的 partition sizes。
+
+对应提交：
+- 设备 README 修正：`d6307a65341d286f72793a1cfe5662982e2ab430`
+- lunch 文档一致性测试：`76beb5c133b24d3efe80941b9a9d728517232fa4`
+- 根 README 入口链接：`0dad9516b948a389dd4c33c097e43eab4f2b6e29`
+
+CI 对本次新测试提交的最终 Actions 结论尚未从 GitHub 状态接口读回，故不提前标记为 CI PASS。现有已确认的 AI1 静态 CI 43 项测试结果仍以 run `46257653023` 之前报告记录为准。
+
+## AI2 并行工作新证据
+
+AI2 已新增同型号 CoWave UFS/PMIC/USB 案例审计：
+`derpfest17/board/R14_COWAVE_POWER_UFS_USB_REFERENCE_AUDIT.md`
+链接：https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/board/R14_COWAVE_POWER_UFS_USB_REFERENCE_AUDIT.md
+
+该审计确认可借鉴的是“明确 UFS consumer rail + 不虚构 PMIC 物理输入 parent”的结构思路；CoWave 的 HOS4.2 / Linux 7.3.4 HPM、always-on、boot-on、电流限制和 memory values 不能直接复制到本项目 HOS4.3 VD / R14。AI1 不会把外部案例状态记成本机运行证据。
+
+截至本次核查，AI2 Pass 12（run `46257498598`）仍在执行 R14 Image build 阶段；最终 config、modules/DTB target discovery 和 AI1 handoff 尚未形成可接收的终态产物。
+

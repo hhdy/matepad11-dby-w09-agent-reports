@@ -217,6 +217,30 @@ jobs:
           sha256sum "$image" "$system_map" "$vmlinux" "$config" | tee "$ART/r14-build-output-hashes.txt"
           stat -c '%n %s bytes' "$image" "$system_map" "$vmlinux" "$config" | tee "$ART/r14-build-output-sizes.txt"
 
+      - name: Discover module and DTB Kleaf targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          tools/bazel query '//common:*' --output=label 2>&1 | tee "$ART/common-direct-targets.txt"
+          grep -Ei '(module|dtb|dtbo|kernel)' "$ART/common-direct-targets.txt" | sort -u | tee "$ART/module-dtb-target-candidates.txt" || true
+          while IFS= read -r target; do
+            [ -n "$target" ] || continue
+            safe="$(printf '%s' "$target" | tr '/:@' '___')"
+            tools/bazel cquery "$target" --output=files > "$ART/cquery-$safe.txt" 2>&1 || true
+          done < "$ART/module-dtb-target-candidates.txt"
+          {
+            echo "# R14 Kleaf module/DTB target discovery"
+            echo
+            echo "Only target labels and declared output paths are recorded. No binary artifacts are published."
+            echo
+            echo "## Candidate labels"
+            cat "$ART/module-dtb-target-candidates.txt"
+            echo
+            echo "## Declared outputs"
+            for f in "$ART"/cquery-*.txt; do [ -f "$f" ] || continue; echo "### $(basename "$f")"; cat "$f"; done
+          } > "$ART/R14_MODULE_DTB_TARGET_DISCOVERY.md"
+
       - name: Publish sanitized R14 build reports
         if: always()
         shell: bash

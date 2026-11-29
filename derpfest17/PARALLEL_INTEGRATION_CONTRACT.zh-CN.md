@@ -1,20 +1,41 @@
 # Parallel integration interface
 
-AI1 owns the Android boot stack; AI2 owns the R14 kernel/board layer. The handoff is defined by these values, not by assumptions:
+AI1 owns the Android boot stack; AI2 owns the R14 kernel/board layer. The handoff is defined by these values, not by assumptions.
+
+## Current AI2 R14 evidence snapshot — 2026-11-29
+
+| Evidence | Value / status | Meaning |
+|---|---|---|
+| Exact R14 source | Tag `android17-6.18-2026-09_r14`, commit `26c72498ee16574e937fb78bfbbdd2c4ddf3e806`, tree `d50844ca0c3ef306d8569b6524df2f8fde7607ce` | SOURCE IDENTITY VERIFIED |
+| Matching GKI CI manifest | Build ID `16943748`; manifest SHA `77c76b97fd812b4138675de4e8b1d81d5e691001cf70bf663559e406fae47bbe` | MANIFEST VERIFIED |
+| Nine prior Stage-A patches | All nine `git apply --check` and apply steps reported `CLEAN_APPLY` in disposable worktree | PATCH MIGRATION VERIFIED, NOT COMPILED |
+| Tracked applied source diff | SHA-256 `3201446261de77bf0ce5cf94464fbe439215e5aa44d3b62da0c38c4690ffd245`; 7 files, +477/-7 | PATCH DIFF EVIDENCE |
+| Storage-first config fragment | Copied into temporary tree from committed draft `derpfest17/kernel/dby_w09_storage_first.fragment.draft` | CONFIG INPUT PRESENT IN BUILD WORKFLOW |
+| Kconfig / final .config | PENDING run `46248680208` | NOT YET VERIFIED |
+| R14 Image / vmlinux / System.map hashes | PENDING run `46248680208` | NOT YET BUILT |
+| DBY_W09_VD DTS/DTB/DTBO | Not included in the nine-patch migration | NOT YET INTEGRATED |
+| Final UFS dual-domain board property | Driver supports MMCX index 0 + GCC UFS_PHY_GDSC index 1, but current upstream SM8250 DTSI still defaults to single GCC domain | BOARD DTS REQUIRED BEFORE DUAL-GENPD PATH ACTIVATES |
+| USB ACM / ADB host enumeration | No new R14 hardware evidence | UNKNOWN |
+
+The static migration report is in AI2 branch `derpfest17-ai2-r14-kernel`, path `derpfest17/kernel/R14_SOURCE_PATCH_MIGRATION_AUDIT.md`; AI1's independent boundary review is `R14_PATCH_REVIEW_AI1.zh-CN.md`.
+
+**Important:** the migration workflow only proves exact source identity and patch application. It did not compile C, build an Image, build a DTB, test UFS, or boot the tablet. The separate R14 Image build workflow is now running, but its Kconfig/compile result is not available yet.
+
+## Android / kernel integration interface
 
 | Interface field | Producer | Consumer | Status |
 |---|---|---|---|
-| Kernel release/source commit/build ID/page size | AI2 | AI1 BoardConfig and module contract | R14 fixed; build pending |
-| Kernel Image + exact module inventory/hash/vermagic | AI2 | AI1 boot image/ramdisk packaging | Pending |
-| DTB/DTBO compatible/model/hash and load method | AI2 | AI1 boot/FIT assembly | Pending |
-| UFS host controller path | AI2 | AI1 bootargs/fstab device discovery | Pending |
+| Kernel release/source commit/build ID/page size | AI2 | AI1 BoardConfig and module contract | R14 source pinned; Image build pending |
+| Kernel Image + exact module inventory/hash/vermagic | AI2 | AI1 boot image/ramdisk packaging | Pending build |
+| DTB/DTBO compatible/model/hash and load method | AI2 | AI1 boot/FIT assembly | VD DTB not yet integrated |
+| UFS host controller path | AI2 | AI1 bootargs/fstab device discovery | Pending live/source handoff |
 | `androidboot.boot_devices` | AI2 (live evidence) | AI1 ramdisk/init | Pending; do not guess |
-| Super block device and partition/LUN visibility | AI2 | AI1 first-stage mount configuration | Pending |
-| Kernel built-in vs module status for UFS/DM/EROFS/EXT4 | AI2 | AI1 first-stage ramdisk module loading | Pending |
-| USB ACM/ADB debug availability | AI2 provides kernel channel; AI1 provides Android init/gadget setup | Both | Pending |
+| Super block device and partition/LUN visibility | AI2 | AI1 first-stage mount configuration | Prior 6.18.33 evidence reported UFS enumeration; exact R14 status pending |
+| Kernel built-in vs module status for UFS/DM/EROFS/EXT4 | AI2 | AI1 first-stage ramdisk module loading | Kconfig run pending |
+| USB ACM/ADB debug availability | AI2 provides kernel channel; AI1 provides Android init/gadget setup | Both | R14 host enumeration pending |
 | HOS4.3 logical partition names/filesystem types/sizes | AI1 based on preflight | AI1 fstab and mount map | Partly inventoried |
-| Android 17 fstab, init and super mount layout | AI1 | Kernel+Android combined image | In progress |
-| Minimum Huawei Vendor/VINTF/SELinux changes | AI1 | Android framework | Pending full input audit |
+| Android 17 fstab, init and super mount layout | AI1 | Kernel+Android combined image | Candidate added; live-FDT/AVB reconciliation pending |
+| Minimum Huawei Vendor/VINTF/SELinux changes | AI1 | Android framework | Vendor target-level and exact VNDK inputs pending |
 
 ## AI2 required R14 kernel handoff
 
@@ -24,7 +45,7 @@ AI2's report must label each value VERIFIED, STATIC-ONLY, INFERRED or UNKNOWN an
 2. Kernel release, config SHA-256, Image hash and matching module-set hash.
 3. DTB/DTBO hashes, compatible strings and ABL load/selection method.
 4. Exact UFS host/controller path and evidence for `androidboot.boot_devices`.
-5. Confirm the exact current hardware revision from HOS4.3 live FDT/DTBO. AI2's inventory says current target is `DBY_W09_VD`, stock DTBO Entry2 board-id `0x200e`; old draft `DBY_W09_VG` / `0x206a` must not be reused.
+5. Confirm the exact current hardware revision from HOS4.3 live FDT/DTBO. Current board evidence is `DBY_W09_VD`, stock DTBO Entry2 board-id `0x200e`; old draft `DBY_W09_VG` / `0x206a` must not be reused.
 6. Final live FDT behavior for `/firmware/android/fstab`: report whether ABL injects or retains it. AOSP first-stage init prefers a DT fstab over the ramdisk default fstab; if the node remains, it must contain the same five logical entries plus `first_stage_mount`, or be proven safe to omit.
 7. Super block device path and observed logical-volume/backing-device discovery.
 8. Built-in vs module status and load ordering for UFS, QMP PHY, regulators, clocks, resets, interconnect, device-mapper, EROFS and ext4.
@@ -44,7 +65,10 @@ AI2's report must label each value VERIFIED, STATIC-ONLY, INFERRED or UNKNOWN an
 - AI2 will not guess Android fstab, logical partition mount flags or Vendor compatibility.
 - The Android-side fstab candidate uses the five DBY-W09 super logical volumes and keeps AVB flags; the exact stock FDT rows and AVB descriptor chain must be reconciled before packaging.
 - The final DTB/FDT must not silently shadow the ramdisk fstab with an old stock `/firmware/android/fstab`. Either omit that node after proving safe, or update it to the exact first-stage entries.
-- AI2 must use the VD board identity above for the current device; old VG overlays are not interchangeable.
+- The R14 UFS dual-GenPD driver path only activates for a two-entry Host `power-domains` property ordered MMCX then GCC UFS_PHY_GDSC. The current upstream SoC DTSI defaults to one GCC domain. AI2 must prove the dual-domain topology from current DBY_W09_VD device evidence before adding it to the final board DTS.
+- UFS PHY's own GCC UFS_PHY_GDSC domain must remain unchanged.
+- The R14 VDDP driver consumes the VDDP REF_CLK regulator; VCCQ-parent S8 is binding metadata only in the current patch and is not actively requested by the driver. Do not report S8 as enabled or load-managed.
+- Dual GenPD does not prove HOS4.3 MMCX→MX ARC corner equivalence or PM8150 physical input rail topology.
 - AI2 must not change AI1-owned product/device files; AI1 must not edit AI2-owned kernel/DTS files.
 - Both sides preserve hashes and use isolated candidate artifacts.
 - Hardware flash or partition writes require separate explicit user authorization. Successful compilation does not authorize flashing.

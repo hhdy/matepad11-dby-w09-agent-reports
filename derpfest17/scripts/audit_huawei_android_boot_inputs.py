@@ -5,14 +5,17 @@ Input is an already-extracted directory tree containing any of:
   <root>/system, <root>/vendor, <root>/odm, <root>/cust, <root>/hw_product
 
 The script never mounts or modifies images and never copies proprietary binaries.
-It reads text metadata (build.prop, VINTF XML, init rc and linker config), then
-emits a local JSON/Markdown inventory. Do not publish its output unredacted.
+It reads text metadata only (build.prop, VINTF XML, init rc and linker config),
+then emits a local JSON/Markdown inventory. Do not publish its output unredacted.
 """
+
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
 import re
+import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
@@ -20,11 +23,18 @@ from typing import Any
 
 PARTITIONS = ("system", "vendor", "odm", "cust", "hw_product")
 PROPERTY_KEYS = (
-    "ro.build.version.release", "ro.build.version.sdk",
-    "ro.system.build.version.release", "ro.system.build.version.sdk",
-    "ro.vendor.build.version.release", "ro.vendor.build.version.sdk",
-    "ro.product.first_api_level", "ro.vendor.api_level", "ro.vndk.version",
-    "ro.board.platform", "ro.boot.dynamic_partitions", "ro.build.type",
+    "ro.build.version.release",
+    "ro.build.version.sdk",
+    "ro.system.build.version.release",
+    "ro.system.build.version.sdk",
+    "ro.vendor.build.version.release",
+    "ro.vendor.build.version.sdk",
+    "ro.product.first_api_level",
+    "ro.vendor.api_level",
+    "ro.vndk.version",
+    "ro.board.platform",
+    "ro.boot.dynamic_partitions",
+    "ro.build.type",
 )
 SERVICE_CATEGORIES = {
     "graphics_display": re.compile(r"composer|allocator|mapper|display|surfaceflinger|graphics", re.I),
@@ -42,12 +52,33 @@ CORE_SERVICE_NAMES = {
     "zygote_secondary", "surfaceflinger", "logd", "lmkd",
 }
 
+
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def local_name(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def text_of(node: ET.Element | None) -> str | None:
+    if node is None or node.text is None:
+        return None
+    value = node.text.strip()
+    return value or None
+
+
+def text_children(node: ET.Element, child_name: str) -> list[str]:
+    return [
+        child.text.strip()
+        for child in node.findall(child_name)
+        if child.text and child.text.strip()
+    ]
+
 
 def locate_partition(root: Path, name: str) -> Path | None:
     direct = root / name
@@ -56,6 +87,7 @@ def locate_partition(root: Path, name: str) -> Path | None:
     if root.name == name and ((root / "etc").is_dir() or (root / "build.prop").is_file()):
         return root
     return None
+
 
 def parse_properties(partition_root: Path) -> tuple[dict[str, str], list[dict[str, Any]]]:
     values: dict[str, str] = {}
@@ -81,25 +113,51 @@ def parse_properties(partition_root: Path) -> tuple[dict[str, str], list[dict[st
                 values.setdefault(key, value)
     return values, sources
 
-def text_of(node: ET.Element | None) -> str | None:
-    if node is None or node.text is None:
-        return None
-    value = node.text.strip()
-    return value or None
+
+def parse_hal(hal: ET.Element) -> dict[str, Any]:
+    interfaces: list[dict[str, Any]] = []
+    for interface in hal.findall("./interface"):
+        interfaces.append({
+            "name": text_of(interface.find("name")),
+            "instances": text_children(interface, "instance"),
+            "regex_instances": text_children(interface, "regex-instance"),
+        })
+    return {
+        "format": hal.attrib.get("format", "hidl/default"),
+        "name": text_of(hal.find("name")),
+        "versions": [
+            item.strip()
+            for node in hal.findall("version")
+            if node.text
+            for item in node.text.split(",")
+            if item.strip()
+        ],
+        "fqnames": text_children(hal, "fqname"),
+        "interfaces": interfaces,
+        # Retained as source metadata only. Android 16+ libvintf ignores this
+        # attribute when evaluating matrix HAL presence/compatibility.
+        "optional_attribute": hal.attrib.get("optional"),
+        "max_level": hal.attrib.get("max-level"),
+        "transport": text_of(hal.find("transport")),
+    }
+
 
 def parse_vintf_file(path: Path, partition: str, partition_root: Path) -> dict[str, Any]:
     rel = str(path.relative_to(partition_root))
     record: dict[str, Any] = {
-        "partition": partition, "path": rel, "size": path.stat().st_size,
-        "sha256": sha256(path), "parse": "ok",
+        "partition": partition,
+        "path": rel,
+        "size": path.stat().st_size,
+        "sha256": sha256(path),
+        "parse": "ok",
     }
     try:
         root = ET.parse(path).getroot()
     except (ET.ParseError, OSError) as exc:
         record.update({"parse": "error", "error": str(exc)})
         return record
-    tag = root.tag.rsplit("}", 1)[-1]
-    record["root"] = tag
+
+    record["root"] = local_name(root.tag)
     record["schema_version"] = root.attrib.get("version")
     record["type"] = root.attrib.get("type")
     target_level = root.attrib.get("target-level") or root.attrib.get("target_level")
@@ -109,31 +167,15 @@ def parse_vintf_file(path: Path, partition: str, partition_root: Path) -> dict[s
         record["target_level"] = target_level
     if "level" in root.attrib:
         record["fcm_level"] = root.attrib["level"]
-    hals: list[dict[str, Any]] = []
-    for hal in root.findall(".//hal"):
-        name = text_of(hal.find("name"))
-        version_text = text_of(hal.find("version")) or ""
-        versions = [x.strip() for x in version_text.split(",") if x.strip()]
-        fqnames = [x.strip() for x in (hal.findtext("fqname") or "").splitlines() if x.strip()]
-        interfaces = []
-        for interface in hal.findall("interface"):
-            interfaces.append({
-                "name": text_of(interface.find("name")),
-                "instances": [x.strip() for x in (interface.findtext("instance") or "").splitlines() if x.strip()],
-            })
-        hals.append({
-            "format": hal.attrib.get("format", "hidl/default"),
-            "name": name, "versions": versions, "fqnames": fqnames,
-            "interfaces": interfaces, "optional": hal.attrib.get("optional"),
-            "max_level": hal.attrib.get("max-level"),
-            "transport": text_of(hal.find("transport")),
-        })
+
+    hals = [parse_hal(hal) for hal in root.findall(".//hal")]
     record["hal_count"] = len(hals)
     record["hals"] = hals
     return record
 
+
 def parse_framework_matrix(path: Path) -> dict[str, Any]:
-    """Parse only the framework FCM facts needed for a static merge inventory."""
+    """Parse framework FCM declarations from an explicitly supplied Android 17 matrix tree."""
     record: dict[str, Any] = {
         "path": str(path),
         "size": path.stat().st_size,
@@ -146,7 +188,7 @@ def parse_framework_matrix(path: Path) -> dict[str, Any]:
         record.update({"parse": "error", "error": str(exc)})
         return record
 
-    if root.tag.rsplit("}", 1)[-1] != "compatibility-matrix":
+    if local_name(root.tag) != "compatibility-matrix":
         record.update({"parse": "ignored", "reason": "root is not compatibility-matrix"})
         return record
     if root.attrib.get("type") not in (None, "framework"):
@@ -160,33 +202,7 @@ def parse_framework_matrix(path: Path) -> dict[str, Any]:
     except ValueError:
         record["level_numeric"] = None
 
-    hals: list[dict[str, Any]] = []
-    for hal in root.findall("./hal"):
-        interface_records = []
-        for interface in hal.findall("./interface"):
-            interface_records.append({
-                "name": text_of(interface.find("name")),
-                "instances": [
-                    x.text.strip() for x in interface.findall("instance")
-                    if x.text and x.text.strip()
-                ],
-                "regex_instances": [
-                    x.text.strip() for x in interface.findall("regex-instance")
-                    if x.text and x.text.strip()
-                ],
-            })
-        version_values = [
-            x.text.strip() for x in hal.findall("version")
-            if x.text and x.text.strip()
-        ]
-        hals.append({
-            "format": hal.attrib.get("format", "hidl/default"),
-            "name": text_of(hal.find("name")),
-            "versions": version_values,
-            "optional": hal.attrib.get("optional", "false").lower() == "true",
-            "interfaces": interface_records,
-        })
-
+    hals = [parse_hal(hal) for hal in root.findall("./hal")]
     record["hal_count"] = len(hals)
     record["hals"] = hals
     record["kernel_requirement_count"] = len(root.findall("./kernel"))
@@ -194,12 +210,84 @@ def parse_framework_matrix(path: Path) -> dict[str, Any]:
     record["has_avb_requirement"] = root.find("./avb") is not None
     return record
 
+
+def aggregate_device_manifest_hals(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Merge duplicate HAL declarations across Vendor/ODM main manifests and fragments."""
+    groups: dict[tuple[str, str], dict[str, Any]] = {}
+    for record in records:
+        for hal in record.get("hals", []):
+            name = str(hal.get("name") or "")
+            fmt = str(hal.get("format") or "hidl/default")
+            if not name:
+                continue
+            key = (fmt, name)
+            item = groups.setdefault(key, {
+                "format": fmt,
+                "name": name,
+                "versions": set(),
+                "fqnames": set(),
+                "interfaces": {},
+                "source_files": set(),
+                "partitions": set(),
+                "optional_attributes_seen": set(),
+                "transports": set(),
+            })
+            item["partitions"].add(str(record["partition"]))
+            item["source_files"].add(f"{record['partition']}:{record['path']}")
+            item["versions"].update(str(v) for v in hal.get("versions", []) if v)
+            item["fqnames"].update(str(v) for v in hal.get("fqnames", []) if v)
+            if hal.get("optional_attribute") is not None:
+                item["optional_attributes_seen"].add(str(hal["optional_attribute"]))
+            if hal.get("transport"):
+                item["transports"].add(str(hal["transport"]))
+
+            for interface in hal.get("interfaces", []):
+                interface_name = str(interface.get("name") or "")
+                if not interface_name:
+                    continue
+                interface_record = item["interfaces"].setdefault(interface_name, {
+                    "name": interface_name,
+                    "instances": set(),
+                    "regex_instances": set(),
+                })
+                interface_record["instances"].update(
+                    str(v) for v in interface.get("instances", []) if v
+                )
+                interface_record["regex_instances"].update(
+                    str(v) for v in interface.get("regex_instances", []) if v
+                )
+
+    result: list[dict[str, Any]] = []
+    for key in sorted(groups):
+        item = groups[key]
+        result.append({
+            "format": item["format"],
+            "name": item["name"],
+            "versions": sorted(item["versions"]),
+            "fqnames": sorted(item["fqnames"]),
+            "interfaces": [
+                {
+                    "name": name,
+                    "instances": sorted(interface["instances"]),
+                    "regex_instances": sorted(interface["regex_instances"]),
+                }
+                for name, interface in sorted(item["interfaces"].items())
+            ],
+            "source_files": sorted(item["source_files"]),
+            "partitions": sorted(item["partitions"]),
+            "optional_attributes_seen": sorted(item["optional_attributes_seen"]),
+            "transports": sorted(item["transports"]),
+        })
+    return result
+
+
 def parse_init_file(path: Path, partition: str, partition_root: Path) -> dict[str, Any]:
     rel = str(path.relative_to(partition_root))
     try:
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     except OSError as exc:
         return {"partition": partition, "path": rel, "error": str(exc)}
+
     imports: list[str] = []
     services: list[dict[str, Any]] = []
     current: dict[str, Any] | None = None
@@ -217,12 +305,16 @@ def parse_init_file(path: Path, partition: str, partition_root: Path) -> dict[st
             if match:
                 command = match.group(2).split()
                 current = {
-                    "name": match.group(1), "command": command,
+                    "name": match.group(1),
+                    "command": command,
                     "binary": command[0] if command else None,
-                    "line": number, "options": {}, "flags": [],
+                    "line": number,
+                    "options": {},
+                    "flags": [],
                 }
                 services.append(current)
             continue
+
         if current is None:
             continue
         parts = line.strip().split()
@@ -240,10 +332,15 @@ def parse_init_file(path: Path, partition: str, partition_root: Path) -> dict[st
             "priority", "task_profiles", "restart_period",
         }:
             current["options"].setdefault(key, []).append(" ".join(parts[1:]))
+
     return {
-        "partition": partition, "path": rel, "sha256": sha256(path),
-        "imports": imports, "services": services,
+        "partition": partition,
+        "path": rel,
+        "sha256": sha256(path),
+        "imports": imports,
+        "services": services,
     }
+
 
 def classify_service(service: dict[str, Any]) -> str:
     name = str(service.get("name") or "")
@@ -255,6 +352,7 @@ def classify_service(service: dict[str, Any]) -> str:
         if pattern.search(joined):
             return category
     return "other_vendor_or_init"
+
 
 def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
     partitions: dict[str, Any] = {}
@@ -268,6 +366,7 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
         if part is None:
             warnings.append(f"partition directory not supplied: {name}")
             continue
+
         properties, property_sources = parse_properties(part)
         for key, value in properties.items():
             all_properties.setdefault(key, value)
@@ -303,7 +402,11 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
             "vintf_file_count": len(vintf_records),
             "init_rc_count": len(init_records),
             "linker_and_sepolicy_inputs": [
-                {"path": str(p.relative_to(part)), "size": p.stat().st_size, "sha256": sha256(p)}
+                {
+                    "path": str(p.relative_to(part)),
+                    "size": p.stat().st_size,
+                    "sha256": sha256(p),
+                }
                 for p in sorted(linker_files)
             ],
         }
@@ -312,23 +415,26 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
 
     target_levels: list[dict[str, Any]] = []
     device_matrix_schema: list[dict[str, Any]] = []
-    framework_levels: set[str] = set()
-    framework_matrix_records: list[dict[str, Any]] = []
     for record in all_vintf:
         if record.get("parse") != "ok":
             continue
         if record.get("root") == "manifest" and record.get("type") == "device":
             if record.get("target_level") is not None:
                 target_levels.append({
-                    "partition": record["partition"], "path": record["path"],
+                    "partition": record["partition"],
+                    "path": record["path"],
                     "target_level": record["target_level"],
                 })
         if record.get("root") == "compatibility-matrix" and record.get("type") == "device":
             device_matrix_schema.append({
-                "partition": record["partition"], "path": record["path"],
+                "partition": record["partition"],
+                "path": record["path"],
                 "schema_version": record.get("schema_version"),
                 "note": "Root version is XML schema version, not device Target FCM level.",
             })
+
+    framework_levels: set[str] = set()
+    framework_matrix_records: list[dict[str, Any]] = []
     if matrix_root is not None:
         if not matrix_root.is_dir():
             raise ValueError(f"framework matrix root is not a directory: {matrix_root}")
@@ -340,117 +446,36 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
             if matrix_record.get("level") is not None:
                 framework_levels.add(str(matrix_record["level"]))
 
-    # Device-declared Vendor/ODM HALs that are absent from every global
-    # Android 17 framework FCM may need an optional device-specific framework
-    # matrix entry. This is inventory only; exact checkvintf still decides.
-    framework_hal_keys = {
-        (str(hal.get("format") or "hidl/default"), str(hal.get("name") or ""))
-        for matrix_record in framework_matrix_records
-        for hal in matrix_record.get("hals", [])
-        if hal.get("name")
-    }
-    device_manifest_hals: list[dict[str, Any]] = []
-    for vintf_record in all_vintf:
-        if vintf_record.get("parse") != "ok":
-            continue
-        if vintf_record.get("partition") not in {"vendor", "odm"}:
-            continue
-        if vintf_record.get("root") != "manifest":
-            continue
-        for hal in vintf_record.get("hals", []):
-            if hal.get("name"):
-                device_manifest_hals.append({
-                    "partition": vintf_record["partition"],
-                    "path": vintf_record["path"],
-                    **hal,
-                })
-
-    vendor_hals_missing_from_global_fcm: list[dict[str, Any]] = []
-    seen_unmapped: set[tuple[str, str, str, tuple[str, ...]]] = set()
-    for hal in device_manifest_hals:
-        key = (str(hal.get("format") or "hidl/default"), str(hal.get("name") or ""))
-        if key in framework_hal_keys:
-            continue
-        interface_signature = tuple(
-            sorted(
-                f"{item.get('name')}={','.join(item.get('instances', []))}"
-                for item in hal.get("interfaces", [])
-            )
-        )
-        identity = (key[0], key[1], str(hal.get("partition")), interface_signature)
-        if identity in seen_unmapped:
-            continue
-        seen_unmapped.add(identity)
-        vendor_hals_missing_from_global_fcm.append(hal)
-
-    vendor_main_manifest = next(
-        (
-            record for record in all_vintf
-            if record.get("partition") == "vendor"
-            and record.get("path") == "etc/vintf/manifest.xml"
-            and record.get("root") == "manifest"
-        ),
-        None,
-    )
-    vendor_main_manifest_status = (
-        vendor_main_manifest.get("parse", "missing")
-        if vendor_main_manifest is not None else "missing"
-    )
-
-    service_records: list[dict[str, Any]] = []
-    counts: Counter[str] = Counter()
-    for init_file in all_init:
-        for service in init_file.get("services", []):
-            category = classify_service(service)
-            counts[category] += 1
-            service_records.append({
-                "partition": init_file["partition"], "rc": init_file["path"],
-                **service, "category": category,
-            })
-
-    if not target_levels:
-        warnings.append("No merged device manifest target-level found; do not infer it from compatibility_matrix.xml version=2.0.")
-    elif len({entry["target_level"] for entry in target_levels}) > 1:
-        warnings.append("Conflicting device manifest target-level values found; resolve manifest merge/override order.")
-
     target_level_values = {str(entry["target_level"]) for entry in target_levels}
-    framework_matrix_merge_policy = (
-        "Android 17 libvintf: FCM levels below the device target level contribute "
-        "kernel requirements when a kernel FCM level is known; the exact target-level "
-        "matrix contributes mandatory requirements; higher FCM levels are merged as "
-        "optional requirements. Absence of an exact same-numbered FCM file alone is "
-        "not a VINTF NO-GO."
-    )
     if not target_levels:
-        level_match_status = "UNKNOWN_DEVICE_TARGET_LEVEL"
+        level_status = "UNKNOWN_DEVICE_TARGET_LEVEL"
     elif len(target_level_values) > 1:
-        level_match_status = "CONFLICTING_DEVICE_TARGET_LEVELS"
+        level_status = "CONFLICTING_DEVICE_TARGET_LEVELS"
     elif matrix_root is None:
-        level_match_status = "NOT_EVALUATED_NO_ANDROID17_MATRIX_ROOT"
+        level_status = "NOT_EVALUATED_NO_ANDROID17_MATRIX_ROOT"
     else:
         target_level = next(iter(target_level_values))
-        if target_level in framework_levels:
-            level_match_status = "EXACT_TARGET_MATRIX_PRESENT"
+        if any(record.get("level") == target_level for record in framework_matrix_records):
+            level_status = "EXACT_TARGET_MATRIX_PRESENT"
         else:
             try:
                 target_numeric = int(target_level)
-                numeric_levels = sorted(
-                    int(level) for level in framework_levels if str(level).isdigit()
-                )
+                numeric_levels = [
+                    record.get("level_numeric")
+                    for record in framework_matrix_records
+                    if record.get("level_numeric") is not None
+                ]
             except ValueError:
                 target_numeric = None
                 numeric_levels = []
             if target_numeric is None:
-                level_match_status = "NO_EXACT_MATRIX_TARGET_LEVEL_FORMAT_UNRESOLVED"
+                level_status = "NO_EXACT_MATRIX_TARGET_LEVEL_FORMAT_UNRESOLVED"
+            elif any(level > target_numeric for level in numeric_levels):
+                level_status = "NO_EXACT_MATRIX_HIGHER_FCMS_MERGED_OPTIONALLY"
+            elif any(level < target_numeric for level in numeric_levels):
+                level_status = "NO_EXACT_MATRIX_ONLY_LOWER_FCMS_PRESENT"
             else:
-                higher_levels = [level for level in numeric_levels if level > target_numeric]
-                lower_levels = [level for level in numeric_levels if level < target_numeric]
-                if higher_levels:
-                    level_match_status = "NO_EXACT_MATRIX_HIGHER_FCMS_OPTIONAL"
-                elif lower_levels:
-                    level_match_status = "NO_EXACT_MATRIX_ONLY_LOWER_FCMS_KERNEL_RULES"
-                else:
-                    level_match_status = "NO_EXACT_MATRIX_NO_OTHER_FCMS_LEVELS"
+                level_status = "NO_EXACT_MATRIX_NO_NUMERIC_FCMS_PRESENT"
 
     target_numeric = None
     if len(target_level_values) == 1:
@@ -459,75 +484,171 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
         except ValueError:
             target_numeric = None
 
-    effective_framework_hal_requirements: list[dict[str, Any]] = []
+    fcm_hal_declarations: list[dict[str, Any]] = []
+    common_matrix_hal_count = 0
     for matrix_record in framework_matrix_records:
         matrix_level = matrix_record.get("level_numeric")
         for hal in matrix_record.get("hals", []):
-            if target_numeric is None or matrix_level is None:
-                requirement_class = "UNCLASSIFIED_TARGET_LEVEL"
+            if matrix_level is None:
+                declaration_class = "COMMON_FRAMEWORK_MATRIX_DECLARATION"
+                common_matrix_hal_count += 1
+            elif target_numeric is None:
+                declaration_class = "UNCLASSIFIED_TARGET_LEVEL"
             elif matrix_level < target_numeric:
-                requirement_class = "LOWER_FCM_KERNEL_RULES_ONLY"
+                declaration_class = "LOWER_FCM_KERNEL_CONTEXT"
             elif matrix_level == target_numeric:
-                requirement_class = (
-                    "OPTIONAL_IN_EXACT_TARGET_FCM"
-                    if hal.get("optional") else "MANDATORY_IN_EXACT_TARGET_FCM"
-                )
+                declaration_class = "EXACT_TARGET_FCM_DECLARATION"
             else:
-                requirement_class = "OPTIONAL_HIGHER_FCM"
-            effective_framework_hal_requirements.append({
+                declaration_class = "HIGHER_FCM_OPTIONAL_DECLARATION"
+            fcm_hal_declarations.append({
                 "matrix_file": matrix_record.get("path"),
                 "matrix_level": matrix_record.get("level"),
-                "requirement_class": requirement_class,
+                "declaration_class": declaration_class,
                 **hal,
             })
 
-    mandatory_hal_count = sum(
-        1 for item in effective_framework_hal_requirements
-        if item["requirement_class"] == "MANDATORY_IN_EXACT_TARGET_FCM"
+    # Android 16+ libvintf ignores the XML HAL "optional" attribute. Matrix HAL
+    # declarations identify interfaces; VTS/VSR and runtime dependencies define
+    # which implementations must actually be present for a product.
+    framework_merge_policy = (
+        "Android17 libvintf combines framework FCMs by target-level: lower FCMs "
+        "contribute kernel context when known, the exact target FCM contributes "
+        "its declarations, and higher FCM declarations are merged as optional. "
+        "Separately, Android16+ ignores the HAL XML optional attribute; VTS/VSR "
+        "and actual framework/runtime dependencies define required implementations."
     )
-    optional_hal_count = sum(
-        1 for item in effective_framework_hal_requirements
-        if item["requirement_class"] in {
-            "OPTIONAL_IN_EXACT_TARGET_FCM", "OPTIONAL_HIGHER_FCM"
-        }
-    )
-    exact_target_matrix_present = (
-        target_numeric is not None
-        and any(record.get("level_numeric") == target_numeric for record in framework_matrix_records)
-    )
-    framework_matrix_merge_summary = {
+    framework_merge_summary = {
         "target_level": next(iter(target_level_values)) if len(target_level_values) == 1 else None,
-        "exact_target_matrix_present": exact_target_matrix_present,
-        "mandatory_hal_requirement_count": mandatory_hal_count,
-        "optional_hal_requirement_count": optional_hal_count,
-        "fcm_levels_scanned": sorted(framework_levels),
-        "policy": (
-            "Android17 libvintf: exact target FCM HALs are mandatory; higher FCM HALs "
-            "are optional; lower FCMs contribute kernel requirements when kernel FCM is known."
+        "exact_target_matrix_present": (
+            target_numeric is not None
+            and any(record.get("level_numeric") == target_numeric for record in framework_matrix_records)
         ),
+        "fcm_levels_scanned": sorted(framework_levels),
+        "common_framework_matrix_hal_declaration_count": common_matrix_hal_count,
+        "exact_target_fcm_hal_declaration_count": sum(
+            1 for item in fcm_hal_declarations
+            if item["declaration_class"] == "EXACT_TARGET_FCM_DECLARATION"
+        ),
+        "higher_fcm_optional_hal_declaration_count": sum(
+            1 for item in fcm_hal_declarations
+            if item["declaration_class"] == "HIGHER_FCM_OPTIONAL_DECLARATION"
+        ),
+        "lower_fcm_kernel_context_declaration_count": sum(
+            1 for item in fcm_hal_declarations
+            if item["declaration_class"] == "LOWER_FCM_KERNEL_CONTEXT"
+        ),
+        "hal_requirements_enforced_by_libvintf_compatibility_check": False,
+        "policy": framework_merge_policy,
         "note": (
-            "Static source-matrix inventory only. Does not run libvintf or prove device compatibility."
+            "Static matrix declaration inventory only. Android16+ libvintf ignores "
+            "Matrix HAL optional attribute; VTS/VSR and runtime dependencies enforce required HALs."
         ),
     }
 
+    vendor_device_manifest_hals: list[dict[str, Any]] = []
+    for record in all_vintf:
+        if record.get("parse") == "ok" and record.get("partition") in {"vendor", "odm"} and record.get("root") == "manifest":
+            vendor_device_manifest_hals.append(record)
+    aggregated_vendor_hals = aggregate_device_manifest_hals(vendor_device_manifest_hals)
+
+    vendor_manifest_records = [
+        record for record in all_vintf
+        if record.get("partition") == "vendor"
+        and record.get("path") == "etc/vintf/manifest.xml"
+    ]
+    vendor_main_manifest_status = (
+        vendor_manifest_records[0].get("parse", "unknown")
+        if vendor_manifest_records else "missing"
+    )
+    vendor_odm_manifest_parse_errors = [
+        {
+            "partition": record.get("partition"),
+            "path": record.get("path"),
+            "error": record.get("error"),
+        }
+        for record in all_vintf
+        if record.get("partition") in {"vendor", "odm"}
+        and record.get("parse") == "error"
+    ]
+
+    if matrix_root is None:
+        global_fcm_comparison_status = "NOT_EVALUATED_NO_ANDROID17_MATRIX_ROOT"
+        vendor_hals_missing_from_global_fcm: list[dict[str, Any]] = []
+    else:
+        global_fcm_comparison_status = "EVALUATED_STATICALLY"
+        framework_hal_keys = {
+            (str(hal.get("format") or "hidl/default"), str(hal.get("name") or ""))
+            for matrix_record in framework_matrix_records
+            for hal in matrix_record.get("hals", [])
+            if hal.get("name")
+        }
+        vendor_hals_missing_from_global_fcm = [
+            hal for hal in aggregated_vendor_hals
+            if (str(hal.get("format") or "hidl/default"), str(hal.get("name") or "")) not in framework_hal_keys
+        ]
+
+    service_records: list[dict[str, Any]] = []
+    counts: Counter[str] = Counter()
+    for init_file in all_init:
+        for service in init_file.get("services", []):
+            category = classify_service(service)
+            counts[category] += 1
+            service_records.append({
+                "partition": init_file["partition"],
+                "rc": init_file["path"],
+                **service,
+                "category": category,
+            })
+
+    if not target_levels:
+        warnings.append("No device manifest target-level found; do not infer it from compatibility_matrix.xml version=2.0.")
+    elif len(target_level_values) > 1:
+        warnings.append("Conflicting device manifest target-level values found; resolve manifest merge/override order.")
+    if vendor_main_manifest_status != "ok":
+        warnings.append(f"Vendor main device manifest status is {vendor_main_manifest_status}; Vendor HAL inventory is incomplete.")
+    if vendor_odm_manifest_parse_errors:
+        warnings.append("One or more Vendor/ODM VINTF XML files failed to parse; private HAL allowlist inventory is incomplete.")
+    if matrix_root is None:
+        warnings.append("No Android 17 framework matrix root supplied; Vendor/ODM unmatched-HAL comparison is not evaluated.")
+
+    service_records: list[dict[str, Any]] = []
+    counts: Counter[str] = Counter()
+    for init_file in all_init:
+        for service in init_file.get("services", []):
+            category = classify_service(service)
+            counts[category] += 1
+            service_records.append({
+                "partition": init_file["partition"],
+                "rc": init_file["path"],
+                **service,
+                "category": category,
+            })
+
     return {
-        "schema": "dby-w09-android-boot-input-audit-v1",
+        "schema": "dby-w09-android-boot-input-audit-v2",
         "scope": "static-local-metadata-only",
         "input_root": str(root),
         "framework_matrix_root_used": str(matrix_root) if matrix_root is not None else None,
         "properties": all_properties,
+        "property_sources": [
+            {"partition": name, **entry}
+            for name in PARTITIONS if name in partitions
+            for entry in partitions[name]["build_prop_sources"]
+        ],
         "device_target_level_candidates": target_levels,
         "device_compatibility_matrix_schema_versions": device_matrix_schema,
         "framework_fcm_levels_found": sorted(framework_levels),
         "framework_matrix_records": framework_matrix_records,
-        "effective_framework_hal_requirements": effective_framework_hal_requirements,
-        "framework_matrix_merge_summary": framework_matrix_merge_summary,
+        "framework_fcm_hal_declarations": fcm_hal_declarations,
+        "framework_matrix_merge_summary": framework_merge_summary,
+        "framework_matrix_merge_policy": framework_merge_policy,
+        "framework_matrix_target_level_status": level_status,
         "vendor_main_manifest_status": vendor_main_manifest_status,
-        "vendor_device_manifest_hals": device_manifest_hals,
+        "vendor_odm_manifest_parse_errors": vendor_odm_manifest_parse_errors,
+        "vendor_device_manifest_hal_groups": aggregated_vendor_hals,
+        "global_fcm_comparison_status": global_fcm_comparison_status,
         "vendor_hals_missing_from_global_fcm": vendor_hals_missing_from_global_fcm,
         "vendor_hals_missing_from_global_fcm_count": len(vendor_hals_missing_from_global_fcm),
-        "framework_matrix_merge_policy": framework_matrix_merge_policy,
-        "framework_matrix_target_level_match": level_match_status,
         "partitions": partitions,
         "vintf_files": all_vintf,
         "init_files": all_init,
@@ -536,122 +657,154 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
         "warnings": warnings,
     }
 
+
 def make_markdown(data: dict[str, Any]) -> str:
     props = data.get("properties", {})
     lines = [
-        "# DBY-W09 Android boot-input audit", "",
+        "# DBY-W09 Android boot-input audit",
+        "",
         "**Evidence level:** static local metadata inventory only. This is not a target libvintf compatibility check or boot test.",
-        "", "## Framework and Vendor identity", "",
-        "| Property | Value |", "|---|---|",
+        "",
+        "## Framework and Vendor identity",
+        "",
+        "| Property | Value |",
+        "|---|---|",
     ]
     for key in PROPERTY_KEYS:
         lines.append(f"| {key} | {props.get(key, 'UNKNOWN')} |")
     lines.extend([
-        "", f"- Device manifest target-level candidates: {json.dumps(data.get('device_target_level_candidates', []), ensure_ascii=False)}",
-        f"- Device compatibility-matrix schema versions: {json.dumps(data.get('device_compatibility_matrix_schema_versions', []), ensure_ascii=False)}",
-        f"- Framework FCM levels found: {', '.join(data.get('framework_fcm_levels_found', [])) or 'none found'}",
-        f"- Static matrix-merge indicator: **{data.get('framework_matrix_target_level_match')}**",
-        f"- Matrix merge summary: {json.dumps(data.get('framework_matrix_merge_summary', {}), ensure_ascii=False)}",
-        f"- Mandatory HAL requirements at exact target FCM: {data.get('framework_matrix_merge_summary', {}).get('mandatory_hal_requirement_count', 0)}",
-        f"- Optional HAL requirements from higher FCMs: {data.get('framework_matrix_merge_summary', {}).get('optional_hal_requirement_count', 0)}",
-        f"- Matrix merge policy: {data.get('framework_matrix_merge_policy')}",
-        "", "The compatibility-matrix root version is an XML schema version; do not treat it as target-level.",
-        "", "## Init service inventory", "", "| Category | Count |", "|---|---:|",
+        "",
+        f"- Device target-level candidates: {json.dumps(data.get('device_target_level_candidates', []), ensure_ascii=False)}",
+        f"- Device compatibility-matrix XML schema versions: {json.dumps(data.get('device_compatibility_matrix_schema_versions', []), ensure_ascii=False)}",
+        f"- Android17 framework FCM levels scanned: {', '.join(data.get('framework_fcm_levels_found', [])) or 'none found'}",
+        f"- Target-level matrix status: **{data.get('framework_matrix_target_level_status')}**",
+        f"- FCM merge summary: {json.dumps(data.get('framework_matrix_merge_summary', {}), ensure_ascii=False)}",
+        "",
+        "Do not confuse device compatibility-matrix root version=2.0 (XML schema version) with the device manifest target-level.",
+        "",
+        "## Framework FCM HAL declarations",
+        "",
+        "| Classification | Count |",
+        "|---|---:|",
     ])
-    for category, count in data.get("init_service_category_counts", {}).items():
-        lines.append(f"| {category} | {count} |")
-    lines.extend([
-        "", "Service classifications are investigation hints only. This tool does not decide which services are safe to disable.",
-        "", "## Mandatory HAL requirements from the exact target FCM", "",
-    ])
-    mandatory_hals = [
-        item for item in data.get("effective_framework_hal_requirements", [])
-        if item.get("requirement_class") == "MANDATORY_IN_EXACT_TARGET_FCM"
-    ]
-    if not mandatory_hals:
-        lines.append("- No mandatory HAL entries were identified by the static exact-target FCM inventory.")
-    for item in mandatory_hals:
-        interface_parts = []
-        for interface in item.get("interfaces", []):
-            instances = interface.get("instances", []) + interface.get("regex_instances", [])
-            interface_parts.append(
-                f"{interface.get('name') or '?'}[{', '.join(instances) or 'instances unspecified'}]"
-            )
-        lines.append(
-            f"- {item.get('format')} {item.get('name')} versions={','.join(item.get('versions', [])) or 'unspecified'} "
-            f"interfaces={'; '.join(interface_parts) or 'unspecified'} "
-            f"(FCM {item.get('matrix_level')})"
-        )
+    summary = data.get("framework_matrix_merge_summary", {})
+    for key, label in [
+        ("common_framework_matrix_hal_declaration_count", "Common device FCM"),
+        ("exact_target_fcm_hal_declaration_count", "Exact target-level FCM"),
+        ("higher_fcm_optional_hal_declaration_count", "Higher FCM merged as optional"),
+        ("lower_fcm_kernel_context_declaration_count", "Lower FCM kernel context"),
+    ]:
+        lines.append(f"| {label} | {summary.get(key, 0)} |")
     lines.extend([
         "",
-        "This list shows framework-matrix declarations only. It is not a device-manifest match, checkvintf result, runtime service check, or boot test.",
+        "These are matrix declarations, **not a mandatory boot-service list**. Android16+ libvintf ignores the HAL XML optional attribute; actual required HALs are enforced by VTS/VSR and framework/runtime dependencies.",
         "",
-        "## Vendor/ODM HALs absent from global Android 17 FCM files",
+        "## Vendor/ODM HALs absent from global Android17 FCM files",
         "",
         f"- Main Vendor manifest parse status: **{data.get('vendor_main_manifest_status', 'unknown')}**",
-        f"- Device HAL declarations recovered from supplied Vendor/ODM text files: **{len(data.get('vendor_device_manifest_hals', []))}**",
-        f"- HAL declarations with no package+format name match in any supplied Android 17 FCM: **{data.get('vendor_hals_missing_from_global_fcm_count', 0)}**",
+        f"- Vendor/ODM VINTF parse errors: **{len(data.get('vendor_odm_manifest_parse_errors', []))}**",
+        f"- Global FCM comparison status: **{data.get('global_fcm_comparison_status')}**",
+        f"- Aggregated Vendor/ODM HAL package+format groups: **{len(data.get('vendor_device_manifest_hal_groups', []))}**",
+        f"- HAL groups with no package+format match in global Android17 FCM: **{data.get('vendor_hals_missing_from_global_fcm_count', 0)}**",
         "",
     ])
     unmapped = data.get("vendor_hals_missing_from_global_fcm", [])
     if not unmapped:
-        lines.append("- None found in the supplied, parseable Vendor/ODM manifest inputs.")
+        lines.append("- None found in the supplied, parseable Vendor/ODM manifests, or comparison not evaluated.")
     for hal in unmapped:
-        versions = ",".join(hal.get("versions", [])) or "unspecified"
-        interfaces = "; ".join(
+        versions = ", ".join(hal.get("versions", [])) or "unspecified"
+        interface_text = "; ".join(
             f"{item.get('name')}[{', '.join(item.get('instances', []))}]"
             for item in hal.get("interfaces", [])
         ) or "unspecified"
         lines.append(
-            f"- {hal.get('partition')}:{hal.get('path')} — {hal.get('format')} "
-            f"{hal.get('name')} versions={versions}; interfaces={interfaces}"
+            f"- {hal.get('format')} {hal.get('name')} versions={versions}; "
+            f"interfaces={interface_text}; sources={', '.join(hal.get('source_files', []))}"
         )
     lines.extend([
         "",
-        "These are candidates for review in DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE. "
-        "A device-specific framework matrix may register such vendor HALs as optional; "
-        "do not generate it from a partial Vendor manifest, and do not mark HALs required "
-        "without evidence. The Android build rejects required HALs in this device-specific matrix.",
+        "These names may need registration in DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE to satisfy the unused-HAL inventory check. This does not make a HAL optional or required at runtime; Android16+ ignores the XML optional attribute. The device-specific matrix is a recognition/allowlist surface only. VTS/VSR and actual framework dependencies decide which implementations must exist.",
         "",
-        "## Warnings", "",
+        "## Init service inventory",
+        "",
+        "| Category | Count |",
+        "|---|---:|",
+    ])
+    for category, count in data.get("init_service_category_counts", {}).items():
+        lines.append(f"| {category} | {count} |")
+    lines.extend([
+        "",
+        "Service classifications are investigation hints only. This tool does not decide which services are safe to disable.",
+        "",
+        "## Warnings",
+        "",
     ])
     warnings = data.get("warnings", [])
     lines.extend([f"- {item}" for item in warnings] if warnings else ["- None from the static scan."])
     lines.extend([
-        "", "## Required next validation", "",
-        "1. Resolve the merged vendor+ODM device manifest and its exact target-level.",
-        "2. Run the exact DerpFest Android 17 checkvintf/target libvintf against the unmodified device manifest and built system/product/system_ext framework manifests.",
-        "3. If it fails, isolate the exact required HAL or duplicate declaration before changing any manifest.",
-        "4. Keep original Vendor/ODM/CUST/HW_PRODUCT images unchanged unless a specific, evidence-backed blocker proves a change is required.",
-        "5. Compare init service startup failures from captured logs before classifying any service as optional.", "",
+        "",
+        "## Required next validation",
+        "",
+        "1. Resolve the merged Vendor+ODM device manifest and exact target-level.",
+        "2. Supply the exact DerpFest Android17 framework matrix directory, then compare complete Vendor/ODM HAL declarations against it.",
+        "3. Register unmatched device-specific HAL packages in DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE only after a complete manifest audit; do not use optional=true as a boot-service switch.",
+        "4. Run exact DerpFest target checkvintf / libvintf and review VTS/VSR requirements separately.",
+        "5. Compare init-service startup failures from logs before deferring any service.",
+        "",
     ])
     return "\n".join(lines)
 
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", required=True, type=Path, help="Parent directory containing extracted system/vendor/odm/cust/hw_product")
-    parser.add_argument("--out", required=True, type=Path, help="New empty output directory; existing paths are rejected")
-    parser.add_argument("--framework-matrix-root", type=Path, help="Optional compatibility_matrices directory from the exact DerpFest Android 17 source/build. Do not point this at the original HOS4.3 system.")
+    parser.add_argument(
+        "--root",
+        required=True,
+        type=Path,
+        help="Parent directory containing extracted system/vendor/odm/cust/hw_product",
+    )
+    parser.add_argument(
+        "--out",
+        required=True,
+        type=Path,
+        help="New empty output directory; existing paths are rejected",
+    )
+    parser.add_argument(
+        "--framework-matrix-root",
+        type=Path,
+        help="Optional compatibility_matrices directory from exact DerpFest Android17 source/build; never point at original HOS12 system matrices",
+    )
     args = parser.parse_args()
+
     root = args.root.resolve()
     out = args.out.resolve()
     if not root.is_dir():
         parser.error(f"--root is not a directory: {root}")
     if out.exists():
         parser.error(f"--out already exists; refusing to overwrite: {out}")
+    if args.framework_matrix_root is not None and not args.framework_matrix_root.is_dir():
+        parser.error(f"--framework-matrix-root is not a directory: {args.framework_matrix_root}")
+
     data = audit(root, args.framework_matrix_root.resolve() if args.framework_matrix_root else None)
     out.mkdir(parents=True)
     json_path = out / "android_boot_input_audit.json"
     md_path = out / "android_boot_input_audit.md"
-    json_path.write_text(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    json_path.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
     md_path.write_text(make_markdown(data), encoding="utf-8")
+
     print(f"wrote: {json_path}")
     print(f"wrote: {md_path}")
     print(f"device_target_level={data['device_target_level_candidates'] or 'UNKNOWN'}")
     print(f"framework_fcm_levels={data['framework_fcm_levels_found']}")
+    print(f"vendor_global_fcm_comparison={data['global_fcm_comparison_status']}")
+    print(f"vendor_unmapped_hal_groups={data['vendor_hals_missing_from_global_fcm_count']}")
     print(f"init_services={len(data['init_services'])}")
-    print("READ-ONLY: input partitions were not modified; no binaries were copied.")
+    print("READ-ONLY: input partitions were not modified; no proprietary binaries were copied.")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

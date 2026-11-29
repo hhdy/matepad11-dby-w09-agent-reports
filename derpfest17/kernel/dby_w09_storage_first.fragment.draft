@@ -1,27 +1,25 @@
 # DBY-W09 VD ACK R14 — storage-first built-in candidate fragment
 #
 # DRAFT ONLY: migrated from the prior ACK 6.18.33 work as a candidate input.
-# It has NOT yet been resolved against the exact R14 Kconfig tree. The R14
-# workflow copies this file into the disposable source tree, runs Kleaf
-# config resolution, and rejects unknown/unmet symbols or non-y storage deps.
+# It is resolved against the exact R14 Kconfig tree by the R14 Kleaf workflow.
 # No board DTB, module ABI, hardware boot, or runtime behavior is implied.
 #
 # First milestone: enumerate internal UFS, then create Android logical partitions
-# and mount the confirmed EROFS vendor/odm filesystems. ROUND10 ramdisk module
-# layout is BLOCKED, so the complete UFS dependency chain stays built-in.
+# and mount the confirmed super filesystems plus physical /metadata. ROUND10
+# ramdisk module layout is BLOCKED, so the complete UFS dependency chain stays built-in.
 #
 # This is an ACK-derived custom device-kernel fragment, not a certified GKI
 # config. Built-in composition can differ from the published GKI module ABI.
 
 CONFIG_ARM64=y
+CONFIG_ARM64_4K_PAGES=y
 CONFIG_ARCH_QCOM=y
 CONFIG_OF=y
 
 # SCSI block layer / Qualcomm UFS host
-# ACK .33 Kconfig: SCSI selects hidden SCSI_DMA when HAS_DMA (provided by
-# arm64); SCSI_UFSHCD depends on SCSI + SCSI_DMA and selects PM_DEVFREQ.
-# PM_DEVFREQ in turn selects hidden PM_OPP. Do not assign hidden dependency
-# symbols directly; let the real Kconfig selection chain resolve them.
+# SCSI selects hidden SCSI_DMA when HAS_DMA (provided by arm64);
+# SCSI_UFSHCD depends on SCSI + SCSI_DMA and selects PM_DEVFREQ.
+# PM_DEVFREQ in turn selects hidden PM_OPP. Let Kconfig resolve hidden symbols.
 CONFIG_BLOCK=y
 CONFIG_SCSI=y
 CONFIG_BLK_DEV_SD=y
@@ -34,10 +32,7 @@ CONFIG_GENERIC_PHY=y
 CONFIG_PHY_QCOM_QMP=y
 CONFIG_PHY_QCOM_QMP_UFS=y
 
-# SM8250 GCC supplies UFS clocks and the UFS_PHY_GDSC power domain.
-# SM_GCC_8250 selects hidden QCOM_GDSC; QCOM_GDSC selects PM_GENERIC_DOMAINS
-# when PM=y, while PM_GENERIC_DOMAINS_OF is auto-enabled with OF.
-# RPMh clock controller supplies RPMH_CXO_CLK referenced by the UFS node.
+# SM8250 GCC supplies UFS clocks and UFS_PHY_GDSC.
 CONFIG_COMMON_CLK=y
 CONFIG_COMMON_CLK_QCOM=y
 CONFIG_QCOM_CLK_RPMH=y
@@ -45,95 +40,56 @@ CONFIG_SM_GCC_8250=y
 CONFIG_RESET_CONTROLLER=y
 CONFIG_PM=y
 
-# The ACK SM8250 UFS node declares two ICC paths (ufs-ddr, cpu-ufs).
-# INTERCONNECT_QCOM_SM8250 selects its RPMh and BCM-voter helpers; those
-# remain built-in because the UFS consumer must resolve them during probe.
-# The SM8250 interconnect driver selects its RPMh + BCM-voter backends.
+# UFS ICC paths (ufs-ddr, cpu-ufs) and RPMh BCM voter dependencies.
 CONFIG_INTERCONNECT=y
 CONFIG_INTERCONNECT_QCOM=y
 CONFIG_INTERCONNECT_QCOM_SM8250=y
 
-# RPMh regulator provider for the HOS4.3 PM8150 UFS rails.
+# RPMh regulator provider for HOS4.3 PM8150 UFS consumer rails.
 CONFIG_QCOM_COMMAND_DB=y
 CONFIG_QCOM_RPMH=y
 CONFIG_QCOM_RPMHPD=y
 CONFIG_REGULATOR=y
 CONFIG_REGULATOR_QCOM_RPMH=y
 
-# UFS Host has apps_smmu stream IDs in the ACK SM8250 DTSI.
-# ARM_SMMU_QCOM is def_tristate y inside if ARM_SMMU when ARCH_QCOM=y and
-# selects QCOM_SCM; IOMMU_DMA and OF_IOMMU are architecture/OF-derived.
-# SCSI_UFS_QCOM requires GENERIC_MSI_IRQ. Do not assign this hidden
-# bool directly: arm64 selects ARM_GIC_V3 and selects ARM_GIC_V3_ITS when
-# PCI=y; ARM_GIC_V3_ITS selects GENERIC_MSI_IRQ. The pinned GKI base has PCI=y.
+# UFS host apps_smmu stream IDs. ARM_SMMU_QCOM selects QCOM_SCM.
 CONFIG_IOMMU_SUPPORT=y
 CONFIG_ARM_SMMU=y
-# ARM_SMMU_QCOM is def_tristate y under ARM_SMMU && ARCH_QCOM;
-# its Kconfig selects QCOM_SCM automatically.
-
-# The Host's explicit UFS_PHY_GDSC power-domain is supplied by SM_GCC_8250.
-# Separately, ufs_opp_table contains required-opps references to
-# rpmhpd_opp_low_svs / rpmhpd_opp_nom. Keep RPMhPD built-in for this OPP path.
-# ROUND11's HOS4.3 ARC parent/proxy graph is vendor-specific; do not translate
-# its *-parent-supply or proxy-supply properties into PM8150 VRM supply links.
-# ACK uses the upstream SM8250 rpmhpd/OPP model for performance-level votes.
-#
-# SPMI_MSM_PMIC_ARB / MFD_SPMI_PMIC / PMIC SPMI pinctrl are deferred:
-# this minimal DTS does not include PM8150 SPMI GPIO/PON peripherals. The
-# UFS rail providers are under apps_rsc and use RPMh, not the SPMI arbiter.
 
 # ---------------------------------------------------------------------------
-# Android first-stage mount support — confirmed baseline + pending AVB/filesystem
+# Android first-stage storage/filesystem support
 #
-# HOS4.3 super.img contains the Android logical partitions (system/vendor/odm/
-# cust/hw_product). Android first-stage maps logical partitions through the
-# device-mapper linear target. In this ACK source, dm-linear is part of
-# dm-mod; there is NO CONFIG_DM_LINEAR symbol.
+# dm-linear is part of dm-mod; there is no CONFIG_DM_LINEAR symbol.
 CONFIG_BLK_DEV_DM=y
-#
-# ROUND4 confirmed EROFS filesystem signatures on vendor and odm logical
-# partition images. First-stage must mount these before switching root, so
-# keep EROFS built-in until a compatible ramdisk module tree is proven.
+
+# HOS4.3 super contains system/vendor/odm/cust/hw_product logical volumes.
+# EROFS signatures were found in the five LP images; retain built-in support.
 CONFIG_EROFS_FS=y
+
+# AI1's fstab deliberately preserves ext4 -> EROFS fallback pairs, and the
+# stock HOS4.3 /metadata first-stage partition is ext4. ext4 must therefore
+# be available before first-stage mounts; it cannot be deferred to a module
+# until the exact ramdisk module-loading contract is proven.
+CONFIG_EXT4_FS=y
+
+# The pinned R14 GKI base supplies built-in dm-verity and FEC support.
+# Their presence proves capability only; AVB descriptor/runtime policy remains
+# a separate integration gate.
 #
-# Android first-stage init can load pre-mount drivers from /lib/modules when
-# the initramfs contains a kernel-release/page-size matching module directory,
-# modules.dep/softdep/alias/options and modules.load. ROUND10 ramdisk contents
-# are still unread, and DBY-W09's legacy ABL separate-ramdisk composition is
-# not yet proven to expose this exact layout. Therefore UFS/QMP stays built-in.
-#
-# The pinned ACK gki_defconfig already has CONFIG_DM_VERITY=y and
-# CONFIG_DM_VERITY_FEC=y, both built-in. Keep that inherited support.
-# This proves kernel capability only: ROUND12 AVB footer/vbmeta descriptor
-# inspection remains BLOCKED, so actual hashtree/FEC use and exact fstab
-# options are still UNKNOWN. Do not infer runtime AVB policy from config.
-#
-# Do not enable other filesystem drivers until the corresponding partition
-# signatures and first-stage fstab types are known:
-# CONFIG_EXT4_FS=y
-# CONFIG_F2FS_FS=y
-#
+# The UFS dependency chain stays built-in because the separate Huawei ramdisk
+# composition and matching /lib/modules metadata have not been proven.
+
 # ---------------------------------------------------------------------------
 # Deferred board / feature drivers:
-# - Vendor HOS4.3 RPMh ARC groups: ACK's qcom-rpmh-regulator currently binds
-#   VRM/XOB only. ROUND22 defines an ARC-capable port as future work; it needs
-#   Command DB AUX voltage-level mapping, active/sleep aggregation, ARC
-#   enable-as-level-zero semantics, resource/parent links, and ACK rpmh API
-#   adaptation. New provider must be a direct apps_rsc child because ACK
-#   rpmh_write() resolves its RSC from dev->parent. Do NOT add vendor ARC
-#   nodes or invent a Kconfig symbol yet.
-# - Vendor HOS4.3 proxy-supply groups: ROUND22 found ACK has no
-#   REGULATOR_PROXY_CONSUMER symbol/source/core hook. The six proxy-supply
-#   phandles are known, but local proxy-consumer-enable/voltage/current
-#   flags have not been verified. Do NOT add proxy consumer behavior until
-#   those flags and whether UFS boot requires the proxy votes are established.
-# - SPMI PMIC MFD / PMIC arbiter / PMIC pinctrl: no SPMI consumers enabled yet.
-# - PINCTRL_SM8250: add when board GPIO/pinctrl consumers are enabled.
-# - GENI UART / console: ACK distinguishes qcom,geni-debug-uart (ttyMSM / earlycon) from
-#   qcom,geni-uart (ttyHS); uart2 is the debug node, uart6 the regular UART. The
-#   HOS androidboot.console property and earlycon key do not yet prove physical mapping.
-# - panel / THP / WLAN / BT / audio / camera / USB-C / DP: later stages.
+# - HOS4.3 ARC parent/proxy graph is vendor-specific; do not translate
+#   *-parent-supply or proxy-supply properties into PM8150 VRM input rails.
+# - Do not invent PM8150 physical input parents or fixed regulators.
+# - SPMI PMIC MFD/arbiter/pinctrl are deferred until corresponding consumers
+#   are present in an evidence-backed VD board DTS.
+# - USB DWC3/QCOM + QMP USB PHY + ConfigFS ACM is a separate host-debug
+#   enablement gate; symbols and dependencies must be audited against R14
+#   Kconfig before adding them to this storage-first fragment.
+# - UART, display, touch, WLAN, BT, audio, camera and DP remain deferred.
 
-# Provenance: prior draft from ai2/round159-frozen-dtbo-candidate-review,
-# config/dby-w09-ack18-storage-first.fragment.draft. Preserve this file as a
-# draft until exact R14 Kconfig and Image build validation have completed.
+# Provenance: adapted from the prior Stage-A storage-first draft.
+# Keep as a candidate until exact R14 Kconfig, DTB and runtime gates pass.

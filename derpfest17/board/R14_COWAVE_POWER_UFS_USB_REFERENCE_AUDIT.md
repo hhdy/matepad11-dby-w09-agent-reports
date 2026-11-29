@@ -206,3 +206,8 @@ The inherited regulator-core semantics are:
 - The RPMh provider driver sets `rdesc.supply_name` from the per-rail descriptor and registers the regulator. Thus an absent upstream `vdd-*-supply` phandle is a software dummy-parent fallback, not a discovered physical parent.
 
 **Decision:** keep the current minimal candidate's PM8150 outputs without guessed `vph_pwr`, fixed-voltage or other physical parent links. The software registration path is consistent with the exact R14 regulator-core delta and the inherited dummy fallback. This closes the earlier concern that the no-parent provider must necessarily defer. It does **not** close the electrical power-parent gate: dummy means the kernel assumes the input is physically present and enabled. The physical PMIC input topology, rail voltage/current capability and board schematic remain unknown; UFS runtime enumeration is still untested. Keep `BOARD_CANDIDATE_READY` blocked from production promotion until those hardware/electrical gates and dt-schema validation are satisfied.
+
+
+### Missing parent mapping versus dangling parent phandle
+
+The dummy fallback applies only when lookup returns an ordinary not-found result and full constraints are active. If a DT `*-supply` property points at a provider that has not registered yet, `regulator_dt_lookup()` can return `-EPROBE_DEFER`; the core deliberately propagates that defer instead of substituting a dummy. This distinction matters: **no parent property** can be handled by the dummy fallback, whereas a guessed or dangling parent phandle can block probe. Keep the candidate free of speculative PMIC parent phandles until the real topology is evidenced.

@@ -7,9 +7,23 @@ The inspected HOS4.3 preflight inventory reports:
 - Android 11-era vendor side / first API level 30;
 - Qualcomm SM8250/Kona;
 - logical volumes `vendor`, `odm`, `cust`, `hw_product` and `system` inside the original sparse `super.img`;
-- EROFS signatures on at least the vendor and odm images; the final exact mount/fs inventory must be rechecked from the original images.
+- EROFS signatures on `vendor` and `odm`; exact filesystem types for `system`, `cust` and `hw_product` remain unconfirmed.
 
-The existing preflight report did not fully decode all vendor VINTF manifests/fragments. Do not treat the VINTF compatibility result as closed.
+The first-stage fstab candidate lives at:
+`device/huawei/dby_w09/rootdir/fstab.qcom`.
+
+## Minimum boot-phase integration
+
+For the first milestone, only services and binaries that are demonstrably needed for:
+- second-stage init,
+- servicemanager / hwservicemanager as required by the framework,
+- zygote,
+- system_server,
+- framework boot completion
+
+should be treated as hard requirements. Optional touch, display, GPU acceleration, Wi-Fi, Bluetooth, audio, battery, sensor, camera and other peripheral HALs can be deferred where logs prove they do not block the framework.
+
+Do not blindly disable framework services, and do not assume every missing vendor HAL is optional.
 
 ## Required inputs before generating vendor makefiles
 

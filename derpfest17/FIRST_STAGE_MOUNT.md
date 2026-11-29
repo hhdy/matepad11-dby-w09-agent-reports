@@ -55,7 +55,7 @@ Do not remove the stock FDT subtree blindly. Establish whether ABL uses it for o
 
 ROUND139 has now closed the stock chain at the descriptor level: root `vbmeta.img` chains to `vbmeta_system`, `vbmeta_vendor`, `vbmeta_odm`, `vbmeta_hw_product`, and `vbmeta_cust`; the corresponding child vbmeta images contain hashtree descriptors for `system`, `vendor`, `odm`, `hw_product`, and `cust`. The stock FDT uses the generic `avb` flag on all five logical mount groups. The Android17 candidate therefore retains generic `avb` exactly as stock; it does not invent per-partition `avb=vbmeta_<name>` selectors. `vbmeta_cust` still has a footer/original-size anomaly, so `cust` remains `nofail` as in the stock fstab.
 
-The fstab `dev` column correctly uses the logical partition names rather than /dev paths; AOSP's dynamic-partition implementation expects the partition name here. ROUND2 static HOS4.3 capture records `ro.boot.boot_devices=soc/1d84000.ufshc`; the final R14 FIT must pass the equivalent bootconfig value and AI2 must verify the UFS sysfs parent before treating it as R14 evidence. AOSP notes that Android 12+ devices should pass the boot-device path through bootconfig.
+The fstab `dev` column correctly uses the logical partition names rather than /dev paths; AOSP's dynamic-partition implementation expects the partition name here. ROUND2 static HOS4.3 capture records `ro.boot.boot_devices=soc/1d84000.ufshc`; the final R14 FIT must supply a verified `androidboot.boot_devices` or `androidboot.boot_part_uuid`. Exact Android17 R1 first-stage source shows that `FirstStageMount::InitDevices()` calls `BlockDevInitializer` before `DoFirstStageMount()`. It reads both selectors; if `androidboot.boot_part_uuid` is present, it scans block uevents to find the partition's parent device and sets the boot-device identity from that. Otherwise it uses `androidboot.boot_devices`. `DeviceHandler` then creates platform-local by-name links and global `/dev/block/by-name/<PARTNAME>` links only for the identified boot device. AI2 must prove the actual R14 UFS sysfs parent and the chosen selector before treating the existing HOS value as applicable.
 
 ## Metadata mount ordering — first-stage prerequisite
 
@@ -85,10 +85,19 @@ https://android.googlesource.com/platform/system/core/+/c7ea8817ea5b832f388495ce
 3. Preserve the physical metadata entry at `/dev/block/by-name/metadata` → `/metadata`, ext4, `rw,noatime,nosuid,nodev,discard`, `wait,first_stage_mount,check,formattable`; do not add AVB/logical flags to this physical partition.
 4. Reconcile AVB flags with the actual root and chained vbmeta descriptors. Any new/changed logical images need matching descriptor/hash-tree metadata. Keep AVB enabled; do not remove the flag as a workaround.
 5. Confirm the R14 kernel has built-in or early-loadable device-mapper, EROFS and ext4 support as required by the chosen logical images.
-6. Confirm the exact UFS path and `androidboot.boot_devices` with AI2; don't guess it in BoardConfig or bootargs.
+6. Confirm the exact R14 UFS block-event DEVPATH, parent platform-device identity, and both `androidboot.boot_devices` / `androidboot.boot_part_uuid` values with AI2. Verify that first-stage DeviceHandler creates platform-local and global metadata/super by-name links before `DoFirstStageMount()`; do not guess these values in BoardConfig or bootargs.
 7. Confirm that ABL exposes the assembled Android first-stage ramdisk in the expected path despite the legacy boot-v2 + separate-ramdisk layout.
 8. Confirm the final R14 bootconfig preserves `fstab_suffix=default` and `hardware=qcom`, and confirm no earlier ODM/Vendor `fstab.default` shadows the two ramdisk aliases.
 9. Run the actual Android 17 `fs_mgr` / first-stage-init path against the assembled ramdisk + final DTB offline or in a controlled boot experiment before accepting the config.
+
+
+
+### Exact Android17 first-stage implementation references
+
+- `FirstStageMain()` and `DoCreateDevices()` before `DoFirstStageMount()`: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
+- `FirstStageMount::InitDevices()` / super and physical partition discovery: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
+- `BlockDevInitializer` boot_devices / boot_part_uuid scanning: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
+- `DeviceHandler::GetBlockDeviceSymlinks()` global by-name link creation: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
 
 ## Static checker
 

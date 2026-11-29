@@ -68,7 +68,7 @@ File: device/huawei/dby_w09/rootdir/fstab.qcom
 - The product now stages the same candidate file as both fstab.default and fstab.qcom. The existing ROUND2 getprop capture records ro.boot.fstab_suffix=default and ro.boot.hardware=qcom, so default is the primary suffix and qcom the hardware fallback. R14 must preserve these values and confirm no earlier ODM/Vendor fstab.default shadows the ramdisk copy.
 - The final live FDT must not override the ramdisk fstab with stale /firmware/android/fstab.
 
-### Metadata mount is present in the Android17 candidate; R14 ueventd revalidation remains open
+### Physical metadata first-stage row and DerpFest branch-17 mount order
 
 Stock HOS4.3 FDT includes a physical /metadata ext4 entry marked first_stage_mount, with check,formattable, and no AVB flag. It is not part of super.
 
@@ -79,7 +79,7 @@ Current static evidence:
 - `ro.boot.fstab_suffix=default`;
 - `ro.boot.hardware=qcom`;
 - `/dev/block/by-name/metadata -> /dev/block/sda32`.
-The candidate now includes `/dev/block/by-name/metadata`, preserving `rw,noatime,nosuid,nodev,discard` and `wait,first_stage_mount,check,formattable`, without AVB/logical flags. Remaining confirmation: the R14 UFS/ueventd path must expose the same global `/dev/block/by-name/metadata` symlink before first-stage fs_mgr processes the row; partition size remains absent from the sanitized capture.
+The candidate now includes `/dev/block/by-name/metadata`, preserving `rw,noatime,nosuid,nodev,discard` and `wait,first_stage_mount,check,formattable`, without AVB/logical flags. Remaining confirmation: R14 first-stage `BlockDevInitializer` / `DeviceHandler` must expose the global `/dev/block/by-name/metadata` symlink before `DoFirstStageMount()`; partition size remains absent from the sanitized capture.
 
 The stock /version, /preload, /preas, /vendor/preavs, and /patch_hw mounts are auxiliary/nofail and remain deferred from the first headless boot milestone until their exact block paths and framework dependencies are demonstrated.
 
@@ -90,7 +90,20 @@ The stock /version, /preload, /preas, /vendor/preavs, and /patch_hw mounts are a
 3. Kept first_stage_mount on the five logical LP groups for Android17 first-stage behavior.
 4. Kept generic avb on all five LP groups, matching stock flags and the root vbmeta chain layout.
 5. Strengthened scripts/audit-first-stage-fstab.py and added synthetic tests in tests/test_audit_first_stage_fstab.py for alternative order, flag consistency, adjacency, slotselect rejection, nofail scope, and the separate physical metadata source/flags.
-6. Confirmed AOSP first-stage init mounts /metadata before CreateLogicalPartitions(), so the metadata row is placed in the first-stage fstab rather than deferred.
+6. Rechecked the actual DerpFest `system/core` branch 17 implementation. `TrySwitchSystemAsRoot()` mounts `/system` first; the remaining fstab rows are then processed in order. There is no special metadata-before-logical step in this source. The candidate places `/metadata` immediately after the `/system` fallback pair and before `/vendor`, making it the first non-system mount.
+
+### DerpFest branch-17 source lock for metadata row ordering
+
+The earlier assumption that `/metadata` is specially mounted before logical partitions came from a different AOSP revision (`73f5b65...`). The actual DerpFest branch 17 manifest includes `snippets/derp.xml`, which maps `system/core` to `DerpFest-AOSP/android_system_core`, revision `17`. The inspected branch HEAD `aebd6f32d839b383526898f202a4160316c36648` behaves as follows:
+
+- `DoCreateDevices()` only calls `InitDevices()` to prepare block devices and links.
+- `DoFirstStageMount()` enters `MountPartitions()`.
+- `MountPartitions()` invokes `TrySwitchSystemAsRoot()` first; if `/system` is in fstab, it mounts it before switching root.
+- The subsequent loop processes remaining fstab rows in order.
+- Therefore, in the current candidate, `/metadata` is placed after the `/system` ext4/EROFS pair and before `/vendor`, so it is the first non-system mount. It is **not** mounted before `/system` or through a special pre-logical metadata hook.
+
+Source mapping: https://github.com/DerpFest-AOSP/android_manifest/blob/17/snippets/derp.xml  
+Exact implementation: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/first_stage_mount.cpp
 
 ## Evidence boundaries
 

@@ -51,3 +51,8 @@
 - An unchanged DWC3/QCOM, QMP USB, QUSB2, RPMhPD, OPP or SM8250 GCC source file means no R14-vs-6.18.33 source delta in that file; it does not prove hardware configuration or runtime behavior.
 - Full relevant unified hunks are in R14_RELEVANT_SOURCE_DIFF.patch. Its SHA-256 is recorded above and in the sidecar.
 - No patch was applied, no build was run, no firmware or binary was published, and no device was accessed.
+
+
+## UFS platform regulator parser — HBA supply cross-check
+
+The full relevant-path inventory does not list `drivers/scsi/ufs/ufshcd-pltfrm.c` among the 11 changed taskbook-relevant paths, so this platform parser is unchanged between the frozen R14 commit and ACK 6.18.33 baseline. The parser's established behavior is to call `ufshcd_populate_vreg()` for `vdd-hba`, `vcc`, `vccq` and `vccq2`; when an optional `*-supply` phandle is absent it logs that the regulator is assumed enabled and leaves the corresponding vreg absent. This means the current R14 candidate's omission of `vdd-hba-supply` follows the inherited optional-supply fallback, but does **not** prove the HOS4.3 `vdd-hba-fixed-regulator` phandle and GCC UFS_PHY_GDSC are electrically or functionally equivalent. The SoC power-domain property remains a separate GenPD control path. The HOS4.3 base-FDT target of the Entry2 `vdd-hba-supply` placeholder remains unresolved, so the candidate keeps the supply omitted rather than inventing a fixed regulator. This must be validated by dt-schema and, ultimately, the UFS probe path.

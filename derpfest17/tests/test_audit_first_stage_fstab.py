@@ -16,6 +16,7 @@ SPEC.loader.exec_module(MODULE)
 BASE = """\
 system /system ext4 ro wait,logical,first_stage_mount,avb
 system /system erofs ro wait,logical,first_stage_mount,avb
+/dev/block/by-name/metadata /metadata ext4 rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check,formattable
 vendor /vendor ext4 ro wait,logical,first_stage_mount,avb
 vendor /vendor erofs ro wait,logical,first_stage_mount,avb
 odm /odm ext4 ro wait,logical,first_stage_mount,avb
@@ -24,7 +25,6 @@ cust /cust ext4 ro wait,nofail,logical,first_stage_mount,avb
 cust /cust erofs ro wait,nofail,logical,first_stage_mount,avb
 hw_product /hw_product ext4 ro wait,nofail,logical,first_stage_mount,avb
 hw_product /hw_product erofs ro wait,nofail,logical,first_stage_mount,avb
-/dev/block/by-name/metadata /metadata ext4 rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check,formattable
 """
 
 
@@ -54,7 +54,7 @@ class FirstStageFstabTests(unittest.TestCase):
 
     def test_alternatives_must_be_contiguous(self) -> None:
         rows = BASE.splitlines()
-        rows[1], rows[2] = rows[2], rows[1]
+        rows[1], rows[3] = rows[3], rows[1]
         errors = self.audit_text("\n".join(rows) + "\n")
         self.assertTrue(any("consecutive" in e or "split groups" in e for e in errors))
 
@@ -81,6 +81,14 @@ class FirstStageFstabTests(unittest.TestCase):
         )
         errors = self.audit_text(bad)
         self.assertTrue(any("system must not inherit nofail" in e for e in errors))
+
+    def test_metadata_follows_system_and_precedes_vendor(self) -> None:
+        rows = BASE.splitlines()
+        metadata = next(row for row in rows if row.startswith("/dev/block/by-name/metadata "))
+        rows.remove(metadata)
+        rows.append(metadata)
+        errors = self.audit_text("\n".join(rows) + "\n")
+        self.assertTrue(any("metadata row must follow /system" in e for e in errors))
 
     def test_metadata_requires_stock_physical_ext4_entry(self) -> None:
         bad = BASE.replace(

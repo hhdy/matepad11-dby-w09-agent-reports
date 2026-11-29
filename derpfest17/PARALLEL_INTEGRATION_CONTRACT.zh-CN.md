@@ -11,16 +11,16 @@ AI1 owns the Android boot stack; AI2 owns the R14 kernel/board layer. The handof
 | Nine prior Stage-A patches | All nine `git apply --check` and apply steps reported `CLEAN_APPLY` in disposable worktree | PATCH MIGRATION VERIFIED, NOT COMPILED |
 | Tracked applied source diff | SHA-256 `3201446261de77bf0ce5cf94464fbe439215e5aa44d3b62da0c38c4690ffd245`; 7 files, +477/-7 | PATCH DIFF EVIDENCE |
 | Storage-first config fragment | Copied into temporary tree from committed draft `derpfest17/kernel/dby_w09_storage_first.fragment.draft` | CONFIG INPUT PRESENT IN BUILD WORKFLOW |
-| Kconfig / final .config | PASS in run `46249453450`; validator `ok=true`, 35 required symbols, no missing/mismatch/duplicates | CONFIG CLOSURE VERIFIED |
-| R14 Image | PASS in run `46249453450`; SHA-256 `1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e`, size 44,685,824 B | IMAGE BUILD VERIFIED |
+| Kconfig / final .config | Pass 4 run `46249453450` passed 35-symbol closure; AI2 then added explicit `CONFIG_ARM64_4K_PAGES=y` and `CONFIG_EXT4_FS=y` after comparing AI1's metadata/fstab requirements; expanded closure awaits Pass 6 run `46252758015` | BASE CLOSURE PASS; FINAL HANDOFF CONFIG PENDING |
+| R14 Image | Pass 4 build PASS; SHA-256 `1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e`, size 44,685,824 B. Not accepted as handoff until expanded 4K/ext4 config is rebuilt | IMAGE COMPILED; FINAL CONFIG REBUILD PENDING |
 | R14 vmlinux / System.map | PASS; vmlinux SHA `c733bcdbb5810e986bf4159ee1b53f9fd325e3bb7576fe5b7ce4cc4276546351`; System.map SHA `281d610cd399d3671503ae0635edf8189615357db3d6587f3fe9b4d252c2b273` | BUILD OUTPUTS HASHED |
-| DBY_W09_VD DTS/DTB/DTBO | Not included in the nine-patch migration | NOT YET INTEGRATED |
+| DBY_W09_VD DTS/DTB/DTBO | VD base DTS candidate `dts/dby-w09-ack-r14-vd-board.dts.candidate` and rootparam overlay candidate `dts/dby-w09-ack18-rootparam-vd.dtso.candidate` created; no R14 compile/composite or DTBO table metadata | SOURCE CANDIDATES ONLY |
 | Final UFS dual-domain board property | Driver supports MMCX index 0 + GCC UFS_PHY_GDSC index 1, but current upstream SM8250 DTSI still defaults to single GCC domain | BOARD DTS REQUIRED BEFORE DUAL-GENPD PATH ACTIVATES |
 | USB ACM / ADB host enumeration | No new R14 hardware evidence | UNKNOWN |
 
 The static migration report is in AI2 branch `derpfest17-ai2-r14-kernel`, path `derpfest17/kernel/R14_SOURCE_PATCH_MIGRATION_AUDIT.md`; AI1's independent boundary review is `R14_PATCH_REVIEW_AI1.zh-CN.md`.
 
-**Important:** the separate R14 Image build workflow `46249453450` subsequently completed successfully: `//common:dby_w09` compiled into a real Image; final .config validation passed all 35 required built-in symbols and recorded hashes. This proves the nine-patch R14 C/config source compiles as the generic board target. It does NOT prove the final DBY_W09_VD DTS/DTB, DTBO selection, module package, UFS power sequence, ABL handoff or tablet boot. AI2 follow-up run `46252056842` is discovering exact modules/DTB Kleaf targets; no final VD DTB is in hand yet.
+**Important:** the separate R14 Image build workflow `46249453450` subsequently completed successfully: `//common:dby_w09` compiled into a real Image; final .config validation passed all 35 required built-in symbols and recorded hashes. This proves the nine-patch R14 C/config source compiles as the generic board target. It does NOT prove the final DBY_W09_VD DTS/DTB, DTBO selection, module package, UFS power sequence, ABL handoff or tablet boot. AI2 Pass 5 target discovery run `46252056842` is in progress. Pass 6 run `46252758015` is queued to rebuild with explicit 4K/ext4 closure and repeat target discovery. No final VD DTB or matching module package is in hand yet. AI2's live handoff is `derpfest17/board/DBY_W09_R14_BOOT_INTERFACE.md` on `derpfest17-ai2-r14-kernel`.
 
 ## Android / kernel integration interface
 
@@ -29,13 +29,13 @@ The static migration report is in AI2 branch `derpfest17-ai2-r14-kernel`, path `
 | Kernel release/source commit/build ID/page size | AI2 | AI1 BoardConfig and module contract | R14 Image compiled and hashed; DTB/modules still pending |
 | Kernel Image + exact module inventory/hash/vermagic | AI2 | AI1 boot image/ramdisk packaging | Pending build |
 | DTB/DTBO compatible/model/hash and load method | AI2 | AI1 boot/FIT assembly | VD DTB not yet integrated |
-| UFS host controller path | AI2 | AI1 bootargs/fstab device discovery | Pending live/source handoff |
+| UFS host controller path | AI2 | AI1 bootargs/fstab device discovery | HOS4.3 static path `/soc/ufshc@1d84000`; ROUND2 `ro.boot.boot_devices=soc/1d84000.ufshc` and backing `/dev/block/sda` are STATIC-ONLY; R14 runtime revalidation pending |
 | `androidboot.boot_devices` | ROUND2 read-only getprop: `soc/1d84000.ufshc`; AI2 revalidates against R14 | AI1 ramdisk/init | STATIC-ONLY; not yet an R14 boot capture |
 | `androidboot.fstab_suffix` / `androidboot.hardware` | ROUND2 getprop: `default` / `qcom`; AI2 revalidates | AI1 fstab filename selection | STATIC-ONLY; qcom hardware suffix is the second suffix fallback after default |
 | Physical metadata partition path | ROUND2 by-name listing: `/dev/block/by-name/metadata -> /dev/block/sda32`; AI2 revalidates ueventd exposure | AI1 /metadata first-stage fstab entry | STATIC-ONLY path now included in fstab; partition size and R14 by-name availability pending |
 | Super block device and partition/LUN visibility | AI2 | AI1 first-stage mount configuration | Prior 6.18.33 evidence reported UFS enumeration; exact R14 status pending |
-| Kernel built-in vs module status for UFS/DM/EROFS/EXT4 | AI2 | AI1 first-stage ramdisk module loading | Kconfig run pending |
-| USB ACM/ADB debug availability | AI2 provides kernel channel; AI1 provides Android init/gadget setup | Both | R14 host enumeration pending |
+| Kernel built-in vs module status for UFS/DM/EROFS/EXT4 | AI2 | AI1 first-stage ramdisk module loading | Pass 4 resolved UFS/DM/EROFS core symbols as built-in; explicit EXT4 and 4K page-size checks are in the strengthened fragment, Pass 6 pending; module inventory not yet built |
+| USB ACM/ADB debug availability | AI2 provides kernel channel; AI1 provides Android init/gadget setup | Both | Stock ROUND2 shows `sys.usb.controller=a600000.dwc3`, ConfigFS enabled and `hisuite,mtp,mass_storage,adb`; ACM function, R14 driver/probe and host enumeration remain UNKNOWN |
 | HOS4.3 logical partition names/filesystem types/sizes | AI1 based on preflight | AI1 fstab and mount map | Partly inventoried |
 | Android 17 fstab, init and super mount layout | AI1 | Kernel+Android combined image | Candidate added; live-FDT/AVB reconciliation pending |
 | Minimum Huawei Vendor/VINTF/SELinux changes | AI1 | Android framework | Vendor target-level and exact VNDK inputs pending |

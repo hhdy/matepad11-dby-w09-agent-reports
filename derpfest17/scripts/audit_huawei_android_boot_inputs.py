@@ -208,7 +208,14 @@ def parse_framework_matrix(path: Path) -> dict[str, Any]:
     hals = [parse_hal(hal) for hal in root.findall("./hal")]
     record["hal_count"] = len(hals)
     record["hals"] = hals
-    record["kernel_requirement_count"] = len(root.findall("./kernel"))
+    kernel_requirements = []
+    for kernel in root.findall("./kernel"):
+        kernel_requirements.append({
+            "version_attribute": kernel.attrib.get("version"),
+            "raw_xml": ET.tostring(kernel, encoding="unicode"),
+        })
+    record["kernel_requirement_count"] = len(kernel_requirements)
+    record["kernel_requirements"] = kernel_requirements
     record["has_sepolicy_requirement"] = root.find("./sepolicy") is not None
     record["has_avb_requirement"] = root.find("./avb") is not None
     return record
@@ -498,7 +505,10 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
             elif target_numeric is None:
                 declaration_class = "UNCLASSIFIED_TARGET_LEVEL"
             elif matrix_level < target_numeric:
-                declaration_class = "LOWER_FCM_KERNEL_CONTEXT"
+                # Android libvintf does not import lower-level HAL declarations
+                # into the target FCM set. Lower matrices contribute kernel
+                # requirements only when the kernel FCM selection applies.
+                declaration_class = "LOWER_FCM_HAL_NOT_MERGED"
             elif matrix_level == target_numeric:
                 declaration_class = "EXACT_TARGET_FCM_DECLARATION"
             else:
@@ -510,14 +520,30 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
                 **hal,
             })
 
-    # Android16+ removed MatrixHal optional semantics. Keep the FCM declaration
-    # categories separate from any claim that a service must run during boot.
+    lower_fcm_kernel_requirements = [
+        {
+            "matrix_file": matrix_record.get("path"),
+            "matrix_level": matrix_record.get("level"),
+            "kernel_requirements": matrix_record.get("kernel_requirements", []),
+            "kernel_requirement_count": matrix_record.get("kernel_requirement_count", 0),
+        }
+        for matrix_record in framework_matrix_records
+        if target_numeric is not None
+        and matrix_record.get("level_numeric") is not None
+        and matrix_record["level_numeric"] < target_numeric
+        and matrix_record.get("kernel_requirement_count", 0) > 0
+    ]
+
+    # Android16+ removed MatrixHal optional semantics. Keep FCM HAL declarations
+    # separate from kernel requirements and from actual runtime service needs.
     framework_merge_policy = (
-        "Android17 libvintf combines framework FCMs by target-level: lower FCMs "
-        "contribute kernel context when known, the exact target FCM contributes "
-        "its declarations, and higher FCM declarations are merged through "
-        "addAllAsOptional. Android16+ ignores the XML HAL optional attribute; "
-        "VTS/VSR and actual framework/runtime dependencies define required implementations."
+        "Android17 libvintf combines framework FCMs by target-level: HAL declarations "
+        "from lower FCM levels are not imported into the target-level HAL set; lower "
+        "FCMs may contribute kernel requirements when the selected kernel FCM level "
+        "requires them; the exact target FCM contributes normal declarations; higher "
+        "FCM declarations are merged through addAllAsOptional. Android16+ ignores "
+        "the XML HAL optional attribute; VTS/VSR and actual framework/runtime "
+        "dependencies define required implementations."
     )
     framework_merge_summary = {
         "target_level": next(iter(target_level_values)) if len(target_level_values) == 1 else None,
@@ -535,15 +561,20 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
             1 for item in fcm_hal_declarations
             if item["declaration_class"] == "HIGHER_FCM_OPTIONAL_MERGE"
         ),
-        "lower_fcm_kernel_context_declaration_count": sum(
+        "lower_fcm_hal_not_merged_count": sum(
             1 for item in fcm_hal_declarations
-            if item["declaration_class"] == "LOWER_FCM_KERNEL_CONTEXT"
+            if item["declaration_class"] == "LOWER_FCM_HAL_NOT_MERGED"
+        ),
+        "lower_fcm_kernel_matrix_count": len(lower_fcm_kernel_requirements),
+        "lower_fcm_kernel_requirement_count": sum(
+            item["kernel_requirement_count"] for item in lower_fcm_kernel_requirements
         ),
         "hal_requirements_enforced_by_libvintf_compatibility_check": False,
         "policy": framework_merge_policy,
         "note": (
-            "Static matrix declaration inventory only. Android16+ libvintf ignores "
-            "the XML HAL optional attribute; VTS/VSR and runtime dependencies determine required HALs."
+            "Static matrix declaration inventory only. Lower-FCM HAL declarations are not target HAL requirements; "
+            "Android16+ libvintf ignores the XML HAL optional attribute; VTS/VSR and runtime dependencies "
+            "determine required implementations. Kernel FCM selection is not inferred because kernel FCM level is unknown."
         ),
     }
 
@@ -642,6 +673,7 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
         "framework_fcm_levels_found": sorted(framework_levels),
         "framework_matrix_records": framework_matrix_records,
         "framework_fcm_hal_declarations": fcm_hal_declarations,
+        "lower_fcm_kernel_requirements": lower_fcm_kernel_requirements,
         "framework_matrix_merge_summary": framework_merge_summary,
         "framework_matrix_merge_policy": framework_merge_policy,
         "framework_matrix_target_level_status": level_status,
@@ -694,12 +726,13 @@ def make_markdown(data: dict[str, Any]) -> str:
         ("common_framework_matrix_hal_declaration_count", "Common device FCM"),
         ("exact_target_fcm_hal_declaration_count", "Exact target-level FCM"),
         ("higher_fcm_optional_hal_declaration_count", "Higher FCM merged as optional"),
-        ("lower_fcm_kernel_context_declaration_count", "Lower FCM kernel context"),
+        ("lower_fcm_hal_not_merged_count", "Lower FCM HAL declarations not merged"),
+        ("lower_fcm_kernel_requirement_count", "Lower FCM kernel requirements captured"),
     ]:
         lines.append(f"| {label} | {summary.get(key, 0)} |")
     lines.extend([
         "",
-        "These are matrix declarations, **not a mandatory boot-service list**. Android16+ libvintf ignores the HAL XML optional attribute; actual required HALs are enforced by VTS/VSR and framework/runtime dependencies.",
+        "These are matrix declarations, **not a mandatory boot-service list**. Lower FCM HAL declarations are not merged into target-level HAL requirements. Lower-level kernel requirements are reported separately because their application depends on the kernel FCM level, which is not yet known. Android16+ libvintf ignores the HAL XML optional attribute; actual required HALs are enforced by VTS/VSR and framework/runtime dependencies.",
         "",
         "## Vendor/ODM HALs absent from global Android17 FCM files",
         "",
@@ -748,7 +781,7 @@ def make_markdown(data: dict[str, Any]) -> str:
         "## Required next validation",
         "",
         "1. Resolve the merged Vendor+ODM device manifest and exact target-level.",
-        "2. Supply the exact DerpFest Android17 framework matrix directory, then compare complete Vendor/ODM HAL declarations against it.",
+        "2. Supply the exact DerpFest Android17 framework matrix directory, then compare complete Vendor/ODM HAL declarations against it. Lower FCM HALs must not be counted as target-level HAL requirements; lower kernel requirements depend on the kernel FCM level.",
         "3. Register unmatched device-specific HAL packages in DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE only after a complete manifest audit; do not use optional=true as a boot-service switch.",
         "4. Run exact DerpFest target checkvintf / libvintf and review VTS/VSR requirements separately.",
         "5. Compare init-service startup failures from logs before deferring any service.",

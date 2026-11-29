@@ -186,3 +186,28 @@ pstore：
 - 最终 post-shim FDT 是否保留该节点、RAM 是否无重叠、设备上 ramoops 是否注册仍 UNRESOLVED。
 
 说明：两个 boot 均为 host-only 诊断候选，尚未真机测试。Release 仍 NOT READY。
+
+
+## 14. AI1 补充：GENI earlycon / pstore 单变量诊断准备（2026-11-30）
+
+### earlycon 源码核对
+- v35 原 token：earlycon=msm_geni_serial,0xa90000。
+- 固定内核 qcom_geni_serial.c 注册的是 qcom_geni，compatible 为 qcom,geni-debug-uart；同一驱动文件没有 msm_geni_serial 名称。
+- Inner0 FDT serial@a90000 的 compatible 与该 handler 匹配，stdout-path 为 serial0:115200n8。
+
+### 两份独立诊断 boot 候选
+- Workflow run [46291079272](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46291079272)，artifact ID 15321559927，ZIP SHA-256 01a175c4c6e986807df9e2072a0c3d3a68e4b794e0d371f3f38fc145d0e3b9a9。
+- corrected qcom_geni earlycon：d342cd643b203651ea50490c088bd333427a5fc62d376ff16592eeac9dac0840，只替换一个 earlycon token。
+- no-earlycon：9085da6a76fff49c2d9e3bb53a46d220d4550978bcc1f2c3d2ab6203c5f19186，只删除一个 earlycon token。
+- 两个候选均由 no-format boot 派生；只改变 boot cmdline field [64,576)，boot header ID、kernel/shim、DTB pool 和其他所有字节不变。
+- 独立从 artifact 解包后再次做 byte-level diff，结果 PASS。
+
+### pstore / ramoops
+- 精确 GKI defconfig 解析日志：CONFIG_PSTORE=y、CONFIG_PSTORE_CONSOLE=y、CONFIG_PSTORE_RAM=y。
+- Linux 6.18.33 的 ramoops RAM backend 由 CONFIG_PSTORE_RAM 提供；没有独立 CONFIG_RAMOOPS Kconfig 符号。
+- Inner0 FDT 包含 no-map ramoops@a3800000，reg 2 MiB，console-size 1.5 MiB，record-size 128 KiB，pmsg-size 256 KiB。
+- 原始 Inner0 静态 FDT 中，ramoops 位于第一个 RAM bank，且与其余 21 个 reserved-memory reg 子项无静态 overlap。
+- 但 kernel Image/DTB 构建 run 46281553897 在后续 qseecom/pfk Clang -Werror 阶段失败，未产出成功内核 artifact；当前只有 gki_defconfig 解析日志证明 pstore 选项。
+- 最终 post-shim FDT 是否保留 ramoops、真实 RAM map 是否一致、设备上 pstore backend 是否注册：仍 UNRESOLVED。
+
+**当前结论：HOST_DIAGNOSTIC_CANDIDATES_READY / PSTORE_RUNTIME_UNRESOLVED / DEVICE_NOT_TESTED。Release 仍 NOT READY。**

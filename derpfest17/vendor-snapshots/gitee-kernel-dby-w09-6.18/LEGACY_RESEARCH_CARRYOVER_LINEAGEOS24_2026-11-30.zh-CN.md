@@ -135,3 +135,11 @@ v35 boot cmdline 使用 earlycon=msm_geni_serial,0xa90000；固定内核基线 q
 ### A12. metadata no-format 双来源门禁
 
 已新增 [fstab.qcom.noformat](lineage24-first-stage/fstab.qcom.noformat) 和 [validate_lineage24_noformat.py](../../scripts/validate_lineage24_noformat.py)，同时审查 ramdisk fstab 与 dtc 导出的最终 FDT metadata 条目；4 项 GitHub Actions 单元测试通过。此结果仅验证校验器本身，不代表尚未构建的实际 v35 FDT 已通过。
+### A13. 用户已提供的 v35 boot 与 ramdisk 本体已做哈希身份核验
+
+本轮收到的 `boot_618_qseecom_cma_v35.img` 与 `ramdisk_initboot_a17_v2.img` 已在主机侧读取并计算 SHA256，均与 WQSQW v35 公开报告中的固定值完全一致：
+
+- boot：100,663,296 B；SHA256 `93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb`；Android boot header v2；page_size 4096；kernel_size 14,608,889；ramdisk_size 0；dtb_size 1,664,243；header-derived DTB offset 0x00df0000。
+- ramdisk：2,097,152 B；SHA256 `73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172`；legacy boot header v0；page_size 2048；kernel_size 0；ramdisk_size 1,716,799；gzip(newc cpio) 可解包，包含 `/init` 与 `/first_stage_ramdisk/fstab.qcom`。
+
+这证明上传的两个文件就是所审计的群主 v35 boot/ramdisk 输入，而不是相似文件。它不证明 shim/FDT handoff 可从源码重建，也不证明 ramdisk 中的 /init 满足最终 Android 17/API37 身份要求。群聊 super.img 仍需单独取得并核验。

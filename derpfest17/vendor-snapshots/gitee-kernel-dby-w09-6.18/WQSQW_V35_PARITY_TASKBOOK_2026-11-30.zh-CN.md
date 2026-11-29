@@ -147,7 +147,16 @@ v35 boot 当前 cmdline 含：
 - 群主 README 中的 `fastboot format userdata` 和 `fastboot erase metadata` 不属于本项目允许的动作，Agent taskbook 中的禁止条款优先。
 ## 11. 用户补充的 super.img 与已上传 boot/ramdisk 身份核验
 
-- 群主确实另在群聊分享约 2 GB `super.img`（用户确认）；公开 Gitee 快照没有该二进制只是镜像分发位置不同，不能再表述成“群主没有 super”。本地分析仍需取得该文件本体、实际字节数和 SHA256。
+- 群主在群聊分享的真实文件名是 super_a17_aosp_v35_qsee_cma.img，不是 super.img；Agent 已只读审计，大小 3,025,839,616 B，SHA-256 e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73。Sparse 结构和 LP metadata 校验通过（自写 liblp reader），cust/odm/system/vendor raw SHA 4/4 匹配 v35 记录。lpdump、AVB、设备端 super 容量仍待核验。详见 DYNAMIC_IMAGE_AUDIT_AI1_REVIEW_2026-11-30.zh-CN.md。
 - 用户本轮上传的 `boot_618_qseecom_cma_v35.img` 已核验 SHA256 `93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb`，大小 100,663,296 B；header v2/page4096/kernel_size 14,608,889/ramdisk_size 0/dtb_size 1,664,243。
 - 用户本轮上传的 `ramdisk_initboot_a17_v2.img` 已核验 SHA256 `73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172`，大小 2,097,152 B；header v0/page2048/kernel_size 0/ramdisk_size 1,716,799；gzip cpio 含 /init 和 first_stage_ramdisk/fstab.qcom。
 - 以上只完成输入身份核验；不能当作可刷 release。群主 shim handoff、API37 PID1、FDT/ramdisk no-format、super LP metadata 与 AVB 仍需闭环。
+
+## 12. 动态分区镜像已取得并完成只读审计
+
+- 真实文件名：super_a17_aosp_v35_qsee_cma.img；大小 3,025,839,616 B；SHA-256 e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73。
+- Sparse 1.0 / 4096-byte block / 113 chunks / 展开 7 GiB。
+- LP metadata 10.0 / 2 metadata slots / logical block 4096 / group qti_dynamic_partitions / cust、odm、system、vendor / 无 _a、_b 后缀。
+- 四个逻辑分区 raw SHA 4/4 匹配 WQSQW v35 既有记录；不再需要重建另一套 system/vendor/cust/odm 来追平这组输入。
+- 该镜像不包含独立 vbmeta；AVB、设备真实 super 容量和设备映射仍未验证。LP metadata 当前基于自写只读解析器和校验和，lpdump 原始输出待交叉核验。
+- AI1 复核与路线调整见 DYNAMIC_IMAGE_AUDIT_AI1_REVIEW_2026-11-30.zh-CN.md。

@@ -1,8 +1,8 @@
 # R14 source and patch migration audit
 
-- Date UTC: 2026-11-29T08:54:57Z
-- Workflow run: 46244648519
-- Task branch commit: cd6846bc158dd48af86dc7df95072d1510da2600
+- Date UTC: 2026-11-29T08:57:59Z
+- Workflow run: 46244921560
+- Task branch commit: f5513ecd7f48323d2ab095dbc1c9bc3d761ae3ea
 - R14 tag: android17-6.18-2026-09_r14
 - R14 expected commit: 26c72498ee16574e937fb78bbdd2c4ddf3e806
 - R14 build ID: 16943748
@@ -116,9 +116,9 @@ TRY https://ci.android.com/builds/submitted/16943748/kernel_aarch64/latest/manif
 TRY https://ci.android.com/builds/submitted/16943748/kernel_aarch64/latest/manifest.xml
 R14_HEAD=26c72498ee16574e937fb78bfbbdd2c4ddf3e806
 R14_TREE=d50844ca0c3ef306d8569b6524df2f8fde7607ce
-REMOTE_TAG_REFS:
-4ddd8e8c3e672665c51b034b713211c287dcdbaf	refs/tags/android17-6.18-2026-09_r14
-26c72498ee16574e937fb78bfbbdd2c4ddf3e806	refs/tags/android17-6.18-2026-09_r14^{}
+R14_TAG_OBJECT=4ddd8e8c3e672665c51b034b713211c287dcdbaf
+R14_PEELED_COMMIT=26c72498ee16574e937fb78bfbbdd2c4ddf3e806
+SOURCE_REMOTE=linaro
 
 ## Boundary
 This workflow only fetches public source, compares immutable commits and applies patches in a disposable GitHub-hosted worktree. It does not build, package, boot, access a device or write partitions.

@@ -1,0 +1,25 @@
+# Huawei MatePad 11 (2021), DBY_W09_VD / SM8250
+# LineageOS 24 / Android 17 first-stage bring-up candidate
+# NO-FORMAT policy: the physical metadata row deliberately omits `formattable`.
+# If metadata is absent, damaged, or cannot be mounted, first-stage must fail
+# closed and leave the partition untouched. Never add `formattable` for testing.
+
+# Super logical volumes. Preserve ext4 -> EROFS fallback order per mountpoint.
+system       /system       ext4    ro           wait,logical,first_stage_mount,avb
+system       /system       erofs   ro           wait,logical,first_stage_mount,avb
+vendor       /vendor       ext4    ro           wait,logical,first_stage_mount,avb
+vendor       /vendor       erofs   ro           wait,logical,first_stage_mount,avb
+odm          /odm          ext4    ro           wait,logical,first_stage_mount,avb
+odm          /odm          erofs   ro           wait,logical,first_stage_mount,avb
+cust         /cust         ext4    ro           wait,nofail,logical,first_stage_mount,avb
+cust         /cust         erofs   ro           wait,nofail,logical,first_stage_mount,avb
+hw_product   /hw_product   ext4    ro           wait,nofail,logical,first_stage_mount,avb
+hw_product   /hw_product   erofs   ro           wait,nofail,logical,first_stage_mount,avb
+
+# Existing physical metadata only: mount; do not format or repair automatically.
+/dev/block/by-name/metadata  /metadata  ext4  rw,noatime,nosuid,nodev,discard  wait,first_stage_mount
+
+# This is a host-side candidate only. It must not be used until the selected
+# runtime FDT's android,fstab metadata row is also changed to NO-FORMAT and
+# the final FDT + file-fstab merge has been audited. Editing this file alone
+# cannot neutralize a formattable flag that remains in the Device Tree.

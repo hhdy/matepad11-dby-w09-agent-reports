@@ -33,9 +33,10 @@ Some core Android framework services are still necessary for a stable boot. The 
 | DBY-W09 tablet / Wi-Fi-only product inheritance | IMPLEMENTED, NOT BUILD-TESTED |
 | First-stage fstab candidate for five super logical volumes | ADDED, STATIC STRUCTURAL CHECK PASSED; LIVE FDT / AVB PENDING |
 | Static fstab structural audit | PASSED; Android fs_mgr / DTB path not tested |
-| 6.18.33 → R14 nine-patch migration | CLEAN_APPLY in disposable worktree; source diff reviewed, not yet build-proven |
-| R14 kernel + matching modules build | AI2 WORKFLOW: manifest/toolchain/patch/static checks passed; Image build in progress at last poll; final config/hash pending |
-| DBY-W09 DTB/DTBO build | AI2 WORKSTREAM / PENDING |
+| 6.18.33 → R14 nine-patch migration | CLEAN_APPLY and included in successful exact R14 Image build |
+| R14 kernel Image build | PASS — run 46249453450; exact R14 `//common:dby_w09`; Image SHA-256 `1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e` |
+| R14 modules package / DTB / DTBO | PENDING separate AI2 Kleaf target discovery / VD board DTS |
+| DBY_W09_VD board DTS / DTB / DTBO build | AI2 WORKSTREAM / PENDING; generic Image build does not include final VD board DTS |
 | Android first-stage init + super/EROFS mounts | NOT BOOT-TESTED |
 | Huawei Vendor / FCM | target-level UNKNOWN; higher FCMs are optional for lower target-level; exact check pending |
 | Zygote + system_server + boot-completed validation | NOT ACHIEVED |
@@ -76,6 +77,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `LINKERCONFIG_ANDROID17_BOOTSTRAP_ANALYSIS.md`: exact-source analysis of the missing legacy VNDK APEX / undefined-variable failure path.
 - `ANDROID17_LEGACY_VENDOR_CASE_STUDY.md`: real Android17 boot precedent with an older stock Vendor and the compatibility layers it required.
 - `R14_PATCH_REVIEW_AI1.zh-CN.md`: AI1 independent review of nine R14 source patches and integration blockers.
+- AI2 branch `derpfest17/kernel/R14_KERNEL_CONFIG_REPORT.md`: successful R14 Image/config build evidence (run `46249453450`).
 - `AI2_R14_BUILD_AND_BOARD_FOLLOWUP.zh-CN.md`: exact R14 Kconfig/Image build and DBY_W09_VD DTB follow-up.
 - `tests/test_audit_huawei_android_boot_inputs.py`: synthetic regression tests proving that stock Android12 FCM files are not used as Android17 matrices and that Vendor VNDK/sepolicy metadata is captured.
 - `tests/test_audit_huawei_vendor_elf_abi.py`: synthetic ELF metadata and DT_NEEDED summary tests.

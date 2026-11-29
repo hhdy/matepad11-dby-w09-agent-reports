@@ -18,3 +18,5 @@ Ninth pass: resolve the artifact viewer HTML's signed artifactUrl and fetch the 
 Tenth pass: use the public ci.android.com artifact viewer (not SSO-only android-build.googleplex.com) to extract the signed GCS manifest URL.
 
 Eleventh pass: preserve CI manifest snapshot, then detach common/ to the verified R14 tag commit and tree before source diff and the ordered nine-patch review.
+
+Twelfth pass: validate kernel/common revision directly from the downloaded CI manifest against the frozen R14 commit, then explicitly detach the repo-synced project before reading HEAD/tree; continue exact ACK comparison and nine-patch checks.

@@ -77,23 +77,32 @@ AI1 负责 Android 17 产品树、ramdisk、first-stage init、Vendor/VINTF/SELi
 - AI2 当前 board report 已正确把最终 ABL memory handoff 和 PM8150 物理输入树列为未闭合项，没有伪造电源输入父级。
 - 旧 Pass 9/10/11 分别在 patch hunk / make_goals context 问题上失败，不能重复采用这些旧 patch snapshot。
 
-### 2.2 Pass 12 的准确现状
+### 2.2 Pass 12 的最终结果（2026-11-29 最新回读）
 
 - Actions： https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598
 - run head commit：`861f41f1969236b09fa25830ec864dc0798e59d6`
 - 最新 AI2 分支 HEAD：`c7c179a69bc91d4568df3d521144a7428a8e64fc`
 - 已核实：最新 HEAD 是 Pass12 commit 的后续 4 个提交，未分叉；Pass12 仍在执行。
-- 最近一次查看时，Pass12 已完成：manifest 校验、58 项同步、R14 工具链发现、补丁应用、静态检查和 Bazel target analysis；当前正在执行 **Build R14 DBY-W09 Image**。后续 .config 校验、modules/DTB target discovery、报告和 artifact 上传尚未完成。
+- Pass12 的 15 个 GitHub Actions job steps 已全部返回 `success`，包括 Image build、resolved .config 校验、Kleaf module/DTB target discovery、报告发布和 sanitized evidence artifact 上传。Actions 的 run summary endpoint 曾短暂保留 `in_progress`，但逐项 steps 全部 completed/success，step 12 报告已提交，step 13 artifact 已 finalized。
+- **实际 Image build：PASS**，exact target `//common:dby_w09`，775 个 Bazel actions 成功，elapsed 1496.079s。
+- Image size：`44,751,360` bytes；SHA-256：`4118668a284d4e24b7fcbc09cdf70d0bc6d02e243e8300cc3bcde58d4631aaf7`。
+- `.config` size：237,439 bytes；SHA-256：`bcff6e773aac0e5f790a9bf32f5ef6034b33669b71f1e694808ded3b77a4aa7b`。
+- `System.map` SHA-256：`167db60813cba9dfbaae3f26900861ee4d9848c89d39637a3fe193e21f552fce`；`vmlinux` SHA-256：`3dd072479cf9b3330cd8911a6c331acee87c01b6a1caff5f36feb4f5318e6b0b`。
+- Final config validator：`ok=true`，53/53 required symbols 均为 `y`，无 fragment duplicate、config duplicate、missing symbol 或 value mismatch。覆盖 4KB pages、UFS/SCSI/QMP PHY、clocks/reset/RPMh/regulator/interconnect/IOMMU、DM/EROFS/EXT4/DM-VERITY/FEC/OF_RESERVED_MEM，以及 USB DWC3/QCOM dual-role、Type-C、QMP Combo、Femto V2、ConfigFS ACM。
+- **modules/DTB discovery 的重要限制：** `//common:dby_w09` 实际 outputs 只有 Image、.config、System.map、vmlinux；DBY-W09 configured module log entries 为 0，`r14-built-modules.txt` 为空。Kleaf graph 有通用 `//common:kernel_aarch64_modules_install` 和 staging archive target，但它们不是 DBY-W09 专属模块交付，且 cquery 没有执行 build actions。DTB/DTBO 候选图中也没有 DBY-W09 的 board DTB label。
+- 已上传的 Actions artifact 是**sanitized evidence only**，不是 Image 二进制：`r14-dby-w09-build-evidence`（Artifact ID `15310055935`，ZIP SHA-256 `d6d5ac97c86d9ab01b7ae83a51ea6d8fd899ede8474881a2f784f3d551a3ffe5`）。下载入口：https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598/artifacts/15310055935。
+- Pass12 workflow：https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598；生成的 module/DTB 发现报告：https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/kernel/R14_MODULE_DTB_TARGET_DISCOVERY.md。
+- **因此 Pass12 解决了“扩展 R14 Image + 最终配置闭合”，但没有交付可下载 Image binary、DBY-W09 matching modules 或 VD DTB/DTBO。** 下一步不要重跑 Pass12；改为产出单独 Image artifact 并完成后续板级工作。
 
 **第一步必须重新读取 Pass12 当前 Actions 终态和 job logs。不要在它运行期间发起同内容的重复构建。** 如果已经结束，按最终结论接续；不要只凭某条旧报告推断状态。
 
-### 2.3 现在不能宣称已经交付的内容
+### 2.3 Pass12 后的交付矩阵
 
 | 项目 | 当前可认定状态 |
 |---|---|
-| R14 Image | 旧配置版本曾 PASS；Pass12 扩展配置仍待最终核验 |
-| 4K / EXT4 / first-stage storage config closure | 待 Pass12 输出证明 |
-| R14 matching modules | 尚未验收完整产出、vermagic、依赖和哈希 |
+| R14 Image | 扩展 4K/EXT4/USB 配置真实构建 PASS；Image hash/size 已核对，但当前 sanitized artifact 不含 Image binary |
+| 4K / EXT4 / first-stage storage config closure | 53 个必需符号全为 y，Pass12 resolved .config validator PASS |
+| R14 matching modules | 无 DBY-W09 configured modules build outputs；通用 GKI module-install target 不是设备专属包 |
 | 最终 VD DTB/DTBO | 未交付；当前只是候选源码和临时 composite |
 | ABL post-handoff 真实内存布局 | 未闭合 |
 | PM8150 物理输入 parent | 未闭合；禁止猜测 |
@@ -101,17 +110,27 @@ AI1 负责 Android 17 产品树、ramdisk、first-stage init、Vendor/VINTF/SELi
 | USB ACM 主机枚举 | 尚无本项目 R14 实机证据 |
 | 实机 DerpFest Android 17 启动 | 未开始 |
 
+
+### 2.4 Pass12 后的新工作优先级
+
+1. 产出可供 AI1 下载的 exact R14 Image 二进制 artifact。当前 Actions artifact 只含 hashes / reports / cquery metadata，不含 44.75 MB Image 文件；不要声称已有可交付 kernel binary。建议单独 artifact `dby-w09-r14-image`，附 Image SHA、size、source commit、manifest SHA、build ID、resolved config SHA 和 kernel release 证据。
+2. 不要把 `//common:kernel_aarch64_modules_install` 或通用 `kernel_aarch64/*.ko` 冒充 DBY-W09 modules。Pass12 的 53 个首阶段必需符号全为 built-in，first-stage UFS / PHY / clocks / regulator / interconnect / DM / EROFS / EXT4 链目前可以按 built-in 路线继续集成；可选外设 modules 不应阻塞这一里程碑。
+3. 模块目标若无 DBY-W09 封装，记录当前 exact R14 target graph 结论即可；只有证实 AI1 后续启用某驱动需模块时，再单独增加 device module_outs / modules_install target 和验证。
+4. DTB/DTBO 搜索无 DBY-W09 Kleaf DTB label；继续以 VD-specific DTC/build candidate 为主，但 final ABL 12GB RAM / reserved-memory 和 PMIC physical input-parent 未闭合前，不准晋级 production DTB/DTBO。
+5. 将 Pass12 的最新 Image/config 结果、53-symbol matrix、image hashes 和 module/DTB negative discovery 同步到 `R14_KERNEL_CONFIG_REPORT.md`、`R14_MODULE_INVENTORY.md`、`DBY_W09_R14_BOOT_INTERFACE.md`、`DBY_W09_R14_BOARD_REPORT.md` 与根 README。旧文档中 “Pass12 in progress / resolved config pending” 已过时，必须修正。
+6. Image 的 release string / UTS_RELEASE / page ABI 要么从 build output 精确读取并证明，要么明确标出尚未从实际 Image 直接读取；不要只用预期字符串代替实测。
+
 ## 3. 执行顺序（按价值排序）
 
 ### Phase A — 结束 Pass12，并获得第一个可复用 R14 kernel 输出
 
-1. 读取 Pass12 当前状态、所有 job steps 和相关 build logs。
-2. 若 Pass12 PASS：
+1. Pass12 已完成；不要重复构建。后续只在实际定位到新根因或新板级配置变更时重建。
+2. Pass12 已 PASS；核对值见 §2.2。下一步应：
    - 提取 workflow artifact / sanitized report；
    - 核对实际构建 commit、manifest SHA、Image SHA256、Image size、release string；
    - 读取最终 `.config`，不能只看 fragment 或 workflow 中的预期值；
    - 记录构建日志和 artifact URL。
-3. 若 Pass12 FAIL：
+3. 只有后续独立构建失败时：
    - 找到**第一个真正失败的步骤**和根因；
    - 在 disposable exact-R14 workspace 重现最小失败条件；
    - 针对根因修补一次，并增加 patch/context regression check；

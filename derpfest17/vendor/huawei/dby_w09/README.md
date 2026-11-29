@@ -6,34 +6,58 @@ The inspected HOS4.3 preflight inventory reports:
 - Android 12 system side (SDK 31);
 - Android 11-era vendor side / first API level 30;
 - Qualcomm SM8250/Kona;
-- logical volumes `vendor`, `odm`, `cust`, `hw_product` and `system` inside the original sparse `super.img`;
-- EROFS signatures on `vendor` and `odm`; exact filesystem types for `system`, `cust` and `hw_product` remain unconfirmed.
+- logical volumes vendor, odm, cust, hw_product and system inside the original sparse super.img;
+- EROFS signatures on vendor and odm; exact filesystem types for system, cust and hw_product must be confirmed from full local image/FDT evidence.
 
 The first-stage fstab candidate lives at:
-`device/huawei/dby_w09/rootdir/fstab.qcom`.
+device/huawei/dby_w09/rootdir/fstab.qcom.
+
+## Vendor preservation decision
+
+**Keep the original HOS4.3 vendor, odm, cust and hw_product images unchanged for the first DerpFest Android 17 candidate.**
+
+Do not assume Android 11/HIDL automatically makes the Vendor unusable with Android 17. Do not infer a device Target FCM level from compatibility-matrix version="2.0": that is the XML schema version of a device compatibility matrix, not the manifest's target level.
+
+The device Target FCM is declared by target-level in the merged device manifest. The current preflight did not byte-exactly recover the compressed main Vendor manifest, so the value is still UNKNOWN and must be extracted. Android framework releases can retain compatibility matrices for older FCM targets; the exact DerpFest 17 matrix and target libvintf must decide compatibility.
+
+Use scripts/audit_huawei_android_boot_inputs.py on locally extracted partition directories to inventory:
+- build properties and vendor API hints;
+- merged Vendor/ODM device manifests and their target-level;
+- device compatibility matrix schema versions (kept distinct from FCM);
+- framework compatibility matrix levels;
+- HIDL/AIDL HAL declarations and instance versions;
+- Vendor/ODM/system init rc imports and service declarations;
+- linker namespace, public library and sepolicy version files.
+
+This is a static inventory only. It does not run target libvintf, decide if a service can be disabled, or copy binaries.
 
 ## Minimum boot-phase integration
 
-For the first milestone, only services and binaries that are demonstrably needed for:
-- second-stage init,
-- servicemanager / hwservicemanager as required by the framework,
-- zygote,
-- system_server,
-- framework boot completion
+For the first milestone, preserve all original vendor services initially. After the exact target VINTF check and first boot logs, separate:
+- framework/core services needed for second-stage init, servicemanager, zygote and system_server;
+- Vendor services required by the selected framework/device compatibility matrices;
+- optional hardware services that can be deferred only when logs prove they do not block the core framework.
 
-should be treated as hard requirements. Optional touch, display, GPU acceleration, Wi-Fi, Bluetooth, audio, battery, sensor, camera and other peripheral HALs can be deferred where logs prove they do not block the framework.
+Touch, display acceleration, Wi-Fi, Bluetooth, audio, camera, sensors, battery, suspend and other peripheral completeness are not first-milestone acceptance requirements. A service is not safe to disable solely because its name looks like a hardware HAL.
 
-Do not blindly disable framework services, and do not assume every missing vendor HAL is optional.
+## Required local inputs
 
-## Required inputs before generating vendor makefiles
+1. Exact HOS4.3 super.img or extracted logical images and firmware provenance/hash.
+2. Complete read-only extraction of vendor, odm, cust, hw_product and associated firmware/configuration partitions.
+3. All Vendor/ODM VINTF manifests and fragments, including the main manifest and device compatibility matrix.
+4. Android 17 framework compatibility matrices and manifests from the exact synced DerpFest source/build.
+5. Vendor/ODM/system init rc files, properties, linker config, public libraries and SELinux policy versions.
+6. File inventory with SHA-256, ELF ABI, dependencies and partition source where required by a concrete boot failure.
 
-1. Exact HOS4.3 `super.img` (or extracted logical images) and firmware provenance/hash.
-2. Complete read-only extraction of `vendor`, `odm`, `cust`, `hw_product` and associated firmware/configuration partitions.
-3. File inventory with SHA-256, ELF ABI, dependencies and partition source.
-4. Vendor manifest, compatibility matrix, framework compatibility matrix and all VINTF fragments.
-5. Init rc files, property files, linker config, public.libraries, permissions and firmware layout.
-6. HAL service inventory, HIDL/AIDL versions, service instances and SELinux domains.
+## Compatibility validation order
 
-The vendor tree must be created from these exact device inputs. Do not use Motorola SM8250 proprietary blobs or assume Android 11 vendor is natively compatible with Android 17 framework.
+1. Recover the merged device manifest target-level; do not infer it from Android release number, first API level or device-matrix XML schema version.
+2. Confirm that exact FCM level exists in the built Android 17 framework compatibility matrices.
+3. Match Android 17 framework manifest against the original Vendor device compatibility matrix.
+4. Run exact DerpFest target checkvintf and, for disputed behavior, an exact target libvintf replay.
+5. Change only the smallest specific manifest/init/property input that the target check or boot logs prove to be wrong.
+6. Rebuild coherent image/AVB metadata for any changed authenticated partition; do not edit vendor EROFS or retain stale AVB descriptors.
 
-All proprietary files remain outside the public source branch unless distribution rights are established. Publish extraction scripts and hashed file lists, not copyrighted vendor binaries.
+Do not use Motorola SM8250 proprietary blobs. Do not copy protected scripts or patches from the same-device public API32 research project; its public repository has no code license grant. Its published technical result can be used as a reference, with attribution.
+
+All proprietary files remain outside the public source branch unless distribution rights are established. Publish scripts, sanitized reports and hashes, not copyrighted vendor binaries.

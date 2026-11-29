@@ -84,6 +84,16 @@ jobs:
           vers=re.search(rb"Linux version [^\\x00\\n]{1,180}",image)
           p("- Embedded Linux version: "+(vers.group(0).decode("ascii","replace") if vers else "not found"))
           p("")
+          p("## ARM64 Image headers")
+          for off in (0, 0x1f8000):
+              if off+64 <= len(image) and image[off+56:off+60] == b"ARMd":
+                  text_offset=struct.unpack_from("<Q",image,off+8)[0]
+                  image_size=struct.unpack_from("<Q",image,off+16)[0]
+                  flags=struct.unpack_from("<Q",image,off+24)[0]
+                  p("- candidate at "+hex(off)+": text_offset="+hex(text_offset)+" image_size="+hex(image_size)+" flags="+hex(flags))
+              else:
+                  p("- no ARM64 Image header at "+hex(off))
+          p("")
           p("## Embedded magic scan")
           p("- FDT magic occurrences: "+str(len(offsets)))
           for label,positions,count in arms:
@@ -111,6 +121,27 @@ jobs:
               p("- offset="+hex(off)+" total_size="+str(total)+" sha256="+digest)
               if warn.strip(): p("- dtc warnings: "+warn.strip().replace("\n"," | ")[:1000])
               lines=txt.splitlines()
+              if n == 1:
+                  p("### DBY-W09 inner FDT1 focused identity and memory map")
+                  for node,prop in (("/", "model"),("/", "compatible"),("/", "qcom,msm-id"),("/", "qcom,board-id"),("/memory@80000000","reg"),("/chosen","bootargs")):
+                      q=subprocess.run(["fdtget","-t","x",str(Path("/tmp/fdt-kernel-1.dtb")),node,prop],capture_output=True,text=True)
+                      if q.returncode == 0:
+                          p("- "+node+" "+prop+": "+q.stdout.strip())
+                      else:
+                          qs=subprocess.run(["fdtget","-t","s",str(Path("/tmp/fdt-kernel-1.dtb")),node,prop],capture_output=True,text=True)
+                          if qs.returncode == 0: p("- "+node+" "+prop+": "+qs.stdout.strip())
+                          else: p("- "+node+" "+prop+": ABSENT")
+                  rp=subprocess.run(["fdtget","-l",str(Path("/tmp/fdt-kernel-1.dtb")),"/reserved-memory"],capture_output=True,text=True)
+                  reserved=[x.strip() for x in rp.stdout.splitlines() if x.strip()] if rp.returncode == 0 else []
+                  p("- reserved-memory nodes: "+str(len(reserved)))
+                  for child in reserved:
+                      q=subprocess.run(["fdtget","-t","x",str(Path("/tmp/fdt-kernel-1.dtb")),"/reserved-memory/"+child,"reg"],capture_output=True,text=True)
+                      if q.returncode == 0: p("  - "+child+": "+q.stdout.strip())
+                  ch=subprocess.run(["fdtget","-l",str(Path("/tmp/fdt-kernel-1.dtb")),"/"],capture_output=True,text=True)
+                  root_children=[x.strip() for x in ch.stdout.splitlines() if x.strip()] if ch.returncode == 0 else []
+                  p("- root has rootparam node: "+str("rootparam" in root_children))
+                  p("- root has chosen node: "+str("chosen" in root_children))
+                  p("")
               patt=re.compile(r"(model|compatible|qcom,msm-id|qcom,board-id|qcom,board-rev|memory@|reserved-memory|vph_pwr|qseecom|ufshc|firmware/android/fstab)",re.I)
               for i,line in enumerate(lines):
                   if patt.search(line):

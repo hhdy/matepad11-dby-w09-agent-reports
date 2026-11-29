@@ -21,7 +21,7 @@ REQUIRED_FLAGS = {"wait", "logical", "first_stage_mount", "avb"}
 
 def audit(path: Path) -> list[str]:
     errors: list[str] = []
-    rows: dict[str, dict[str, tuple[str, set[str]]]] = {}
+    rows: dict[str, dict[str, tuple[str, str, set[str], int]]] = {}
     groups: list[tuple[str, list[int]]] = []
     previous_mount: str | None = None
     current_group: list[int] = []
@@ -68,7 +68,7 @@ def audit(path: Path) -> list[str]:
         if fs_type in by_fs:
             errors.append(f"line {line_no}: duplicate {source}/{fs_type} row")
         else:
-            by_fs[fs_type] = (mount_point, flags)
+            by_fs[fs_type] = (mount_point, mount_flags, flags, line_no)
 
     if current_group:
         groups.append((previous_mount or "", current_group))
@@ -82,9 +82,21 @@ def audit(path: Path) -> list[str]:
         actual = rows.get(source, {})
         if set(actual) != REQUIRED_FS:
             errors.append(f"{source}: expected exactly ext4+erofs alternatives, found {sorted(actual)}")
-        for fs_type, (mount_point, _flags) in actual.items():
+            continue
+        ordered_types = sorted(actual.items(), key=lambda item: item[1][3])
+        if [fs_type for fs_type, _row in ordered_types] != ["erofs", "ext4"]:
+            errors.append(f"{source}: expected EROFS first, ext4 fallback second")
+        canonical = None
+        for fs_type, (mount_point, mount_flags, flags, _line_no) in actual.items():
             if mount_point != expected_mount:
                 errors.append(f"{source}/{fs_type}: inconsistent mount point {mount_point}")
+            row_contract = (mount_flags, flags)
+            if canonical is None:
+                canonical = row_contract
+            elif row_contract != canonical:
+                errors.append(
+                    f"{source}: EROFS/ext4 alternatives must use identical mount flags and fs_mgr flags"
+                )
 
     unexpected = set(rows) - set(EXPECTED)
     if unexpected:

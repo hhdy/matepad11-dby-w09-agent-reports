@@ -1,0 +1,18 @@
+027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8   100663296  D:/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/boot.img
+027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8   100663296  D:/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/boot.img
+7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8   100663296  D:/workbuddy/2026-11-25-22-04-11/prep03/windowA/stage/stock-live-boot.img
+027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8   100663296  D:/workbuddy/2026-11-25-22-04-11/prep03/windowA/stage/stock-package-boot.img
+7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8   100663296  D:/workbuddy/2026-11-25-22-04-11/prep04/work/stock-live-boot.img
+027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8   100663296  D:/workbuddy/2026-11-25-22-04-11/prep04/work/stock-package-boot.img
+7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8   100663296  D:/workbuddy/2026-11-25-22-04-11/r155/copies-primary/boot.img
+93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb   100663296  D:/Downloads/boot_618_qseecom_cma_v35.img  <<< boot_original_9392(prefix)
+5c20e4781f701e075ab30d3f8389172435e5591579bb5971f1b29331862fddc0     2097152  D:/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/ramdisk.img
+5c20e4781f701e075ab30d3f8389172435e5591579bb5971f1b29331862fddc0     2097152  D:/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/ramdisk.img
+5c20e4781f701e075ab30d3f8389172435e5591579bb5971f1b29331862fddc0     2097152  D:/workbuddy/2026-11-23-22-29-12/_r155/ramdisk.raw
+73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172     2097152  D:/workbuddy/2026-11-23-22-29-12/_v35prep/gitee/ramdisk_from_zip.img  <<< ramdisk_original_7335(prefix)
+4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb     2097152  D:/workbuddy/2026-11-25-22-04-11/prep03/windowA/stage/stock-live-ramdisk.img
+4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb     2097152  D:/workbuddy/2026-11-25-22-04-11/prep04/work/stock-live-ramdisk.img
+8c712148fdf3a771f4e19e2876a86b9428ee57df00dd540db54f2f81031402d4     2097152  D:/workbuddy/2026-11-25-22-04-11/prep12/stage/misc-boot-recovery.img
+4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb     2097152  D:/workbuddy/2026-11-25-22-04-11/r155/copies-primary/ramdisk.img
+73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172     2097152  D:/Downloads/ramdisk_initboot_a17_v2 (1).img  <<< ramdisk_original_7335(prefix)
+73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172     2097152  D:/Downloads/ramdisk_initboot_a17_v2.img  <<< ramdisk_original_7335(prefix)

@@ -15,9 +15,7 @@
 - derpfest17/tests/test_validate_android17_ramdisk.py
 - derpfest17/ANDROID17_RAMDISK_VALIDATION.md
 
-新增根目录 /ueventd.rc regular-file 检查，记录其 payload 大小；合成有效 ramdisk fixture 增加 ueventd.rc，并增加缺失 ueventd.rc 的负向测试。当前 validator 专属合成测试为 14 项。
-
-这项检查的边界明确：它只能证明构建出的 cpio 中包含该文件，不能证明 Android17 ueventd 如何选取配置、是否识别 UFS 为 boot device、是否生成全局 by-name symlink，也不能证明 first-stage 挂载成功。
+曾短暂尝试把根目录 /ueventd.rc 加入 ramdisk gate；随后对照 Android 17 R1 的 ueventd.cpp 发现，普通设备的 GetConfiguration() 实际读取 /system/etc/ueventd.rc，而不是 ramdisk 根目录 /ueventd.rc。因此已撤销这项不适用的检查和负向测试，避免制造错误的 ramdisk 要求。当前 validator 恢复为 13 项合成测试，核心仍检查同次 build /init、init.rc、fstab aliases 与 cpio CRC。
 
 ### 1.2 Android17 first-stage、ueventd 与 USB ACM 时序核对
 
@@ -33,13 +31,17 @@
 - 同型号 svesnav Linux7.0 的 sd_root_init.sh 在其 BusyBox PID1 中、挂载 SD root 前配置 ACM，但这是 Linux 自定义 initramfs，不是可直接替换 Android17 /init 的实现；
 - 当前安全策略是保留 Android17 同次 build 的真实 /init；init.rc 中的 ConfigFS ACM/ADB 只能先作为 second-stage 后的 rescue 通道。真正 pre-first-stage ACM 需要独立、经过验证的 handoff，不得为了 ACM 替换 Android PID 1。
 
-AOSP ueventd 的 by-name 逻辑也已补入集成说明：全局 /dev/block/by-name/<PARTNAME> symlink 依赖 block device 被识别为 boot device；需要结合 androidboot.boot_devices 或 androidboot.boot_part_uuid 及真实 sysfs parent。若两者同时存在，boot-partition UUID 优先。现有 HOS4.3 的 soc/1d84000.ufshc、metadata=/dev/block/sda32、super=/dev/block/sda37 仍为 STATIC-ONLY，不能表述成 R14 已验证。
+进一步核对 Android 17 R1 first-stage 源码后，确认首阶段设备节点/链接并非依靠挂载 system 后才启动的普通 ueventd：FirstStageMain 在 DoFirstStageMount 前执行 DoCreateDevices；FirstStageMount::InitDevices 调用 BlockDevInitializer；它读取 androidboot.boot_devices / androidboot.boot_part_uuid，扫描 block uevents，并通过 DeviceHandler 创建所需分区节点与 by-name 链接。DeviceHandler 仅对匹配 boot-device 的块设备创建全局 /dev/block/by-name/<PARTNAME> 链接。普通设备的后续 ueventd 配置则在 /system/etc/ueventd.rc。HOS4.3 的 soc/1d84000.ufshc、metadata=/dev/block/sda32、super=/dev/block/sda37 仍为 STATIC-ONLY；R14 仍需实机 first-stage 证明。
 
 参考：
 - Android17 init main: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/main.cpp
 - Android17 init README: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/README.md
 - Android17 ueventd README: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/README.ueventd.md
 - Android17 ueventd implementation: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
+- Android17 first-stage init: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
+- Android17 first-stage mount: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
+- Android17 BlockDevInitializer: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
+- Android17 DeviceHandler: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
 - 同型号 Linux early-ACM 对照：https://github.com/svesnav/linux-dby-w09/blob/main/sd_root_init.sh
 
 ### 1.3 DerpFest 产品树文档与入口一致性
@@ -73,7 +75,7 @@ https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-r14-port
 - cp2a lunch 注册；
 - first-stage fstab 候选（五个 logical super volume + physical metadata）；
 - ext4→EROFS fallback 顺序、AVB flags、nofail 范围的静态核对；
-- ramdisk cpio 静态验证工具（Android17 /init 与同次 build init 哈希绑定、init.rc、ueventd.rc、fstab aliases、newc CRC）；
+- ramdisk cpio 静态验证工具（Android17 /init 与同次 build init 哈希绑定、init.rc、fstab aliases、newc CRC）；
 - Vendor/VINTF、VNDK/linker、fstab suffix shadow 的只读审计工具和案例研究。
 
 尚未完成：
@@ -145,7 +147,29 @@ AI2 最新核心状态（以具体报告为准）：
 - 最新 AI1 分支 HEAD（本报告写入前）：b9bd6e9515bf3feb7875237405ad23d6d7442e9c。
 - 最新 AI2 分支 HEAD（本报告写入前）：0fc41de8395d41fe47f298d317a004a725870a71。
 - Pass12 job 141330258209 的 step 1–8 success、step9 in progress、step10–11 pending；workflow log endpoint 返回 404，不能判定 build 的最终结论。
-- 新增 validator 测试和代码提交已推送，但本轮 GitHub status API 没有提供这些新提交的 CI 结论；不要将历史 CI PASS 扩大为本轮新测试 PASS。
+- validator 后续追加的 /ueventd.rc 检查已根据 Android17 R1 源码撤销；当前实现为 13 项合成测试。最新修正提交的 CI 结论仍未从状态接口读回；不要将历史 CI PASS 扩大为本轮最新提交 PASS。
 - 没有完整 DerpFest Android 17 ROM build，没有真实 Android17 ramdisk.img，没有 R14/VD 实机 kernel probe 或 first-stage logs。
 - 没有设备连接、重启、刷写、分区写入、bootloader 修改或 AVB/vbmeta 修改。
 - Known-good BusyBox FIT、原厂 HOS4.3 boot/ramdisk、Recovery、vbmeta 均未触碰。
+
+## 6. AOSP Android17 first-stage 设备初始化路径的源码纠正
+
+本轮最重要的新源码发现：首阶段 /dev/block/by-name 的创建顺序应直接按 AOSP first-stage 实现来描述，不能只写“ueventd 启动后创建”。
+
+- first_stage_init.cpp：正常启动时在 DoFirstStageMount 前调用 fsm->DoCreateDevices()。
+- first_stage_mount.cpp：FirstStageMount::InitDevices() 首先初始化 boot-partition UUID / boot device，然后计算 super、extra block devices 和 vbmeta 依赖，最后调用 InitRequiredDevices()。
+- block_dev_initializer.cpp：构造器读取 fs_mgr::GetBootDevices() 和 GetBootPartUuid()；若提供 boot_part_uuid，会扫描 block uevents 找出包含该 UUID 的 boot parent，再设置 boot_devices；随后 InitDevices() 对要求的 partition 做 uevent 冷启动扫描。
+- devices.cpp：DeviceHandler 从 block uevent sysfs path 计算父设备 identity；它给平台块设备创建 platform-local by-name link，只有属于已识别 boot device 时才创建全局 /dev/block/by-name/<PARTNAME>。
+- ueventd.cpp：Android17 R1 普通设备的配置入口为 /system/etc/ueventd.rc；不要求 ramdisk 根目录有 /ueventd.rc。
+
+因此，AI1 当前 fstab 中 /dev/block/by-name/metadata 和 /dev/block/by-name/super 的关键门禁是 Android17 BlockDevInitializer 是否能根据 R14 的 androidboot.boot_devices 或 androidboot.boot_part_uuid 识别 DBY-W09 UFS parent，并在 DoFirstStageMount 前创建这些全局 links。当前 HOS4.3 的 soc/1d84000.ufshc 和 sda32/sda37 证据只用于候选映射，不是 R14 验证。
+
+相关精确源码：
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
+
+此项源码复核和文档修正已提交，但没有 R14 实机 uevent / first-stage logs；最终运行时状态仍 UNKNOWN。
+

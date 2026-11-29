@@ -97,3 +97,40 @@ root 轮把「四个 BLOCKED」一次性变成「一个 PASS、三个有证据�
 ### 6.3 复跑条件
 
 补齐 boot/ramdisk 两个候选（含解决 11/21 条目问题）→ 电量 ≥ 60% → 明确回滚口径 → 重新走预检。
+
+---
+
+## 7. 候选构建追加（2026-11-30 02:49–02:55 UTC+8）— `CANDIDATE_BUILD`
+
+用户直接提供两个真实基座（`93925169…` boot / `73359388…` ramdisk），§6.3 的复跑条件中「补齐两个候选」已在本轮完成构建。报告见 `BUILD_REPORT_NOFORMAT_RAMDISK_QCOM_GENI_BOOT_2026-11-30.zh-CN.md`。
+
+| Gate | 状态 | 依据 |
+|---|---|---|
+| `FLASH_CANDIDATE_BOOT_IDENTITY` | **REGRESSED_TO_REFREEZE** | 已产出 `08a756b0…`，100,663,296 B，40 项验证全过，但 SHA ≠ 冻结值 `d342cd64…` |
+| `FLASH_CANDIDATE_RAMDISK_IDENTITY` | **REGRESSED_TO_REFREEZE** | 已产出 `3318a38f…`，2,097,152 B，同前，SHA ≠ `5c9a1d63…` |
+| `FLASH_CANDIDATE_SUPER_IDENTITY` | PASS | `e2e5de8c…` 原样 |
+| `FLASH_BACKUP_GATE` | PASS | 8/8 重算一致 |
+| `FLASH_NOFORMAT_BASELINE` | **PASS**（原 NOT_VERIFIABLE） | 完整 21 条原件单点删除 `,formattable`；`first_stage_mount` 保留；`/init` 仍 `791508ed…` |
+| `FLASH_EARLYCON_BASIS` | **PASS**（新增） | v35 内核内 `qcom_geni` / `qcom,geni-debug-uart` 存在，`msm_geni_serial` **0 命中** → 原名无对应 earlycon |
+| `FLASH_DEVICE_BATTERY` | FAIL | 上次 49% |
+| `FLASH_PERFORMED` | NO | 0 个分区被写 |
+| `FLASH_TEST_OVERALL` | **BLOCKED** | 仅剩「重新冻结候选身份」+「电量」两项 |
+
+### 7.1 两个候选的精确改动
+
+- **boot**：cmdline `earlycon=msm_geni_serial,0xa90000` → `earlycon=qcom_geni,0xa90000`（416→410 B）。差异 386 B，全部在 `0x49–0x1DF`（cmdline 区）；内核、内嵌 DTB、`id`（= `sha1(kernel)`）、尾部 84 MB 填充均字节不变。
+- **ramdisk**：`first_stage_ramdisk/fstab.qcom` 的 metadata 行删末尾 `,formattable`（2,836→2,824 B）；21 条条目不变；其余 11 个 cpio 条目字节不变；容器头仅 `ramdisk_size`（offset 16/17）变化；总长仍 2,097,152 B。
+
+### 7.2 冻结值不可复刻的原因（新增证据）
+
+对原始 cpio 做 225 组 zlib 参数矩阵（level 1–9 × memLevel 1–9 × strategy 0–4），**无一组能复现原始 gzip 流**；最接近为 level 6/mem 7，仍差 42 B。说明原构建器非标准 zlib deflate。因此 `5c9a1d63…` 在本机不可达；`d342cd64…` 的基座 `7ecb1c4a…` 也无从获得。
+
+### 7.3 新增安全性论据
+
+三份 ramdisk（v35 原始、**设备当前在用**、本轮候选）容器几何完全一致：`page_size=2048`、gzip@2048、`header_version=0`、newc cpio。→ 候选未引入新的容器格式假设。
+
+### 7.4 仍需用户决策
+
+1. 按新 SHA 重新冻结，还是提供 `7ecb1c4a…` 以便按其参数重做；
+2. 是否保持 `androidboot.veritymode=enforcing` 不动（单变量原则，建议不动）；
+3. 电量充至 ≥60% 后再进 Fastboot。

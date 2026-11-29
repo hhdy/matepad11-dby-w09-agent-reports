@@ -154,6 +154,20 @@ class ValidateAndroid17RamdiskTests(unittest.TestCase):
         with self.assertRaisesRegex(MODULE.RamdiskValidationError, "SHA-256 mismatch"):
             MODULE.validate(path, self.fstab_path, "0" * 64)
 
+    def test_accepts_exact_init_reference_file(self) -> None:
+        path = self.write_ramdisk(self.valid_entries())
+        reference = self.root / "build-output-init"
+        reference.write_bytes(make_elf())
+        report = MODULE.validate(path, self.fstab_path, init_reference=reference)
+        self.assertTrue(report["init_matches_reference"])
+
+    def test_rejects_different_init_reference_file(self) -> None:
+        path = self.write_ramdisk(self.valid_entries())
+        reference = self.root / "build-output-init"
+        reference.write_bytes(make_elf(62))
+        with self.assertRaisesRegex(MODULE.RamdiskValidationError, "SHA-256 mismatch"):
+            MODULE.validate(path, self.fstab_path, init_reference=reference)
+
     def test_rejects_path_traversal(self) -> None:
         entries = self.valid_entries()
         entries["../escape"] = (0o100644, b"bad")

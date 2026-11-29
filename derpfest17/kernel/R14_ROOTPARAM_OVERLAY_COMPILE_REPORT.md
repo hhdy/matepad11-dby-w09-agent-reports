@@ -9,7 +9,8 @@
 - Compiled raw DTBO size: 536 bytes
 - DTC -@ compile: PASS
 - __fixups__/rootparam: PASS
-- Five Entry2 identity payload properties: PASS
+- Five rootparam Entry2 identity payload properties: PASS
+- Root-level `qcom,board-id = <0x200e 0x00>` is present in the decompiled overlay; automated check for this property is added to the follow-up pass.
 
 ## Acceptance boundary
 
@@ -20,4 +21,29 @@
 
 ## Decompiled overlay (source-derived)
 
+```dts
+/dts-v1/;
+
+/ {
+	model = "Huawei MatePad 11 (2021) DBY-W09 VD";
+	compatible = "huawei,dby-w09", "qcom,sm8250";
+	qcom,board-id = <0x200e 0x00>;
+
+	fragment@0 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			qcom,boardid = <0x08 0x02 0x00 0x06>;
+			qcom,board_name = "DBY_W09_VD";
+			qcom,product_name = "DBY-W09";
+			hardware_version = "SH1DBSLM";
+			huawei,modem_id = <0xffffffff 0x00>;
+		};
+	};
+
+	__fixups__ {
+		rootparam = "/fragment@0:target:0";
+	};
+};
+```
 

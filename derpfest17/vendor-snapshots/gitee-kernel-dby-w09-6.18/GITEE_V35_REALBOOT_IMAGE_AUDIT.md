@@ -27,10 +27,26 @@
 - post-second-stage offset: 0xdf0000
 - estimated DTB offset: 0xdf0000
 - kernel payload SHA256: 704fed9059446d631280ef9f42683788ebfdbb26b023a43b68044dc490a4267e
-- kernel first 64 bytes: 1f8b0800000000000203ec7d096054d5b9f0b9b364674d0208681610353230933dd6ca05c40d2b1aa2b5f63d93c9cc2419b3cc303361d1b60cb81bdb12c5bad4
-- arm64 Image magic at +0x38: 0cb81bdb
+- kernel segment first 64 bytes: 1f8b0800000000000203ec7d096054d5b9f0b9b364674d0208681610353230933dd6ca05c40d2b1aa2b5f63d93c9cc2419b3cc303361d1b60cb81bdb12c5bad4
+- kernel segment compression: gzip
+- decompressed kernel bytes: 67108864
+- decompressed kernel SHA256: 755b61def1090a71bfa8d925b4c4520aedba7b489483fb52f472d8712816f1d7
+- decompressed kernel first 64 bytes: 1000001400000000000008000000000000000004000000000a0000000000000000000000000000000000000000000000000000000000000041524d6400000000
+- decompressed arm64 Image magic at +0x38: 41524d64
+- embedded kernel version: Linux version 6.18.33-4k-gf35dd8
 - DTB extracted bytes: 1664243
-- FDT magic offsets within DTB segment: 
+- DTB segment first 128 bytes: d00dfeed00087dec000000380007c204000000280000001100000010000000000000bbe80007c1cc000000000000000000000000000000000000000100000000000000030000002a000000005175616c636f6d6d20546563686e6f6c6f676965732c20496e632e206b6f6e612076322e3120536f43000000000000030000000a
+- FDT magic offsets within DTB segment: 0x0, 0x87dec, 0x10fbd4, 0x196446
+- FDT magic offsets in whole boot image: 0xdf0000, 0xe77dec, 0xeffbd4, 0xf86446
+- DTB string qseecom: 63624
+- DTB string qcom,msm-id: 508437
+- DTB string qcom,board-id: 508493
+- DTB string sm8250: -1
+- DTB string DBY-W09: -1
+- FDT at 0x0 total_size=556524
+- FDT at 0x87dec total_size=556520
+- FDT at 0x10fbd4 total_size=551026
+- FDT at 0x196446 total_size=173
 
 ## Overview document: boot and real-device evidence lines
 1: # DBY-W09（MatePad 11 / kona / sm8250）6.18.33 移植 · 全景记录
@@ -79,6 +95,279 @@
 201: ramdisk   ramdisk_initboot_a17_v2.img（A17 first-stage init）
 202: super     v26 3,226,501,912 B md5 0cba4bd5fd25eed316e9d0557fd6bc16
 209: 脚本      mkfs_v26_deliver.sh / build_super_v26.sh / repack_boot.py
+
+
+## Inner compressed kernel inspection
+- kernel gzip decoded bytes: 67108864
+- kernel gzip decoded SHA256: 755b61def1090a71bfa8d925b4c4520aedba7b489483fb52f472d8712816f1d7
+- decoded kernel first 64 bytes: 1000001400000000000008000000000000000004000000000a0000000000000000000000000000000000000000000000000000000000000041524d6400000000
+- arm64 Image magic at +0x38: 41524d64
+- Linux version: Linux version 6.18.33-4k-gf35dd8
+
+## Current kernel overlay archive comparison
+- kernel-changes.tar.gz bytes: 19401196
+- kernel overlay members: 2324
+- kernel overlay uncompressed bytes: 75386290
+- obvious build artifacts: 835
+- files >=1 MiB: 0
+- DTS/DTSI file count: 3
+  - arch/arm64/boot/dts/qcom/sm8250.dtsi
+  - arch/arm64/boot/dts/qcom/dby-memory-private.dtsi
+  - arch/arm64/boot/dts/qcom/sm8250-huawei-dby-w09.dts
+- tracked-changes.patch paths: 22
+- new paths vs previously mirrored source-only snapshot: 835
+  + drivers/huawei_platform/.built-in.a.cmd
+  + drivers/huawei_platform/built-in.a
+  + drivers/huawei_platform/comb_key/.built-in.a.cmd
+  + drivers/huawei_platform/comb_key/.comb_key.o.cmd
+  + drivers/huawei_platform/comb_key/.comb_key.o.d
+  + drivers/huawei_platform/comb_key/.power_key_event.o.cmd
+  + drivers/huawei_platform/comb_key/.power_key_event.o.d
+  + drivers/huawei_platform/comb_key/.volume_key_event.o.cmd
+  + drivers/huawei_platform/comb_key/.volume_key_event.o.d
+  + drivers/huawei_platform/comb_key/built-in.a
+  + drivers/huawei_platform/comb_key/comb_key.o
+  + drivers/huawei_platform/comb_key/power_key_event.o
+  + drivers/huawei_platform/comb_key/volume_key_event.o
+  + drivers/huawei_platform/gpu_stats/.built-in.a.cmd
+  + drivers/huawei_platform/gpu_stats/.gpu_stats.o.cmd
+  + drivers/huawei_platform/gpu_stats/built-in.a
+  + drivers/huawei_platform/gpu_stats/gpu_stats.o
+  + drivers/huawei_platform/hwpower/.built-in.a.cmd
+  + drivers/huawei_platform/hwpower/battery/.built-in.a.cmd
+  + drivers/huawei_platform/hwpower/battery/battery_soh/.battery_basp.o.cmd
+  + drivers/huawei_platform/hwpower/battery/battery_soh/.battery_iscd.o.cmd
+  + drivers/huawei_platform/hwpower/battery/battery_soh/.battery_iscd_algo.o.cmd
+  + drivers/huawei_platform/hwpower/battery/battery_soh/.built-in.a.cmd
+  + drivers/huawei_platform/hwpower/battery/battery_soh/battery_basp.o
+  + drivers/huawei_platform/hwpower/battery/battery_soh/battery_iscd.o
+  + drivers/huawei_platform/hwpower/battery/battery_soh/battery_iscd_algo.o
+  + drivers/huawei_platform/hwpower/battery/battery_soh/built-in.a
+  + drivers/huawei_platform/hwpower/battery/built-in.a
+  + drivers/huawei_platform/hwpower/built-in.a
+  + drivers/huawei_platform/hwpower/charger/.built-in.a.cmd
+  + drivers/huawei_platform/hwpower/charger/.charger_common_interface.o.cmd
+  + drivers/huawei_platform/hwpower/charger/built-in.a
+  + drivers/huawei_platform/hwpower/charger/charger_common_interface.o
+  + drivers/huawei_platform/hwpower/charger/charger_loginfo/.built-in.a.cmd
+  + drivers/huawei_platform/hwpower/charger/charger_loginfo/.charger_loginfo.o.cmd
+  + drivers/huawei_platform/hwpower/charger/charger_loginfo/built-in.a
+  + drivers/huawei_platform/hwpower/charger/charger_loginfo/charger_loginfo.o
+  + drivers/huawei_platform/hwpower/common_module/.built-in.a.cmd
+  + drivers/huawei_platform/hwpower/common_module/built-in.a
+  + drivers/huawei_platform/hwpower/common_module/power_nv/.built-in.a.cmd
+  + drivers/huawei_platform/hwpower/common_module/power_nv/.power_nv.o.cmd
+  + drivers/huawei_platform/hwpower/common_module/power_nv/built-in.a
+  + drivers/huawei_platform/hwpower/common_module/power_nv/power_nv.o
+  + drivers/huawei_platform/hwpower/glink/.built-in.a.cmd
+  + drivers/huawei_platform/hwpower/glink/built-in.a
+  + drivers/huawei_platform/hwpower/hardware_ic/.built-in.a.cmd
+  + drivers/huawei_platform/hwpower/hardware_ic/built-in.a
+  + drivers/huawei_platform/hwpower/hardware_ic/charger_ic/.built-in.a.cmd
+  + drivers/huawei_platform/hwpower/hardware_ic/charger_ic/.nonadsp_charger.o.cmd
+  + drivers/huawei_platform/hwpower/hardware_ic/charger_ic/built-in.a
+  + drivers/huawei_platform/hwpower/hardware_ic/charger_ic/nonadsp_charger.o
+  + drivers/huawei_platform/hwpower/hardware_ic/switch_capacitor/.built-in.a.cmd
+  + drivers/huawei_platform/hwpower/hardware_ic/switch_capacitor/built-in.a
+  + drivers/huawei_platform/hwpower/proxy/.built-in.a.cmd
+  + drivers/huawei_platform/hwpower/proxy/.power_proxy.o.cmd
+  + drivers/huawei_platform/hwpower/proxy/built-in.a
+  + drivers/huawei_platform/hwpower/proxy/power_proxy.o
+  + drivers/huawei_platform/hwpower/temp/.built-in.a.cmd
+  + drivers/huawei_platform/hwpower/temp/.usb_temp.o.cmd
+  + drivers/huawei_platform/hwpower/temp/built-in.a
+  + drivers/huawei_platform/hwpower/temp/usb_temp.o
+  + drivers/huawei_platform/hwthermal/.built-in.a.cmd
+  + drivers/huawei_platform/hwthermal/built-in.a
+  + drivers/huawei_platform/hwthermal/hw/.built-in.a.cmd
+  + drivers/huawei_platform/hwthermal/hw/built-in.a
+  + drivers/huawei_platform/mntn/.built-in.a.cmd
+  + drivers/huawei_platform/mntn/.mntn_fulldump.o.cmd
+  + drivers/huawei_platform/mntn/built-in.a
+  + drivers/huawei_platform/mntn/mntn_fulldump.o
+  + drivers/huawei_platform/net/.built-in.a.cmd
+  + drivers/huawei_platform/net/built-in.a
+  + drivers/huawei_platform/power/.built-in.a.cmd
+  + drivers/huawei_platform/power/.huawei_charger_adaptor.o.cmd
+  + drivers/huawei_platform/power/battery/.built-in.a.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/.batt_aut_checker.o.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/.batt_aut_util_v1.o.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/.batt_aut_util_v2.o.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/.batt_early_param.o.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/.batt_info.o.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/.batt_uuid_binder.o.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/.built-in.a.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/batt_aut_checker.o
+  + drivers/huawei_platform/power/battery/battery_ct/batt_aut_util_v1.o
+  + drivers/huawei_platform/power/battery/battery_ct/batt_aut_util_v2.o
+  + drivers/huawei_platform/power/battery/battery_ct/batt_early_param.o
+  + drivers/huawei_platform/power/battery/battery_ct/batt_info.o
+  + drivers/huawei_platform/power/battery/battery_ct/batt_uuid_binder.o
+  + drivers/huawei_platform/power/battery/battery_ct/built-in.a
+  + drivers/huawei_platform/power/battery/battery_ct/fdw/.built-in.a.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/fdw/built-in.a
+  + drivers/huawei_platform/power/battery/battery_ct/infineon/.built-in.a.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/infineon/.optiga_nvm.o.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/infineon/.optiga_reg.o.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/infineon/.optiga_swi.o.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/infineon/.sle95250.o.cmd
+  + drivers/huawei_platform/power/battery/battery_ct/infineon/built-in.a
+  + drivers/huawei_platform/power/battery/battery_ct/infineon/optiga_nvm.o
+  + drivers/huawei_platform/power/battery/battery_ct/infineon/optiga_reg.o
+  + drivers/huawei_platform/power/battery/battery_ct/infineon/optiga_swi.o
+  + drivers/huawei_platform/power/battery/battery_ct/infineon/sle95250.o
+  + drivers/huawei_platform/power/battery/built-in.a
+  + drivers/huawei_platform/power/built-in.a
+  + drivers/huawei_platform/power/charger/.built-in.a.cmd
+  + drivers/huawei_platform/power/charger/built-in.a
+  + drivers/huawei_platform/power/charger/charger_ap/.built-in.a.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/built-in.a
+  + drivers/huawei_platform/power/charger/charger_ap/direct_charger/.built-in.a.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/direct_charger/.direct_charger.o.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/direct_charger/built-in.a
+  + drivers/huawei_platform/power/charger/charger_ap/direct_charger/direct_charger.o
+  + drivers/huawei_platform/power/charger/charger_ap/huawei_charger/.built-in.a.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/huawei_charger/.fcp_charger.o.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/huawei_charger/built-in.a
+  + drivers/huawei_platform/power/charger/charger_ap/huawei_charger/fcp_charger.o
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/.built-in.a.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/built-in.a
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_rx/.built-in.a.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_rx/.wireless_charge_psy.o.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_rx/.wireless_charger.o.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_rx/built-in.a
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_rx/wireless_charge_psy.o
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_rx/wireless_charger.o
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_rx/wireless_direct_charge/.built-in.a.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_rx/wireless_direct_charge/.wireless_direct_charge.o.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_rx/wireless_direct_charge/.wireless_sc.o.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_rx/wireless_direct_charge/built-in.a
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_rx/wireless_direct_charge/wireless_direct_charge.o
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_rx/wireless_direct_charge/wireless_sc.o
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_tx/.built-in.a.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_tx/.wireless_transmitter.o.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_tx/.wireless_transmitter_aux.o.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_tx/.wireless_tx_pen_kb.o.cmd
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_tx/built-in.a
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_tx/wireless_transmitter.o
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_tx/wireless_transmitter_aux.o
+  + drivers/huawei_platform/power/charger/charger_ap/wireless_charge/wireless_tx/wireless_tx_pen_kb.o
+  + drivers/huawei_platform/power/dubai/.built-in.a.cmd
+  + drivers/huawei_platform/power/dubai/.dubai.o.cmd
+  + drivers/huawei_platform/power/dubai/.dubai_gpu_freq_stats.o.cmd
+  + drivers/huawei_platform/power/dubai/.dubai_wakeup_stats.o.cmd
+  + drivers/huawei_platform/power/dubai/.dubai_wakeup_stats.o.d
+  + drivers/huawei_platform/power/dubai/built-in.a
+  + drivers/huawei_platform/power/dubai/dubai.o
+  + drivers/huawei_platform/power/dubai/dubai_gpu_freq_stats.o
+  + drivers/huawei_platform/power/dubai/dubai_wakeup_stats.o
+  + drivers/huawei_platform/power/huawei_charger_adaptor.o
+  + drivers/huawei_platform/power/hw_kstate/.built-in.a.cmd
+  + drivers/huawei_platform/power/hw_kstate/.hw_kcollect.o.cmd
+  + drivers/huawei_platform/power/hw_kstate/.hw_klinkaware.o.cmd
+  + drivers/huawei_platform/power/hw_kstate/.hw_kpg.o.cmd
+  + drivers/huawei_platform/power/hw_kstate/.hw_kpwd.o.cmd
+  + drivers/huawei_platform/power/hw_kstate/.hw_kstate.o.cmd
+  + drivers/huawei_platform/power/hw_kstate/.hw_procnetstat.o.cmd
+  + drivers/huawei_platform/power/hw_kstate/built-in.a
+  + drivers/huawei_platform/power/hw_kstate/hw_kcollect.o
+  + drivers/huawei_platform/power/hw_kstate/hw_klinkaware.o
+  + drivers/huawei_platform/power/hw_kstate/hw_kpg.o
+  + drivers/huawei_platform/power/hw_kstate/hw_kpwd.o
+  + drivers/huawei_platform/power/hw_kstate/hw_kstate.o
+  + drivers/huawei_platform/power/hw_kstate/hw_procnetstat.o
+  + drivers/huawei_platform/usb/.built-in.a.cmd
+  + drivers/huawei_platform/usb/built-in.a
+  + drivers/huawei_platform/usb/hw_pogopin/.built-in.a.cmd
+  + drivers/huawei_platform/usb/hw_pogopin/.hw_pogopin.o.cmd
+  + drivers/huawei_platform/usb/hw_pogopin/.hw_pogopin.o.d
+  + drivers/huawei_platform/usb/hw_pogopin/.hw_pogopin_otg_id.o.cmd
+  + drivers/huawei_platform/usb/hw_pogopin/.hw_pogopin_sw.o.cmd
+  + drivers/huawei_platform/usb/hw_pogopin/.hw_pogopin_sw_acc.o.cmd
+  + drivers/huawei_platform/usb/hw_pogopin/built-in.a
+  + drivers/huawei_platform/usb/hw_pogopin/hw_pogopin.o
+  + drivers/huawei_platform/usb/hw_pogopin/hw_pogopin_otg_id.o
+  + drivers/huawei_platform/usb/hw_pogopin/hw_pogopin_sw.o
+  + drivers/huawei_platform/usb/hw_pogopin/hw_pogopin_sw_acc.o
+  + drivers/huawei_platform/usb/pd/.built-in.a.cmd
+  + drivers/huawei_platform/usb/pd/.hw_pd.o.cmd
+  + drivers/huawei_platform/usb/pd/built-in.a
+  + drivers/huawei_platform/usb/pd/hw_pd.o
+  + drivers/huawei_platform/usb/switch/.built-in.a.cmd
+  + drivers/huawei_platform/usb/switch/.usbswitch_common.o.cmd
+  + drivers/huawei_platform/usb/switch/built-in.a
+  + drivers/huawei_platform/usb/switch/switch_ap/.built-in.a.cmd
+  + drivers/huawei_platform/usb/switch/switch_ap/.rt8979_bc12.o.cmd
+  + drivers/huawei_platform/usb/switch/switch_ap/.switch_chip_i2c.o.cmd
+  + drivers/huawei_platform/usb/switch/switch_ap/.switch_fsa9685.o.cmd
+  + drivers/huawei_platform/usb/switch/switch_ap/.usbswitch_fsa9685.o.cmd
+  + drivers/huawei_platform/usb/switch/switch_ap/.usbswitch_rt8979.o.cmd
+  + drivers/huawei_platform/usb/switch/switch_ap/built-in.a
+  + drivers/huawei_platform/usb/switch/switch_ap/rt8979_bc12.o
+  + drivers/huawei_platform/usb/switch/switch_ap/switch_chip_i2c.o
+  + drivers/huawei_platform/usb/switch/switch_ap/switch_fsa9685.o
+  + drivers/huawei_platform/usb/switch/switch_ap/usbswitch_fsa9685.o
+  + drivers/huawei_platform/usb/switch/switch_ap/usbswitch_rt8979.o
+  + drivers/huawei_platform/usb/switch/usbswitch_common.o
+  + drivers/hwpower/.built-in.a.cmd
+  + drivers/hwpower/built-in.a
+  + drivers/hwpower/cc_accessory/.built-in.a.cmd
+  + drivers/hwpower/cc_accessory/built-in.a
+  + drivers/hwpower/cc_adapter/.adapter_detect.o.cmd
+  + drivers/hwpower/cc_adapter/.adapter_sysfs.o.cmd
+  + drivers/hwpower/cc_adapter/.adapter_test.o.cmd
+  + drivers/hwpower/cc_adapter/.built-in.a.cmd
+  + drivers/hwpower/cc_adapter/adapter_detect.o
+  + drivers/hwpower/cc_adapter/adapter_sysfs.o
+  + drivers/hwpower/cc_adapter/adapter_test.o
+  + drivers/hwpower/cc_adapter/built-in.a
+  + drivers/hwpower/cc_battery/.built-in.a.cmd
+  + drivers/hwpower/cc_battery/.huawei_mixed_battery.o.cmd
+  + drivers/hwpower/cc_battery/battery_model/.battery_model.o.cmd
+  + drivers/hwpower/cc_battery/battery_model/.built-in.a.cmd
+  + drivers/hwpower/cc_battery/battery_model/battery_model.o
+  + drivers/hwpower/cc_battery/battery_model/built-in.a
+  + drivers/hwpower/cc_battery/battery_soh/.battery_soh.o.cmd
+  + drivers/hwpower/cc_battery/battery_soh/.built-in.a.cmd
+  + drivers/hwpower/cc_battery/battery_soh/battery_soh.o
+  + drivers/hwpower/cc_battery/battery_soh/built-in.a
+  + drivers/hwpower/cc_battery/built-in.a
+  + drivers/hwpower/cc_battery/huawei_mixed_battery.o
+  + drivers/hwpower/cc_charger/.built-in.a.cmd
+  + drivers/hwpower/cc_charger/buck_charge/.buck_charge.o.cmd
+  + drivers/hwpower/cc_charger/buck_charge/.buck_charge_jeita.o.cmd
+  + drivers/hwpower/cc_charger/buck_charge/.buck_charge_vote.o.cmd
+  + drivers/hwpower/cc_charger/buck_charge/.built-in.a.cmd
+  + drivers/hwpower/cc_charger/buck_charge/buck_charge.o
+  + drivers/hwpower/cc_charger/buck_charge/buck_charge_jeita.o
+  + drivers/hwpower/cc_charger/buck_charge/buck_charge_vote.o
+  + drivers/hwpower/cc_charger/buck_charge/built-in.a
+  + drivers/hwpower/cc_charger/built-in.a
+  + drivers/hwpower/cc_charger/common/.buck_charge_ic.o.cmd
+  + drivers/hwpower/cc_charger/common/.buck_charge_ic_manager.o.cmd
+  + drivers/hwpower/cc_charger/common/.built-in.a.cmd
+  + drivers/hwpower/cc_charger/common/.charger_common_interface.o.cmd
+  + drivers/hwpower/cc_charger/common/.charger_event.o.cmd
+  + drivers/hwpower/cc_charger/common/.charger_type.o.cmd
+  + drivers/hwpower/cc_charger/common/.direct_charge_comp.o.cmd
+  + drivers/hwpower/cc_charger/common/.direct_charge_error_handle.o.cmd
+  + drivers/hwpower/cc_charger/common/.direct_charge_ic.o.cmd
+  + drivers/hwpower/cc_charger/common/.direct_charge_ic_interface.o.cmd
+  + drivers/hwpower/cc_charger/common/.direct_charge_ic_manager.o.cmd
+  + drivers/hwpower/cc_charger/common/.multi_ic_check.o.cmd
+  + drivers/hwpower/cc_charger/common/buck_charge_ic.o
+  + drivers/hwpower/cc_charger/common/buck_charge_ic_manager.o
+  + drivers/hwpower/cc_charger/common/built-in.a
+  + drivers/hwpower/cc_charger/common/charger_common_interface.o
+  + drivers/hwpower/cc_charger/common/charger_event.o
+  + drivers/hwpower/cc_charger/common/charger_type.o
+  + drivers/hwpower/cc_charger/common/direct_charge_comp.o
+  + drivers/hwpower/cc_charger/common/direct_charge_error_handle.o
+  + drivers/hwpower/cc_charger/common/direct_charge_ic.o
+  + drivers/hwpower/cc_charger/common/direct_charge_ic_interface.o
+  + drivers/hwpower/cc_charger/common/direct_charge_ic_manager.o
+- previous paths not present in current overlay: 0
+
 
 ## Assessment boundaries
 - Header and payload hashes establish file identity, not successful hardware boot.

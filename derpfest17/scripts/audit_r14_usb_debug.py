@@ -43,7 +43,7 @@ symbols = [
     "USB_CONFIGFS", "USB_CONFIGFS_ACM", "USB_CONFIGFS_UEVENT", "ANDROID_USB_CONFIGFS_UEVENT",
     "TTY", "EXTCON", "USB_ULPI_BUS", "PHY_QCOM_QMP", "PHY_QCOM_QMP_USB",
     "PHY_QCOM_QMP_COMBO", "PHY_QCOM_QMP_USB_LEGACY", "PHY_QCOM_QUSB2", "PHY_QCOM_SNPS_FEMTO_V2",
-    "PHY_QCOM_USB_HS", "CONFIGFS_FS", "USB_LIBCOMPOSITE", "USB_U_SERIAL", "USB_F_ACM", "TYPEC", "DRM", "DRM_BRIDGE"
+    "PHY_QCOM_USB_HS", "PHY_QCOM_USB_SNPS_FEMTO_V2", "CONFIGFS_FS", "USB_LIBCOMPOSITE", "USB_U_SERIAL", "USB_F_ACM", "TYPEC", "DRM", "DRM_BRIDGE"
 ]
 found = {s: blocks.get(s, []) for s in symbols}
 
@@ -119,7 +119,7 @@ gki_defaults = {}
 gki_path = root / "arch/arm64/configs/gki_defconfig"
 if gki_path.exists():
     for line in gki_path.read_text(errors="replace").splitlines():
-        m = re.match(r"^(CONFIG_(?:TYPEC|DRM|DRM_BRIDGE|EXTCON|USB_GADGET|USB_DWC3|PHY_QCOM_QMP|PHY_QCOM_QUSB2|USB_CONFIGFS|USB_CONFIGFS_ACM|ANDROID_USB_CONFIGFS_UEVENT))=(.*)$", line)
+        m = re.match(r"^(CONFIG_(?:TYPEC|DRM|DRM_BRIDGE|EXTCON|USB_GADGET|USB_DWC3|PHY_QCOM_QMP|PHY_QCOM_QUSB2|PHY_QCOM_USB_SNPS_FEMTO_V2|USB_CONFIGFS|USB_CONFIGFS_ACM|ANDROID_USB_CONFIGFS_UEVENT))=(.*)$", line)
         if m:
             gki_defaults[m.group(1)] = m.group(2)
         m = re.match(r"^# (CONFIG_(?:TYPEC|DRM|DRM_BRIDGE|EXTCON|USB_GADGET|USB_DWC3|PHY_QCOM_QMP|PHY_QCOM_QUSB2|USB_CONFIGFS|USB_CONFIGFS_ACM|ANDROID_USB_CONFIGFS_UEVENT)) is not set$", line)

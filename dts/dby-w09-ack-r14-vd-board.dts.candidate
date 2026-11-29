@@ -251,14 +251,17 @@
  * and enable status are added here.
  *
  * Notes:
- *   - HOS4.3 Entry2 also carries optional vdd-hba-supply plus
- *     vdd-hba-fixed-regulator. The UFS binding defines this as a regulator
- *     supply; it is NOT interchangeable with the SoC power-domains property.
- *     This candidate omits that optional supply and retains the inherited
- *     GCC UFS_PHY_GDSC domain. The ACK platform parser treats an absent
- *     optional vdd-hba supply as assumed enabled, but the exact R14 parser
- *     hash/line and final HOS base-FDT phandle target still require closure.
- *     Do not invent a replacement fixed-regulator node or claim equivalence.
+ *   - HOS4.3 Entry2 carries vdd-hba-supply plus vdd-hba-fixed-regulator.
+ *     The R14 relevant-source delta does not report a change to
+ *     drivers/ufs/host/ufshcd-pltfrm.c. The ACK parser calls
+ *     ufshcd_populate_vreg("vdd-hba"); when the optional supply phandle is
+ *     absent it logs "assuming enabled" and leaves vdd_hba NULL. The parser
+ *     does not read vdd-hba-fixed-regulator. CoWave's working-reference DTS
+ *     also omits vdd-hba-supply. This candidate therefore omits the optional
+ *     HBA supply and retains the separate inherited GCC UFS_PHY_GDSC domain.
+ *     Do not equate those interfaces: the physical HBA rail remains unknown,
+ *     and the HOS base-FDT target of its placeholder phandle is unresolved.
+ *     No replacement fixed regulator or physical parent is invented.
  *   - qcom,vccq-parent-supply and qcom,vddp-ref-clk-supply are
  *     downstream Qualcomm UFS Host extensions. HOS4.3 resolves them to
  *     PM8150A S8 and PM8150 L6 respectively. The first storage patch consumes

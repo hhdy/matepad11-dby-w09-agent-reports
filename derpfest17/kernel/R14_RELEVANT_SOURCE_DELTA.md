@@ -65,3 +65,8 @@
 - An unchanged DWC3/QCOM, QMP USB, QUSB2, RPMhPD, OPP or SM8250 GCC source file means no R14-vs-6.18.33 source delta in that file; it does not prove hardware configuration or runtime behavior.
 - Full relevant unified hunks are in R14_RELEVANT_SOURCE_DIFF.patch. Its SHA-256 is recorded above and in the sidecar.
 - No patch was applied, no build was run, no firmware or binary was published, and no device was accessed.
+
+
+## Pass3 audit completion
+
+Pass3 source audit run `46262239062` completed successfully. The expanded unified patch SHA-256 is `9b54b656704dd0f9569167f82b718570618aa80a36136f92d13bed5689515df7`; the uploaded artifact archive digest is `sha256:b837a8b36582813ce8173ab33f369630688fe26841f7fef9e0b6c61cdcd371c3`. The audit covers 34 critical paths with exact baseline/R14 blob IDs, including Qualcomm GENI/MSM UART, RPMh clock/provider, interconnect and all USB/PHY paths. All Qualcomm UART and RPMh clock/provider paths are byte-identical. The only extra serial-directory hunk is `drivers/tty/serial/ip22zilog.c` (an unrelated MIPS/SGI driver), not the Qualcomm console path.

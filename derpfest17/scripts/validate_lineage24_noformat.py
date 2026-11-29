@@ -80,7 +80,7 @@ def parse_fdt_metadata(dts_path: Path) -> list[dict[str, str]]:
         if name.lower().split("@", 1)[0] != "metadata":
             continue
         dev = re.search(r'\bdev\s*=\s*"([^"]+)"\s*;', block)
-        mnt = re.search(r'\bmount_point\s*=\s*"([^"]+)"\s*;', block)
+        mnt = re.search(r'\b(?:mnt_point|mount_point)\s*=\s*"([^"]+)"\s*;', block)
         fsmgr = re.search(r'\bfsmgr_flags\s*=\s*"([^"]*)"\s*;', block)
         # Ignore unrelated metadata nodes with no fstab properties.
         if not (dev or mnt or fsmgr):

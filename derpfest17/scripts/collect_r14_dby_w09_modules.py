@@ -45,8 +45,15 @@ def find_rule_block(text: str) -> tuple[int, int]:
     match = TARGET_RE.search(text)
     if not match:
         raise ValueError('BUILD.bazel does not contain kernel_build(name = "dby_w09")')
-    start = text.rfind("kernel_build", 0, match.start() + 1)
-    open_paren = text.find("(", start)
+    # Match the rule invocation, not an earlier initramfs(kernel_build = ...)
+    # attribute. Searching for the bare word "kernel_build" can land inside
+    # an unrelated target's attribute and corrupt that rule.
+    calls = list(re.finditer(r"\bkernel_build\s*\(", text[:match.start() + 1]))
+    if not calls:
+        raise ValueError('cannot locate kernel_build() invocation for dby_w09')
+    call = calls[-1]
+    start = call.start()
+    open_paren = call.end() - 1
     depth = 0
     in_string = False
     quote = ""
@@ -76,7 +83,10 @@ def find_rule_block(text: str) -> tuple[int, int]:
         elif ch == ")":
             depth -= 1
             if depth == 0:
-                return start, i + 1
+                end = i + 1
+                if not TARGET_RE.search(text[start:end]):
+                    raise ValueError("nearest kernel_build() block is not dby_w09")
+                return start, end
     raise ValueError("unterminated dby_w09 kernel_build() block")
 
 def stage_build_file(build_file: Path, modules: list[str]) -> None:

@@ -7,7 +7,7 @@
 - `fs_mgr::GetFstabPath()` selects `fstab.<fstab_suffix>`, `fstab.<hardware>`, then `fstab.<hardware.platform>`; for each it checks `/odm/etc`, `/vendor/etc`, `/system/etc`, `/first_stage_ramdisk/system/etc`, `/`, and `/first_stage_ramdisk` locations.
 - The current filename `fstab.qcom` is discoverable only if one of those boot-config suffix values resolves to `qcom`; the exact R14 bootconfig/cmdline value remains unverified and must come from AI2 or a captured boot artifact. Do not assume the filename alone guarantees it is selected.
 - Logical sources: `system`, `vendor`, `odm`, `cust`, `hw_product`
-- Each source has EROFS and ext4 alternatives, reflecting the stock live FDT's reported filesystem variants. Android first-stage init groups consecutive entries with the same mountpoint: it tries the first row and only tries subsequent rows for that same mountpoint if the previous mount failed. The EROFS-first/ext4-second order and contiguous grouping are therefore intentional, not cosmetic.
+- Each source has ext4 and EROFS alternatives, in the stock order. Android first-stage init groups consecutive entries with the same mountpoint: it tries the first row and only tries subsequent rows for that same mountpoint if the previous mount failed. The ext4-first/EROFS-second order and contiguous grouping are therefore intentional, not cosmetic.
 - Required flags: `wait,logical,first_stage_mount,avb`
 - Mountpoints: `/system`, `/vendor`, `/odm`, `/cust`, `/hw_product`
 - No A/B slot selection is configured.
@@ -65,7 +65,7 @@ https://android.googlesource.com/platform/system/core/+/c7ea8817ea5b832f388495ce
 ## Validation gates before image assembly
 
 1. Compare the five mountpoints and source names byte-for-byte with the extracted HOS4.3 live FDT fstab rows. The known Huawei `/hw_product` path is not interchangeable with AOSP `/product`.
-2. Keep EROFS as the first row and ext4 as the immediately following fallback for each mountpoint; preserve identical AVB/fs_mgr flags across both rows.
+2. Keep ext4 as the first row and EROFS as the immediately following fallback for each mountpoint, matching the stock FDT. Preserve identical AVB/fs_mgr flags across both rows. Keep `nofail` on both `cust` and `hw_product` alternatives only.
 3. Reconcile AVB flags with the actual root and chained vbmeta descriptors. Any new/changed logical images need matching descriptor/hash-tree metadata. Keep AVB enabled; do not remove the flag as a workaround.
 4. Confirm the R14 kernel has built-in or early-loadable device-mapper, EROFS and ext4 support as required by the chosen logical images.
 5. Confirm the exact UFS path and `androidboot.boot_devices` with AI2; don't guess it in BoardConfig or bootargs.
@@ -75,7 +75,7 @@ https://android.googlesource.com/platform/system/core/+/c7ea8817ea5b832f388495ce
 
 ## Static checker
 
-`scripts/audit-first-stage-fstab.py` verifies the expected sources, five columns, EROFS-first/ext4-fallback order, contiguous mountpoint groups, identical alternative flags, mountpoints, read-only flags and required fs_mgr flags.
+`scripts/audit-first-stage-fstab.py` verifies the expected sources, five columns, stock ext4-first/EROFS-fallback order, contiguous mountpoint groups, identical alternative flags, stock nofail scope, mountpoints, read-only flags and required fs_mgr flags.
 
 It does not parse a DTB, inspect super metadata, validate AVB descriptors, run Android `fs_mgr`, or prove ABL packaging.
 

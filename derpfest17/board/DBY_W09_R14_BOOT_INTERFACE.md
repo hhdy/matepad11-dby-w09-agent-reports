@@ -17,6 +17,8 @@ Each field is graded VERIFIED, STATIC-ONLY, INFERRED or UNKNOWN. VERIFIED means 
 | Expected release string | `6.18.32-android17-5-g26c72498ee16-ab16943748-4k` | STATIC-ONLY (taskbook expectation; no R14 Image output yet) |
 | Page size | 4 KB | STATIC-ONLY (required target; not yet read from R14 build output) |
 
+Manifest-pinned build tools have now been discovered and verified: JDK 11, Android Clang 22.0.1 (`r584948c`), Rust `1.91.1.p3`, and Bazel `8.7.0`. These are build-tool identities only; they do not establish an Image hash or successful compile.
+
 ## 2. Image and matching modules
 
 - R14 Image SHA-256: **UNKNOWN — R14 Image build not yet completed/validated**.

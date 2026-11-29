@@ -1,0 +1,31 @@
+### CMD: /d/tools/platform-tools/adb.exe shell dd if=/dev/block/sde12 bs=64 count=1 2>&1 | od -An -tx1 | head -2
+ 64 64 3a 20 2f 64 65 76 2f 62 6c 6f 63 6b 2f 73
+ 64 65 31 32 3a 20 50 65 72 6d 69 73 73 69 6f 6e
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell dd if=/dev/block/sda37 bs=4096 count=1 2>&1 | wc -c
+111
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell ls -l /dev/block/sde9 /dev/block/sde12 /dev/block/sde13 /dev/block/sda22 /dev/block/sda37
+brw------- 1 root root 259,   6 2026-11-29 17:01 /dev/block/sda22
+brw------- 1 root root 259,  21 2026-11-29 17:01 /dev/block/sda37
+brw------- 1 root root   8,  76 2026-11-29 17:01 /dev/block/sde12
+brw------- 1 root root   8,  77 2026-11-29 17:01 /dev/block/sde13
+brw------- 1 root root   8,  73 2026-11-29 17:01 /dev/block/sde9
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell cat /sys/block/sda/queue/physical_block_size 2>&1
+cat: /sys/block/sda/queue/physical_block_size: Permission denied
+### EXIT: 1
+### CMD: /d/tools/platform-tools/adb.exe shell cat /proc/self/mountinfo 2>&1 | head -3
+40 39 252:3 / / ro,relatime shared:1 - erofs /dev/block/dm-3 ro,seclabel,user_xattr,lz4asm
+41 40 0:19 / /dev rw,nosuid,relatime shared:2 - tmpfs tmpfs rw,seclabel,size=5978468k,nr_inodes=1494617,mode=755
+42 41 0:20 / /dev/pts rw,relatime shared:3 - devpts devpts rw,seclabel,mode=600,ptmxmode=000
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.boot.dtbo_idx
+2
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.boot.dynamic_partitions
+true
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop ro.hardware.keystore2 2>&1
+
+### EXIT: 0

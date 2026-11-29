@@ -50,8 +50,8 @@ class VendorInputAuditTests(unittest.TestCase):
         (self.root / "system" / "etc" / "vintf").mkdir(parents=True)
         # These are deliberately the stock HOS4.3 system's old framework
         # matrices. They must NOT be treated as Android 17 target matrices.
-        (self.root / "system" / "etc" / "vintf" / "compatibility_matrix.4.xml").write_text(
-            '<compatibility-matrix version="4.0" type="framework" level="4"/>',
+        (self.root / "system" / "etc" / "vintf" / "compatibility_matrix.5.xml").write_text(
+            '<compatibility-matrix version="4.0" type="framework" level="5"/>',
             encoding="utf-8",
         )
         (self.root / "system" / "build.prop").write_text(
@@ -73,8 +73,10 @@ class VendorInputAuditTests(unittest.TestCase):
         )
         self.android17_matrices = Path(self.temp.name) / "android17" / "compatibility_matrices"
         self.android17_matrices.mkdir(parents=True)
-        (self.android17_matrices / "compatibility_matrix.5.xml").write_text(
-            '<compatibility-matrix version="5.0" type="framework" level="5"/>',
+        # The DerpFest Android 17 branch uses FCM 6.android17 and above.
+        # It does not include an FCM 5 framework matrix.
+        (self.android17_matrices / "compatibility_matrix.6.android17.xml").write_text(
+            '<compatibility-matrix version="1.0" type="framework" level="6"/>',
             encoding="utf-8",
         )
 
@@ -94,9 +96,21 @@ class VendorInputAuditTests(unittest.TestCase):
             "2.0",
         )
 
-    def test_only_explicit_android17_matrix_root_is_used(self) -> None:
+    def test_fcm5_target_does_not_match_android17_fcm6_matrix(self) -> None:
         result = MODULE.audit(self.root, self.android17_matrices)
-        self.assertEqual(result["framework_fcm_levels_found"], ["5"])
+        self.assertEqual(result["framework_fcm_levels_found"], ["6"])
+        self.assertEqual(
+            result["framework_matrix_target_level_match"],
+            "TARGET_LEVEL_NOT_FOUND_IN_SUPPLIED_ANDROID17_MATRICES",
+        )
+
+    def test_fcm6_target_matches_android17_fcm6_matrix(self) -> None:
+        manifest = self.root / "vendor" / "etc" / "vintf" / "manifest.xml"
+        manifest.write_text(
+            '<manifest version="1.0" type="device" target-level="6"/>',
+            encoding="utf-8",
+        )
+        result = MODULE.audit(self.root, self.android17_matrices)
         self.assertEqual(
             result["framework_matrix_target_level_match"],
             "TARGET_LEVEL_PRESENT_IN_SUPPLIED_ANDROID17_MATRICES",

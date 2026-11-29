@@ -1,0 +1,24 @@
+src_sha256 73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172
+page_size 2048 ramdisk_size 1716799 payload_off 2048
+gzip_header 1f8b0800000000000203
+cpio_bytes 3758592
+cpio_entries 12  consumed 3758268  tail_pad 324  tail_all_zero True  cpio%512=0
+fstab_size 2836 sha aaa920e038f4fa167a04eb3feb4a5bb7602cf21b24527e04f8499fb4aac196ad
+fstab_nonempty_entries 21
+lines_with_,formattable 1 -> [20]
+target_line_before: /dev/block/by-name/metadata   /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check,formattable
+target_line_after : /dev/block/by-name/metadata   /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check
+fstab_entries_after 21 (unchanged)
+new_cpio_bytes 3758592 (delta +0)  512_aligned True
+new_gzip_bytes 1716471 (delta -328)
+verify_cpio_entries 12
+entries_with_changed_data ['first_stage_ramdisk/fstab.qcom']
+verify_init_sha256 791508ed71b84ee8869417ee751966d3bf337ec6a2b99cd34f1d34cc3ec6119b  EXPECT_MATCH True
+verify_fstab_size 2824 sha 1db12e7c6836a33f9c99f08e03105e56ba4e54b4c85b229e057336760bd6a64d
+verify_no_formattable True
+verify_first_stage_mount_on_metadata True
+verify_no_metadata_format_path True (0)
+verify_header_ramdisk_size 1716471 == 1716471
+out_bytes 2097152
+out_sha256 3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9
+tail_all_zero True

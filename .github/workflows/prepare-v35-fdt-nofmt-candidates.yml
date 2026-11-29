@@ -138,11 +138,67 @@ jobs:
               rows.reverse()
               return result, rows
 
-          noformat = Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/lineage24-first-stage/fstab.qcom.noformat")
+          ramdisk_img = Path("/tmp/ramdisk_initboot_a17_v2.img").read_bytes()
+          assert h(ramdisk_img) == "73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172"
+          assert ramdisk_img[:8] == b"ANDROID!"
+          ksz = struct.unpack_from("<I", ramdisk_img, 8)[0]
+          rsz = struct.unpack_from("<I", ramdisk_img, 16)[0]
+          rpage = struct.unpack_from("<I", ramdisk_img, 36)[0]
+          rver = struct.unpack_from("<I", ramdisk_img, 40)[0]
+          assert (ksz, rsz, rpage, rver) == (0, 1716799, 2048, 0)
+          cpio = gzip.decompress(ramdisk_img[rpage:rpage+rsz])
+          off, original_fstab = 0, None
+          while off + 110 <= len(cpio):
+              hdr = cpio[off:off+110]
+              assert hdr[:6] == b"070701"
+              filesize = int(hdr[54:62],16)
+              namesize = int(hdr[94:102],16)
+              ns, ne = off+110, off+110+namesize
+              name = cpio[ns:ne-1].decode("utf-8","replace")
+              ds = (ne+3)//4*4
+              de = ds+filesize
+              assert de <= len(cpio)
+              if name in {"first_stage_ramdisk/fstab.qcom","./first_stage_ramdisk/fstab.qcom"}:
+                  original_fstab = cpio[ds:de]
+                  break
+              off = (de+3)//4*4
+              if name == "TRAILER!!!": break
+          if original_fstab is None:
+              raise RuntimeError("first_stage_ramdisk/fstab.qcom not found in original CPIO")
+          original_fstab_path = OUT / "ramdisk_fstab_original.qcom"
+          candidate_fstab_path = OUT / "ramdisk_fstab_candidate.noformat.qcom"
+          original_fstab_path.write_bytes(original_fstab)
+          lines = original_fstab.decode("utf-8","strict").splitlines()
+          changed, metadata_rows = [], []
+          for li, line in enumerate(lines):
+              cols = line.split()
+              if len(cols) >= 5 and (cols[1] == "/metadata" or "metadata" in cols[0].lower()):
+                  if cols[0] != "/dev/block/by-name/metadata" or cols[1] != "/metadata":
+                      raise RuntimeError("unexpected original ramdisk metadata mapping: " + repr(cols[:5]))
+                  before = cols[4]
+                  flags = [x.strip() for x in before.split(",") if x.strip()]
+                  after_flags = [x for x in flags if x.lower() not in {"formattable","format"}]
+                  if "first_stage_mount" not in after_flags:
+                      raise RuntimeError("original ramdisk metadata row lacks first_stage_mount")
+                  if not any(x.lower() == "formattable" for x in flags):
+                      raise RuntimeError("original ramdisk metadata row did not contain expected formattable flag")
+                  after = ",".join(after_flags)
+                  pos = line.find(before)
+                  if pos < 0: raise RuntimeError("could not locate original metadata fs_mgr flags")
+                  lines[li] = line[:pos] + after + line[pos+len(before):]
+                  changed.append({"line":li+1,"before":before,"after":after})
+                  metadata_rows.append(cols[:4]+[after])
+          if len(changed) != 1:
+              raise RuntimeError("expected exactly one original metadata row; found " + str(len(changed)))
+          candidate_fstab = ("\\n".join(lines)+"\\n").encode()
+          candidate_fstab_path.write_bytes(candidate_fstab)
           validator = Path("derpfest17/scripts/validate_lineage24_noformat.py")
           report = {"status":"PASS_CANDIDATE_GENERATED","boot_sha256":h(boot),"boot_bytes":len(boot),
                     "dtb_pool_offset":dtb_off,"dtb_pool_bytes":dtb_size,"dtb_pool_sha256":h(pool),
-                    "fdt_count":len(fdts),"candidate_fstab_sha256":h(noformat.read_bytes()),"fdt":[]}
+                    "fdt_count":len(fdts),"ramdisk_sha256":h(ramdisk_img),"ramdisk_header":{"version":rver,"page_size":rpage,"kernel_size":ksz,"ramdisk_size":rsz},
+                    "ramdisk_fstab_original_sha256":h(original_fstab),"ramdisk_fstab_candidate_sha256":h(candidate_fstab),
+                    "ramdisk_fstab_bytes":len(original_fstab),"ramdisk_fstab_changes":changed,
+                    "candidate_fstab_sha256":h(candidate_fstab),"api_ident_note":"prior audit identifies /init as API 36; not API 37","fdt":[]}
           for idx, blob in enumerate(fdts):
               src = OUT / f"source_fdt_{idx:02d}.dtb"
               src_dts = OUT / f"source_fdt_{idx:02d}.dts"
@@ -158,7 +214,7 @@ jobs:
               else:
                   cand.write_bytes(blob)
               subprocess.run(["dtc","-q","-I","dtb","-O","dts","-o",str(roundtrip),str(cand)],check=True)
-              check = subprocess.run([sys.executable,str(validator),"--fstab",str(noformat),"--fdt-dts",str(roundtrip)],
+              check = subprocess.run([sys.executable,str(validator),"--fstab",str(candidate_fstab_path),"--fdt-dts",str(roundtrip)],
                                      stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
               if rows and check.returncode != 0:
                   raise RuntimeError(f"no-format validator failed for FDT {idx}: {check.stdout}")
@@ -177,7 +233,7 @@ jobs:
                 "Host-only FDT candidate set. Original boot and ramdisk remain unchanged.",
                 "No boot repack, no ramdisk repack, no flashing, no device operation.","",
                 f"- boot SHA256: {h(boot)}",f"- FDT pool: {dtb_size} bytes; {len(fdts)} concatenated FDTs",
-                f"- candidate fstab SHA256: {h(noformat.read_bytes())}","",
+                f"- original ramdisk fstab SHA256: {h(original_fstab)}",f"- no-format ramdisk fstab SHA256: {h(candidate_fstab)}",f"- metadata change: {changed}","",
                 "| FDT | Source bytes | Source SHA256 | Candidate bytes | Candidate SHA256 | Metadata nodes | Validator |",
                 "|---:|---:|---|---:|---|---:|---|"]
           for x in report["fdt"]:
@@ -186,6 +242,7 @@ jobs:
                  "- Runtime-selected FDT/DTBO and VD board-id 0x200e are not proven by static extraction.",
                  "- FDTs without metadata nodes are kept byte-identical; no selection inference is made.",
                  "- The ramdisk sample has an API 36 /init marker; it is not certified API 37.",
+                 "- The extracted original ramdisk fstab was preserved line-for-line except metadata formattable removal; no ramdisk image was repacked.",
                  "- No final ramdisk image or boot image was assembled.",
                  "- Dynamic image has no independent vbmeta; AVB remains separate.",
                  "- Candidate FDTs are not approved for flashing."]

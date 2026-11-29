@@ -28,6 +28,10 @@ The case study is documented in ANDROID17_LEGACY_VENDOR_CASE_STUDY.md. It establ
 4. AOSP documents VNDK deprecation beginning with Android15, while preserving legacy VNDK APEX support for existing Vendor images at version 14 and lower. Deprecation does not mean every old Vendor ABI must automatically be replaced.
 5. Android11+ LinkerConfig is generated at boot based on the VNDK support state, Vendor target VNDK version, Product VNDK version and installed APEX modules. The Vendor version and installed APEX must therefore agree.
 
+## Exact Android 17 LinkerConfig bootstrap risk now closed at source level
+
+A separate source analysis is recorded in LINKERCONFIG_ANDROID17_BOOTSTRAP_ANALYSIS.md. Android17 variableloader.cc can skip creating Vendor VNDK library-list variables when the exact versioned APEX path is absent; the context Var(name) overload then fatally CHECKs if a namespace builder requests an undefined value. The risk is conditional on a VNDK APEX being visible to IsVndkAvailable() while the exact legacy Vendor APEX/list is missing. The older Redmi 9A port's default-empty Var patch addresses the CHECK, but not missing VNDK libraries; the matching legacy APEX remains the preferred solution. This has been verified against Android17 LinkerConfig source, not device runtime.
+
 ## Unknown facts for DBY-W09
 
 | Required fact | Current state | Why it matters |
@@ -87,6 +91,8 @@ Capture:
 
 - AOSP VNDK deprecation and legacy APEX exceptions: https://source.android.com/docs/core/architecture/vndk
 - AOSP LinkerConfig runtime generation and VNDK namespaces: https://source.android.com/docs/core/architecture/vndk/linker-namespace
+- Android17 LinkerConfig variable loading: https://android.googlesource.com/platform/system/linkerconfig/+/refs/tags/android-vts-17.0_r1/generator/variableloader.cc
+- Android17 LinkerConfig undefined-variable behavior: https://android.googlesource.com/platform/system/linkerconfig/+/97495fffba25140b38eab41cd66d8301810d64aa/contents/context/context.cc
 - AOSP VNDK snapshot install controls: https://source.android.com/docs/core/architecture/vndk/snapshot-generate
 - AOSP Android17 R1 VNDK APEX module list (v31-v34): https://android.googlesource.com/platform/packages/modules/vndk/+/refs/tags/android-17.0.0_r1/apex/Android.bp
 - AOSP Android15-release manifest with VNDK v30 prebuilt: https://android.googlesource.com/platform/manifest/+/refs/heads/android15-release/default.xml

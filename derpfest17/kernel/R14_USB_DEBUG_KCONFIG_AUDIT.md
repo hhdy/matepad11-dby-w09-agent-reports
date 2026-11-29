@@ -600,3 +600,28 @@
 - USB ACM must not be reported as working until evidence level 5 (host enumerates and receives logs) is observed.
 
 See R14_USB_DEBUG_KCONFIG_AUDIT.json for machine-readable details.
+
+
+## Exact USB1 driver-to-Kconfig mapping and dual-role config path
+
+The SM8250 USB1 node's actual compatibles map to these exact R14 drivers and Kconfig symbols:
+
+- DWC3 Qualcomm wrapper: `qcom,sm8250-dwc3` / fallback `qcom,dwc3`; Kconfig `CONFIG_USB_DWC3_QCOM=y`.
+- USB3/DP PHY: `qcom,sm8250-qmp-usb3-dp-phy` → `phy-qcom-qmp-combo.c` → `CONFIG_PHY_QCOM_QMP_COMBO=y` (with `CONFIG_PHY_QCOM_QMP=y`). The separate `qcom,sm8250-qmp-usb3-uni-phy` maps to `phy-qcom-qmp-usb.c`, but that is not the USB1 DP-combo node.
+- USB2 HS PHY: `qcom,sm8250-usb-hs-phy` / `qcom,usb-snps-hs-7nm-phy` → `phy-qcom-snps-femto-v2.c` → `CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2=y` (Kconfig `drivers/phy/qualcomm/Kconfig:180`, Makefile `drivers/phy/qualcomm/Makefile:25`). `PHY_QCOM_QUSB2` and `PHY_QCOM_USB_HS` are not the matching driver for this exact USB1 HS PHY node.
+
+The R14 Kconfig source contains the full dual-role path: `USB=y`, `USB_GADGET=y`, `USB_DWC3_DUAL_ROLE=y`, `USB_DWC3_QCOM=y`, `EXTCON=y`, `USB_ROLE_SWITCH=y`, `TYPEC_DP_ALTMODE=y`, `TYPEC_TBT_ALTMODE=y`, ConfigFS ACM and the exact QMP Combo/Femto V2 PHY symbols. The DWC3 dual-role choice depends on both USB host core and gadget core; it must not be replaced by gadget-only mode when retaining the DBY-W09 USB-C dual-role candidate.
+
+The GKI base already enables USB gadget, DWC3 core, ConfigFS ACM, Android ConfigFS uevent, DRM and Type-C. The R14 custom fragment adds USB host core, dual-role, EXTCON, role-switch, Type-C DP/TBT alt modes, QMP Combo and Femto V2 built-in.
+
+## Historical DBY-W09 config cross-check (not stock proof)
+
+The prior Library artifact `dby_w09.config` (Linux/arm64 6.18.33, saved 2026-11-25) used `CONFIG_USB=y`, `USB_GADGET=y`, `USB_DWC3_DUAL_ROLE=y`, `USB_DWC3_QCOM=y`, `EXTCON=y`, `USB_ROLE_SWITCH=y`, `TYPEC_DP_ALTMODE=y`, `TYPEC_TBT_ALTMODE=y`, and `PHY_QCOM_QMP_COMBO=y`. It left `USB_DWC3_HOST` and `USB_DWC3_GADGET` unset in favor of the DWC3 dual-role choice. It also left `PHY_QCOM_USB_SNPS_FEMTO_V2` unset despite the exact SM8250 HS PHY compatible mapping.
+
+This historical config is not the exact R14 resolved .config and is not a stock HOS4.3 FDT proof. It supports retaining the dual-role/EXTCON/role-switch/Type-C candidate path, while the stock Entry2 extcon overlay further supports that direction. R14 adds the missing Femto V2 driver based on exact source-compatible matching. Exact DWC3 `dr_mode`, extcon phandle and QMP init-sequence payload remain unresolved.
+
+## HOS4.3 stock DTBO correlation — USB3 PHY remains partially unresolved
+
+The frozen ROUND138 HOS4.3 Entry2/Entry8 comparison identifies stock DTBO fragments `fragment@10` and `fragment@113` targeting `/soc/ssphy@88e8000`, adding properties `extcon` and `qmp-phy-init-seq`. Address `0x88e8000` matches the R14 SM8250 USB1 QMP Combo PHY node. This is additional static evidence that the stock USB3 PHY needs board-level extcon and QMP initialization data.
+
+The ROUND138 report does not contain raw property payload bytes, the resolved extcon phandle, or the final post-ABL base FDT. It also does not prove the DWC3 wrapper/child and USB2 HS PHY board-level status/supply values. Therefore the R14 board DTS candidate intentionally does not invent `extcon`, `qmp-phy-init-seq`, supplies, or status overrides. These values remain blockers to USB1 PHY probe and USB3 operation. See the frozen [ROUND138 DTBO comparison report](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/493df45b209f72f36e61087ad9566c35f9965f72/firmware-analysis/round138/round138-dtbo-variant-and-live-fdt-delta-audit.md).

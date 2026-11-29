@@ -7,7 +7,7 @@ Branch: `derpfest17-ai2-r14-kernel`
 
 ## Executive result
 
-The R14 source delta audit is complete through Pass3 and covers 34 critical source paths with exact baseline/R14 Git blob IDs. Pass4 is extending the audit to regulator Makefile/Kconfig and OF full-constraints implementation. The kernel Image compiles on R14; this review identifies source-level runtime risks that still need device testing.
+The R14 source delta audit is complete through Pass4 and covers the UFS, regulator, OF, RPMh, GenPD, clock, interconnect, USB/PHY and UART critical paths with exact baseline/R14 Git blob IDs. Pass4 confirmed regulator Makefile/Kconfig, dummy regulator and OF full-constraints wiring are unchanged. The kernel Image compiles on R14; this review identifies source-level runtime risks that still need device testing.
 
 The broad exact baseline-to-R14 relevant patch from Pass3 has SHA-256 `9b54b656704dd0f9569167f82b718570618aa80a36136f92d13bed5689515df7`; artifact archive digest `sha256:b837a8b36582813ce8173ab33f369630688fe26841f7fef9e0b6c61cdcd371c3`. Pass3 workflow run: [46262239062](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46262239062).
 

@@ -1,7 +1,7 @@
 diff --git a/BUILD.bazel b/BUILD.bazel
 --- a/BUILD.bazel
 +++ b/BUILD.bazel
-@@ -1360,7 +1360,7 @@ kernel_build(
+@@ -1360,5 +1360,5 @@ kernel_build(
      arch = "arm64",
      defconfig = "arch/arm64/configs/gki_defconfig",
 -    make_goals = ["Image"],

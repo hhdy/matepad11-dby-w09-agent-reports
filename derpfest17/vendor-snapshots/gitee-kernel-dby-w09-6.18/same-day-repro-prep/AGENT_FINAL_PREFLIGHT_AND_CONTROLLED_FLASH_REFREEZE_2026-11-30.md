@@ -102,3 +102,40 @@
 必须写明所有 Gate 的 PASS/BLOCKED、三个目标镜像的实际 SHA/大小、当前态 super 备份的长度与 SHA、当前电量、Fastboot getvar 原始结果、实际执行的写入命令及退出码。提交后逐文件回读验证，并报告 commit SHA、各文件 blob SHA。
 
 **当前状态：新候选已获重新冻结批准；尚未满足完整 super 备份、电量及最后 Fastboot 预检；本文件不表示已经刷入。**
+
+## 8. 第一轮目标收敛：Headless Android userspace（新增优先级，必须遵守）
+
+本轮只验证 Android 17 是否能在 DBY-W09 上进入真实用户空间。**显示点亮不是首轮门槛**，群主尚未完成面板驱动 / GPU 上屏这一事实，不应把我们的首轮测试拖入显示适配工作。
+
+### 8.1 本轮明确不做
+- 不要求屏幕点亮，不把黑屏单独判定为失败。
+- 不新增、移植或调试 panel driver、MIPI DSI、DRM/SDE、Adreno/KGSL/GMU、HWC 或 SurfaceFlinger 显示链。
+- 不修改 DTBO、面板节点、GPU 固件、电源域或显示相关设备树。
+- 不因为显示相关服务异常而临时改 boot、ramdisk、super、vbmeta 或 DTBO。
+- 不把“有 kernel log / 自定义启动标志 / 屏幕亮起”单独当作 Android 用户空间成功。
+
+### 8.2 第一轮只观察这些里程碑
+1. Bootloader 接受 boot 并跳入 Linux kernel。
+2. first-stage init 执行，能识别并挂载必需分区。
+3. second-stage init 开始，Android 服务逐步启动。
+4. ADB 可访问。
+5. 读取并保存：
+   - `getprop sys.boot_completed`
+   - `getprop ro.build.version.sdk`
+   - `getprop ro.build.fingerprint`
+   - `getprop init.svc.bootanim`
+   - `getprop init.svc.surfaceflinger`
+   - `getprop init.svc.zygote`
+   - `logcat -b all -d`（若可用）
+   - `dmesg`（若权限允许）
+6. **首轮成功定义仍是**：ADB 可访问、`sys.boot_completed=1`、SDK=37，且 fingerprint 符合目标 Android 17 构建。屏幕可以仍然黑屏。
+
+### 8.3 ADB 可用但 boot_completed 未到 1 时
+- 不立即归因于 GPU/面板，也不直接判定系统不能启动。
+- 先看 zygote、system_server、SurfaceFlinger、composer/HWC、boot animation 对应服务状态及 logcat 报错。
+- 区分 init / 分区 / SELinux / zygote 问题与纯显示服务问题。
+- 若证据显示只有显示链阻塞，则记录为“Android 已进入用户空间，但显示链阻塞导致 boot_completed 未完成”，交付可复现日志；未经审核不得自行制作第二轮镜像。
+- 不循环重启；首轮最多一次正常启动，保持原任务书的限制。
+
+### 8.4 执行优先级
+先解除第 1 节候选身份校验、第 3 节完整当前态 super 备份、第 4 节电量 / Fastboot / DTBO / 设备身份门禁。所有 Gate 通过后立即按既定三分区顺序进行一次受控刷写。**不得先做显示适配，也不得因显示未完成而推迟首次 headless boot 测试。**

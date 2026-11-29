@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/prepare-v35-fdt-nofmt-candidates.yml
       - derpfest17/scripts/validate_lineage24_noformat.py
+      - derpfest17/scripts/build_v35_nofmt_image_candidates.py
       - derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/lineage24-first-stage/fstab.qcom.noformat
   workflow_dispatch:
 
@@ -320,17 +321,28 @@ jobs:
           cp out/fdt-nofmt/FDT_NOFORMAT_CANDIDATE_REPORT.json "$DEST/"
           cp out/fdt-nofmt/ramdisk_fstab_original.qcom "$DEST/"
           cp out/fdt-nofmt/ramdisk_fstab_candidate.noformat.qcom "$DEST/"
-          cat > "$DEST/DELIVERY_INDEX.md" <<EOF
-          # FDT no-format candidate delivery index
+          cp out/fdt-nofmt/NOFORMAT_IMAGE_BUILD_REPORT.md "$DEST/"
+          cp out/fdt-nofmt/NOFORMAT_IMAGE_BUILD_REPORT.json "$DEST/"
+          {
+            printf '%s\n' '# WQSQW v35 no-format candidate delivery index'
+            printf '%s\n' ''
+            printf '%s\n' '- Branch: derpfest17-wqsqw-v35-parity'
+            printf '%s\n' '- Directory: derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/same-day-repro-prep/fdt-nofmt-candidates/'
+            printf '%s\n' "- Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            printf '%s\n' '- Binary boot/ramdisk/FDT candidates and source DTBs: artifact WQSQW-v35-FDT-noformat-candidates on the linked run'
+            printf '%s\n' '- Text audit, original/candidate ramdisk fstab and image build reports are committed in this directory.'
+            printf '%s\n' '- This is a host-only candidate set; AVB, device map, selected DTBO, backup and authorization gates remain open.'
+          } > "$DEST/DELIVERY_INDEX.md"
 
-          - Branch: `derpfest17-wqsqw-v35-parity`
-          - Directory: `same-day-repro-prep/fdt-nofmt-candidates/`
-          - Workflow run: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
-          - Binary FDT candidates and source DTBs: workflow artifact `WQSQW-v35-FDT-noformat-candidates` from the linked run
-          - Text audit and both ramdisk fstab versions are committed in this directory.
-          - This is a host-only candidate; no final boot/ramdisk repack or device write was performed.
-          - Runtime-selected FDT/DTBO, VD board-id binding, API 37 init, AVB and device partition map remain separate gates.
-          EOF
+      - name: Build and verify full boot and ramdisk host candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          gzip -dc /tmp/boot_618_qseecom_cma_v35.img.gz > /tmp/boot_618_qseecom_cma_v35.img
+          python3 derpfest17/scripts/build_v35_nofmt_image_candidates.py \
+            --boot /tmp/boot_618_qseecom_cma_v35.img \
+            --ramdisk /tmp/ramdisk_initboot_a17_v2.img \
+            --outdir out/fdt-nofmt
 
       - name: Upload host-only FDT candidate evidence
         uses: actions/upload-artifact@v4

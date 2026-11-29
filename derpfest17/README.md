@@ -114,3 +114,4 @@ Build/audit automation added on the AI2 branch:
 - [R14 exact source-delta audit](scripts/audit_r14_source_delta.py)
 - [R14 build workflow](../.github/workflows/r14-dby-w09-build.yml)
 - [R14 source-delta workflow](../.github/workflows/r14-source-delta-audit.yml)
+- [R14 exact source delta and blob audit](kernel/R14_RELEVANT_SOURCE_DELTA.md)

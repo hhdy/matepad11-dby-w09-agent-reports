@@ -1,0 +1,24 @@
+# RAW_06_NOFORMAT_GATE_CHECK — generated 2026-11-30T00:56:53+08:00
+# validate_lineage24_noformat.py is NOT present on this host or in the repository;
+# validate_noformat.py is an agent-implemented equivalent (R1 metadata row present,
+# R2 no formattable, R3 no check, R4 no format/mkfs/wipe token).
+
+$ python validate_noformat.py work/ramdisk/first_stage_ramdisk_fstab.qcom work/boot/fdt0.dtb work/boot/fdt1.dtb work/boot/fdt2.dtb work/inner/inner_fdt0.dtb refs/fstab.qcom.noformat
+first_stage_ramdisk_fstab.qcom: FAIL flags=[wait,first_stage_mount,check,formattable] violations=R2_FORMATTABLE,R3_FSCK_CHECK,R4_FORMAT
+first_stage_ramdisk_fstab.qcom:   row=/dev/block/by-name/metadata   /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check,formattable
+fdt0.dtb: FAIL flags=[wait,first_stage_mount,check,formattable] violations=R2_FORMATTABLE,R3_FSCK_CHECK,R4_FORMAT
+fdt0.dtb:   row=/dev/block/by-name/metadata /metadata ext4 wait,first_stage_mount,check,formattable
+fdt1.dtb: FAIL flags=[wait,first_stage_mount,check,formattable] violations=R2_FORMATTABLE,R3_FSCK_CHECK,R4_FORMAT
+fdt1.dtb:   row=/dev/block/by-name/metadata /metadata ext4 wait,first_stage_mount,check,formattable
+fdt2.dtb: FAIL flags=[wait,first_stage_mount,check,formattable] violations=R2_FORMATTABLE,R3_FSCK_CHECK,R4_FORMAT
+fdt2.dtb:   row=/dev/block/by-name/metadata /metadata ext4 wait,first_stage_mount,check,formattable
+inner_fdt0.dtb: NO_METADATA_ROW -> N/A
+fstab.qcom.noformat: PASS flags=[wait,first_stage_mount] violations=none
+fstab.qcom.noformat:   row=/dev/block/by-name/metadata  /metadata  ext4  rw,noatime,nosuid,nodev,discard  wait,first_stage_mount
+
+SUMMARY sources=6 FAIL=4 NA=1 PASS=1
+
+$ grep -c formattable work/ramdisk/first_stage_ramdisk_fstab.qcom
+1
+$ grep -n metadata work/ramdisk/first_stage_ramdisk_fstab.qcom
+21:/dev/block/by-name/metadata   /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check,formattable

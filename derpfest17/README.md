@@ -108,3 +108,9 @@ AI2 working reports (current R14 branch):
 - The exact R14 regulator-core diff removes only four export annotations; it does not change `have_full_constraints()`, `regulator_resolve_supply()` or dummy-regulator initialization. A populated DT enables full constraints, so a completely absent RPMh provider parent mapping can use the dummy regulator and avoid a software-only probe defer. A dangling explicit parent phandle can still defer. This confirms the candidate's no-guessed-parent software shape, **not** the physical PMIC input rail; electrical topology remains blocked.
 - The inherited UFS platform parser treats an absent optional `vdd-hba-supply` as assumed enabled and does not read `vdd-hba-fixed-regulator`; the same-model CoWave DTS also omits it. This is separate from the UFS PHY GenPD property and does not prove the HBA physical rail.
 - Source-delta audit passes 2/3 are expanding exact baseline/R14 blob identity checks for regulator provider/dummy, UFS platform parser, RPMh/GenPD/OPP/interconnect/clock, DWC3/QMP/Femto, ConfigFS ACM and Qualcomm UART paths.
+
+Build/audit automation added on the AI2 branch:
+- [Kleaf module collector](scripts/collect_r14_dby_w09_modules.py) and [unit tests](scripts/test_collect_r14_dby_w09_modules.py)
+- [R14 exact source-delta audit](scripts/audit_r14_source_delta.py)
+- [R14 build workflow](../.github/workflows/r14-dby-w09-build.yml)
+- [R14 source-delta workflow](../.github/workflows/r14-source-delta-audit.yml)

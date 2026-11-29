@@ -42,54 +42,76 @@ jobs:
           test "$(git -C "$SRC" rev-parse HEAD^{tree})" = "$R14_TREE"
           git -C "$SRC" show -s --format=fuller HEAD > "$ART/r14-source-commit.txt"
           make -C "$SRC" ARCH=arm64 gki_defconfig 2>&1 | tee "$ART/dtc-configure.log"
+          printf "\\nCONFIG_OF_OVERLAY=y\\n" >> "$SRC/.config"
+          make -C "$SRC" ARCH=arm64 olddefconfig 2>&1 | tee "$ART/dtc-overlay-configure.log"
           make -C "$SRC" ARCH=arm64 scripts_dtc 2>&1 | tee "$ART/dtc-build.log"
+          test -x "$SRC/scripts/dtc/fdtoverlay"
           "$SRC/scripts/dtc/dtc" --version | tee "$ART/dtc-version.txt"
 
-      - name: Compile and inspect raw VD rootparam overlay only
+      - name: Compile base candidate and compose raw VD rootparam overlay
         shell: bash
         run: |
           set -euo pipefail
-          SOURCE="$GITHUB_WORKSPACE/dts/dby-w09-ack18-rootparam-vd.dtso.candidate"
-          OVERLAY="$ART/dby-w09-ack18-rootparam-vd.dtbo"
+          BASE_SOURCE="$GITHUB_WORKSPACE/dts/dby-w09-ack-r14-vd-board.dts.candidate"
+          OVERLAY_SOURCE="$GITHUB_WORKSPACE/dts/dby-w09-ack18-rootparam-vd.dtso.candidate"
+          BASE_DTB="$ART/dby-w09-ack-r14-vd-base.dtb"
+          OVERLAY_DTB="$ART/dby-w09-ack18-rootparam-vd.dtbo"
+          COMPOSITE="$ART/dby-w09-ack-r14-vd-rootparam-composite.dtb"
           DTC="$SRC/scripts/dtc/dtc"
-          sha256sum "$SOURCE" | tee "$ART/overlay-source.sha256"
-          "$DTC" -@ -I dts -O dtb -o "$OVERLAY" "$SOURCE" 2>&1 | tee "$ART/overlay-compile.log"
-          "$DTC" -I dtb -O dts "$OVERLAY" > "$ART/overlay-decompiled.dts"
-          sha256sum "$OVERLAY" | tee "$ART/overlay-binary.sha256"
-          stat -c '%s' "$OVERLAY" > "$ART/overlay-binary.size"
+          FDTOVERLAY="$SRC/scripts/dtc/fdtoverlay"
+          sha256sum "$BASE_SOURCE" "$OVERLAY_SOURCE" | tee "$ART/dts-source-hashes.txt"
+          DTC_INCLUDES=(-i "$SRC/arch/arm64/boot/dts/qcom" -i "$SRC/include" -i "$SRC/arch/arm64/boot/dts")
+          "$DTC" -@ -I dts -O dtb "${DTC_INCLUDES[@]}" -o "$BASE_DTB" "$BASE_SOURCE" 2>&1 | tee "$ART/base-dtb-compile.log"
+          "$DTC" -@ -I dts -O dtb -o "$OVERLAY_DTB" "$OVERLAY_SOURCE" 2>&1 | tee "$ART/overlay-compile.log"
+          "$DTC" -I dtb -O dts "$BASE_DTB" > "$ART/base-dtb-decompiled.dts"
+          "$DTC" -I dtb -O dts "$OVERLAY_DTB" > "$ART/overlay-decompiled.dts"
+          grep -q '__symbols__' "$ART/base-dtb-decompiled.dts"
+          grep -q 'rootparam' "$ART/base-dtb-decompiled.dts"
           grep -q '__fixups__' "$ART/overlay-decompiled.dts"
           grep -q 'rootparam' "$ART/overlay-decompiled.dts"
           for prop in qcom,board-id qcom,boardid qcom,board_name qcom,product_name hardware_version huawei,modem_id; do
             grep -q "$prop" "$ART/overlay-decompiled.dts"
           done
+          "$FDTOVERLAY" -i "$BASE_DTB" -o "$COMPOSITE" "$OVERLAY_DTB" 2>&1 | tee "$ART/fdtoverlay-composite.log"
+          "$DTC" -I dtb -O dts "$COMPOSITE" > "$ART/composite-decompiled.dts"
+          grep -q 'qcom,board-id' "$ART/composite-decompiled.dts"
+          grep -q 'qcom,boardid' "$ART/composite-decompiled.dts"
+          grep -q 'DBY_W09_VD' "$ART/composite-decompiled.dts"
+          sha256sum "$BASE_DTB" "$OVERLAY_DTB" "$COMPOSITE" | tee "$ART/compiled-dtb-hashes.txt"
+          stat -c '%n %s' "$BASE_DTB" "$OVERLAY_DTB" "$COMPOSITE" | tee "$ART/compiled-dtb-sizes.txt"
           {
-            echo "# R14 DBY-W09 VD rootparam overlay compile audit"
+            echo "# R14 DBY-W09 VD base/overlay composite compile audit"
             echo
-            echo "- Source: dts/dby-w09-ack18-rootparam-vd.dtso.candidate"
             echo "- R14 kernel common commit: $R14_COMMIT"
             echo "- R14 source tree: $R14_TREE"
             echo "- DTC: $(cat "$ART/dtc-version.txt")"
-            echo "- Overlay source SHA-256: $(awk '{print $1}' "$ART/overlay-source.sha256")"
-            echo "- Compiled raw DTBO SHA-256: $(awk '{print $1}' "$ART/overlay-binary.sha256")"
-            echo "- Compiled raw DTBO size: $(cat "$ART/overlay-binary.size") bytes"
-            echo "- DTC -@ compile: PASS"
-            echo "- __fixups__/rootparam: PASS"
+            echo "- Base DTS source SHA-256: $(awk 'NR==1{print $1}' "$ART/dts-source-hashes.txt")"
+            echo "- Overlay DTS source SHA-256: $(awk 'NR==2{print $1}' "$ART/dts-source-hashes.txt")"
+            echo "- Base candidate DTB SHA-256: $(awk 'NR==1{print $1}' "$ART/compiled-dtb-hashes.txt")"
+            echo "- Raw overlay DTBO SHA-256: $(awk 'NR==2{print $1}' "$ART/compiled-dtb-hashes.txt")"
+            echo "- Composite DTB SHA-256: $(awk 'NR==3{print $1}' "$ART/compiled-dtb-hashes.txt")"
+            echo "- DTC -@ base symbol export: PASS"
+            echo "- Overlay __fixups__/rootparam: PASS"
+            echo "- fdtoverlay composite fixup resolution: PASS"
             echo "- Six board/Entry2 identity properties: PASS"
+            if grep -q 'memory@' "$ART/base-dtb-decompiled.dts"; then echo "- Base memory node: present (not yet reconciled with final HOS4.3 ABL handoff)"; else echo "- Base memory node: MISSING"; fi
+            if grep -q 'reserved-memory' "$ART/base-dtb-decompiled.dts"; then echo "- Base reserved-memory node: present (not yet reconciled with final HOS4.3 37-child census)"; else echo "- Base reserved-memory node: MISSING"; fi
             echo
             echo "## Acceptance boundary"
             echo
-            echo "- This is a raw overlay-component compile only. The binary DTBO is deleted after hashing and is not uploaded or committed."
-            echo "- The eventual base board DTB must be compiled with -@ to export the rootparam symbol."
-            echo "- No fdtoverlay composite was attempted because the final stock HOS4.3 base FDT, complete 37-child reserved-memory handoff, and PMIC input-parent contract remain unresolved."
-            echo "- No dtbo.img table id/rev was assigned; no packaging, flashing or device access occurred."
+            echo "- This is a disposable syntax/fixup composite against the current incomplete R14 board DTS candidate. It is not a bootable or production DTB."
+            echo "- The base candidate still lacks the verified final 12,185 MiB ABL memory handoff and complete stock reserved-memory children; PM8150 physical input-parent evidence is unresolved."
+            echo "- The stock Entry2 USB3 PHY extcon and qmp-phy-init-seq raw payloads are unavailable and are not invented here."
+            echo "- Compiled base, overlay and composite binaries are deleted after hashing; none are uploaded or committed."
+            echo "- No dtbo.img table metadata was generated, no firmware was packaged, and no device was flashed."
             echo
-            echo "## Decompiled overlay (source-derived)"
+            echo "## Composite rootparam subtree"
             echo
             echo "```dts"
-            cat "$ART/overlay-decompiled.dts"
+            sed -n '/rootparam: rootparam {/,/^\s*};/p' "$ART/composite-decompiled.dts"
             echo "```"
           } > "$ART/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md"
-          rm -f "$OVERLAY"
+          rm -f "$BASE_DTB" "$OVERLAY_DTB" "$COMPOSITE"
 
       - name: Publish sanitized rootparam overlay report
         if: always()
@@ -107,7 +129,7 @@ jobs:
           git commit -m "R14: publish raw VD rootparam overlay compile audit" || true
           git push origin HEAD:derpfest17-ai2-r14-kernel || true
           mkdir -p "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence"
-          cp "$ART"/dtc-version.txt "$ART"/dtc-configure.log "$ART"/dtc-build.log "$ART"/overlay-compile.log "$ART"/overlay-source.sha256 "$ART"/overlay-binary.sha256 "$ART"/overlay-binary.size "$ART"/overlay-decompiled.dts "$ART"/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence/" 2>/dev/null || true
+          cp "$ART"/dtc-version.txt "$ART"/dtc-configure.log "$ART"/dtc-overlay-configure.log "$ART"/dtc-build.log "$ART"/base-dtb-compile.log "$ART"/overlay-compile.log "$ART"/fdtoverlay-composite.log "$ART"/dts-source-hashes.txt "$ART"/compiled-dtb-hashes.txt "$ART"/compiled-dtb-sizes.txt "$ART"/base-dtb-decompiled.dts "$ART"/overlay-decompiled.dts "$ART"/composite-decompiled.dts "$ART"/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence/" 2>/dev/null || true
 
       - name: Upload sanitized overlay compile evidence (no DTBO binary)
         if: always()

@@ -1,0 +1,188 @@
+name: Selective QEMU versus DBY-W09 real-device audit
+on:
+  push:
+    branches: [derpfest17-r14-port]
+    paths: [.github/workflows/audit-qemu-vs-device-selective.yml]
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+          fetch-depth: 0
+      - name: Fetch only relevant Gitee text and boot artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import quote
+          import time
+          base="https://gitee.com/wqsqsqw/kernel-dby-w09-6.18/raw/master/"
+          files=[
+            "DBY-W09_6.18.33_移植全景.md",
+            "history_logs_extract.txt",
+            "launch_v99w.sh","launch_v99y.sh",
+            "prep_v99w.py","prep_v99y.py",
+            "run_v31repro.sh","vm.py",
+            "boot-ramdisk/README.md",
+            "boot-ramdisk/boot_618_qseecom_cma_v35.img.gz",
+            "boot-ramdisk/ramdisk_initboot_a17_v2.img",
+            "kernel-port/README.txt","kernel-port/filelist.txt",
+            "kernel-port/tracked-changes.patch",
+            "kernel-port/kernel-changes.tar.gz",
+            "gitee-assets/README.md"
+          ]
+          root=Path("/tmp/gitee-selective")
+          for rel in files:
+              dest=root/rel
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              url=base+quote(rel,safe="/")
+              last=None
+              for attempt in range(6):
+                  try:
+                      req=Request(url,headers={"User-Agent":"Mozilla/5.0","Accept":"*/*"})
+                      with urlopen(req,timeout=120) as r:
+                          data=r.read()
+                      dest.write_bytes(data)
+                      print("FETCHED",rel,len(data))
+                      break
+                  except Exception as e:
+                      last=e
+                      print("RETRY",rel,attempt+1,str(e)[:200])
+                      time.sleep(3*(attempt+1))
+              else:
+                  print("MISSING",rel,str(last))
+          PY
+      - name: Analyze files and evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re,gzip,struct,stat,hashlib,tarfile
+          root=Path("/tmp/gitee-selective")
+          out=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          out.mkdir(parents=True,exist_ok=True)
+          lines=[]
+          def p(x=""): lines.append(str(x))
+          def red(s):
+              s=re.sub(r'(?i)(password|passwd|token|api[_-]?key|secret)(\s*[:=]\s*)([^\s#]+)',r'\1\2[REDACTED]',s)
+              s=re.sub(r'(?i)(://[^/:\s@]+:)[^@/\s]+@',r'\1[REDACTED]@',s)
+              return s
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def align(n,a): return ((n+a-1)//a)*a if a else n
+          def u32(b,o): return struct.unpack_from("<I",b,o)[0] if len(b)>=o+4 else 0
+          def cpio(raw):
+              pos=raw.find(b"070701")
+              if pos<0: pos=raw.find(b"070702")
+              result=[]
+              while pos>=0 and pos+110<=len(raw):
+                  if raw[pos:pos+6] not in (b"070701",b"070702"): break
+                  try:
+                      f=[int(raw[pos+6+i*8:pos+14+i*8],16) for i in range(13)]
+                      mode,size,nlen=f[1],f[6],f[11]
+                      ns=pos+110
+                      name=raw[ns:ns+nlen].split(bytes([0]),1)[0].decode("utf-8","replace")
+                      ds=align(ns+nlen,4)
+                      if name=="TRAILER!!!": break
+                      typ="dir" if stat.S_ISDIR(mode) else "symlink" if stat.S_ISLNK(mode) else "file"
+                      result.append((name,typ,size))
+                      pos=align(ds+size,4)
+                  except Exception: break
+              return result
+          p("# QEMU success versus DBY-W09 real-device boot: evidence review")
+          p("- Gitee master HEAD from inventory: 8a9b6649eb0ef70b3fc7ee19a62a02b709929fab")
+          p("- Latest commit subject: Add real-device boot+ramdisk (v35 kernel-only boot, a17 init ramdisk)")
+          p("")
+          docs=["DBY-W09_6.18.33_移植全景.md","boot-ramdisk/README.md","kernel-port/README.txt","kernel-port/filelist.txt","gitee-assets/README.md"]
+          for rel in docs:
+              f=root/rel
+              if f.is_file():
+                  p("## "+rel)
+                  p(red(f.read_text(errors="replace"))[:20000])
+                  p("")
+          scripts=["launch_v99w.sh","launch_v99y.sh","prep_v99w.py","prep_v99y.py","run_v31repro.sh","vm.py"]
+          for rel in scripts:
+              f=root/rel
+              if f.is_file():
+                  p("## "+rel)
+                  p(red(f.read_text(errors="replace"))[:12000])
+                  p("")
+          hist=root/"history_logs_extract.txt"
+          if hist.is_file():
+              p("## History log targeted excerpts (credential values redacted)")
+              arr=red(hist.read_text(errors="replace")).splitlines()
+              rx=re.compile(r"(?i)qemu|v99|boot_completed|boot.?complete|panic|fatal|error|failed|fail|timeout|mount|ufs|ufshc|link startup|first.stage|init|zygote|system_server|fastboot|dtb|dtbo|board.?id|ramdisk|virtio|by.name|super|avb|dm-|watchdog|reboot|console|uart")
+              ix=set()
+              for i,s in enumerate(arr):
+                  if rx.search(s):
+                      ix.update(range(max(0,i-1),min(len(arr),i+2)))
+              p("Total lines="+str(len(arr))+" selected context lines="+str(len(ix)))
+              for i in sorted(ix)[:1800]: p(str(i+1)+": "+arr[i][:1000])
+              p("")
+          boot=root/"boot-ramdisk/boot_618_qseecom_cma_v35.img.gz"
+          if boot.is_file():
+              b=gzip.decompress(boot.read_bytes())
+              p("## v35 boot image metadata")
+              p("gzip sha256="+sha(boot.read_bytes())+" uncompressed bytes="+str(len(b))+" magic="+repr(b[:8]))
+              if b[:8]==b"ANDROID!":
+                  ks,rs,ss,ta,pg,hv=[u32(b,o) for o in (8,16,24,32,36,40)]
+                  p("header_v="+str(hv)+" page="+str(pg)+" kernel="+str(ks)+" ramdisk="+str(rs)+" second="+str(ss))
+                  p("cmdline="+red(b[64:576].split(bytes([0]),1)[0].decode("ascii","replace")))
+                  if pg and ks and rs:
+                      k=b[pg:pg+ks]
+                      r=b[pg+align(ks,pg):pg+align(ks,pg)+rs]
+                      p("kernel_sha256="+sha(k)+" ramdisk_sha256="+sha(r))
+                      ent=cpio(r)
+                      p("embedded ramdisk entries="+str(len(ent)))
+                      for n,t,z in ent[:250]: p(t+" "+str(z)+" "+n)
+          init=root/"boot-ramdisk/ramdisk_initboot_a17_v2.img"
+          if init.is_file():
+              raw=init.read_bytes()
+              p("## separate ramdisk metadata")
+              p("size="+str(len(raw))+" sha256="+sha(raw)+" magic="+repr(raw[:8]))
+              if raw[:8]==b"ANDROID!":
+                  ks,rs,ss,ta,pg,hv=[u32(raw,o) for o in (8,16,24,32,36,40)]
+                  payload=raw[pg+align(ks,pg):pg+align(ks,pg)+rs]
+                  dec=gzip.decompress(payload)
+                  ent=cpio(dec)
+                  p("header_v="+str(hv)+" page="+str(pg)+" kernel="+str(ks)+" ramdisk="+str(rs)+" payload_sha256="+sha(payload)+" cpio_entries="+str(len(ent)))
+                  for n,t,z in ent[:250]: p(t+" "+str(z)+" "+n)
+          overlay=root/"kernel-port/kernel-changes.tar.gz"
+          if overlay.is_file():
+              p("## kernel overlay relevant DTS members")
+              with tarfile.open(overlay,"r:gz") as tf:
+                  members=[m for m in tf.getmembers() if m.isfile()]
+                  p("regular files="+str(len(members))+" uncompressed_bytes="+str(sum(m.size for m in members)))
+                  for m in members:
+                      if any(x in m.name.lower() for x in ["dby","sm8250-huawei","memory-private"]):
+                          p(m.name+" size="+str(m.size))
+                          if m.size<180000 and m.name.endswith((".dts",".dtsi")):
+                              f=tf.extractfile(m)
+                              if f:
+                                  txt=f.read().decode("utf-8","replace").splitlines()
+                                  for i,s in enumerate(txt):
+                                      if re.search(r"board.?id|compatible|memory@|reg =|vph_pwr|ufshc|ufs-phy|gdsc|rpmhpd|reserved-memory",s,re.I):
+                                          p("  "+str(i+1)+": "+s.strip()[:240])
+          p("")
+          p("## Evidence interpretation limits")
+          p("If QEMU uses the QEMU virt machine, its generated DTB and virtio devices do not exercise DBY-W09 ABL, PMIC, UFS PHY, reserved-memory, Huawei display/USB or board-id DTBO behavior.")
+          p("No full QEMU runner, guest input hashes, full serial transcript or device-side UART log should be inferred unless explicitly present in the captured files above.")
+          report=out/"QEMU_VS_REAL_DEVICE_BOOT_FAILURE_ANALYSIS_INPUTS_2026-11-29.md"
+          report.write_text("\n".join(lines),encoding="utf-8")
+          print("report bytes",report.stat().st_size)
+          PY
+      - name: Commit audit report
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/QEMU_VS_REAL_DEVICE_BOOT_FAILURE_ANALYSIS_INPUTS_2026-11-29.md
+          git commit -m "Review QEMU and real-device boot evidence"
+          git push origin HEAD:derpfest17-r14-port

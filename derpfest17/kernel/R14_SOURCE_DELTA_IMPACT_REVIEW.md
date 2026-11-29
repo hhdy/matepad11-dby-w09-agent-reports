@@ -72,3 +72,5 @@ Do not invent `vph_pwr`, fixed-voltage parents, or ARC/proxy edges. The physical
 6. Validate the final HOS4.3 VD post-ABL FDT and all reserved-memory handoff entries before any production DTB/DTBO promotion.
 
 No hardware runtime test is claimed. No device was flashed, no partition was written, no bootloader was changed, and no AI1 product/ramdisk tree was modified.
+
+R14 also changes `drivers/usb/gadget/function/f_midi.c` (serializes IN-request FIFO release and returns queue errors) and `u_audio.c` (adds sound-card private cleanup). These are MIDI/audio gadget-function fixes; `configfs.c` and `f_acm.c` are byte-identical, so they do not change the ACM function path.

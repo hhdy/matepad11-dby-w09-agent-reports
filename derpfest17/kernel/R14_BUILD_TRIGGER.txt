@@ -36,3 +36,6 @@ Pass 14 hardening: the device-specific `kernel_modules_install` target must requ
 
 
 Pass 15: run the corrected collector with an early preflight before the expensive Image compile. The current branch version of `collect_r14_dby_w09_modules.py` now exposes depmod metadata via `outs`, checks `modules.dep` coverage and compares module vermagic to the vmlinux release. The preflight must run py_compile plus unit tests for the config and module collector scripts before compiling Image. Then repeat the exact manifest Image build, declare the 105 module outputs, build the dedicated modules_install and KMI list targets, and publish only sanitized evidence. No module binaries, firmware, DTB/DTBO or flash package are uploaded.
+
+
+Pass 16: the preflight audit found and corrected an escaped-newline defect in the expanded Kconfig validator's AUDIT_SYMBOLS declaration. Run the py_compile/unit-test preflight from the latest branch commit before any long build. Then rerun the exact R14 Image and device-specific modules_install pipeline with depmod outputs and vmlinux/vermagic match validation. The prior Pass15 queued commit predates this one-line validator repair and is superseded; do not treat it as accepted.

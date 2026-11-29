@@ -17,7 +17,7 @@ The user's existing HOS4.3 report establishes:
 Therefore:
 - If the merged device manifest has target-level="5", DerpFest 17 has no same-numbered FCM5 file, but Android17 libvintf merges higher FCM levels as optional for this older target. This is not automatically a compatibility failure.
 - If it has target-level="6", the DerpFest FCM6 Android17 matrix is the target-level matrix and includes HIDL Radio/RadioConfig declarations; compare the complete Vendor manifest for those versions/instances. This is a manifest compatibility check, not proof those services start.
-- If it has target-level="7" or higher, check the corresponding exact target matrix and HAL requirements.
+- If it has target-level="7" or higher, check the corresponding exact target matrix declarations and product-specific VTS/VSR obligations.
 - Do not change target-level to 6 merely to bypass a missing matrix.
 
 ## Inputs already known

@@ -1,0 +1,61 @@
+== §1.4 RAMDISK gzip stream integrity ==
+gzip_stream_reached_eof                              PASS  eof=True
+gzip_crc32_matches_payload                           PASS  stored=85676ad3 calc=85676ad3
+gzip_isize_matches_payload                           PASS  stored=3758592 calc=3758592
+gzip_no_trailing_compressed_stream                   PASS  bytes_after_isize=0
+gzip_single_member_flags_no_extras                   PASS  FLG=0x00
+gzip_mtime_zero_deterministic                        PASS  mtime=0
+gzip_payload_equals_declared_ramdisk_size            PASS  compressed_gz=1716471 header_ramdisk_size=1716471
+gzip_isize_equals_uncompressed_cpio_len              PASS  isize=3758592 cpio_len=3758592
+cpio_entry_count_12                                  PASS  12
+cpio_trailer_pad_only_zero                           PASS  336 pad bytes
+cpio_entry_names_identical_to_base                   PASS  12 names
+cpio_exactly_one_entry_changed                       PASS  changed=['first_stage_ramdisk/fstab.qcom']
+cpio_other_11_entries_byte_identical                 PASS  11 entries compared
+cpio_init_sha_791508ed                               PASS  791508ed71b84ee8...
+cpio_init_bytes_identical_to_base                    PASS  
+fstab_valid_lines_21                                 PASS  21
+fstab_line_count_unchanged_21_to_21                  PASS  21 -> 21
+fstab_only_metadata_line_differs                     PASS  differing line idx=[18]
+fstab_diff_is_exactly_suffix_removal                 PASS  orig_tail='wait,first_stage_mount,check,formattable' new_tail='dev,discard wait,first_stage_mount,check'
+fstab_no_formattable_anywhere                        PASS  
+fstab_metadata_first_stage_mount_kept                PASS  
+fstab_metadata_check_kept                            PASS  
+fstab_metadata_rw_kept                               PASS  
+fstab_bytes_shrank_by_exactly_12                     PASS  12
+
+== §1.5 BOOT independent recheck ==
+cmdline_contains_exactly_one_earlycon                PASS  count=1
+cmdline_earlycon_is_qcom_geni_0xa90000               PASS  
+cmdline_no_msm_geni_serial_substring                 PASS  
+base_cmdline_had_msm_geni_serial                     PASS  
+cmdline_token_delta_is_only_earlycon                 PASS  removed=['earlycon=msm_geni_serial,0xa90000']
+cmdline_added_tokens_only_qcom_geni                  PASS  added=['earlycon=qcom_geni,0xa90000']
+extra_cmdline_byte_identical_to_base                 PASS  
+extra_cmdline_keeps_veritymode_enforcing             PASS  value=['androidboot.veritymode=enforcing']
+extra_cmdline_no_veritymode_change_from_base         PASS  
+kernel_bytes_identical_full_slice                    PASS  14608889 bytes
+dtb_size_field_identical                             PASS  
+dtb_addr_field_identical                             PASS  0000f00100000000
+header_size_field_identical                          PASS  
+recovery_dtbo_size_field_identical                   PASS  
+recovery_dtbo_offset_field_identical                 PASS  
+embedded_dtb_magic_fdt                               PASS  d00dfeed
+embedded_dtb_range_holds_4_concatenated_fdts         PASS  count=4 sizes=[556524, 556520, 551026, 173]
+embedded_dtb_4th_fdt_ends_exactly_at_dtb_size        PASS  last_end=1664243 dtb_size=1664243
+embedded_dtb_all_4_fdts_byte_identical               PASS  
+embedded_dtb_bytes_identical                         PASS  
+embedded_dtb_sha_unchanged                           PASS  13ea80aa46e32931...
+header_id_field_identical_32B                        PASS  bce02dc7bd9847e40b25c39544a12fb7...
+header_id_equals_sha1_kernel                         PASS  
+header_id_zero_tail_12B                              PASS  
+partition_tail_padding_all_zero                      PASS  84384525 bytes
+tail_padding_identical_to_base                       PASS  
+header_bytes_0_64_identical                          PASS  diff=[]
+all_diffs_confined_to_cmdline_64_576                 PASS  
+boot_sha_equals_refrozen                             PASS  08a756b0ac58ab62...
+ramdisk_sha_equals_refrozen                          PASS  3318a38f7174cdd0...
+
+== SUMMARY ==
+deep_checks 54  pass 54  fail 0
+EXIT=0

@@ -9,7 +9,7 @@ Branch: `derpfest17-r14-port`
 1. Replaced the temporary generic phone product inheritance with DerpFest Android 17's actual `common_full_tablet_wifionly.mk`.
    - This base sets the tablet build flag and inherits the large-screen/tablet and Wi-Fi-only configuration.
    - Telephony/phone-only inheritance is no longer used.
-2. Added `rootdir/fstab.qcom` as a first-stage logical-partition candidate.
+2. Added `rootdir/fstab.qcom` as a first-stage logical-partition candidate; reconciled its EROFS/ext4 alternatives and AVB flags against exact ROUND65/139 evidence.
    - Covers all five HOS4.3 super logical volumes: `system`, `vendor`, `odm`, `cust`, `hw_product`.
    - Uses both EROFS and ext4 alternatives based on the stock FDT's alternate filesystem entries.
    - Keeps `wait,logical,first_stage_mount,avb`; no A/B `slotselect` assumption.
@@ -25,7 +25,7 @@ Branch: `derpfest17-r14-port`
 |---|---|
 | HOS4.3 super logical-volume names | CONFIRMED by existing preflight |
 | all five super logical volumes have EROFS signatures | CONFIRMED by the preflight super parser; not a mount test |
-| stock live FDT reports ext4/EROFS alternatives | REPORTED by live-DTB audit; retain candidate rows until byte-exact reconciliation |
+| stock live FDT fstab order / flags | ROUND65 confirms ext4→EROFS; cust/hw_product nofail; generic avb on all five; candidate aligned |
 | `/hw_product` mountpoint | SUPPORTED by DBY-W09/HarmonyOS 4.x public device-side path evidence |
 | `/cust` mountpoint | Huawei layout reference; exact DBY-W09 FDT row still needs comparison |
 | AVB descriptors / chained vbmeta mapping | BLOCKED / not closed |
@@ -46,6 +46,8 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 同型号 Android 12L/API32 已有保留原厂 Vendor、通过目标 libvintf 对单一 GNSS 声明进行最小框架侧修正后启动完成的公开研究证据。该结果不能直接证明 Android 17 兼容，但足以支持先保留 Huawei Vendor/ODM/CUST/HW_PRODUCT，不要过早换 Vendor 或进行全面 HIDL→AIDL 改写。
 
 **最新 FCM 矩阵核实：** DerpFest `android_hardware_interfaces/17` 的构建清单不含 FCM 5，只包含 `6.android17`、7、8、202404、202504、202604；但 Android17 `libvintf` 对高于 target-level 的矩阵采用 optional 合并，所以缺少精确 FCM5 文件并非硬阻塞。若真实 target-level=6，则 FCM6 矩阵中的 HIDL Radio/RadioConfig 声明参与设备 manifest 兼容性检查；这不等同于证明服务进程会启动。当前 target-level 仍未知。未验证前不换 Vendor，也不伪造 target-level。
+
+**First-stage fstab / AVB 对照更新：** ROUND65 的完整语义表确认 system/vendor/odm/cust/hw_product 全部使用 ext4→EROFS 连续备选；cust 与 hw_product 具备 nofail，system/vendor/odm 不具备。ROUND139 确认 root vbmeta 链接 vbmeta_system/vendor/odm/hw_product/cust，且 stock FDT 对五个 LP 都使用 generic `avb`。候选 fstab 已按该顺序和 nofail 范围修正；Android17 所需 first_stage_mount 是新系统适配增加项。stock FDT 还有一个 /metadata ext4 first-stage 条目，但绝对 by-name path 尚未确认，已加入 AI2 handoff 要求，未猜路径。详见 `HOS43_FSTAB_AVB_INTEGRATION_REASSESSMENT.md`。
 
 **新增 VNDK / linker 兼容工作：** 已提交只读 ELF 审计器 `scripts/audit_huawei_vendor_elf_abi.py`，用于提取 Vendor/ODM ELF 的 class/machine、SONAME、DT_NEEDED 和 Build ID，并可与候选 Android17 system/system_ext 目录做库名比较。预检只确认 Vendor Android11、first API30，没有 byte-exact 的 `ro.vndk.version`；不能把它从 first API30 推断出来。精确核对 Android17 R1 的 `packages/modules/vndk/apex/Android.bp`，其默认 APEX 仅含 v31-v34，没有 v30；但 AOSP Android15 release 仍提供 v30 snapshot，官方 `android-15.0.0_r30` commit 为 `5f9884aa352825291757dfd6694b874ad8c1805e`。公开 Android17 Redmi 9A 旧 Vendor case 使用相同模式补入 v29 APEX，并配合旧 sepolicy mapping 和 linkerconfig bootstrap 改动。该案例证明旧 Vendor Android17 启动可行，但 Huawei 是否需要 v30/30.0 mapping 仍必须等本地属性和策略版本证据。详见 `VNDK_LINKER_REASSESSMENT.md` 与 `ANDROID17_LEGACY_VENDOR_CASE_STUDY.md`。
 

@@ -105,3 +105,14 @@ Android-side work now has a concrete tablet product base and first-stage fstab c
 该脚本与测试已推送至本分支；随后扩展了 070702 CRC 校验，以及同一构建 `/init` 参考文件比对和哈希 pin。CLI 强制指定 `--init-reference` 或 `--expected-init-sha256`，防止只凭 ELF 架构误判旧 HOS init。最终验证：GitHub Actions run `46257353844` PASS（提交 `6b7a07cc06127d96286277f67d585f4a1f7e79fa`）；全套 43 项测试通过，其中 ramdisk 验证器专属 13 项；Python compileall、first-stage fstab audit、device-specific matrix XML 均 PASS。
 
 **证据边界：** 目前环境没有完整同步的 DerpFest Android 17 源码树和真实 `out/target/product/dby_w09/ramdisk.img`，所以尚未对真实 ramdisk 执行此验证，也未完成 Android ROM 编译、FIT 组装、ABL/FDT、AVB 或实机启动。该工具仅用于真实 ramdisk 产出后的静态内容校验，不能替代实机 first-stage init / zygote / system_server 证据。具体用法见 `ANDROID17_RAMDISK_VALIDATION.md`。
+
+
+## DerpFest 17 产品注册修正：cp2a release config
+
+重新核对 DerpFest 官方 Android17 manifest 后，发现早期 `AndroidProducts.mk` 的 lunch 项缺少官方构建目标中的 `cp2a` release config。官方 README 使用 `lunch lineage_$device-cp2a-user`，随后执行 `m derp`；DerpFest 的 `snippets/derp.xml` 又明确把 `vendor/lineage` 路径映射到 `DerpFest-AOSP/android_vendor_derpfest` 的 17 分支。因此原设备树的 `common_full_tablet_wifionly.mk` 继承路径是正确的，不需要额外添加 upstream Lineage vendor 项目。
+
+已将 DBY-W09 Lunch choices 修正为：
+- `lineage_dby_w09-cp2a-user`
+- `lineage_dby_w09-cp2a-userdebug`
+
+并强化产品树测试，要求两个 cp2a 目标都存在且与 `PRODUCT_NAME := lineage_dby_w09` 对齐。依据及平板对照案例已加入 `SOURCE_LOCK.md` 与 `REFERENCE_CASES.zh-CN.md`。该修正目前已推送，等待最新静态 CI 对最终提交作验证；产品树尚未进入真实 DerpFest 全量解析/编译。

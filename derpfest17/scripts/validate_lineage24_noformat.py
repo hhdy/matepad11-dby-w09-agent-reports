@@ -41,20 +41,16 @@ def parse_fstab(path: Path) -> list[dict[str, str]]:
 
 
 def dts_node_blocks(text: str):
-    """Yield (node_name, node_text) using brace depth, ignoring quoted braces."""
+    """Yield every node block, including nested nodes, using brace depth."""
     lines = text.splitlines()
-    i = 0
-    while i < len(lines):
-        match = re.match(r"^\s*([A-Za-z0-9_.,@+\-]+)\s*\{\s*$", lines[i])
+    for start, first_line in enumerate(lines):
+        match = re.match(r"^\s*([A-Za-z0-9_.,@+\-]+)\s*\{\s*$", first_line)
         if not match:
-            i += 1
             continue
         name = match.group(1)
-        block_lines = [lines[i]]
+        block_lines = [first_line]
         depth = 1
-        i += 1
-        while i < len(lines) and depth > 0:
-            line = lines[i]
+        for line in lines[start + 1:]:
             block_lines.append(line)
             in_string = False
             escaped = False
@@ -71,9 +67,9 @@ def dts_node_blocks(text: str):
                     depth += 1
                 elif not in_string and char == "}":
                     depth -= 1
-            i += 1
+            if depth == 0:
+                break
         yield name, "\n".join(block_lines)
-
 
 def parse_fdt_metadata(dts_path: Path) -> list[dict[str, str]]:
     text = dts_path.read_text(encoding="utf-8", errors="replace")

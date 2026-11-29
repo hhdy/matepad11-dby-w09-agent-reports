@@ -72,3 +72,13 @@ The product files are a bootstrap scaffold only. They are not yet a complete or 
 - AI2 has added the external DBY-W09 case study, R14 CoWave UFS/PMIC/USB audit, kernel config report, module inventory gate, and minimal boot DTS report under kernel/ and board/.
 - Current gates: KERNEL_READY PARTIAL (awaiting Pass12 final config/Image/modules acceptance); BOARD_CANDIDATE_READY BLOCKED (final post-ABL memory handoff and physical PMIC input-parent evidence unavailable); DEBUG_READY BLOCKED (USB1 VD wiring/probe and ACM host enumeration not proven).
 - No production DTB/DTBO, matching module set, or flashable image is accepted. No device was flashed, no partition written, and no AI1 product/ramdisk tree modified.
+
+AI2 working reports (current R14 branch):
+- [R14 kernel source/migration](kernel/R14_SOURCE_AND_MIGRATION_REPORT.md)
+- [R14 kernel config](kernel/R14_KERNEL_CONFIG_REPORT.md)
+- [R14 matching modules inventory](kernel/R14_MODULE_INVENTORY.md)
+- [R14 external DBY-W09 case study](kernel/R14_EXTERNAL_CASE_STUDY_2026-11-29.md)
+- [R14 minimal boot DTS](board/DBY_W09_R14_MINIMAL_BOOT_DTS_REPORT.md)
+- [R14 board evidence](board/DBY_W09_R14_BOARD_REPORT.md)
+- [R14 AI1 boot interface](board/DBY_W09_R14_BOOT_INTERFACE.md)
+- [R14 CoWave PMIC/UFS/USB audit](board/R14_COWAVE_POWER_UFS_USB_REFERENCE_AUDIT.md)

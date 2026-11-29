@@ -135,6 +135,12 @@
 - depends: 'depends on USB_ULPI_BUS'; 'depends on EXTCON || !EXTCON # if EXTCON=m, this cannot be built-in'
 - selects: 'select GENERIC_PHY'
 
+### CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2
+
+- Definition: drivers/phy/qualcomm/Kconfig:180
+- depends: 'depends on OF && (ARCH_QCOM || COMPILE_TEST)'
+- selects: 'select GENERIC_PHY'
+
 ### CONFIG_CONFIGFS_FS
 
 - Definition: fs/configfs/Kconfig:2
@@ -200,6 +206,7 @@
 - drivers/phy/qualcomm/Makefile:21: obj-$(CONFIG_PHY_QCOM_USB_HS) 		+= phy-qcom-usb-hs.o
 - drivers/phy/qualcomm/Makefile:22: obj-$(CONFIG_PHY_QCOM_USB_HSIC) 	+= phy-qcom-usb-hsic.o
 - drivers/phy/qualcomm/Makefile:23: obj-$(CONFIG_PHY_QCOM_USB_HS_28NM)	+= phy-qcom-usb-hs-28nm.o
+- drivers/phy/qualcomm/Makefile:25: obj-$(CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2)+= phy-qcom-snps-femto-v2.o
 
 ## GKI defconfig USB / PHY / Type-C defaults
 

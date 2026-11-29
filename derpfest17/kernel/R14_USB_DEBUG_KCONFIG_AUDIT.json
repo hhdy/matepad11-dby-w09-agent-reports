@@ -297,6 +297,20 @@
         "defaults": []
       }
     ],
+    "PHY_QCOM_USB_SNPS_FEMTO_V2": [
+      {
+        "file": "drivers/phy/qualcomm/Kconfig",
+        "line": 180,
+        "depends": [
+          "depends on OF && (ARCH_QCOM || COMPILE_TEST)"
+        ],
+        "selects": [
+          "select GENERIC_PHY"
+        ],
+        "implies": [],
+        "defaults": []
+      }
+    ],
     "CONFIGFS_FS": [
       {
         "file": "fs/configfs/Kconfig",
@@ -534,6 +548,11 @@
       "file": "drivers/phy/qualcomm/Makefile",
       "line": 23,
       "text": "obj-$(CONFIG_PHY_QCOM_USB_HS_28NM)\t+= phy-qcom-usb-hs-28nm.o"
+    },
+    {
+      "file": "drivers/phy/qualcomm/Makefile",
+      "line": 25,
+      "text": "obj-$(CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2)+= phy-qcom-snps-femto-v2.o"
     }
   ],
   "driver_compatible_matches": [

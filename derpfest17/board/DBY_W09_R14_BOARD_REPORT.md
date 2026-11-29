@@ -152,3 +152,15 @@ The detailed comparison is recorded in [R14 CoWave power/UFS/USB reference audit
 - CoWave's USB1 wiring is a reference only. The R14 USB1 driver mapping is known statically, but the VD-specific extcon payload, regulator supplies, role policy and QMP init sequence remain unresolved.
 
 This review does not change the current gates: final ABL memory handoff BLOCKED; PM8150 physical input-parent topology BLOCKED; UFS and USB runtime UNKNOWN; production DTB/DTBO NOT BUILT.
+
+
+## 10. DTB / DTBO route comparison
+
+| Route | Advantages | Current blockers | Decision |
+|---|---|---|---|
+| 1. Preserve the HOS4.3 VD stock base DTB + stock ABL-selected DTBO and apply only minimal R14/Android-required changes | Best chance to preserve the firmware-owned 12 GB memory fill, all 37 stock reserved-memory children, splash/bootfail/rainbow handoff and vendor-specific properties without reconstructing them | Final post-ABL FDT is unavailable; selected Entry2 payload details / ABL table-selection behavior and final memory fixups are not fully proven; stock base FDT is only a pre-ABL template with zero /memory/reg | **Preferred production direction**, conditional on authorized final-FDT / ABL evidence and a validated minimal overlay |
+| 2. Build a fully independent R14 VD base DTB + rootparam DTBO | Reproducible source ownership and direct control over UFS-first nodes | No final RAM tuples or complete reserved-memory handoff; ROUND153's 12,185 MiB arithmetic is Grade C only and omits required stock reservations; custom DTBO table/selector behavior is not established | **Disposable syntax candidate only; production BLOCKED** |
+
+The HOS4.2 CoWave and svesnav DTS files are not acceptable sources for a production memory map. The youzjuzi project also requires an owner-specific memory include and explicitly does not distribute it; this reinforces that a same-model public DTS is not a substitute for this unit's HOS4.3 handoff.
+
+No production memory reg tuple is added by this decision. The R14 base candidate continues to inherit the SoC's zero-size placeholder until an authorized final handoff proves the values ABL supplies. The rootparam overlay candidate remains a separate source-only candidate; its DTC/fdtoverlay pass does not establish DTBO table metadata, ABL selection or schema acceptance.

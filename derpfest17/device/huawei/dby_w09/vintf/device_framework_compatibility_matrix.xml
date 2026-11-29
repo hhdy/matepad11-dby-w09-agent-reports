@@ -5,17 +5,17 @@
 
   Device-specific system framework compatibility matrix.
 
-  This is NOT an FCM5 matrix and does not change the device target-level.
-  Keep it empty until the complete HOS4.3 Vendor + ODM device manifests have
-  been recovered and compared against every DerpFest Android 17 framework FCM.
+  This is NOT FCM5 and does not set or override the device manifest target-level.
+  Keep empty until the complete HOS4.3 Vendor + ODM manifests are recovered
+  and compared against all global DerpFest Android17 FCMs.
 
-  Only vendor HALs absent from the global framework FCM set may be added here,
-  and every such HAL must be optional="true". This allows libvintf to recognize
-  device-specific Vendor declarations without making those hardware services
-  mandatory for Android 17 headless-first boot.
+  DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE is a device-specific VINTF matrix
+  input. It can register device-specific Vendor/ODM HAL declarations so they
+  are recognized by checkUnusedHals when that check is enabled. It does not
+  decide which services must start for Android boot.
 
-  Never add a required HAL here. The Android build's assemble_vintf validation
-  rejects required HALs in DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE.
+  Do NOT rely on HAL optional="true": Android16+ libvintf ignores that attribute.
+  The actual runtime/VTS/VSR requirements must be checked separately.
 -->
 <compatibility-matrix version="1.0" type="framework">
 </compatibility-matrix>

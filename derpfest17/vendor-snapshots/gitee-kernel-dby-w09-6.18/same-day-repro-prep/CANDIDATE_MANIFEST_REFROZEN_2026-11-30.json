@@ -1,0 +1,156 @@
+{
+  "schema": "refreeze-preflight-manifest/1",
+  "generated_local": "2026-11-30T03:41:02+08:00",
+  "taskbook": "AGENT_FINAL_PREFLIGHT_AND_CONTROLLED_FLASH_REFREEZE_2026-11-30.md",
+  "verdict": "PREFLIGHT_BLOCKED",
+  "blocking_reasons": [
+    "DEVICE_BATTERY 46% < 60%"
+  ],
+  "candidates": {
+    "boot": {
+      "file": "_build/out/boot_qcom_geni_earlycon_a17_v35.img",
+      "sha256": "08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446",
+      "bytes": 100663296,
+      "partition": "boot",
+      "matches_taskbook": true,
+      "base": {
+        "file": "D:/Downloads/boot_618_qseecom_cma_v35.img",
+        "sha256": "93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb"
+      },
+      "change": "cmdline earlycon=msm_geni_serial,0xa90000 -> earlycon=qcom_geni,0xa90000",
+      "diff_bytes": 386,
+      "diff_range": "0x49-0x1df"
+    },
+    "ramdisk": {
+      "file": "_build/out/ramdisk_noformat_a17_v35.img",
+      "sha256": "3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9",
+      "bytes": 2097152,
+      "partition": "ramdisk",
+      "matches_taskbook": true,
+      "base": {
+        "file": "D:/Downloads/ramdisk_initboot_a17_v2 (1).img",
+        "sha256": "73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172"
+      },
+      "change": "fstab.qcom /metadata line: remove trailing ,formattable only",
+      "fstab_entries": 21,
+      "fstab_line_changed_idx": 18,
+      "fstab_bytes_delta": -12,
+      "init_sha256": "791508ed71b84ee8869417ee751966d3bf337ec6a2b99cd34f1d34cc3ec6119b",
+      "gzip": {
+        "flg": 0,
+        "mtime": 0,
+        "crc32": "85676ad3",
+        "isize": 3758592,
+        "header_ramdisk_size": 1716471,
+        "trailing_after_isize": 0
+      }
+    },
+    "super": {
+      "file": "D:/Downloads/super_a17_aosp_v35_qsee_cma.img",
+      "sha256": "e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73",
+      "bytes_sparse": 3025839616,
+      "bytes_expanded_measured": 7516192768,
+      "bytes_expanded_taskbook": 7516196864,
+      "expanded_delta_bytes": -4096,
+      "sparse": {
+        "version": "1.0",
+        "blk_sz": 4096,
+        "total_blks": 1835008,
+        "total_chunks": 113,
+        "chunk_types": {
+          "RAW": 70,
+          "FILL": 38,
+          "DONT_CARE": 5
+        }
+      },
+      "matches_taskbook": true
+    }
+  },
+  "super_backup": {
+    "path": "_backup_super/super_current_state_2026-11-30.img",
+    "sha256": "4c08967dd6664c7018f5f9d018d31f8a506e6e0f07963da677fbab061cb043bb",
+    "bytes": 7692353536,
+    "capacity_pre": 7692353536,
+    "capacity_post": 7692353536,
+    "stream_sha_equals_disk_sha": true,
+    "semantics": "device current running state, NOT HOS factory",
+    "uploaded": false,
+    "attempts": [
+      {
+        "n": 1,
+        "scheme": "single pipe",
+        "stalled_at": 5841616896,
+        "kept": false
+      },
+      {
+        "n": 2,
+        "scheme": "256MiB segments, no watchdog",
+        "stalled_at": 4294967296,
+        "kept": true
+      },
+      {
+        "n": 3,
+        "scheme": "64MiB segments + 120s watchdog + resume",
+        "result": "PASS"
+      }
+    ]
+  },
+  "verification": {
+    "main": {
+      "checks": 40,
+      "pass": 40,
+      "fail": 0,
+      "exit": 0
+    },
+    "deep": {
+      "checks": 54,
+      "pass": 54,
+      "fail": 0,
+      "exit": 0
+    },
+    "scripts": [
+      "verify-scripts/verify_candidates.py",
+      "verify-scripts/deep_check.py"
+    ]
+  },
+  "device": {
+    "product": "DBY-W09",
+    "ro_product_device": "HWDBY",
+    "verifiedbootstate": "orange",
+    "flash_locked": "0",
+    "dtbo_idx": "2",
+    "boot_completed": "1",
+    "battery_level": 46,
+    "battery": {
+      "usb_powered": true,
+      "ac_powered": false,
+      "max_charging_current_uA": 500000,
+      "charge_counter_uAh": 3237384,
+      "temperature_tenths_C": 263
+    },
+    "live_vbmeta_sde12_sha256": "e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d",
+    "live_fdt_sha256": "fefeaa049f64a9cc79f0aa7558883f7a31ba98cf0ad73f541834c0ec2d46b700",
+    "live_fdt_bytes": 800316
+  },
+  "dtbo": {
+    "stock_sha256": "51a5d7b81bc149765c1b4038e9aba5917392cd7370e029ea9f1b2933a8970c0c",
+    "entries": 9,
+    "selected_idx": 2,
+    "entry2_board_id": "0x200e",
+    "model": "Huawei Technologies, Inc. DBY-W09",
+    "written": false
+  },
+  "avb": {
+    "vbmeta_written": false,
+    "veritymode_changed": false,
+    "bootloader_chain_acceptance": "UNVERIFIED",
+    "current_veritymode": "UNKNOWN"
+  },
+  "flash": {
+    "fastboot_invocations": 0,
+    "partitions_written": 0,
+    "reboot": false,
+    "edl_entered": false,
+    "first_boot": "NOT_EXECUTED"
+  }
+}

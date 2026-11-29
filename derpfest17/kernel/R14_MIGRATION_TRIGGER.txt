@@ -10,3 +10,5 @@ Fifth pass: if the CI reproduction manifest remains unavailable, verify exact R1
 Sixth pass: use a shallow tag clone (official Gitiles first, exact-verified Linaro mirror second) to avoid checkout failure in the fetch-only worktree.
 
 Seventh pass: verify the annotated tag from the local fetched ref (not ls-remote text parsing) and use the CI artifact-list API to locate the R14 manifest.
+
+Eighth pass: download the manifest candidate from the android-build.googleplex.com artifact host identified in the CI UI bundle.

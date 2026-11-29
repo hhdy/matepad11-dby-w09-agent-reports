@@ -186,3 +186,10 @@ A targeted grep of the actual CoWave board patch (blob `b1addfc8ed92ab9ef8612f63
 This directly confirms that the same DBY-W09 model's Linux 7.3.4/HOS4.2 board implementation used SM8250 QUPv3 UART12 as its serial0. Combined with this unit's stock `ro.boot.console=ttyMSM0` property and the GENI driver's `ttyMSM` console name, UART12 is now the **leading UART fallback candidate**, not merely a generic SoC possibility.
 
 It still cannot be copied as a proven HOS4.3 VD setting: CoWave is HOS4.2 and its board compatible is `qcom,sm8250-mtp`; the exact HOS4.3 Entry2 selected base/overlay must confirm `serial0` alias, UART12 status, pinmux and any clocks/power-domain differences. No UART node is changed in the R14 candidate until that comparison is completed, and the external connector/pad availability is still unknown.
+
+
+### HOS4.3 Entry2 cross-check: UART12 is not supplied by the overlay delta
+
+The frozen ROUND138 entry-2/entry-8 audit was re-read for UART/serial/console properties. It records that all overlay targets resolve, and that the Entry2 vs Entry8 delta is confined to /rootparam board identity, /huawei_wifi_info pubfile selector and one duplicate sensor fragment. It reports no UART/serial/console target or property in the Entry2/Entry8 delta. The overlay comparison also says the two entries are identical for UFS, PMIC, regulators, clocks, resets, interconnects and power domains.
+
+Therefore CoWave's serial0 = &uart12 plus &uart12 status = okay is a base-board DTS decision, not an Entry2-vs-Entry8 variant change. The HOS4.3 VD selected Entry2 does not itself provide a UART12 enablement delta. The unresolved question is whether the HOS4.3 base FDT already has UART12 enabled/aliased or whether that state is supplied by an unexamined base-FDT property. The final post-ABL FDT is unavailable, so the R14 candidate must not add or assume UART12 status/alias from CoWave alone.

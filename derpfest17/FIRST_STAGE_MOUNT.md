@@ -33,6 +33,12 @@ That matters on DBY-W09:
 
 Do not remove the stock FDT subtree blindly. Establish whether ABL uses it for other purposes and whether it is synthesized at boot. If it is required, update it coherently instead of deleting it.
 
+## AVB and boot-device selectors are intentionally not guessed
+
+The preflight inventory lists root/chained vbmeta partition names including `vbmeta_system`, `vbmeta_vendor`, `vbmeta_odm`, `vbmeta_cust` and `vbmeta_hw_product`. It does not, in this ZIP, establish the exact descriptor-to-logical-partition chain. Therefore the current candidate uses the generic `avb` flag only as a conservative placeholder, not as a descriptor-level final selection. After the AVB descriptors are parsed, use the appropriate explicit `avb=vbmeta_<name>` selector where the chain requires it. Do not guess the mapping.
+
+The fstab `dev` column correctly uses the logical partition names rather than /dev paths; AOSP's dynamic-partition implementation expects the partition name here. The exact UFS controller path and `androidboot.boot_devices` still come from AI2. AOSP documentation notes that Android 12+ devices should pass the boot-device path through bootconfig.
+
 ## Validation gates before image assembly
 
 1. Compare the five mountpoints and source names byte-for-byte with the extracted HOS4.3 live FDT fstab rows. The known Huawei `/hw_product` path is not interchangeable with AOSP `/product`.
@@ -47,6 +53,12 @@ Do not remove the stock FDT subtree blindly. Establish whether ABL uses it for o
 `scripts/audit-first-stage-fstab.py` verifies the expected sources, five columns, EROFS/ext4 alternatives, mountpoints, read-only flags and required fs_mgr flags.
 
 It does not parse a DTB, inspect super metadata, validate AVB descriptors, run Android `fs_mgr`, or prove ABL packaging.
+
+## Separate boot image / initramfs relationship
+
+The HOS4.3 preflight confirms that stock `boot.img` is header v2 with a small embedded ramdisk that contains no `/init`; the actual original HOS init is in the separate header-v0 `ramdisk.img` partition. The current project already has a separate U-Boot → FIT → ACK kernel route. Therefore the Android 17 path should carry a new self-contained initramfs as a FIT ramdisk component; it must use the Android 17-built `/init`, not the old HOS4.3 `/init` or `/init.real`. The stock `boot.img` and separate `ramdisk` partition remain unmodified.
+
+See also `BOOT_CHAIN_INTEGRATION.md` for the complete FIT handoff boundary.
 
 ## Source references used
 

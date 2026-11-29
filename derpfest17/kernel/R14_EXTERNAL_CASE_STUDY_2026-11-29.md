@@ -125,3 +125,16 @@ Original patch/source files and scripts were inspected rather than relying solel
 4. Keep production memory/DTBO blocked until final ABL FDT and selected table evidence are available.
 5. Keep USB1 disabled in the board candidate until VD-specific supplies, role-switch/extcon payload, clocks/resets and QMP init sequence are supported by evidence.
 6. Hand AI1 the early ConfigFS ACM sequence as an integration note; do not modify AI1 files.
+
+
+## 4. SM8250 Android common reference — Xiaomi LineageOS
+
+Inspected the public [LineageOS SM8250 common device tree](https://github.com/LineageOS/android_device_xiaomi_sm8250-common), including its BoardConfigCommon.mk and init.qcom.rc.
+
+Relevant reusable observations:
+- BoardConfig uses ARM64 4 KB pages and the generic DWC3 child address in androidboot.usbcontroller=a600000.dwc3; the HOS4.3 DBY-W09 property inventory independently reports the same DWC3 child address. This corroborates the controller-node identity only, not the complete Huawei USB role/PHY wiring.
+- The common Android tree uses separated DTBO and a device-specific fstab suffix. These are Android packaging conventions, not proof of Huawei ABL table selection or the target partition layout.
+- The init.qcom.rc imports vendor USB init scripts; Android USB role/gadget policy is a userspace layer after kernel/controller initialization. This does not substitute for the early ConfigFS ACM gadget that AI1 must create in initramfs.
+- Xiaomi's board partitions, dynamic partition sizing, AVB keys, vendor properties, Type-C power configuration and memory layout are not copied.
+
+This case was used only to cross-check the SM8250 DWC3 controller address and Android integration layering. No Xiaomi board DTS or kernel patch was transplanted.

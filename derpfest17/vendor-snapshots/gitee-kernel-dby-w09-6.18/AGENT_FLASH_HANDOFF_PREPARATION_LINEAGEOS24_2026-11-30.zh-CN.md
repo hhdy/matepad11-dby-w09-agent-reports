@@ -7,7 +7,7 @@
 
 ## 0. 当前状态与执行限制
 
-本文件是给 Agent 的执行准备和安全门禁，不代表当前已经生成可刷包，也不代表已授权 Agent 立即写设备。当前 v35 parity workflow 还在构建 Image + DBY-W09 DTB；用户上传的 boot/ramdisk 已通过 SHA256 身份核验。群主另在群聊分享约 2 GB super.img，但当前工作区尚无该文件本体。boot shim/FDT handoff、API37 PID1、no-format fstab、super/vbmeta package 和最终分区映射尚未全部闭环。
+本文件是给 Agent 的执行准备和安全门禁，不代表当前已经生成可刷包，也不代表已授权 Agent 立即写设备。当前 v35 parity workflow 还在构建 Image + DBY-W09 DTB；用户上传的 boot/ramdisk 已通过 SHA256 身份核验。群主另在群聊分享约 2 GB 的动态分区镜像相关文件；用户已明确其实际文件名不是 super.img，当前工作区尚无该文件本体，basename/扩展名待 Agent 在原下载目录中确认。boot shim/FDT handoff、API37 PID1、no-format fstab、super/vbmeta package 和最终分区映射尚未全部闭环。
 
 Agent 当前只能准备设备识别/工具版本/只读采集脚本和备份计划。未收到用户针对最终候选包的明确刷写授权前，不得执行任何 fastboot flash、erase、format、set_active、reboot 或分区写入。
 
@@ -18,7 +18,7 @@ Agent 不得自行替换、重新压缩或重新打包任何交付文件。必�
 - boot-v2 v35 parity image：保持原始 v35 shim、正确的内部 kernel 和经验证的 FDT handoff；cmdline earlycon 只允许使用单独审计的 qcom_geni 修正候选。
 - 独立 Android 17 / API37 ramdisk：/init 必须与同一 PRODUCT_OUT 的 system/bin/init 字节一致；fstab 和 initramfs validator 全部通过。
 - LineageOS 24 / Android 17 GSI system image：精确 build ID、来源 URL/提交、文件大小、SHA256。
-- super image 或各 dynamic partition images：群主已在群聊分享约 2 GB `super.img`（由用户转述）；Agent/用户需把该文件原样传入主机侧分析环境。AI1 必须先核验文件字节数、SHA256、sparse/raw 结构、LP metadata、group/block size/partition size、cust/odm/system/vendor raw 分区 SHA 和 AVB 描述符，再出 release manifest；不能混入旧 R14/vendor/super。
+- super image 或各 dynamic partition images：群主已在群聊分享约 2 GB 的动态分区镜像相关文件（由用户转述；实际文件名不是 super.img，确切 basename/扩展名待确认）；Agent 应在原下载目录定位该文件，不得按文件名假设或重命名。AI1 必须先核验文件字节数、SHA256、sparse/raw 结构、LP metadata、group/block size/partition size、cust/odm/system/vendor raw 分区 SHA 和 AVB 描述符，再出 release manifest；不能混入旧 R14/vendor/super。
 - 如需修改 vbmeta/DTBO/ramdisk 分区，必须提供每个候选的原始字节长度、header/footer 解析、AVB descriptor 链和明确写入目标；不得用“先关 AVB 试试”替代审计。
 - 独立的 SHA256SUMS + BUILD_MANIFEST + package layout + rollback manifest。
 - 启动日志采集方案：GENI UART、pstore/ramoops（仅当 FDT 预留和内核配置确认）、second-stage ADB/USB ACM。

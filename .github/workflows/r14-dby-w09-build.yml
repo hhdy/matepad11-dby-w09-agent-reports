@@ -193,6 +193,16 @@ jobs:
           tools/bazel query //common:dby_w09 2>&1 | tee "$ART/bazel-query.log"
           tools/bazel cquery //common:dby_w09 --output=files 2>&1 | tee "$ART/cquery-output-files.txt"
 
+      - name: Preflight AI2 config and module inventory scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile \
+            "$GITHUB_WORKSPACE/derpfest17/scripts/check_r14_dby_w09_config.py" \
+            "$GITHUB_WORKSPACE/derpfest17/scripts/collect_r14_dby_w09_modules.py" \
+            "$GITHUB_WORKSPACE/derpfest17/scripts/test_collect_r14_dby_w09_modules.py"
+          python3 "$GITHUB_WORKSPACE/derpfest17/scripts/test_collect_r14_dby_w09_modules.py"
+
       - name: Build R14 DBY-W09 Image
         shell: bash
         run: |

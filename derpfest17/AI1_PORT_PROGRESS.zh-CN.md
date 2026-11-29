@@ -55,6 +55,8 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 
 **最新验证/构建进展（2026-11-29）：** AI1 静态 CI run `46249140321` 已成功，16 项合成测试全部通过，fstab 结构审计和 device-specific matrix XML 校验通过。R14 Image build run `46248680208` 在 manifest 同步与工具链发现后，因 shell helper 的 `local rel=... file="$PRIOR/$rel"` 在 `set -u` 下引用未初始化变量而失败；这是工作流脚本错误，不是 R14 C/配置编译错误。已修复为分开两条 local 声明，并启动修复后重跑 run `46249226052`（排队中）。另一个 AI2 power/OPP 源码独立审计 run `46249203290` 正在运行。此刻仍无 Kconfig/最终 .config/Image build PASS。
 
+**R14 核心 API 二次审查：** AI2 run `46249203290` 已对 R14 regulator/GenPD/OPP 固定源做 8 项源码契约检查，全部通过：devm domain attach count、OPP required-device index/config、RPMhPD MMCX descriptor、DRMS load/consumer enable/disable 行为。R14 相比旧 6.18.33 的相应 regulator/OPP 代码仅 2 个文件、5 行增量（额外 GPL exports 和一条 SM8750 PHY 表项）。这支持继续使用旧的源码审查结论，但仍不是候选补丁编译或实机测试。详见 `R14_PATCH_REVIEW_AI1.zh-CN.md`。
+
 ## Critical remaining integration gates
 
 1. Compare every fstab row and mountpoint against the exact HOS4.3 live `/firmware/android/fstab` subtree before packaging. If the exact stock FDT row differs, the stock device evidence wins.

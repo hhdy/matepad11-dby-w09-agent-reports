@@ -1,0 +1,132 @@
+name: Audit A17 ramdisk fstab and init ELF
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - .github/workflows/audit-a17-initramfs-fstab-elf.yml
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout reports
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+      - name: Download only the A17 init ramdisk and docs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/a17
+          curl -fL --retry 5 https://gitee.com/wqsqsqw/kernel-dby-w09-6.18/raw/master/boot-ramdisk/ramdisk_initboot_a17_v2.img -o /tmp/a17/ramdisk.img
+          curl -fL --retry 5 https://gitee.com/wqsqsqw/kernel-dby-w09-6.18/raw/master/boot-ramdisk/README.md -o /tmp/a17/README.md
+          curl -fL --retry 5 https://gitee.com/wqsqsqw/kernel-dby-w09-6.18/raw/master/DBY-W09_6.18.33_移植全景.md -o /tmp/a17/overview.md || true
+          test "$(stat -c%s /tmp/a17/ramdisk.img)" -eq 2097152
+      - name: Inspect fstab, init ELF and documentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, struct, gzip, stat
+          src=Path("/tmp/a17/ramdisk.img")
+          raw=src.read_bytes()
+          out=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          out.mkdir(parents=True,exist_ok=True)
+          lines=[]
+          def p(x=""): lines.append(str(x))
+          def align(x,a=4): return (x+a-1)//a*a
+          p("# A17 init ramdisk: fstab and init ELF analysis")
+          p("")
+          p("- SHA256: "+hashlib.sha256(raw).hexdigest())
+          p("- Size: "+str(len(raw)))
+          p("- Android magic: "+str(raw[:8]==b"ANDROID!"))
+          p("- Header version: "+str(struct.unpack_from("<I",raw,40)[0]))
+          p("- Kernel size: "+str(struct.unpack_from("<I",raw,8)[0]))
+          p("- Ramdisk size: "+str(struct.unpack_from("<I",raw,16)[0]))
+          page=struct.unpack_from("<I",raw,36)[0]
+          rsize=struct.unpack_from("<I",raw,16)[0]
+          comp=raw[page:page+rsize]
+          p("- Ramdisk payload offset: "+hex(page))
+          p("- Ramdisk payload size: "+str(len(comp)))
+          expanded=gzip.decompress(comp)
+          p("- Decompressed CPIO bytes: "+str(len(expanded)))
+          p("")
+          p("## CPIO entries")
+          pos=expanded.find(b"070701")
+          if pos<0: pos=expanded.find(b"070702")
+          entries={}
+          while pos>=0 and pos+110<=len(expanded):
+              if expanded[pos:pos+6] not in (b"070701",b"070702"): break
+              try:
+                  f=[int(expanded[pos+6+i*8:pos+14+i*8],16) for i in range(13)]
+                  mode,size,namesize=f[1],f[6],f[11]
+                  ns=pos+110
+                  name=expanded[ns:ns+namesize].split(bytes([0]),1)[0].decode("utf-8","replace")
+                  dataoff=align(ns+namesize)
+                  payload=expanded[dataoff:dataoff+size]
+                  if name=="TRAILER!!!": break
+                  entries[name]=payload
+                  typ="dir" if stat.S_ISDIR(mode) else "symlink" if stat.S_ISLNK(mode) else "file"
+                  p("- "+name+" ["+typ+", "+str(size)+" bytes]")
+                  pos=align(dataoff+size)
+              except Exception:
+                  break
+          p("")
+          p("## fstab.qcom (raw lines)")
+          fstab=entries.get("first_stage_ramdisk/fstab.qcom",b"")
+          if fstab:
+              for line in fstab.decode("utf-8","replace").splitlines():
+                  p(line)
+          else:
+              p("NOT FOUND")
+          p("")
+          p("## Init binary architecture and interpreter")
+          init=entries.get("init",b"")
+          p("- init size: "+str(len(init)))
+          p("- init SHA256: "+hashlib.sha256(init).hexdigest() if init else "- init missing")
+          if init[:4]==bytes.fromhex("7f454c46"):
+              cls,endian=init[4],init[5]
+              p("- ELF class: "+("ELF64" if cls==2 else "ELF32" if cls==1 else str(cls)))
+              p("- ELF endian: "+("little" if endian==1 else "big" if endian==2 else str(endian)))
+              if cls==2 and endian==1 and len(init)>=64:
+                  etype,machine=struct.unpack_from("<HH",init,16)
+                  entry,phoff=struct.unpack_from("<QQ",init,24)
+                  phentsize,phnum=struct.unpack_from("<HH",init,54)
+                  p("- ELF type: "+str(etype))
+                  p("- e_machine: "+str(machine)+" (183 means AArch64)")
+                  p("- entry: "+hex(entry))
+                  for i in range(phnum):
+                      off=phoff+i*phentsize
+                      if off+56>len(init): break
+                      typ,flags,poff,vaddr,paddr,filesz,memsz,palign=struct.unpack_from("<IIQQQQQQ",init,off)
+                      if typ==3:
+                          p("- PT_INTERP: "+init[poff:poff+filesz].split(bytes([0]),1)[0].decode("utf-8","replace"))
+          else:
+              p("- ELF magic absent; init may be missing or non-ELF")
+          p("")
+          p("## README")
+          readme=Path("/tmp/a17/README.md")
+          if readme.exists():
+              p(readme.read_text(errors="replace")[:12000])
+          p("")
+          p("## Porting interpretation")
+          p("- Confirm whether fstab partitions and flags match DBY-W09 VD (board-id 0x200e) and actual HOS4.3 block-device enumeration.")
+          p("- This ramdisk uses Android boot image v0 framing, not the canonical v4 init_boot header. It may still be used as a FIT ramdisk component, but must not be assumed flashable as an init_boot partition image.")
+          p("- No device was flashed or modified.")
+          (out/"A17_RAMDISK_FSTAB_INIT_ELF_REVIEW.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+          PY
+      - name: Commit report
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/A17_RAMDISK_FSTAB_INIT_ELF_REVIEW.md
+          git commit -m "Review A17 ramdisk fstab and init ELF"
+          git push origin HEAD:derpfest17-r14-port

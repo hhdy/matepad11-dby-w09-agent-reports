@@ -12,14 +12,14 @@ AI1 owns the Android boot stack; AI2 owns the R14 kernel/board layer. The handof
 | Tracked applied source diff | SHA-256 `3201446261de77bf0ce5cf94464fbe439215e5aa44d3b62da0c38c4690ffd245`; 7 files, +477/-7 | PATCH DIFF EVIDENCE |
 | Storage-first config fragment | Copied into temporary tree from committed draft `derpfest17/kernel/dby_w09_storage_first.fragment.draft` | CONFIG INPUT PRESENT IN BUILD WORKFLOW |
 | Kconfig / final .config | PENDING run `46248680208` | NOT YET VERIFIED |
-| R14 Image / vmlinux / System.map hashes | PENDING run `46248680208` | NOT YET BUILT |
+| R14 Image / vmlinux / System.map hashes | PENDING repaired build run | NOT YET BUILT |
 | DBY_W09_VD DTS/DTB/DTBO | Not included in the nine-patch migration | NOT YET INTEGRATED |
 | Final UFS dual-domain board property | Driver supports MMCX index 0 + GCC UFS_PHY_GDSC index 1, but current upstream SM8250 DTSI still defaults to single GCC domain | BOARD DTS REQUIRED BEFORE DUAL-GENPD PATH ACTIVATES |
 | USB ACM / ADB host enumeration | No new R14 hardware evidence | UNKNOWN |
 
 The static migration report is in AI2 branch `derpfest17-ai2-r14-kernel`, path `derpfest17/kernel/R14_SOURCE_PATCH_MIGRATION_AUDIT.md`; AI1's independent boundary review is `R14_PATCH_REVIEW_AI1.zh-CN.md`.
 
-**Important:** the migration workflow only proves exact source identity and patch application. It did not compile C, build an Image, build a DTB, test UFS, or boot the tablet. The separate R14 Image build workflow is now running, but its Kconfig/compile result is not available yet.
+**Important:** the migration workflow only proves exact source identity and patch application. It did not compile C, build an Image, build a DTB, test UFS, or boot the tablet. The separate R14 Image build workflow initially stopped at a Bash local-variable initialization bug before Kconfig; the script is fixed and the repaired rerun is queued. Its Kconfig/compile result is not yet available.
 
 ## Android / kernel integration interface
 

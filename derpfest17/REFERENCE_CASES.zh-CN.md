@@ -125,6 +125,22 @@ A LineageOS 24.0 GSI labelled Android 17 is publicly available in ARM64/EROFS fo
 
 ---
 
+## 4A. DerpFest 17 tablet product and lunch-target convention
+
+The current DerpFest 17 manifest and build instructions were rechecked directly:
+
+- Manifest: https://github.com/DerpFest-AOSP/android_manifest/tree/17
+- DerpFest build README: https://github.com/DerpFest-AOSP/android_manifest/blob/17/README.mkdn
+- `snippets/derp.xml`: https://github.com/DerpFest-AOSP/android_manifest/blob/17/snippets/derp.xml
+- Example current tablet product: Xiaomi Pad 6 / pipa (RisingOS): https://github.com/RisingOS-Revived-devices/android_device_xiaomi_pipa/blob/16.0/lineage_pipa.mk
+- Example tablet product: OnePlus Pad 2 / caihong: https://github.com/OnePlus-Pad-2-development/android_device_oneplus_caihong/blob/lineage-22.2/lineage_caihong.mk
+
+Important manifest detail: DerpFest's default manifest includes both `snippets/derp.xml` and `snippets/lineage.xml`. The Lineage snippet comments out the upstream `LineageOS/android_vendor_lineage` project, but the DerpFest snippet itself defines `vendor/lineage` as project `DerpFest-AOSP/android_vendor_derpfest` on branch `17`. Thus `vendor/lineage/config/common_full_tablet_wifionly.mk` is supplied by the DerpFest vendor project; the device tree should not add a second upstream Lineage vendor project just to satisfy that path.
+
+DerpFest 17's own README documents the lunch form `lineage_$device-cp2a-user` followed by `m derp`. Contemporary tablet device trees also inherit `common_full_tablet_wifionly.mk` and set `PRODUCT_CHARACTERISTICS := tablet`. The DBY-W09 product now registers both `lineage_dby_w09-cp2a-user` and `lineage_dby_w09-cp2a-userdebug`; the latter is the host-debuggable development variant, while the former matches the documented release target.
+
+Reuse only product/build conventions. Do not import Pad 6/OnePlus Pad 2 partition layouts, boot arguments, Vendor blobs, DT values or proprietary hardware data.
+
 ## 5. Recommended implementation sequence for this project
 
 1. **R14 board validation:** compare the CoWave DBY-W09 DTS against our HOS4.3 live DTB and ACK R14 bindings; audit the exact UFS regulator/PHY supply graph and the UFS/USB clocks, resets, PHYs and power domains. Build a minimal R14 board DTB based on actual device evidence, not a whole Linux 7.3.4 DTS transplant.

@@ -38,3 +38,52 @@ Build time: Wed May 06 18:59:43 2026 (1778093983)
 Build timestamp: 1778093983
 Build timestamp as int: 1778093983
 
+
+
+## Current Pass12 storage-first configuration closure (2026-11-29)
+
+**PENDING FINAL PASS12 RESOLUTION.** The candidate fragment has been staged in a disposable exact-R14 build workspace. Until Pass12 steps 9–11 finish, this report does not claim the resolved .config contains the requested values or that module targets exist.
+
+Current workflow: [Pass12 Actions run 46257498598](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598)
+
+Last checked state:
+- Steps 1–8: success.
+- Step 9, Build R14 DBY-W09 Image: in progress.
+- Step 10, validate resolved config and hash outputs: pending.
+- Step 11, discover module and DTB Kleaf targets: pending.
+- No Pass12 artifact was published at last check.
+
+Candidate input: [dby_w09_storage_first.fragment.draft](dby_w09_storage_first.fragment.draft). This fragment is an input, not proof of the resolved .config.
+
+### Intended built-in requirements (resolved values pending)
+
+| Area | Candidate symbols | Intended state | Resolved R14 value |
+|---|---|---:|---|
+| ARM64 page ABI | ARM64, ARM64_4K_PAGES | y | PENDING |
+| UFS/SCSI | BLOCK, SCSI, BLK_DEV_SD, SCSI_UFSHCD, SCSI_UFSHCD_PLATFORM, SCSI_UFS_QCOM | y | PENDING |
+| UFS PHY | GENERIC_PHY, PHY_QCOM_QMP, PHY_QCOM_QMP_UFS | y | PENDING |
+| clocks/reset/PM | COMMON_CLK, COMMON_CLK_QCOM, QCOM_CLK_RPMH, SM_GCC_8250, RESET_CONTROLLER, PM | y | PENDING |
+| interconnect | INTERCONNECT, INTERCONNECT_QCOM, INTERCONNECT_QCOM_SM8250 | y | PENDING |
+| RPMh / regulator | QCOM_COMMAND_DB, QCOM_RPMH, QCOM_RPMHPD, REGULATOR, REGULATOR_QCOM_RPMH | y | PENDING |
+| IOMMU | IOMMU_SUPPORT, ARM_SMMU | y | PENDING |
+| Android first-stage storage | BLK_DEV_DM, EROFS_FS, EXT4_FS | y | PENDING |
+| USB controller | USB, USB_GADGET, USB_DWC3, USB_DWC3_QCOM, USB_DWC3_DUAL_ROLE | y | PENDING |
+| USB role/Type-C | EXTCON, USB_ROLE_SWITCH, TYPEC, TYPEC_DP_ALTMODE, TYPEC_TBT_ALTMODE | y | PENDING |
+| USB PHY | PHY_QCOM_QMP_COMBO, PHY_QCOM_USB_SNPS_FEMTO_V2 | y | PENDING |
+| USB ConfigFS ACM | USB_CONFIGFS, USB_CONFIGFS_ACM, ANDROID_USB_CONFIGFS_UEVENT | y | PENDING |
+
+The exact R14 HS PHY symbol is CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2. Do not substitute PHY_QCOM_SNPS_FEMTO_V2 or generic QUSB2.
+
+### Built-in versus modules decision
+
+The UFS, SCSI, QMP UFS PHY, clocks, reset, interconnect, RPMh/regulator and filesystem chain is kept built-in in the candidate because the Android first-stage module-loading contract and ramdisk /lib/modules contents are not proven. USB DWC3/QCOM and USB1 PHY prerequisites are also requested built-in to avoid an early module-loading dependency. These are candidate decisions, not resolved-config evidence.
+
+No module target is assumed by name. Pass12 step 11 must query the actual R14 Kleaf graph. If the correct board modules target is not discoverable or the first-stage module path cannot be proven, keep the critical chain built-in and report the module gate as blocked.
+
+### Required final validation
+
+Pass12 step 10 must record the resolved .config SHA-256, CONFIG_ARM64_4K_PAGES=y, CONFIG_EXT4_FS=y, UFS/SCSI/QMP/clock/reset/interconnect/RPMh/regulator/DM/EROFS values, USB DWC3/QCOM/role-switch/Type-C/QMP Combo/Femto V2/ConfigFS ACM values, kernel release, Image SHA-256/size, exact source commit and manifest SHA.
+
+Pass12 step 11 must record actual module and DTB Kleaf labels discovered from the pinned graph. It must not claim a module inventory until module outputs are built and inspected.
+
+No R14 runtime probe, UFS block device, LUN, USB ACM host enumeration, or Android first-stage mount is proven by this report. Kconfig resolution and Image compilation are necessary build gates, not hardware bring-up evidence.

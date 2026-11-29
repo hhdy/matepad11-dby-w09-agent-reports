@@ -107,7 +107,7 @@
 当前候选状态：`HOST_NOFORMAT_CANDIDATES_READY`；总体 package 仍为 `NOT READY`。
 
 
-## 7. AI1 补充：完整 boot / ramdisk host candidates 已生成
+## 7. AI1 补充：旧版 boot / ramdisk host candidates（旧 boot 已作废）
 
 此节覆盖第 3 节中“本轮未生成”状态；原始输入保持不变，候选是独立文件。
 
@@ -136,3 +136,10 @@ Not a complete flash package: no vbmeta; no confirmed physical super capacity/cu
 Latest artifact: workflow run `46289630063`, artifact ID `15320703831`, ZIP SHA-256 `c73a04bf829436638d1a21cf499242dc285d41de006a64368b56c60d496ae2d0`.
 
 The earlier boot candidate hash `727b2eee9f916f5c5ff1013de97b76fbe3408456be86d9693eaf5168a85f4fd7` from run `46288498694` is superseded because its ID field was not recalculated after DTB replacement. Do not use it.
+
+
+## 9. Candidate use policy
+
+Use only workflow run `46289630063`, artifact `15320703831`, ZIP SHA-256 `c73a04bf829436638d1a21cf499242dc285d41de006a64368b56c60d496ae2d0`. The boot image SHA is `7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070`; ramdisk image SHA is `5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118`.
+
+The earlier boot candidate from run `46288498694` (SHA `727b2eee9f916f5c5ff1013de97b76fbe3408456be86d9693eaf5168a85f4fd7`) is superseded and must not be flashed or reused. It had a stale Android boot header ID after DTB pool replacement.

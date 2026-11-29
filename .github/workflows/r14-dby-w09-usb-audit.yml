@@ -1,0 +1,81 @@
+name: R14 DBY-W09 USB debug source audit
+
+on:
+  push:
+    branches: [derpfest17-ai2-r14-kernel]
+    paths: ["derpfest17/kernel/R14_USB_AUDIT_TRIGGER.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: r14-dby-w09-usb-source-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      R14_TAG: android17-6.18-2026-09_r14
+      R14_COMMIT: 26c72498ee16574e937fb78bfbbdd2c4ddf3e806
+      R14_TREE: d50844ca0c3ef306d8569b6524df2f8fde7607ce
+    steps:
+      - name: Checkout R14 task branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Fetch exact R14 kernel common source
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="$RUNNER_TEMP/r14-common"
+          ART="$RUNNER_TEMP/r14-usb-audit"
+          mkdir -p "$SRC" "$ART"
+          printf 'SRC=%s\nART=%s\n' "$SRC" "$ART" >> "$GITHUB_ENV"
+          git -C "$SRC" init
+          git -C "$SRC" remote add origin https://android.googlesource.com/kernel/common
+          git -C "$SRC" fetch --depth=1 origin "$R14_COMMIT"
+          git -C "$SRC" checkout --detach FETCH_HEAD
+          test "$(git -C "$SRC" rev-parse HEAD)" = "$R14_COMMIT"
+          test "$(git -C "$SRC" rev-parse HEAD^{tree})" = "$R14_TREE"
+          git -C "$SRC" remote -v | tee "$ART/source-remote.txt"
+          git -C "$SRC" show -s --format=fuller HEAD | tee "$ART/source-commit.txt"
+          printf '%s\n' "$R14_TAG" > "$ART/source-tag.txt"
+
+      - name: Audit exact R14 USB Kconfig and SM8250 DTS sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 derpfest17/scripts/audit_r14_usb_debug.py "$SRC" "$ART/R14_USB_DEBUG_KCONFIG_AUDIT.json"
+          cat "$ART/R14_USB_DEBUG_KCONFIG_AUDIT.md"
+
+      - name: Publish sanitized USB source audit
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin derpfest17-ai2-r14-kernel
+          git checkout derpfest17-ai2-r14-kernel
+          git reset --hard FETCH_HEAD
+          if [ -f "$ART/R14_USB_DEBUG_KCONFIG_AUDIT.md" ]; then cp "$ART/R14_USB_DEBUG_KCONFIG_AUDIT.md" derpfest17/kernel/R14_USB_DEBUG_KCONFIG_AUDIT.md; fi
+          if [ -f "$ART/R14_USB_DEBUG_KCONFIG_AUDIT.json" ]; then cp "$ART/R14_USB_DEBUG_KCONFIG_AUDIT.json" derpfest17/kernel/R14_USB_DEBUG_KCONFIG_AUDIT.json; fi
+          git add derpfest17/kernel/R14_USB_DEBUG_KCONFIG_AUDIT.md derpfest17/kernel/R14_USB_DEBUG_KCONFIG_AUDIT.json 2>/dev/null || true
+          git commit -m "R14: publish exact-source USB debug Kconfig audit" || true
+          git push origin HEAD:derpfest17-ai2-r14-kernel || true
+          mkdir -p "$GITHUB_WORKSPACE/r14-usb-audit-evidence"
+          cp "$ART"/* "$GITHUB_WORKSPACE/r14-usb-audit-evidence/" 2>/dev/null || true
+
+      - name: Upload sanitized USB audit evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: r14-dby-w09-usb-source-audit
+          path: r14-usb-audit-evidence/
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    r=avb_quick.parse('D:/解锁bl/assets/img/vbmeta.img')
+      ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\workbuddy\2026-11-23-22-29-12\_nd30\avb_quick.py", line 56, in parse
+    pub = parse_pubkey(pk)
+  File "D:\workbuddy\2026-11-23-22-29-12\_nd30\avb_quick.py", line 13, in parse_pubkey
+    nbits, n0inv = struct.unpack_from('>II', b, 0)
+                   ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+struct.error: unpack_from requires a buffer of at least 8 bytes for unpacking 8 bytes at offset 0 (actual buffer size is 0)

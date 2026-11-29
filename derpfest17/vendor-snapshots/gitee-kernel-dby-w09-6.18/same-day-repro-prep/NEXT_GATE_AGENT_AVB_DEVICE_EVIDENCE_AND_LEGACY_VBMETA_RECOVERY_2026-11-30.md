@@ -115,3 +115,12 @@ fastboot getvar partition-size:dtbo
 - 当前还缺哪一项证据。
 
 **严禁**根据本任务自行生成或刷入 vbmeta，严禁修改 ramdisk/FDT 的 `avb=vbmeta` 标志，严禁任何 wipe/format/erase 操作。
+
+
+## 7. AI1 源码复核补充
+
+flags 官方值已核实：
+- value 1 = `HASHTREE_DISABLED`
+- value 2 = `VERIFICATION_DISABLED`
+
+Android 17 fs_mgr 的 `kVerificationError` 和 `kVerificationDisabled` 是不同状态；unlocked mismatch 不自动等于 disabled。flags=2 只有在真实 vbmeta 文件本体、目标设备/场景和全部 descriptor 身份被证明后，才有资格进入单独评审。本任务禁止把它直接作为写入目标。

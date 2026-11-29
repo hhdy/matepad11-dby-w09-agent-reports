@@ -27,10 +27,7 @@ jobs:
 
       - name: Compile audit scripts and tests
         run: python -m compileall -q derpfest17/scripts derpfest17/tests
-      - name: Run synthetic VNDK and ELF audit tests
-        run: python -m unittest discover -s derpfest17/tests -p 'test_*.py' -v
-
-      - name: Run synthetic VINTF audit tests
+      - name: Run all synthetic audit tests
         run: python -m unittest discover -s derpfest17/tests -p 'test_*.py' -v
 
       - name: Audit first-stage fstab candidate

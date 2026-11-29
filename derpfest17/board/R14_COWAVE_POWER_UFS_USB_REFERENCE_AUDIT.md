@@ -193,3 +193,16 @@ The detailed source/identity/hash records and the svesnav DTBO/boot-repack audit
 ## 13. Optional UFS HBA supply cross-check
 
 The actual CoWave same-model UFS host patch includes VCC/VCCQ/VCCQ2 consumer supplies but no `vdd-hba-supply` or `vdd-hba-fixed-regulator` property. The R14 relevant-source delta does not list `drivers/ufs/host/ufshcd-pltfrm.c` as a changed relevant path. In the ACK platform parser lineage, `ufshcd_populate_vreg(dev, "vdd-hba", ...)` treats an absent optional phandle as assumed enabled and leaves the HBA vreg pointer NULL; the parser does not consume the `vdd-hba-fixed-regulator` boolean. This supports keeping the HBA supply omitted in the minimal candidate rather than inventing a fixed regulator. It does not prove the physical HBA rail is the GCC UFS_PHY_GDSC, and the HOS4.3 placeholder phandle target remains unresolved. Exact R14 parser hash and UFS runtime probe remain open.
+
+
+## 14. Exact R14 regulator-core no-parent fallback is now source-closed
+
+The exact R14-vs-ACK-6.18.33 unified source diff (`R14_RELEVANT_SOURCE_DIFF.patch`, SHA-256 `d3faea803740a9e00d573084258822e05f2690a1ed6c700d29f2380635e027a5`) shows that the only four `drivers/regulator/core.c` changes remove `EXPORT_SYMBOL_GPL` from `regulator_check_voltage`, `regulator_check_consumers`, `regulator_do_balance_voltage` and `regulator_coupler_register`. There is **no R14 hunk** in `have_full_constraints()`, `regulator_resolve_supply()` or the dummy-regulator fallback. The relevant delta report also has no hunk for `drivers/regulator/qcom-rpmh-regulator.c`.
+
+The inherited regulator-core semantics are:
+- `have_full_constraints()` returns `has_full_constraints || of_have_populated_dt()`. A populated DT therefore enables the full-constraints fallback.
+- When a regulator provider has a descriptor `supply_name` but the matching parent supply cannot be found, `regulator_resolve_supply()` uses `dummy_regulator_rdev` under full constraints; without full constraints it returns `-EPROBE_DEFER`.
+- `dummy_regulator_rdev` is initialized by `regulator_dummy_init()` from the regulator core initcall; `dummy.o` is built whenever `CONFIG_REGULATOR` is enabled.
+- The RPMh provider driver sets `rdesc.supply_name` from the per-rail descriptor and registers the regulator. Thus an absent upstream `vdd-*-supply` phandle is a software dummy-parent fallback, not a discovered physical parent.
+
+**Decision:** keep the current minimal candidate's PM8150 outputs without guessed `vph_pwr`, fixed-voltage or other physical parent links. The software registration path is consistent with the exact R14 regulator-core delta and the inherited dummy fallback. This closes the earlier concern that the no-parent provider must necessarily defer. It does **not** close the electrical power-parent gate: dummy means the kernel assumes the input is physically present and enabled. The physical PMIC input topology, rail voltage/current capability and board schematic remain unknown; UFS runtime enumeration is still untested. Keep `BOARD_CANDIDATE_READY` blocked from production promotion until those hardware/electrical gates and dt-schema validation are satisfied.

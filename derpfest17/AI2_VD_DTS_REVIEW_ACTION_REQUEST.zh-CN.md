@@ -19,6 +19,10 @@ Therefore:
 5. Correct candidate comments that confuse Entry8/VG with Entry2/VD and distinguish R14 SoC facts from HOS4.3 base/VD/VG overlay evidence.
 6. Keep reserved-memory/final ABL memory handoff and PMIC physical input parents unresolved; do not copy placeholder or guessed values.
 
+## Additional exact evidence now available
+
+ROUND159 on branch `ai2/round159-frozen-dtbo-candidate-review` confirms that the stock live unit selected HOS4.3 Entry2, with root board-id `0x200e,0`; five /rootparam payloads are byte-identical between stock Entry2 and live ROUND151 FDT. The decoded ABL selector uses root board identity rather than dt_table_entry id/rev; a one-entry table with `id=0/rev=0` statically yields index 0. This does not provide the UFS Host power-domains property because the ROUND159 task scope was rootparam/table/ABL selector, not a full UFS-node audit.
+
 ## Deliverables
 
 - Corrected dts/dby-w09-ack-r14-vd-board.dts.candidate.

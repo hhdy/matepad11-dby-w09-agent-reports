@@ -16,6 +16,7 @@ From the repository root, after a full DerpFest 17 build has produced the ramdis
 python3 derpfest17/scripts/validate_android17_ramdisk.py \
   out/target/product/dby_w09/ramdisk.img \
   --fstab-source derpfest17/device/huawei/dby_w09/rootdir/fstab.qcom \
+  --init-reference out/target/product/dby_w09/system/bin/init \
   --json
 ```
 
@@ -25,7 +26,7 @@ The script accepts:
 
 If the build output is LZ4-compressed or another unsupported format, decompress a copy to newc cpio for validation. Do not change the actual FIT compression or load-address settings on the basis of this helper.
 
-An optional `--expected-init-sha256 <hex>` compares the ramdisk's /init bytes against a separately captured SHA-256 from the exact Android 17 build output.
+The CLI requires exactly one identity pin: `--init-reference <path>` (recommended; point it to `PRODUCT_OUT/system/bin/init` from the same build) or `--expected-init-sha256 <hex>`. This comparison is essential because the legacy HOS4.3 init is also an AArch64 ELF; architecture alone cannot prove Android17 provenance.
 
 ## PASS conditions
 
@@ -36,7 +37,7 @@ An optional `--expected-init-sha256 <hex>` compares the ramdisk's /init bytes ag
 - both fstab aliases are byte-identical and byte-identical to the reviewed device fstab source;
 - optional expected /init hash matches, when supplied.
 
-Nine synthetic tests cover successful gzip/newc and raw newc inputs, wrong architecture, fstab alias mismatch, stale fstab content, missing init.rc, non-executable init, wrong expected init hash, and path traversal.
+Thirteen synthetic tests cover successful gzip/newc and raw newc inputs, CRC cpio verification, wrong architecture, fstab alias mismatch, stale fstab content, missing init.rc, non-executable init, mismatched init identity pin and path traversal.
 
 ## Evidence boundary
 

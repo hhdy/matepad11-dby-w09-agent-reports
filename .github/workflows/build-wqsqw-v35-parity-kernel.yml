@@ -1,0 +1,138 @@
+name: Build WQSQW v35 parity kernel
+on:
+  push:
+    branches: [derpfest17-wqsqw-v35-parity]
+    paths:
+      - .github/workflows/build-wqsqw-v35-parity-kernel.yml
+      - derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/kernel-changes-source-only.tar.gz
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: derpfest17-wqsqw-v35-parity
+          fetch-depth: 1
+
+      - name: Install pinned build dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential clang-15 device-tree-compiler \
+            dwarves flex libelf-dev libssl-dev lld-15 llvm-15 \
+            python3 python-is-python3 rsync
+
+      - name: Fetch exact Android 17 common kernel base
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/wqsqw-kernel
+          git -C /tmp/wqsqw-kernel init
+          git -C /tmp/wqsqw-kernel remote add origin https://github.com/aosp-mirror/kernel_common.git
+          git -C /tmp/wqsqw-kernel fetch --depth=1 origin f35dd806b1f7ee47e6217510f6719a52da599ce2
+          git -C /tmp/wqsqw-kernel checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/wqsqw-kernel rev-parse HEAD)" = "f35dd806b1f7ee47e6217510f6719a52da599ce2"
+          echo "BASE_COMMIT=$(git -C /tmp/wqsqw-kernel rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Apply the verified WQSQW source-only overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/kernel-changes-source-only.tar.gz"
+          echo "3e4a19b44732a558d410fb130a85a4395abf6f749fd634e116975a54549abb74  $ARCHIVE" | sha256sum -c -
+          tar -tzf "$ARCHIVE" | head -n 30
+          tar -xzf "$ARCHIVE" -C /tmp/wqsqw-kernel
+          test -f /tmp/wqsqw-kernel/arch/arm64/configs/gki_defconfig
+          test -f /tmp/wqsqw-kernel/arch/arm64/boot/dts/qcom/sm8250-huawei-dby-w09.dts
+          grep -F '/home/wqsqw/kona618.dtb' /tmp/wqsqw-kernel/arch/arm64/kernel/dtb_embed.S
+          echo "SOURCE_OVERLAY_SHA=3e4a19b44732a558d410fb130a85a4395abf6f749fd634e116975a54549abb74" >> "$GITHUB_ENV"
+
+      - name: Extract the exact embedded FDT from pinned v35 boot
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          import gzip, hashlib, struct
+          url = "https://gitee.com/wqsqsqw/kernel-dby-w09-6.18/raw/master/boot-ramdisk/boot_618_qseecom_cma_v35.img.gz"
+          req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
+          with urlopen(req, timeout=180) as response:
+              packed = response.read()
+          assert hashlib.sha256(packed).hexdigest() == "6617fcbcff807ecc8189bf737d180c951287158a5f5ca4da6f475639a7d36d87"
+          boot = gzip.decompress(packed)
+          assert len(boot) == 100663296
+          assert hashlib.sha256(boot).hexdigest() == "93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb"
+          def u32(data, off):
+              return struct.unpack_from("<I", data, off)[0]
+          page, kernel_size = u32(boot, 36), u32(boot, 8)
+          assert (page, kernel_size, u32(boot, 16)) == (4096, 14608889, 0)
+          kernel_gzip = boot[page:page + kernel_size]
+          shim = gzip.decompress(kernel_gzip)
+          assert len(shim) == 67108864
+          fdt_off = 0x4880
+          assert shim[fdt_off:fdt_off+4] == bytes.fromhex("d00dfeed")
+          fdt_size = struct.unpack_from(">I", shim, fdt_off+4)[0]
+          fdt = shim[fdt_off:fdt_off+fdt_size]
+          assert hashlib.sha256(fdt).hexdigest() == "3b597c068a815ea78742c85cb92e4bf69bba90a4e8fd70e7e6cbdfbd906b0b1b"
+          destination = Path("/home/wqsqw/kona618.dtb")
+          destination.parent.mkdir(parents=True, exist_ok=True)
+          destination.write_bytes(fdt)
+          print("Pinned v35 embedded FDT:", destination, len(fdt), hashlib.sha256(fdt).hexdigest())
+          PY
+
+      - name: Configure exact GKI defconfig
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/wqsqw-kernel
+          make O=out ARCH=arm64 LLVM=-15 gki_defconfig
+          grep -E '^(CONFIG_(ARM64|QCOM|ASHMEM|PSTORE|PSTORE_RAM|PSTORE_CONSOLE|QCOM_WDT)=|# CONFIG_(ARM64|QCOM|ASHMEM|PSTORE|PSTORE_RAM|PSTORE_CONSOLE|QCOM_WDT) is not set)' out/.config || true
+
+      - name: Build Image and DBY-W09 DTBs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/wqsqw-kernel
+          make -j2 O=out ARCH=arm64 LLVM=-15 Image dtbs
+          test -s out/arch/arm64/boot/Image
+          test -s out/arch/arm64/boot/dts/qcom/sm8250-huawei-dby-w09.dtb
+          dtc -I dtb -O dts -o /tmp/dby-w09-built.dts out/arch/arm64/boot/dts/qcom/sm8250-huawei-dby-w09.dtb
+          grep -n -m 3 -E 'model =|compatible =|board-id' /tmp/dby-w09-built.dts || true
+          make O=out ARCH=arm64 LLVM=-15 kernelrelease
+
+      - name: Write build manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/wqsqw-kernel
+          mkdir -p "$GITHUB_WORKSPACE/out/wqsqw-v35-kernel"
+          cp out/arch/arm64/boot/Image "$GITHUB_WORKSPACE/out/wqsqw-v35-kernel/Image"
+          cp out/arch/arm64/boot/dts/qcom/sm8250-huawei-dby-w09.dtb "$GITHUB_WORKSPACE/out/wqsqw-v35-kernel/sm8250-huawei-dby-w09.dtb"
+          cp out/.config "$GITHUB_WORKSPACE/out/wqsqw-v35-kernel/kernel.config"
+          make O=out ARCH=arm64 LLVM=-15 kernelrelease > "$GITHUB_WORKSPACE/out/wqsqw-v35-kernel/kernel.release"
+          {
+            echo "WQSQW Gitee master: 8a9b6649eb0ef70b3fc7ee19a62a02b709929fab"
+            echo "AOSP common base: f35dd806b1f7ee47e6217510f6719a52da599ce2"
+            echo "Source-only overlay SHA256: 3e4a19b44732a558d410fb130a85a4395abf6f749fd634e116975a54549abb74"
+            echo "Pinned v35 boot raw SHA256: 93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb"
+            echo "Embedded FDT SHA256: 3b597c068a815ea78742c85cb92e4bf69bba90a4e8fd70e7e6cbdfbd906b0b1b"
+            echo "Build target: Image + sm8250-huawei-dby-w09.dtb"
+            echo "Build scope: host-side kernel compilation only; no shim repack, flash, erase, format, or device operation"
+          } > "$GITHUB_WORKSPACE/out/wqsqw-v35-kernel/BUILD_BASELINE.txt"
+          (cd "$GITHUB_WORKSPACE/out/wqsqw-v35-kernel" && sha256sum Image sm8250-huawei-dby-w09.dtb kernel.config kernel.release BUILD_BASELINE.txt > SHA256SUMS)
+          cat "$GITHUB_WORKSPACE/out/wqsqw-v35-kernel/SHA256SUMS"
+
+      - name: Upload parity kernel build
+        uses: actions/upload-artifact@v4
+        with:
+          name: DBY-W09-WQSQW-v35-6.18.33-Image-DTB
+          path: out/wqsqw-v35-kernel/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,36 @@
+# Huawei MatePad 11 (2021), DBY-W09 — Android 17 first-stage candidate
+# <src>       <mnt_point>    <type>  <mnt_flags>  <fs_mgr_flags>
+#
+# super logical volumes confirmed by HOS4.3 preflight:
+#   system, vendor, odm, cust, hw_product
+#
+# EROFS was signature-confirmed for vendor and odm. Stock live FDT carried
+# ext4/EROFS alternatives for the five logical volumes; retaining both
+# alternatives lets fs_mgr match the actual image filesystem at mount time.
+#
+# Mountpoints follow the Huawei layout: /cust and /hw_product are distinct
+# mountpoints (hw_product is NOT renamed to /product).
+#
+# AVB is kept enabled in the fstab flags to match the stock device contract.
+# The rebuilt Android 17 vbmeta chain/descriptors must be made coherent with
+# every replaced logical image before any boot attempt. This file is not a
+# justification for disabling AVB or bypassing verification.
+#
+# This file is only a first-stage configuration candidate. Validate against
+# the exact HOS4.3 live /firmware/android/fstab subtree and final AVB report.
+# Do not flash or package this into a device image until that review passes.
+
+system       /system       erofs   ro           wait,logical,first_stage_mount,avb
+system       /system       ext4    ro           wait,logical,first_stage_mount,avb
+
+vendor       /vendor       erofs   ro           wait,logical,first_stage_mount,avb
+vendor       /vendor       ext4    ro           wait,logical,first_stage_mount,avb
+
+odm          /odm          erofs   ro           wait,logical,first_stage_mount,avb
+odm          /odm          ext4    ro           wait,logical,first_stage_mount,avb
+
+cust         /cust         erofs   ro           wait,logical,first_stage_mount,avb
+cust         /cust         ext4    ro           wait,logical,first_stage_mount,avb
+
+hw_product   /hw_product   erofs   ro           wait,logical,first_stage_mount,avb
+hw_product   /hw_product   ext4    ro           wait,logical,first_stage_mount,avb

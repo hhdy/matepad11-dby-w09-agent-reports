@@ -1,9 +1,9 @@
 # R14 USB DWC3/QCOM + PHY + ConfigFS ACM source audit
 
-- Exact ACK source: `android17-6.18-2026-09_r14`
-- Commit: `26c72498ee16574e937fb78bfbbdd2c4ddf3e806`
-- Tree: `d50844ca0c3ef306d8569b6524df2f8fde7607ce`
-- Scope: exact-source Kconfig definitions, Makefile object mappings and SM8250 DTS/DTSI references only.
+- Exact ACK source: android17-6.18-2026-09_r14
+- Commit: 26c72498ee16574e937fb78bfbbdd2c4ddf3e806
+- Tree: d50844ca0c3ef306d8569b6524df2f8fde7607ce
+- Scope: exact-source Kconfig definitions, Makefile object mappings and SM8250 SoC/board DTS references only.
 
 ## Core symbol definition gate
 
@@ -14,2279 +14,528 @@
 
 ## Kconfig dependencies / selects
 
-### `CONFIG_USB`
+### CONFIG_USB
 
-- Definition: `drivers/usb/Kconfig:44`
-- depends: `depends on USB_ARCH_HAS_HCD`
-- selects: `select GENERIC_ALLOCATOR`; `select USB_COMMON`; `select NLS  # for UTF-8 strings`
+- Definition: drivers/usb/Kconfig:44
+- depends: 'depends on USB_ARCH_HAS_HCD'
+- selects: 'select GENERIC_ALLOCATOR'; 'select USB_COMMON'; 'select NLS  # for UTF-8 strings'
 
-### `CONFIG_USB_GADGET`
+### CONFIG_USB_GADGET
 
-- Definition: `drivers/usb/gadget/Kconfig:17`
-- selects: `select USB_COMMON`; `select NLS`
+- Definition: drivers/usb/gadget/Kconfig:17
+- selects: 'select USB_COMMON'; 'select NLS'
 
-### `CONFIG_USB_DWC3`
+### CONFIG_USB_DWC3
 
-- Definition: `drivers/usb/dwc3/Kconfig:3`
-- depends: `depends on (USB || USB_GADGET) && HAS_DMA`; `depends on (EXTCON || EXTCON=n)`
-- selects: `select USB_XHCI_PLATFORM if USB_XHCI_HCD`; `select USB_ROLE_SWITCH if USB_DWC3_DUAL_ROLE`
+- Definition: drivers/usb/dwc3/Kconfig:3
+- depends: 'depends on (USB || USB_GADGET) && HAS_DMA'; 'depends on (EXTCON || EXTCON=n)'
+- selects: 'select USB_XHCI_PLATFORM if USB_XHCI_HCD'; 'select USB_ROLE_SWITCH if USB_DWC3_DUAL_ROLE'
 
-### `CONFIG_USB_DWC3_QCOM`
+### CONFIG_USB_DWC3_QCOM
 
-- Definition: `drivers/usb/dwc3/Kconfig:130`
-- depends: `depends on ARCH_QCOM || COMPILE_TEST`; `depends on EXTCON || !EXTCON`; `depends on OF`
-- defaults: `default USB_DWC3`
+- Definition: drivers/usb/dwc3/Kconfig:130
+- depends: 'depends on ARCH_QCOM || COMPILE_TEST'; 'depends on EXTCON || !EXTCON'; 'depends on OF'
+- defaults: 'default USB_DWC3'
 
-### `CONFIG_USB_ROLE_SWITCH`
+### CONFIG_USB_DWC3_HOST
 
-- Definition: `drivers/usb/roles/Kconfig:3`
+- Definition: drivers/usb/dwc3/Kconfig:31
+- depends: 'depends on USB=y || USB=USB_DWC3'
 
-### `CONFIG_USB_CONFIGFS`
+### CONFIG_USB_DWC3_GADGET
 
-- Definition: `drivers/usb/gadget/Kconfig:232`
-- selects: `select USB_LIBCOMPOSITE`
+- Definition: drivers/usb/dwc3/Kconfig:38
+- depends: 'depends on USB_GADGET=y || USB_GADGET=USB_DWC3'
 
-### `CONFIG_USB_CONFIGFS_ACM`
+### CONFIG_USB_DWC3_DUAL_ROLE
 
-- Definition: `drivers/usb/gadget/Kconfig:264`
-- depends: `depends on USB_CONFIGFS`; `depends on TTY`
-- selects: `select USB_U_SERIAL`; `select USB_F_ACM`
+- Definition: drivers/usb/dwc3/Kconfig:45
+- depends: 'depends on ((USB=y || USB=USB_DWC3) && (USB_GADGET=y || USB_GADGET=USB_DWC3))'
 
-### `CONFIG_USB_CONFIGFS_UEVENT`
+### CONFIG_USB_DWC3_ULPI
 
-- Not defined in the inspected exact R14 source.
+- Definition: drivers/usb/dwc3/Kconfig:18
+- depends: 'depends on USB_ULPI_BUS=y || USB_ULPI_BUS=USB_DWC3'
+- defaults: 'default USB_DWC3_DUAL_ROLE if (USB && USB_GADGET)'; 'default USB_DWC3_HOST if (USB && !USB_GADGET)'; 'default USB_DWC3_GADGET if (!USB && USB_GADGET)'
 
-### `CONFIG_TTY`
+### CONFIG_USB_ROLE_SWITCH
 
-- Definition: `drivers/tty/Kconfig:2`
-- defaults: `default y`
+- Definition: drivers/usb/roles/Kconfig:3
 
-### `CONFIG_EXTCON`
+### CONFIG_USB_CONFIGFS
 
-- Definition: `drivers/extcon/Kconfig:2`
+- Definition: drivers/usb/gadget/Kconfig:232
+- selects: 'select USB_LIBCOMPOSITE'
 
-### `CONFIG_PHY_QCOM_QMP`
+### CONFIG_USB_CONFIGFS_ACM
 
-- Definition: `drivers/phy/qualcomm/Kconfig:53`
-- depends: `depends on OF && COMMON_CLK && (ARCH_QCOM || COMPILE_TEST)`
+- Definition: drivers/usb/gadget/Kconfig:264
+- depends: 'depends on USB_CONFIGFS'; 'depends on TTY'
+- selects: 'select USB_U_SERIAL'; 'select USB_F_ACM'
 
-### `CONFIG_PHY_QCOM_QMP_USB`
-
-- Definition: `drivers/phy/qualcomm/Kconfig:97`
-- selects: `select GENERIC_PHY`
-- defaults: `default PHY_QCOM_QMP`
-
-### `CONFIG_PHY_QCOM_QMP_COMBO`
-
-- Definition: `drivers/phy/qualcomm/Kconfig:59`
-- depends: `depends on TYPEC || TYPEC=n`; `depends on DRM || DRM=n`
-- selects: `select GENERIC_PHY`; `select MFD_SYSCON`; `select DRM_AUX_BRIDGE if DRM_BRIDGE`
-- defaults: `default PHY_QCOM_QMP`
-
-### `CONFIG_PHY_QCOM_QMP_USB_LEGACY`
-
-- Definition: `drivers/phy/qualcomm/Kconfig:105`
-- selects: `select GENERIC_PHY`
-- defaults: `default n`
-
-### `CONFIG_PHY_QCOM_QUSB2`
-
-- Definition: `drivers/phy/qualcomm/Kconfig:117`
-- depends: `depends on OF && (ARCH_QCOM || COMPILE_TEST)`; `depends on NVMEM || !NVMEM`
-- selects: `select GENERIC_PHY`
-
-### `CONFIG_PHY_QCOM_SNPS_EUSB2`
+### CONFIG_USB_CONFIGFS_UEVENT
 
 - Not defined in the inspected exact R14 source.
 
-### `CONFIG_PHY_QCOM_USB_HS`
+### CONFIG_ANDROID_USB_CONFIGFS_UEVENT
 
-- Definition: `drivers/phy/qualcomm/Kconfig:171`
-- depends: `depends on USB_ULPI_BUS`; `depends on EXTCON || !EXTCON # if EXTCON=m, this cannot be built-in`
-- selects: `select GENERIC_PHY`
+- Definition: drivers/usb/gadget/Kconfig:244
+- depends: 'depends on USB_CONFIGFS'
 
-### `CONFIG_CONFIGFS_FS`
+### CONFIG_TTY
 
-- Not defined in the inspected exact R14 source.
+- Definition: drivers/tty/Kconfig:2
+- defaults: 'default y'
 
-### `CONFIG_USB_LIBCOMPOSITE`
+### CONFIG_EXTCON
 
-- Definition: `drivers/usb/gadget/Kconfig:145`
-- depends: `depends on USB_GADGET`
-- selects: `select CONFIGFS_FS`
+- Definition: drivers/extcon/Kconfig:2
 
-### `CONFIG_USB_U_SERIAL`
+### CONFIG_USB_ULPI_BUS
 
-- Definition: `drivers/usb/gadget/Kconfig:156`
+- Definition: drivers/usb/common/Kconfig:17
+- selects: 'select USB_COMMON'
 
-### `CONFIG_USB_F_ACM`
+### CONFIG_PHY_QCOM_QMP
 
-- Definition: `drivers/usb/gadget/Kconfig:150`
+- Definition: drivers/phy/qualcomm/Kconfig:53
+- depends: 'depends on OF && COMMON_CLK && (ARCH_QCOM || COMPILE_TEST)'
+
+### CONFIG_PHY_QCOM_QMP_USB
+
+- Definition: drivers/phy/qualcomm/Kconfig:97
+- selects: 'select GENERIC_PHY'
+- defaults: 'default PHY_QCOM_QMP'
+
+### CONFIG_PHY_QCOM_QMP_COMBO
+
+- Definition: drivers/phy/qualcomm/Kconfig:59
+- depends: 'depends on TYPEC || TYPEC=n'; 'depends on DRM || DRM=n'
+- selects: 'select GENERIC_PHY'; 'select MFD_SYSCON'; 'select DRM_AUX_BRIDGE if DRM_BRIDGE'
+- defaults: 'default PHY_QCOM_QMP'
+
+### CONFIG_PHY_QCOM_QMP_USB_LEGACY
+
+- Definition: drivers/phy/qualcomm/Kconfig:105
+- selects: 'select GENERIC_PHY'
+- defaults: 'default n'
+
+### CONFIG_PHY_QCOM_QUSB2
+
+- Definition: drivers/phy/qualcomm/Kconfig:117
+- depends: 'depends on OF && (ARCH_QCOM || COMPILE_TEST)'; 'depends on NVMEM || !NVMEM'
+- selects: 'select GENERIC_PHY'
+
+### CONFIG_PHY_QCOM_USB_HS
+
+- Definition: drivers/phy/qualcomm/Kconfig:171
+- depends: 'depends on USB_ULPI_BUS'; 'depends on EXTCON || !EXTCON # if EXTCON=m, this cannot be built-in'
+- selects: 'select GENERIC_PHY'
+
+### CONFIG_CONFIGFS_FS
+
+- Definition: fs/configfs/Kconfig:2
+
+### CONFIG_USB_LIBCOMPOSITE
+
+- Definition: drivers/usb/gadget/Kconfig:145
+- depends: 'depends on USB_GADGET'
+- selects: 'select CONFIGFS_FS'
+
+### CONFIG_USB_U_SERIAL
+
+- Definition: drivers/usb/gadget/Kconfig:156
+
+### CONFIG_USB_F_ACM
+
+- Definition: drivers/usb/gadget/Kconfig:150
 
 ## Makefile object mappings
 
-- `drivers/usb/Makefile:12`: `obj-$(CONFIG_USB_DWC3)		+= dwc3/`
-- `drivers/usb/dwc3/Makefile:5`: `obj-$(CONFIG_USB_DWC3)			+= dwc3.o`
-- `drivers/usb/dwc3/Makefile:13`: `ifneq ($(filter y,$(CONFIG_USB_DWC3_HOST) $(CONFIG_USB_DWC3_DUAL_ROLE)),)`
-- `drivers/usb/dwc3/Makefile:17`: `ifneq ($(filter y,$(CONFIG_USB_DWC3_GADGET) $(CONFIG_USB_DWC3_DUAL_ROLE)),)`
-- `drivers/usb/dwc3/Makefile:21`: `ifneq ($(CONFIG_USB_DWC3_DUAL_ROLE),)`
-- `drivers/usb/dwc3/Makefile:25`: `ifneq ($(CONFIG_USB_DWC3_ULPI),)`
-- `drivers/usb/dwc3/Makefile:45`: `obj-$(CONFIG_USB_DWC3_AM62)		+= dwc3-am62.o`
-- `drivers/usb/dwc3/Makefile:46`: `obj-$(CONFIG_USB_DWC3_OMAP)		+= dwc3-omap.o`
-- `drivers/usb/dwc3/Makefile:47`: `obj-$(CONFIG_USB_DWC3_EXYNOS)		+= dwc3-exynos.o`
-- `drivers/usb/dwc3/Makefile:48`: `obj-$(CONFIG_USB_DWC3_PCI)		+= dwc3-pci.o`
-- `drivers/usb/dwc3/Makefile:49`: `obj-$(CONFIG_USB_DWC3_HAPS)		+= dwc3-haps.o`
-- `drivers/usb/dwc3/Makefile:50`: `obj-$(CONFIG_USB_DWC3_KEYSTONE)		+= dwc3-keystone.o`
-- `drivers/usb/dwc3/Makefile:51`: `obj-$(CONFIG_USB_DWC3_MESON_G12A)	+= dwc3-meson-g12a.o`
-- `drivers/usb/dwc3/Makefile:52`: `obj-$(CONFIG_USB_DWC3_OF_SIMPLE)	+= dwc3-of-simple.o`
-- `drivers/usb/dwc3/Makefile:53`: `obj-$(CONFIG_USB_DWC3_ST)		+= dwc3-st.o`
-- `drivers/usb/dwc3/Makefile:54`: `obj-$(CONFIG_USB_DWC3_QCOM)		+= dwc3-qcom.o`
-- `drivers/usb/dwc3/Makefile:55`: `obj-$(CONFIG_USB_DWC3_QCOM)		+= dwc3-qcom-legacy.o`
-- `drivers/usb/dwc3/Makefile:56`: `obj-$(CONFIG_USB_DWC3_IMX8MP)		+= dwc3-imx8mp.o`
-- `drivers/usb/dwc3/Makefile:57`: `obj-$(CONFIG_USB_DWC3_XILINX)		+= dwc3-xilinx.o`
-- `drivers/usb/dwc3/Makefile:58`: `obj-$(CONFIG_USB_DWC3_OCTEON)		+= dwc3-octeon.o`
-- `drivers/usb/dwc3/Makefile:59`: `obj-$(CONFIG_USB_DWC3_RTK)		+= dwc3-rtk.o`
-- `drivers/usb/dwc3/Makefile:60`: `obj-$(CONFIG_USB_DWC3_GENERIC_PLAT)	+= dwc3-generic-plat.o`
-- `drivers/usb/gadget/function/Makefile:11`: `obj-$(CONFIG_USB_F_ACM)		+= usb_f_acm.o`
-- `drivers/phy/qualcomm/Makefile:11`: `obj-$(CONFIG_PHY_QCOM_QMP_COMBO)	+= phy-qcom-qmp-combo.o phy-qcom-qmp-usbc.o`
-- `drivers/phy/qualcomm/Makefile:15`: `obj-$(CONFIG_PHY_QCOM_QMP_USB)		+= phy-qcom-qmp-usb.o`
-- `drivers/phy/qualcomm/Makefile:16`: `obj-$(CONFIG_PHY_QCOM_QMP_USB_LEGACY)	+= phy-qcom-qmp-usb-legacy.o`
-- `drivers/phy/qualcomm/Makefile:18`: `obj-$(CONFIG_PHY_QCOM_QUSB2)		+= phy-qcom-qusb2.o`
+- drivers/usb/Makefile:12: obj-$(CONFIG_USB_DWC3)		+= dwc3/
+- drivers/usb/dwc3/Makefile:5: obj-$(CONFIG_USB_DWC3)			+= dwc3.o
+- drivers/usb/dwc3/Makefile:13: ifneq ($(filter y,$(CONFIG_USB_DWC3_HOST) $(CONFIG_USB_DWC3_DUAL_ROLE)),)
+- drivers/usb/dwc3/Makefile:17: ifneq ($(filter y,$(CONFIG_USB_DWC3_GADGET) $(CONFIG_USB_DWC3_DUAL_ROLE)),)
+- drivers/usb/dwc3/Makefile:21: ifneq ($(CONFIG_USB_DWC3_DUAL_ROLE),)
+- drivers/usb/dwc3/Makefile:25: ifneq ($(CONFIG_USB_DWC3_ULPI),)
+- drivers/usb/dwc3/Makefile:45: obj-$(CONFIG_USB_DWC3_AM62)		+= dwc3-am62.o
+- drivers/usb/dwc3/Makefile:46: obj-$(CONFIG_USB_DWC3_OMAP)		+= dwc3-omap.o
+- drivers/usb/dwc3/Makefile:47: obj-$(CONFIG_USB_DWC3_EXYNOS)		+= dwc3-exynos.o
+- drivers/usb/dwc3/Makefile:48: obj-$(CONFIG_USB_DWC3_PCI)		+= dwc3-pci.o
+- drivers/usb/dwc3/Makefile:49: obj-$(CONFIG_USB_DWC3_HAPS)		+= dwc3-haps.o
+- drivers/usb/dwc3/Makefile:50: obj-$(CONFIG_USB_DWC3_KEYSTONE)		+= dwc3-keystone.o
+- drivers/usb/dwc3/Makefile:51: obj-$(CONFIG_USB_DWC3_MESON_G12A)	+= dwc3-meson-g12a.o
+- drivers/usb/dwc3/Makefile:52: obj-$(CONFIG_USB_DWC3_OF_SIMPLE)	+= dwc3-of-simple.o
+- drivers/usb/dwc3/Makefile:53: obj-$(CONFIG_USB_DWC3_ST)		+= dwc3-st.o
+- drivers/usb/dwc3/Makefile:54: obj-$(CONFIG_USB_DWC3_QCOM)		+= dwc3-qcom.o
+- drivers/usb/dwc3/Makefile:55: obj-$(CONFIG_USB_DWC3_QCOM)		+= dwc3-qcom-legacy.o
+- drivers/usb/dwc3/Makefile:56: obj-$(CONFIG_USB_DWC3_IMX8MP)		+= dwc3-imx8mp.o
+- drivers/usb/dwc3/Makefile:57: obj-$(CONFIG_USB_DWC3_XILINX)		+= dwc3-xilinx.o
+- drivers/usb/dwc3/Makefile:58: obj-$(CONFIG_USB_DWC3_OCTEON)		+= dwc3-octeon.o
+- drivers/usb/dwc3/Makefile:59: obj-$(CONFIG_USB_DWC3_RTK)		+= dwc3-rtk.o
+- drivers/usb/dwc3/Makefile:60: obj-$(CONFIG_USB_DWC3_GENERIC_PLAT)	+= dwc3-generic-plat.o
+- drivers/usb/gadget/function/Makefile:11: obj-$(CONFIG_USB_F_ACM)		+= usb_f_acm.o
+- drivers/phy/qualcomm/Makefile:11: obj-$(CONFIG_PHY_QCOM_QMP_COMBO)	+= phy-qcom-qmp-combo.o phy-qcom-qmp-usbc.o
+- drivers/phy/qualcomm/Makefile:15: obj-$(CONFIG_PHY_QCOM_QMP_USB)		+= phy-qcom-qmp-usb.o
+- drivers/phy/qualcomm/Makefile:16: obj-$(CONFIG_PHY_QCOM_QMP_USB_LEGACY)	+= phy-qcom-qmp-usb-legacy.o
+- drivers/phy/qualcomm/Makefile:18: obj-$(CONFIG_PHY_QCOM_QUSB2)		+= phy-qcom-qusb2.o
+- drivers/phy/qualcomm/Makefile:21: obj-$(CONFIG_PHY_QCOM_USB_HS) 		+= phy-qcom-usb-hs.o
+- drivers/phy/qualcomm/Makefile:22: obj-$(CONFIG_PHY_QCOM_USB_HSIC) 	+= phy-qcom-usb-hsic.o
+- drivers/phy/qualcomm/Makefile:23: obj-$(CONFIG_PHY_QCOM_USB_HS_28NM)	+= phy-qcom-usb-hs-28nm.o
 
-## SM8250 USB / PHY DTS source matches
+## Exact SM8250 SoC USB/PHY node blocks
 
-- `arch/arm64/boot/dts/qcom/sdm850-lenovo-yoga-c630.dts:396`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sdm850-lenovo-yoga-c630.dts:404`: `remote-endpoint = <&usb_1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sdm850-lenovo-yoga-c630.dts:836`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sdm850-lenovo-yoga-c630.dts:840`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm850-lenovo-yoga-c630.dts:844`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sdm850-lenovo-yoga-c630.dts:848`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm850-lenovo-yoga-c630.dts:861`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sdm850-lenovo-yoga-c630.dts:868`: `&usb_1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sdm850-lenovo-yoga-c630.dts:872`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sdm850-lenovo-yoga-c630.dts:876`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm850-lenovo-yoga-c630.dts:943`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm850-lenovo-yoga-c630.dts:954`: `&usb_2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-mtp.dts:708`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sdm845-mtp.dts:712`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm845-mtp.dts:717`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-mtp.dts:730`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-mtp.dts:737`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sdm845-mtp.dts:741`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm845-mtp.dts:751`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-mtp.dts:762`: `&usb_2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sa8540p-ride.dts:480`: `&usb_0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sa8540p-ride.dts:487`: `&usb_2_hsphy0 {`
-- `arch/arm64/boot/dts/qcom/sa8540p-ride.dts:495`: `&usb_2_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/sm8450-qrd.dts:51`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sm8450-qrd.dts:59`: `remote-endpoint = <&usb_1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sm8450-qrd.dts:503`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8450-qrd.dts:507`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sm8450-qrd.dts:511`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8450-qrd.dts:527`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8450-qrd.dts:534`: `&usb_1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sar2130p-qar2130p.dts:540`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sar2130p-qar2130p.dts:544`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sar2130p-qar2130p.dts:553`: `&usb_dp_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:673`: `remote-endpoint = <&usb_0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:701`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:709`: `remote-endpoint = <&usb_1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:735`: `remote-endpoint = <&usb_0_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:744`: `remote-endpoint = <&usb_1_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1157`: `&usb_0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1166`: `&usb_0_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1170`: `&usb_0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1174`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1178`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1182`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1186`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1194`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1203`: `&usb_1_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1207`: `&usb_1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1211`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1215`: `&usb_2_hsphy0 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1223`: `&usb_2_hsphy1 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1231`: `&usb_2_hsphy2 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1239`: `&usb_2_hsphy3 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1247`: `&usb_2_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts:1254`: `&usb_2_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:67`: `* if it is placed below the usb_2_dwc3 node, it will be switched off after ~30 seconds.`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:120`: `remote-endpoint = <&usb_1_ss0_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:128`: `remote-endpoint = <&usb_1_ss0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:136`: `remote-endpoint = <&usb_1_ss0_sbu_mux>;`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:157`: `remote-endpoint = <&usb_1_ss1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:165`: `remote-endpoint = <&usb_1_ss1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:173`: `remote-endpoint = <&usb_1_ss1_sbu_mux>;`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:265`: `pinctrl-0 = <&usb_1_ss0_sbu_default>;`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:272`: `usb_1_ss0_sbu_mux: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:284`: `pinctrl-0 = <&usb_1_ss1_sbu_default>;`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:291`: `usb_1_ss1_sbu_mux: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1417`: `usb_1_ss0_sbu_default: usb-1-ss0-sbu-state {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1434`: `usb_1_ss1_sbu_default: usb-1-ss1-sbu-state {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1490`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1499`: `&usb_1_ss0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1506`: `&usb_1_ss0 {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1510`: `&usb_1_ss0_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1514`: `&usb_1_ss0_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1518`: `&usb_1_ss0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1522`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1531`: `&usb_1_ss1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1538`: `&usb_1_ss1 {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1542`: `&usb_1_ss1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1546`: `&usb_1_ss1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1550`: `&usb_1_ss1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1554`: `&usb_1_ss2 {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1558`: `&usb_1_ss2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1561`: `phys = <&usb_1_ss2_hsphy>;`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1565`: `&usb_1_ss2_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1574`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1578`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1582`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1604`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/x1p42100-lenovo-thinkbook-16.dts:1620`: `&usb_mp_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/qcs615-ride.dts:461`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qcs615-ride.dts:469`: `&usb_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qcs615-ride.dts:476`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/qcs615-ride.dts:480`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/qcs615-ride.dts:492`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/qcs615-ride.dts:496`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/qru1000-idp.dts:462`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/qru1000-idp.dts:466`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/qru1000-idp.dts:470`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qru1000-idp.dts:478`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sdm850-samsung-w737.dts:588`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sdm850-samsung-w737.dts:592`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm850-samsung-w737.dts:596`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm850-samsung-w737.dts:609`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sdm850-samsung-w737.dts:616`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sdm850-samsung-w737.dts:620`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm850-samsung-w737.dts:624`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm850-samsung-w737.dts:635`: `&usb_2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sdx75-idp.dts:356`: `&usb_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm6375-sony-xperia-murray-pdx225.dts:434`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm6375-sony-xperia-murray-pdx225.dts:438`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm6375-sony-xperia-murray-pdx225.dts:442`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-shift-axolotl.dts:711`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sdm845-shift-axolotl.dts:715`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm845-shift-axolotl.dts:719`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-shift-axolotl.dts:727`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo.dts:514`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo.dts:521`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo.dts:527`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo.dts:531`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/qcs8300-ride.dts:401`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qcs8300-ride.dts:409`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/qcs8300-ride.dts:417`: `&usb_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qcs8300-ride.dts:424`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/qcs8300-ride.dts:430`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sm8250-mtp.dts:847`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8250-mtp.dts:851`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8250-mtp.dts:855`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8250-mtp.dts:863`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8250-mtp.dts:870`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sm8250-mtp.dts:874`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8250-mtp.dts:878`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8250-mtp.dts:886`: `&usb_2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qcm6490-idp.dts:960`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/qcm6490-idp.dts:966`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qcm6490-idp.dts:974`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qcs8550-aim300-aiot.dts:63`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/qcs8550-aim300-aiot.dts:167`: `remote-endpoint = <&usb_dp_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/qcs8550-aim300-aiot.dts:297`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/qcs8550-aim300-aiot.dts:301`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/qcs8550-aim300-aiot.dts:305`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qcs8550-aim300-aiot.dts:309`: `&usb_dp_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qcs8550-aim300-aiot.dts:313`: `&usb_dp_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/ipq8074-hk01.dts:65`: `&pcie_qmp0 {`
-- `arch/arm64/boot/dts/qcom/ipq8074-hk01.dts:69`: `&pcie_qmp1 {`
-- `arch/arm64/boot/dts/qcom/ipq8074-hk01.dts:117`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8650-hdk.dts:111`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sm8650-hdk.dts:119`: `remote-endpoint = <&usb_dp_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sm8650-hdk.dts:1304`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8650-hdk.dts:1311`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sm8650-hdk.dts:1315`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8650-hdk.dts:1324`: `&usb_dp_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8650-hdk.dts:1331`: `&usb_dp_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sc8180x-primus.dts:82`: `remote-endpoint = <&usb_prim_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8180x-primus.dts:117`: `remote-endpoint = <&usb_sec_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8180x-primus.dts:521`: `remote-endpoint = <&usb_prim_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8180x-primus.dts:530`: `remote-endpoint = <&usb_sec_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8180x-primus.dts:670`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/sc8180x-primus.dts:677`: `&usb_mp_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/sc8180x-primus.dts:692`: `&usb_prim_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8180x-primus.dts:713`: `&usb_prim_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8180x-primus.dts:717`: `&usb_prim_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sc8180x-primus.dts:729`: `&usb_sec_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8180x-primus.dts:738`: `&usb_sec_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8180x-primus.dts:742`: `&usb_sec_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sdm845-xiaomi-polaris.dts:637`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sdm845-xiaomi-polaris.dts:643`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm845-xiaomi-polaris.dts:650`: `phys = <&usb_1_hsphy>;`
-- `arch/arm64/boot/dts/qcom/sdm845-xiaomi-polaris.dts:654`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-xiaomi-polaris.dts:667`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8550-hdk.dts:135`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sm8550-hdk.dts:143`: `remote-endpoint = <&usb_dp_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sm8550-hdk.dts:1343`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8550-hdk.dts:1347`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sm8550-hdk.dts:1351`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8550-hdk.dts:1360`: `&usb_dp_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8550-hdk.dts:1367`: `&usb_dp_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sm8350-microsoft-surface-duo2.dts:342`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8350-microsoft-surface-duo2.dts:346`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8350-microsoft-surface-duo2.dts:350`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8350-microsoft-surface-duo2.dts:358`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8350-microsoft-surface-duo2.dts:365`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sm8350-microsoft-surface-duo2.dts:369`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8350-microsoft-surface-duo2.dts:377`: `&usb_2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:77`: `remote-endpoint = <&usb_1_ss0_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:114`: `remote-endpoint = <&usb_1_ss1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:151`: `remote-endpoint = <&usb_1_ss2_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:814`: `remote-endpoint = <&usb_1_ss2_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:871`: `remote-endpoint = <&usb_1_ss0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:962`: `remote-endpoint = <&usb_1_ss1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1369`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1378`: `&usb_1_ss0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1385`: `&usb_1_ss0 {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1389`: `&usb_1_ss0_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1394`: `&usb_1_ss0_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1398`: `&usb_1_ss0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1402`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1411`: `&usb_1_ss1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1418`: `&usb_1_ss1 {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1422`: `&usb_1_ss1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1426`: `&usb_1_ss1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1430`: `&usb_1_ss1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1434`: `&usb_1_ss2_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1443`: `&usb_1_ss2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1450`: `&usb_1_ss2 {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1454`: `&usb_1_ss2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1458`: `&usb_1_ss2_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1462`: `&usb_1_ss2_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1488`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/x1e001de-devkit.dts:1495`: `&usb_mp_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:82`: `remote-endpoint = <&usb_0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:109`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:117`: `remote-endpoint = <&usb_1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:529`: `remote-endpoint = <&usb_0_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:538`: `remote-endpoint = <&usb_1_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:844`: `&usb_0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:853`: `&usb_0_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:857`: `&usb_0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:861`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:865`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:869`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:873`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:881`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:890`: `&usb_1_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-crd.dts:894`: `&usb_1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:691`: `remote-endpoint = <&usb_1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:717`: `remote-endpoint = <&usb_1_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:1439`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:1443`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:1448`: `&usb_1_dwc3_hs_out {`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:1452`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:1460`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:1467`: `&usb_1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:1471`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:1475`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:1479`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:1487`: `&usb_2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:1557`: `remote-endpoint = <&usb_1_dwc3_hs_out>;`
-- `arch/arm64/boot/dts/qcom/qrb5165-rb5.dts:1579`: `&usb_1_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:64`: `remote-endpoint = <&usb_1_ss0_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:72`: `remote-endpoint = <&usb_1_ss0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:93`: `remote-endpoint = <&usb_1_ss1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:101`: `remote-endpoint = <&usb_1_ss1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:888`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:897`: `&usb_1_ss0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:904`: `&usb_1_ss0 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:908`: `&usb_1_ss0_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:912`: `&usb_1_ss0_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:916`: `&usb_1_ss0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:920`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:929`: `&usb_1_ss1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:936`: `&usb_1_ss1 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:940`: `&usb_1_ss1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:944`: `&usb_1_ss1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:948`: `&usb_1_ss1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:952`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:956`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:960`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:991`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-asus-vivobook-s15.dts:998`: `&usb_mp_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/qrb2210-rb1.dts:313`: `remote-endpoint = <&usb_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/qrb2210-rb1.dts:692`: `&usb_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qrb2210-rb1.dts:698`: `&usb_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sm8250-hdk.dts:421`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8250-hdk.dts:428`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8250-hdk.dts:435`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8250-hdk.dts:441`: `&usb_2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8250-hdk.dts:447`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8250-hdk.dts:451`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sm8250-hdk.dts:455`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8250-hdk.dts:459`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sc7180-acer-aspire1.dts:598`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sc7180-acer-aspire1.dts:602`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sc7180-acer-aspire1.dts:620`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sc7180-acer-aspire1.dts:634`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-samsung-starqltechn.dts:927`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sdm845-samsung-starqltechn.dts:931`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm845-samsung-starqltechn.dts:936`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-samsung-starqltechn.dts:948`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8550-mtp.dts:79`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sm8550-mtp.dts:87`: `remote-endpoint = <&usb_dp_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sm8550-mtp.dts:947`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8550-mtp.dts:951`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sm8550-mtp.dts:955`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8550-mtp.dts:964`: `&usb_dp_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8550-mtp.dts:971`: `&usb_dp_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sdm845-db845c.dts:1054`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sdm845-db845c.dts:1058`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm845-db845c.dts:1062`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-db845c.dts:1075`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-db845c.dts:1082`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sdm845-db845c.dts:1086`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm845-db845c.dts:1090`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-db845c.dts:1101`: `&usb_2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8550-sony-xperia-yodo-pdx234.dts:99`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sm8550-sony-xperia-yodo-pdx234.dts:107`: `remote-endpoint = <&usb_dp_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sm8550-sony-xperia-yodo-pdx234.dts:736`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8550-sony-xperia-yodo-pdx234.dts:740`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sm8550-sony-xperia-yodo-pdx234.dts:744`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8550-sony-xperia-yodo-pdx234.dts:752`: `&usb_dp_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8550-sony-xperia-yodo-pdx234.dts:759`: `&usb_dp_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:78`: `remote-endpoint = <&usb_0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:107`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:115`: `remote-endpoint = <&usb_1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:482`: `remote-endpoint = <&usb_0_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:491`: `remote-endpoint = <&usb_1_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:783`: `&usb_0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:792`: `&usb_0_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:796`: `&usb_0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:800`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:804`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:808`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:812`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:820`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:829`: `&usb_1_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-arcata.dts:833`: `&usb_1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:75`: `remote-endpoint = <&usb_1_ss0_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:83`: `remote-endpoint = <&usb_1_ss0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:91`: `remote-endpoint = <&usb_1_ss0_sbu_mux>;`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:111`: `remote-endpoint = <&usb_1_ss1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:147`: `remote-endpoint = <&usb_1_ss2_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:511`: `pinctrl-0 = <&usb_1_ss0_sbu_default>;`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:518`: `usb_1_ss0_sbu_mux: endpoint {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:625`: `remote-endpoint = <&usb_1_ss2_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:730`: `remote-endpoint = <&usb_1_ss1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:1087`: `usb_1_ss0_sbu_default: usb-1-ss0-sbu-state {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:1173`: `&usb_1_ss0_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:1177`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:1181`: `&usb_1_ss0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:1185`: `&usb_1_ss1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:1189`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:1193`: `&usb_1_ss1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:1197`: `&usb_1_ss2_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:1201`: `&usb_1_ss2_hsphy {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:1205`: `&usb_1_ss2_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-evk.dts:1209`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/qdu1000-idp.dts:495`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/qdu1000-idp.dts:499`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/qdu1000-idp.dts:503`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qdu1000-idp.dts:511`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8450-samsung-r0q.dts:126`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8450-samsung-r0q.dts:133`: `phys = <&usb_1_hsphy>;`
-- `arch/arm64/boot/dts/qcom/sm8450-samsung-r0q.dts:139`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/monaco-evk.dts:488`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/monaco-evk.dts:494`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/monaco-evk.dts:502`: `&usb_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8150-hdk.dts:552`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sm8150-hdk.dts:559`: `remote-endpoint = <&usb_1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sm8150-hdk.dts:655`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8150-hdk.dts:662`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8150-hdk.dts:669`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8150-hdk.dts:676`: `&usb_1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sm8150-hdk.dts:680`: `&usb_2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8150-hdk.dts:686`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8150-hdk.dts:690`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sm8150-hdk.dts:694`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8150-hdk.dts:699`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sm8150-hdk.dts:703`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sda660-inforce-ifc6560.dts:499`: `&usb3_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8180x-lenovo-flex-5g.dts:79`: `remote-endpoint = <&usb_prim_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8180x-lenovo-flex-5g.dts:114`: `remote-endpoint = <&usb_sec_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8180x-lenovo-flex-5g.dts:426`: `remote-endpoint = <&usb_prim_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8180x-lenovo-flex-5g.dts:435`: `remote-endpoint = <&usb_sec_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8180x-lenovo-flex-5g.dts:578`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/sc8180x-lenovo-flex-5g.dts:585`: `&usb_mp_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/sc8180x-lenovo-flex-5g.dts:600`: `&usb_prim_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8180x-lenovo-flex-5g.dts:621`: `&usb_prim_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8180x-lenovo-flex-5g.dts:625`: `&usb_prim_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sc8180x-lenovo-flex-5g.dts:641`: `&usb_sec_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8180x-lenovo-flex-5g.dts:650`: `&usb_sec_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8180x-lenovo-flex-5g.dts:654`: `&usb_sec_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sm7225-fairphone-fp4.dts:897`: `remote-endpoint = <&usb_1_dwc3_hs_out>;`
-- `arch/arm64/boot/dts/qcom/sm7225-fairphone-fp4.dts:904`: `remote-endpoint = <&usb_1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sm7225-fairphone-fp4.dts:1156`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm7225-fairphone-fp4.dts:1160`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm7225-fairphone-fp4.dts:1165`: `&usb_1_dwc3_hs_out {`
-- `arch/arm64/boot/dts/qcom/sm7225-fairphone-fp4.dts:1169`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm7225-fairphone-fp4.dts:1177`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm7225-fairphone-fp4.dts:1184`: `&usb_1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/qrb4210-rb2.dts:349`: `remote-endpoint = <&usb_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/qrb4210-rb2.dts:735`: `&usb_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qrb4210-rb2.dts:742`: `&usb_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sm8550-qrd.dts:97`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sm8550-qrd.dts:752`: `remote-endpoint = <&usb_dp_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sm8550-qrd.dts:1205`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8550-qrd.dts:1209`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sm8550-qrd.dts:1213`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8550-qrd.dts:1222`: `&usb_dp_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8550-qrd.dts:1229`: `&usb_dp_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/lemans-evk.dts:767`: `&usb_0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8450-hdk.dts:115`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sm8450-hdk.dts:123`: `remote-endpoint = <&usb_1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sm8450-hdk.dts:1198`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8450-hdk.dts:1202`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sm8450-hdk.dts:1206`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8450-hdk.dts:1214`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8450-hdk.dts:1221`: `&usb_1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:77`: `remote-endpoint = <&usb_1_ss0_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:85`: `remote-endpoint = <&usb_1_ss0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:93`: `remote-endpoint = <&usb_1_ss0_sbu_mux>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:113`: `remote-endpoint = <&usb_1_ss1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:121`: `remote-endpoint = <&usb_1_ss1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:129`: `remote-endpoint = <&usb_1_ss1_sbu_mux>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:149`: `remote-endpoint = <&usb_1_ss2_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:157`: `remote-endpoint = <&usb_1_ss2_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:165`: `remote-endpoint = <&usb_1_ss2_sbu_mux>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:369`: `pinctrl-0 = <&usb_1_ss0_sbu_default>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:376`: `usb_1_ss0_sbu_mux: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:388`: `pinctrl-0 = <&usb_1_ss1_sbu_default>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:395`: `usb_1_ss1_sbu_mux: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:407`: `pinctrl-0 = <&usb_1_ss2_sbu_default>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:414`: `usb_1_ss2_sbu_mux: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1288`: `usb_1_ss0_sbu_default: usb-1-ss0-sbu-state {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1313`: `usb_1_ss1_sbu_default: usb-1-ss1-sbu-state {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1337`: `usb_1_ss2_sbu_default: usb-1-ss2-sbu-state {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1406`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1415`: `&usb_1_ss0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1422`: `&usb_1_ss0 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1426`: `&usb_1_ss0_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1430`: `&usb_1_ss0_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1434`: `&usb_1_ss0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1438`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1447`: `&usb_1_ss1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1454`: `&usb_1_ss1 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1458`: `&usb_1_ss1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1462`: `&usb_1_ss1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1466`: `&usb_1_ss1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1470`: `&usb_1_ss2_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1479`: `&usb_1_ss2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1486`: `&usb_1_ss2 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1490`: `&usb_1_ss2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1494`: `&usb_1_ss2_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1498`: `&usb_1_ss2_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1524`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-qcp.dts:1531`: `&usb_mp_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts:502`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts:506`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts:510`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts:517`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:128`: `remote-endpoint = <&usb_0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:155`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:163`: `remote-endpoint = <&usb_1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:742`: `remote-endpoint = <&usb_0_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:751`: `remote-endpoint = <&usb_1_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1366`: `&usb_0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1376`: `&usb_0_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1380`: `&usb_0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1384`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1388`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1392`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1396`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1404`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1414`: `&usb_1_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1418`: `&usb_1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1422`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1426`: `&usb_2_hsphy0 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1434`: `&usb_2_hsphy1 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1442`: `&usb_2_hsphy2 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1450`: `&usb_2_hsphy3 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1458`: `&usb_2_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts:1465`: `&usb_2_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/sdm670-google-sargo.dts:600`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm670-google-sargo.dts:608`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sdm670-google-sargo.dts:613`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm670-google-sargo.dts:618`: `phys = <&usb_1_hsphy>;`
-- `arch/arm64/boot/dts/qcom/sc7180-idp.dts:440`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sc7180-idp.dts:444`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sc7180-idp.dts:448`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sc7180-idp.dts:461`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc7280-idp.dts:83`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sc7280-idp.dts:89`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8150-mtp.dts:428`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8150-mtp.dts:435`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8150-mtp.dts:441`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8150-mtp.dts:445`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm7325-nothing-spacewar.dts:102`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sm7325-nothing-spacewar.dts:1425`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm7325-nothing-spacewar.dts:1432`: `phys = <&usb_1_hsphy>;`
-- `arch/arm64/boot/dts/qcom/sm7325-nothing-spacewar.dts:1438`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sm7325-nothing-spacewar.dts:1442`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:68`: `remote-endpoint = <&usb_1_ss0_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:105`: `remote-endpoint = <&usb_1_ss1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:142`: `remote-endpoint = <&usb_1_ss2_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:882`: `remote-endpoint = <&usb_1_ss2_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:939`: `remote-endpoint = <&usb_1_ss0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:996`: `remote-endpoint = <&usb_1_ss1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1555`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1564`: `&usb_1_ss0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1571`: `&usb_1_ss0 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1575`: `&usb_1_ss0_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1579`: `&usb_1_ss0_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1583`: `&usb_1_ss0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1587`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1596`: `&usb_1_ss1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1603`: `&usb_1_ss1 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1607`: `&usb_1_ss1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1611`: `&usb_1_ss1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1615`: `&usb_1_ss1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1619`: `&usb_1_ss2_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1628`: `&usb_1_ss2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1635`: `&usb_1_ss2 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1639`: `&usb_1_ss2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1643`: `&usb_1_ss2_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e80100-lenovo-yoga-slim7x.dts:1647`: `&usb_1_ss2_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sm8350-mtp.dts:338`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8350-mtp.dts:342`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8350-mtp.dts:346`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8350-mtp.dts:354`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8350-mtp.dts:361`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sm8350-mtp.dts:365`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8350-mtp.dts:373`: `&usb_2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:85`: `remote-endpoint = <&usb_1_ss0_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:122`: `remote-endpoint = <&usb_1_ss1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:745`: `remote-endpoint = <&usb_1_ss0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:808`: `remote-endpoint = <&usb_1_ss1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1277`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1286`: `&usb_1_ss0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1293`: `&usb_1_ss0 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1297`: `&usb_1_ss0_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1301`: `&usb_1_ss0_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1305`: `&usb_1_ss0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1309`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1318`: `&usb_1_ss1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1325`: `&usb_1_ss1 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1329`: `&usb_1_ss1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1333`: `&usb_1_ss1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1337`: `&usb_1_ss1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1361`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-dell-xps13-9345.dts:1368`: `&usb_mp_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/qcm6490-fairphone-fp5.dts:100`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/qcm6490-fairphone-fp5.dts:823`: `remote-endpoint = <&usb_dp_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/qcm6490-fairphone-fp5.dts:1384`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/qcm6490-fairphone-fp5.dts:1391`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/qcm6490-fairphone-fp5.dts:1395`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qcm6490-fairphone-fp5.dts:1414`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qcm6490-fairphone-fp5.dts:1421`: `&usb_dp_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sm6350-sony-xperia-lena-pdx213.dts:373`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm6350-sony-xperia-lena-pdx213.dts:377`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm6350-sony-xperia-lena-pdx213.dts:383`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm6350-sony-xperia-lena-pdx213.dts:391`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qcm6490-shift-otter.dts:87`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/qcm6490-shift-otter.dts:95`: `remote-endpoint = <&usb_dp_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/qcm6490-shift-otter.dts:917`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/qcm6490-shift-otter.dts:924`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/qcm6490-shift-otter.dts:928`: `&usb_dp_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/qcm6490-shift-otter.dts:932`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qcm6490-shift-otter.dts:951`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8650-qrd.dts:72`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sm8650-qrd.dts:813`: `remote-endpoint = <&usb_dp_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sm8650-qrd.dts:1287`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8650-qrd.dts:1294`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sm8650-qrd.dts:1298`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8650-qrd.dts:1307`: `&usb_dp_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8650-qrd.dts:1314`: `&usb_dp_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sa8155p-adp.dts:435`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sa8155p-adp.dts:439`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sa8155p-adp.dts:446`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sa8155p-adp.dts:453`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sa8155p-adp.dts:457`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sa8155p-adp.dts:461`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sa8155p-adp.dts:468`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/sa8155p-adp.dts:475`: `&usb_2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm6115-fxtec-pro1x.dts:268`: `remote-endpoint = <&usb_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sm6115-fxtec-pro1x.dts:553`: `&usb_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm6115-fxtec-pro1x.dts:559`: `&usb_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sa8295p-adp.dts:614`: `&usb_0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sa8295p-adp.dts:621`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sa8295p-adp.dts:625`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sa8295p-adp.dts:630`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sa8295p-adp.dts:638`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sa8295p-adp.dts:645`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sa8295p-adp.dts:649`: `&usb_2_hsphy0 {`
-- `arch/arm64/boot/dts/qcom/sa8295p-adp.dts:657`: `&usb_2_hsphy1 {`
-- `arch/arm64/boot/dts/qcom/sa8295p-adp.dts:665`: `&usb_2_hsphy2 {`
-- `arch/arm64/boot/dts/qcom/sa8295p-adp.dts:673`: `&usb_2_hsphy3 {`
-- `arch/arm64/boot/dts/qcom/sa8295p-adp.dts:681`: `&usb_2_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/sa8295p-adp.dts:688`: `&usb_2_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/sm8350-hdk.dts:61`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sm8350-hdk.dts:69`: `remote-endpoint = <&usb_1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sm8350-hdk.dts:839`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8350-hdk.dts:843`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8350-hdk.dts:848`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sm8350-hdk.dts:852`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8350-hdk.dts:860`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8350-hdk.dts:867`: `&usb_1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sm8350-hdk.dts:871`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sm8350-hdk.dts:875`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8350-hdk.dts:882`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8350-hdk.dts:890`: `&usb_2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8650-mtp.dts:54`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sm8650-mtp.dts:62`: `remote-endpoint = <&usb_dp_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sm8650-mtp.dts:859`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8650-mtp.dts:866`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sm8650-mtp.dts:870`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8650-mtp.dts:879`: `&usb_dp_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8650-mtp.dts:886`: `&usb_dp_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dts:197`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dts:753`: `remote-endpoint = <&usb_dp_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dts:787`: `remote-endpoint = <&usb_dp_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dts:1209`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dts:1216`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dts:1220`: `&usb_1_dwc3_ss {`
-- `arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dts:1221`: `remote-endpoint = <&usb_dp_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dts:1224`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dts:1232`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dts:1241`: `&usb_dp_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dts:1245`: `&usb_dp_qmpphy_usb_ss_in {`
-- `arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dts:1246`: `remote-endpoint = <&usb_1_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dts:1249`: `&usb_dp_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:102`: `remote-endpoint = <&usb_0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:131`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:139`: `remote-endpoint = <&usb_1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:599`: `remote-endpoint = <&usb_0_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:608`: `remote-endpoint = <&usb_1_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1011`: `&usb_0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1020`: `&usb_0_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1024`: `&usb_0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1028`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1032`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1036`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1040`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1048`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1057`: `&usb_1_qmpphy_dp_in {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1061`: `&usb_1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1065`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1072`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1073`: `phys = <&usb_2_hsphy0>, <&usb_2_qmpphy0>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1077`: `&usb_2_hsphy0 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp-microsoft-blackrock.dts:1085`: `&usb_2_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/qcm6490-particle-tachyon.dts:77`: `remote-endpoint = <&usb_1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/qcm6490-particle-tachyon.dts:85`: `remote-endpoint = <&usb_dp_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/qcm6490-particle-tachyon.dts:822`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/qcm6490-particle-tachyon.dts:829`: `&usb_1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/qcm6490-particle-tachyon.dts:833`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qcm6490-particle-tachyon.dts:841`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qcm6490-particle-tachyon.dts:848`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/qcm6490-particle-tachyon.dts:854`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/qcm6490-particle-tachyon.dts:862`: `&usb_dp_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/sdm845-lg-common.dtsi:522`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sdm845-lg-common.dtsi:526`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm845-lg-common.dtsi:531`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-lg-common.dtsi:544`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:19`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:697`: `<&usb_1_qmpphy QMP_USB43DP_USB3_PIPE_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:1603`: `compatible = "qcom,sm8350-qmp-gen3x1-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:1712`: `compatible = "qcom,sm8350-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:1788`: `compatible = "qcom,sm8350-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:1862`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:1904`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:1913`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:1916`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2243`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2252`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2255`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2282`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2291`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2294`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2368`: `usb_1_hsphy: phy@88e3000 {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2381`: `usb_2_hsphy: phy@88e4000 {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2400`: `usb_1_qmpphy: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2401`: `compatible = "qcom,sm8350-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2428`: `usb_1_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2435`: `usb_1_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2436`: `remote-endpoint = <&usb_1_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2443`: `usb_1_qmpphy_dp_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2450`: `usb_2_qmpphy: phy@88eb000 {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2451`: `compatible = "qcom,sm8350-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2526`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2535`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2538`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2612`: `usb_1: usb@a6f8800 {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2613`: `compatible = "qcom,sm8350-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2654`: `usb_1_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2656`: `reg = <0 0x0a600000 0 0xcd00>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2664`: `phys = <&usb_1_hsphy>, <&usb_1_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2674`: `usb_1_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2681`: `usb_1_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2682`: `remote-endpoint = <&usb_1_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2689`: `usb_2: usb@a8f8800 {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2690`: `compatible = "qcom,sm8350-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2733`: `usb_2_dwc3: usb@a800000 {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2743`: `phys = <&usb_2_hsphy>, <&usb_2_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2891`: `assigned-clock-parents = <&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2892`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2893`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2895`: `phys = <&usb_1_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:2920`: `remote-endpoint = <&usb_1_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:3157`: `<&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:3158`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:3207`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:3208`: `compatible = "qcom,sm8350-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:3210`: `interrupts-extended = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8350.dtsi:3212`: `mboxes = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8350-sony-xperia-sagami.dtsi:901`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8350-sony-xperia-sagami.dtsi:905`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8350-sony-xperia-sagami.dtsi:909`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8350-sony-xperia-sagami.dtsi:917`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:20`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:1583`: `compatible = "qcom,sc7180-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:1636`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2149`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2321`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2337`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2365`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2393`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2428`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2453`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2470`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2498`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2522`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2549`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2569`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2589`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2609`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2629`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2649`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2669`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2689`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2707`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2784`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2865`: `usb_1_hsphy: phy@88e3000 {`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2878`: `usb_1_qmpphy: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2879`: `compatible = "qcom,sc7180-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2908`: `usb_1_qmpphy_out: endpoint { };`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2914`: `usb_1_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2915`: `remote-endpoint = <&usb_1_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:2922`: `usb_1_qmpphy_dp_in: endpoint { };`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3039`: `usb_1: usb@a6f8800 {`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3040`: `compatible = "qcom,sc7180-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3085`: `usb_1_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3087`: `reg = <0 0x0a600000 0 0xe000>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3095`: `phys = <&usb_1_hsphy>, <&usb_1_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3106`: `usb_1_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3113`: `usb_1_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3114`: `remote-endpoint = <&usb_1_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3419`: `assigned-clock-parents = <&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3420`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3421`: `phys = <&usb_1_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3481`: `<&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3482`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3537`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3538`: `compatible = "qcom,sc7180-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sc7180.dtsi:3915`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450-sony-xperia-nagara.dtsi:783`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8450-sony-xperia-nagara.dtsi:788`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8450-sony-xperia-nagara.dtsi:795`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:18`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:1795`: `compatible = "qcom,sc8180x-qmp-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:1914`: `compatible = "qcom,sc8180x-qmp-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2034`: `compatible = "qcom,sc8180x-qmp-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2154`: `compatible = "qcom,sc8180x-qmp-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2231`: `compatible = "qcom,sc8180x-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2433`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2464`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2533`: `usb_prim_qmpphy: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2534`: `compatible = "qcom,sc8180x-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2562`: `usb_prim_qmpphy_out: endpoint {};`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2568`: `usb_prim_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2576`: `usb_prim_qmpphy_dp_in: endpoint {};`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2581`: `usb_mp_qmpphy0: phy@88eb000 {`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2582`: `compatible = "qcom,sc8180x-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2608`: `usb_mp_qmpphy1: phy@88ec000 {`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2609`: `compatible = "qcom,sc8180x-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2635`: `usb_sec_qmpphy: phy@88ee000 {`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2636`: `compatible = "qcom,sc8180x-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2663`: `usb_sec_qmpphy_out: endpoint {};`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2669`: `usb_sec_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2677`: `usb_sec_qmpphy_dp_in: endpoint {};`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2703`: `compatible = "qcom,sc8180x-dwc3-mp", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2763`: `<&usb_mp_qmpphy0>,`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2765`: `<&usb_mp_qmpphy1>;`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2775`: `compatible = "qcom,sc8180x-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2818`: `usb_prim_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2820`: `reg = <0 0x0a600000 0 0xcd00>;`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2827`: `phys = <&usb_prim_hsphy>, <&usb_prim_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2845`: `remote-endpoint = <&usb_prim_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2853`: `compatible = "qcom,sc8180x-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2906`: `phys = <&usb_sec_hsphy>, <&usb_sec_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:2924`: `remote-endpoint = <&usb_sec_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3271`: `assigned-clock-parents = <&usb_prim_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3272`: `<&usb_prim_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3273`: `<&usb_prim_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3275`: `phys = <&usb_prim_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3353`: `assigned-clock-parents = <&usb_sec_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3354`: `<&usb_sec_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3355`: `<&usb_sec_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3357`: `phys = <&usb_sec_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3512`: `<&usb_prim_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3513`: `<&usb_prim_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3516`: `<&usb_sec_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3517`: `<&usb_sec_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3567`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3568`: `compatible = "qcom,sc8180x-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sc8180x.dtsi:3732`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:505`: `&usb_1_ss0 {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:509`: `&usb_1_ss0_dwc3 {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:514`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:521`: `&usb_1_ss0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:528`: `&usb_1_ss1 {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:532`: `&usb_1_ss1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:537`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:544`: `&usb_1_ss1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:551`: `&usb_1_ss2 {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:555`: `&usb_1_ss2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:560`: `&usb_1_ss2_hsphy {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:567`: `&usb_1_ss2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:574`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:578`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:582`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:607`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/hamoa-iot-som.dtsi:614`: `&usb_mp_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:119`: `remote-endpoint = <&usb_1_ss0_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:156`: `remote-endpoint = <&usb_1_ss1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:922`: `remote-endpoint = <&usb_1_ss0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1004`: `remote-endpoint = <&usb_1_ss1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1478`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1487`: `&usb_1_ss0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1494`: `&usb_1_ss0 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1498`: `&usb_1_ss0_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1502`: `&usb_1_ss0_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1506`: `&usb_1_ss0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1510`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1519`: `&usb_1_ss1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1526`: `&usb_1_ss1 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1530`: `&usb_1_ss1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1534`: `&usb_1_ss1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1538`: `&usb_1_ss1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1565`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/x1e80100-microsoft-romulus.dtsi:1572`: `&usb_mp_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/qcs404.dtsi:665`: `compatible = "qcom,qcs404-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/qcs404.dtsi:704`: `compatible = "qcom,qcs404-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:99`: `remote-endpoint = <&usb_1_ss0_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:136`: `remote-endpoint = <&usb_1_ss1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:144`: `remote-endpoint = <&usb_1_ss1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:152`: `remote-endpoint = <&usb_1_ss1_sbu_mux>;`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:486`: `pinctrl-0 = <&usb_1_ss1_sbu_default>;`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:493`: `usb_1_ss1_sbu_mux: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:936`: `remote-endpoint = <&usb_1_ss0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1392`: `usb_1_ss1_sbu_default: usb-1-ss1-sbu-state {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1457`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1466`: `&usb_1_ss0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1473`: `&usb_1_ss0 {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1477`: `&usb_1_ss0_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1481`: `&usb_1_ss0_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1485`: `&usb_1_ss0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1489`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1498`: `&usb_1_ss1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1505`: `&usb_1_ss1 {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1509`: `&usb_1_ss1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1513`: `&usb_1_ss1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1517`: `&usb_1_ss1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1526`: `phys = <&usb_mp_hsphy0>, <&usb_mp_qmpphy0>;`
-- `arch/arm64/boot/dts/qcom/x1-hp-omnibook-x14.dtsi:1539`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/sc7180-trogdor.dtsi:954`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sc7180-trogdor.dtsi:958`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sc7180-trogdor.dtsi:980`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sc7180-trogdor.dtsi:993`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/ipq9574-rdp-common.dtsi:199`: `&usb_0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2316`: `compatible = "qcom,qcs8300-qmp-ufs-phy", "qcom,sa8775p-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2393`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2402`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2405`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2497`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2513`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2542`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2561`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2598`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2651`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2688`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2707`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2728`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2747`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2776`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2821`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2840`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2864`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2883`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2912`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2936`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:2955`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3000`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3037`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3074`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3098`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3127`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3188`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3207`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3226`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3245`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3264`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3283`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3291`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3310`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3334`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3358`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3366`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3385`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3422`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3459`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3478`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3507`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3531`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3552`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3597`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3621`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3640`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3664`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3683`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3708`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3728`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3748`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3768`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3788`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3808`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3828`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3848`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3867`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3952`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3989`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:3997`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4016`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4035`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4096`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4115`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4134`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4153`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4161`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4169`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4236`: `usb_1_hsphy: phy@8904000 {`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4251`: `usb_2_hsphy: phy@8906000 {`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4266`: `usb_qmpphy: phy@8907000 {`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4267`: `compatible = "qcom,qcs8300-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4578`: `usb_1: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4580`: `reg = <0x0 0x0a600000 0x0 0xfc100>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4621`: `phys = <&usb_1_hsphy>, <&usb_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4634`: `usb_2: usb@a400000 {`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4677`: `phys = <&usb_2_hsphy>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4852`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4853`: `compatible = "qcom,qcs8300-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4856`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:4858`: `mboxes = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:6070`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:6079`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:6082`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:6161`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:6170`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/qcs8300.dtsi:6173`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/ipq5332.dtsi:137`: `tz_mem: tz@4a600000 {`
-- `arch/arm64/boot/dts/qcom/ipq5332.dtsi:138`: `reg = <0x0 0x4a600000 0x0 0x200000>;`
-- `arch/arm64/boot/dts/qcom/ipq5332.dtsi:427`: `compatible = "qcom,ipq5332-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sdx75.dtsi:841`: `usb_qmpphy: phy@ff6000 {`
-- `arch/arm64/boot/dts/qcom/sdx75.dtsi:842`: `compatible = "qcom,sdx75-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/sdx75.dtsi:956`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdx75.dtsi:1023`: `compatible = "qcom,sdx75-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sdx75.dtsi:1068`: `usb_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sdx75.dtsi:1070`: `reg = <0x0 0x0a600000 0x0 0xcd00>;`
-- `arch/arm64/boot/dts/qcom/sdx75.dtsi:1078`: `<&usb_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/sdx75.dtsi:1089`: `usb_1_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/sdx75.dtsi:1096`: `usb_1_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/sdx75.dtsi:1115`: `aoss_qmp: power-management@c310000 {`
-- `arch/arm64/boot/dts/qcom/sdx75.dtsi:1116`: `compatible = "qcom,sdx75-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sdx75.dtsi:1119`: `interrupts-extended = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sdx75.dtsi:1121`: `mboxes = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm6375.dtsi:650`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm6375.dtsi:653`: `mboxes = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm6375.dtsi:962`: `usb_1_hsphy: phy@162b000 {`
-- `arch/arm64/boot/dts/qcom/sm6375.dtsi:1412`: `usb_1: usb@4ef8800 {`
-- `arch/arm64/boot/dts/qcom/sm6375.dtsi:1413`: `compatible = "qcom,sm6375-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sm6375.dtsi:1461`: `usb_1_dwc3: usb@4e00000 {`
-- `arch/arm64/boot/dts/qcom/sm6375.dtsi:1466`: `phys = <&usb_1_hsphy>;`
-- `arch/arm64/boot/dts/qcom/sm6375.dtsi:1551`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm6375.dtsi:1554`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm6375.dtsi:1588`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm6375.dtsi:1591`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm6375.dtsi:1625`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm6375.dtsi:1628`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:18`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:944`: `<&pcie1_phy QMP_PCIE_PIPE_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:945`: `<&pcie1_phy QMP_PCIE_PHY_AUX_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:949`: `<&usb_1_qmpphy QMP_USB43DP_USB3_PIPE_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2084`: `compatible = "qcom,sm8450-qmp-gen3x1-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2167`: `<&pcie1_phy QMP_PCIE_PIPE_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2329`: `compatible = "qcom,sm8450-qmp-gen4x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2539`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2617`: `usb_1_hsphy: phy@88e3000 {`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2630`: `usb_1_qmpphy: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2631`: `compatible = "qcom,sm8450-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2658`: `usb_1_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2665`: `usb_1_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2666`: `remote-endpoint = <&usb_1_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2673`: `usb_1_qmpphy_dp_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2701`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2710`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2713`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2769`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2778`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:2781`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3071`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3080`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3083`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3179`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3188`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3191`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3449`: `assigned-clock-parents = <&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3450`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3451`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3453`: `phys = <&usb_1_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3478`: `remote-endpoint = <&usb_1_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3689`: `<&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3690`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3736`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3737`: `compatible = "qcom,sm8450-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3739`: `interrupts-extended = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3741`: `mboxes = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:3749`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4414`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4431`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4462`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4500`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4538`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4569`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4586`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4615`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4653`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4680`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4708`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4749`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4766`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4783`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4800`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4817`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4825`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4833`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4873`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4901`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4928`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4936`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:4944`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:5329`: `compatible = "qcom,sm8450-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:5427`: `usb_1: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:5429`: `reg = <0 0x0a600000 0 0xfc100>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:5476`: `phys = <&usb_1_hsphy>, <&usb_1_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:5487`: `usb_1_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:5494`: `usb_1_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8450.dtsi:5495`: `remote-endpoint = <&usb_1_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:17`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:482`: `<&usb_dp_qmpphy QMP_USB43DP_USB3_PIPE_CLK>;`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1357`: `compatible = "qcom,sar2130p-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1545`: `compatible = "qcom,sar2130p-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1608`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1617`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1620`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1804`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1864`: `usb_1_hsphy: phy@88e3000 {`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1878`: `usb_dp_qmpphy: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1879`: `compatible = "qcom,sar2130p-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1908`: `usb_dp_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1915`: `usb_dp_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1916`: `remote-endpoint = <&usb_1_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1923`: `usb_dp_qmpphy_dp_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1930`: `usb_1: usb@a6f8800 {`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1931`: `compatible = "qcom,sar2130p-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1978`: `usb_1_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1980`: `reg = <0x0 0x0a600000 0x0 0xcd00>;`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1983`: `phys = <&usb_1_hsphy>,`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:1984`: `<&usb_dp_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2007`: `usb_1_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2014`: `usb_1_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2015`: `remote-endpoint = <&usb_dp_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2159`: `assigned-clock-parents = <&usb_dp_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2160`: `<&usb_dp_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2161`: `<&usb_dp_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2163`: `phys = <&usb_dp_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2189`: `remote-endpoint = <&usb_dp_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2404`: `<&usb_dp_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2405`: `<&usb_dp_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2430`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2431`: `compatible = "qcom,sar2130p-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2434`: `interrupts-extended = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sar2130p.dtsi:2436`: `mboxes = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sdm845-sony-xperia-tama.dtsi:769`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sdm845-sony-xperia-tama.dtsi:775`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm845-sony-xperia-tama.dtsi:779`: `phys = <&usb_1_hsphy>;`
-- `arch/arm64/boot/dts/qcom/sdm845-sony-xperia-tama.dtsi:783`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qcm2290.dtsi:699`: `usb_qmpphy: phy@1615000 {`
-- `arch/arm64/boot/dts/qcom/qcm2290.dtsi:700`: `compatible = "qcom,qcm2290-qmp-usb3-phy";`
-- `arch/arm64/boot/dts/qcom/qcm2290.dtsi:734`: `usb_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/qcm2290.dtsi:741`: `usb_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/qcm2290.dtsi:1424`: `compatible = "qcom,qcm2290-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/qcm2290.dtsi:1469`: `phys = <&usb_hsphy>, <&usb_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/qcm2290.dtsi:1497`: `remote-endpoint = <&usb_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:18`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:867`: `<&usb_0_qmpphy QMP_USB43DP_USB3_PIPE_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:875`: `<&usb_1_qmpphy QMP_USB43DP_USB3_PIPE_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:2234`: `compatible = "qcom,sc8280xp-qmp-gen3x1-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:2345`: `compatible = "qcom,sc8280xp-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:2456`: `compatible = "qcom,sc8280xp-qmp-gen3x4-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:2570`: `compatible = "qcom,sc8280xp-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:2681`: `compatible = "qcom,sc8280xp-qmp-gen3x4-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:2758`: `compatible = "qcom,sc8280xp-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:2823`: `compatible = "qcom,sc8280xp-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:2878`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:2887`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:2890`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:2946`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:2955`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:2958`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3579`: `usb_2_hsphy0: phy@88e7000 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3592`: `usb_2_hsphy1: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3605`: `usb_2_hsphy2: phy@88e9000 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3618`: `usb_2_hsphy3: phy@88ea000 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3631`: `usb_0_qmpphy: phy@88eb000 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3632`: `compatible = "qcom,sc8280xp-qmp-usb43dp-phy";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3659`: `usb_0_qmpphy_out: endpoint {};`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3665`: `usb_0_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3673`: `usb_0_qmpphy_dp_in: endpoint {};`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3678`: `usb_2_qmpphy0: phy@88ef000 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3679`: `compatible = "qcom,sc8280xp-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3702`: `usb_2_qmpphy1: phy@88f1000 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3703`: `compatible = "qcom,sc8280xp-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3726`: `usb_1_hsphy: phy@8902000 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3740`: `usb_1_qmpphy: phy@8903000 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3741`: `compatible = "qcom,sc8280xp-qmp-usb43dp-phy";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3768`: `usb_1_qmpphy_out: endpoint {};`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3774`: `usb_1_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3775`: `remote-endpoint = <&usb_1_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3782`: `usb_1_qmpphy_dp_in: endpoint {};`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3927`: `usb_2: usb@a4f8800 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3928`: `compatible = "qcom,sc8280xp-dwc3-mp", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3992`: `usb_2_dwc3: usb@a400000 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3997`: `phys = <&usb_2_hsphy0>, <&usb_2_qmpphy0>,`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3998`: `<&usb_2_hsphy1>, <&usb_2_qmpphy1>,`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:3999`: `<&usb_2_hsphy2>,`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4000`: `<&usb_2_hsphy3>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4012`: `compatible = "qcom,sc8280xp-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4058`: `usb_0_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4060`: `reg = <0 0x0a600000 0 0xcd00>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4063`: `phys = <&usb_0_hsphy>, <&usb_0_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4083`: `remote-endpoint = <&usb_0_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4090`: `usb_1: usb@a8f8800 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4091`: `compatible = "qcom,sc8280xp-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4137`: `usb_1_dwc3: usb@a800000 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4142`: `phys = <&usb_1_hsphy>, <&usb_1_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4154`: `usb_1_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4161`: `usb_1_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4162`: `remote-endpoint = <&usb_1_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4720`: `assigned-clock-parents = <&usb_0_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4721`: `<&usb_0_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4722`: `<&usb_0_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4724`: `phys = <&usb_0_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4802`: `assigned-clock-parents = <&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4803`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4804`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:4806`: `phys = <&usb_1_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:5060`: `<&usb_0_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:5061`: `<&usb_0_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:5062`: `<&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:5063`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:5197`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:5198`: `compatible = "qcom,sc8280xp-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:5200`: `interrupts-extended = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP IRQ_TYPE_EDGE_RISING>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:5201`: `mboxes = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:5209`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:5794`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:5797`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:5929`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sc8280xp.dtsi:5932`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-common.dtsi:586`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-common.dtsi:590`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-common.dtsi:594`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-common.dtsi:607`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/ipq8074-hk10.dtsi:51`: `&pcie_qmp0 {`
-- `arch/arm64/boot/dts/qcom/ipq8074-hk10.dtsi:55`: `&pcie_qmp1 {`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:26`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:834`: `<&pcie1_phy QMP_PCIE_PIPE_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:835`: `<&pcie1_phy QMP_PCIE_PHY_AUX_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:839`: `<&usb_dp_qmpphy QMP_USB43DP_USB3_PIPE_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:2078`: `compatible = "qcom,sm8550-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:2252`: `compatible = "qcom,sm8550-qmp-gen4x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:2306`: `compatible = "qcom,sm8550-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:2550`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:2655`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:2690`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:2699`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:2702`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:2732`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:2741`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:2744`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:3774`: `assigned-clock-parents = <&usb_dp_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:3775`: `<&usb_dp_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:3776`: `<&usb_dp_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:3778`: `phys = <&usb_dp_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:3803`: `remote-endpoint = <&usb_dp_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4016`: `<&usb_dp_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4017`: `<&usb_dp_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4031`: `usb_1_hsphy: phy@88e3000 {`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4044`: `usb_dp_qmpphy: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4045`: `compatible = "qcom,sm8550-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4075`: `usb_dp_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4082`: `usb_dp_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4083`: `remote-endpoint = <&usb_1_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4090`: `usb_dp_qmpphy_dp_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4097`: `usb_1: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4099`: `reg = <0x0 0x0a600000 0x0 0xfc100>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4144`: `phys = <&usb_1_hsphy>,`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4145`: `<&usb_dp_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4173`: `usb_1_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4180`: `usb_1_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4181`: `remote-endpoint = <&usb_dp_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4231`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4232`: `compatible = "qcom,sm8550-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4235`: `interrupts-extended = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4237`: `mboxes = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:4245`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:5420`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:5429`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8550.dtsi:5432`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm7125-xiaomi-common.dtsi:429`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm7125-xiaomi-common.dtsi:434`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm7125-xiaomi-common.dtsi:440`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm7125-xiaomi-common.dtsi:447`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8250-sony-xperia-edo.dtsi:699`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8250-sony-xperia-edo.dtsi:703`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8250-sony-xperia-edo.dtsi:707`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8250-sony-xperia-edo.dtsi:715`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:10`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:1918`: `compatible = "qcom,sm8150-qmp-gen3x1-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:2036`: `compatible = "qcom,sm8150-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:2114`: `compatible = "qcom,sm8150-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:2196`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:2750`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:2771`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:2787`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:2815`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:2843`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:2871`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:2913`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:2948`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:2973`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:2990`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3019`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3047`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3071`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3098`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3118`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3138`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3158`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3178`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3198`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3218`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3238`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3256`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3333`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3372`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3446`: `usb_1_hsphy: phy@88e2000 {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3459`: `usb_2_hsphy: phy@88e3000 {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3472`: `usb_1_qmpphy: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3473`: `compatible = "qcom,sm8150-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3501`: `usb_1_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3508`: `usb_1_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3509`: `remote-endpoint = <&usb_1_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3516`: `usb_1_qmpphy_dp_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3523`: `usb_2_qmpphy: phy@88eb000 {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3524`: `compatible = "qcom,sm8150-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3606`: `usb_1: usb@a6f8800 {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3607`: `compatible = "qcom,sm8150-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3651`: `usb_1_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3653`: `reg = <0 0x0a600000 0 0xcd00>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3661`: `phys = <&usb_1_hsphy>, <&usb_1_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3671`: `usb_1_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3678`: `usb_1_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3679`: `remote-endpoint = <&usb_1_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3686`: `usb_2: usb@a8f8800 {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3687`: `compatible = "qcom,sm8150-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3731`: `usb_2_dwc3: usb@a800000 {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3741`: `phys = <&usb_2_hsphy>, <&usb_2_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3905`: `assigned-clock-parents = <&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3906`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3907`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3909`: `phys = <&usb_1_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:3934`: `remote-endpoint = <&usb_1_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:4140`: `<&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:4141`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:4166`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:4167`: `compatible = "qcom,sm8150-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:4328`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8150.dtsi:4591`: `clocks = <&rpmhcc RPMH_RF_CLK2>, <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6115.dtsi:891`: `usb_qmpphy: phy@1615000 {`
-- `arch/arm64/boot/dts/qcom/sm6115.dtsi:892`: `compatible = "qcom,sm6115-qmp-usb3-phy";`
-- `arch/arm64/boot/dts/qcom/sm6115.dtsi:925`: `usb_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm6115.dtsi:932`: `usb_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm6115.dtsi:1251`: `compatible = "qcom,sm6115-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sm6115.dtsi:1639`: `compatible = "qcom,sm6115-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sm6115.dtsi:1682`: `phys = <&usb_hsphy>, <&usb_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/sm6115.dtsi:1709`: `remote-endpoint = <&usb_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sm8150-sony-xperia-kumano.dtsi:855`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8150-sony-xperia-kumano.dtsi:859`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8150-sony-xperia-kumano.dtsi:863`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8150-sony-xperia-kumano.dtsi:870`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/ipq6018.dtsi:207`: `tz: memory@4a600000 {`
-- `arch/arm64/boot/dts/qcom/ipq6018.dtsi:208`: `reg = <0x0 0x4a600000 0x0 0x400000>;`
-- `arch/arm64/boot/dts/qcom/ipq6018.dtsi:247`: `compatible = "qcom,ipq6018-qmp-usb3-phy";`
-- `arch/arm64/boot/dts/qcom/ipq6018.dtsi:284`: `compatible = "qcom,ipq6018-qmp-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/ipq6018.dtsi:417`: `compatible = "qcom,ipq6018-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/ipq6018.dtsi:663`: `compatible = "qcom,ipq6018-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sm6125.dtsi:813`: `compatible = "qcom,sm6125-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sm6125.dtsi:1168`: `compatible = "qcom,sm6125-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:1079`: `<&usb_0_qmpphy>,`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:1080`: `<&usb_1_qmpphy>,`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:2735`: `compatible = "qcom,sa8775p-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:2776`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:2807`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:2824`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:2845`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:2883`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:2903`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:2941`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:2971`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3009`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3033`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3060`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3097`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3125`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3163`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3189`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3227`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3289`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3309`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3329`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3349`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3369`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3389`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3398`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3418`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3438`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3458`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3478`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3498`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3518`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3538`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3557`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3643`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3681`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3701`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3721`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3783`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3803`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3823`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3904`: `usb_0_qmpphy: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3905`: `compatible = "qcom,sa8775p-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3928`: `usb_0: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3930`: `reg = <0 0x0a600000 0 0xfc100>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3968`: `phys = <&usb_0_hsphy>, <&usb_0_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3976`: `usb_1_hsphy: phy@88e6000 {`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3989`: `usb_1_qmpphy: phy@88ea000 {`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:3990`: `compatible = "qcom,sa8775p-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:4013`: `usb_1: usb@a800000 {`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:4053`: `phys = <&usb_1_hsphy>, <&usb_1_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:4061`: `usb_2_hsphy: phy@88e7000 {`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:4074`: `usb_2: usb@a400000 {`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:4113`: `phys = <&usb_2_hsphy>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:5362`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:5363`: `compatible = "qcom,sa8775p-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:5366`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:5368`: `mboxes = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:6661`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:6670`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:6673`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:6733`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:6742`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:6745`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:6904`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:6913`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:6916`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:7036`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:7045`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:7048`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:7190`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:7199`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:7202`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:8403`: `compatible = "qcom,sa8775p-qmp-gen4x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/lemans.dtsi:8576`: `compatible = "qcom,sa8775p-qmp-gen4x4-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:23`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:918`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:1020`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:2409`: `compatible = "qcom,sdm845-qmp-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:2693`: `compatible = "qcom,sdm845-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3358`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3425`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3469`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3486`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3515`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3545`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3582`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3606`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3633`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3653`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3673`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3693`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3713`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3733`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3753`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3773`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3793`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3811`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:3897`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4015`: `usb_1_hsphy: phy@88e2000 {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4030`: `usb_2_hsphy: phy@88e3000 {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4045`: `usb_1_qmpphy: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4046`: `compatible = "qcom,sdm845-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4076`: `usb_1_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4083`: `usb_1_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4084`: `remote-endpoint = <&usb_1_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4091`: `usb_1_qmpphy_dp_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4098`: `usb_2_qmpphy: phy@88eb000 {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4099`: `compatible = "qcom,sdm845-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4124`: `usb_1: usb@a6f8800 {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4125`: `compatible = "qcom,sdm845-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4167`: `usb_1_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4169`: `reg = <0 0x0a600000 0 0xcd00>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4177`: `phys = <&usb_1_hsphy>, <&usb_1_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4187`: `usb_1_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4194`: `usb_1_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4195`: `remote-endpoint = <&usb_1_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4202`: `usb_2: usb@a8f8800 {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4203`: `compatible = "qcom,sdm845-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4245`: `usb_2_dwc3: usb@a800000 {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4255`: `phys = <&usb_2_hsphy>, <&usb_2_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4670`: `assigned-clock-parents = <&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4671`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4672`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4673`: `phys = <&usb_1_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:4692`: `remote-endpoint = <&usb_1_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:5016`: `<&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:5017`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:5075`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sdm845.dtsi:5076`: `compatible = "qcom,sdm845-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:17`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:2220`: `compatible = "qcom,sm8250-qmp-gen3x1-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:2347`: `compatible = "qcom,sm8250-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:2474`: `compatible = "qcom,sm8250-qmp-modem-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:2575`: `compatible = "qcom,sm8250-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3098`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3107`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3110`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3150`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3166`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3202`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3226`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3261`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3289`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3324`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3348`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3365`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3383`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3411`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3436`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3460`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3476`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3504`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3534`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3553`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3572`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3591`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3610`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3629`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3648`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3667`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3684`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3761`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3800`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3809`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3812`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3878`: `usb_1_hsphy: phy@88e3000 {`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3891`: `usb_2_hsphy: phy@88e4000 {`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3904`: `usb_1_qmpphy: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3905`: `compatible = "qcom,sm8250-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3933`: `usb_1_qmpphy_out: endpoint {};`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3939`: `usb_1_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3940`: `remote-endpoint = <&usb_1_dwc3_ss_out>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3947`: `usb_1_qmpphy_dp_in: endpoint {};`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3952`: `usb_2_qmpphy: phy@88eb000 {`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:3953`: `compatible = "qcom,sm8250-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4164`: `usb_1: usb@a6f8800 {`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4165`: `compatible = "qcom,sm8250-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4210`: `usb_1_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4212`: `reg = <0 0x0a600000 0 0xcd00>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4219`: `phys = <&usb_1_hsphy>, <&usb_1_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4229`: `usb_1_dwc3_hs_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4236`: `usb_1_dwc3_ss_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4237`: `remote-endpoint = <&usb_1_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4253`: `usb_2: usb@a8f8800 {`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4254`: `compatible = "qcom,sm8250-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4299`: `usb_2_dwc3: usb@a800000 {`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4308`: `phys = <&usb_2_hsphy>, <&usb_2_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4786`: `assigned-clock-parents = <&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4787`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4788`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:4790`: `phys = <&usb_1_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:5024`: `<&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:5025`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:5070`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:5071`: `compatible = "qcom,sm8250-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:5074`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:5077`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:5989`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:5998`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8250.dtsi:6001`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sdm630.dtsi:1268`: `compatible = "qcom,sdm660-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sdm630.dtsi:1313`: `phys = <&qusb2phy0>, <&usb3_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/sdm630.dtsi:1319`: `usb3_qmpphy: phy@c010000 {`
-- `arch/arm64/boot/dts/qcom/sdm630.dtsi:1320`: `compatible = "qcom,sdm660-qmp-usb3-phy";`
-- `arch/arm64/boot/dts/qcom/sdm630.dtsi:1485`: `compatible = "qcom,sdm660-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sdm630.dtsi:1512`: `resets = <&gcc GCC_USB_20_BCR>;`
-- `arch/arm64/boot/dts/qcom/ipq5424.dtsi:202`: `tz@8a600000 {`
-- `arch/arm64/boot/dts/qcom/ipq5424.dtsi:203`: `reg = <0x0 0x8a600000 0x0 0x200000>;`
-- `arch/arm64/boot/dts/qcom/ipq5424.dtsi:229`: `compatible = "qcom,ipq5424-qmp-gen3x1-pcie-phy",`
-- `arch/arm64/boot/dts/qcom/ipq5424.dtsi:230`: `"qcom,ipq9574-qmp-gen3x1-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/ipq5424.dtsi:255`: `compatible = "qcom,ipq5424-qmp-gen3x1-pcie-phy",`
-- `arch/arm64/boot/dts/qcom/ipq5424.dtsi:256`: `"qcom,ipq9574-qmp-gen3x1-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/ipq5424.dtsi:350`: `compatible = "qcom,ipq5424-qmp-gen3x2-pcie-phy",`
-- `arch/arm64/boot/dts/qcom/ipq5424.dtsi:351`: `"qcom,ipq9574-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/ipq5424.dtsi:376`: `compatible = "qcom,ipq5424-qmp-gen3x2-pcie-phy",`
-- `arch/arm64/boot/dts/qcom/ipq5424.dtsi:377`: `"qcom,ipq9574-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/ipq5424.dtsi:605`: `compatible = "qcom,ipq5424-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/ipq5424.dtsi:671`: `compatible = "qcom,ipq5424-qmp-usb3-phy";`
-- `arch/arm64/boot/dts/qcom/ipq5424.dtsi:696`: `compatible = "qcom,ipq5424-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sdm670.dtsi:1526`: `usb_1_hsphy: phy@88e2000 {`
-- `arch/arm64/boot/dts/qcom/sdm670.dtsi:1542`: `usb_1: usb@a6f8800 {`
-- `arch/arm64/boot/dts/qcom/sdm670.dtsi:1543`: `compatible = "qcom,sdm670-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sdm670.dtsi:1586`: `usb_1_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sdm670.dtsi:1588`: `reg = <0 0x0a600000 0 0xcd00>;`
-- `arch/arm64/boot/dts/qcom/sdm670.dtsi:1593`: `phys = <&usb_1_hsphy>;`
-- `arch/arm64/boot/dts/qcom/msm8953.dtsi:1438`: `compatible = "qcom,msm8953-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:2133`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:2142`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:2146`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:2184`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:2193`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:2196`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:2598`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:2599`: `compatible = "qcom,sm8750-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:2603`: `interrupts-extended = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:2606`: `mboxes = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:2614`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:3457`: `compatible = "qcom,sm8750-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:3488`: `compatible = "qcom,sm8750-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:3939`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:3947`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8750.dtsi:3950`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/msm8994.dtsi:434`: `compatible = "qcom,msm8994-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/ipq5018.dtsi:571`: `compatible = "qcom,ipq5018-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/lemans-ride-common.dtsi:1013`: `&usb_0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/lemans-ride-common.dtsi:1020`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/lemans-ride-common.dtsi:1028`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/lemans-ride-common.dtsi:1036`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/lemans-ride-common.dtsi:1043`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/lemans-ride-common.dtsi:1051`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:89`: `bootloader@4a600000 {`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:90`: `reg = <0x0 0x4a600000 0x0 0x400000>;`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:127`: `compatible = "qcom,ipq8074-qmp-usb3-phy";`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:164`: `compatible = "qcom,ipq8074-qmp-usb3-phy";`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:200`: `pcie_qmp0: phy@84000 {`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:201`: `compatible = "qcom,ipq8074-qmp-gen3-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:223`: `pcie_qmp1: phy@8e000 {`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:224`: `compatible = "qcom,ipq8074-qmp-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:371`: `<&pcie_qmp0>,`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:372`: `<&pcie_qmp1>;`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:629`: `compatible = "qcom,ipq8074-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:678`: `usb_1: usb@8cf8800 {`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:679`: `compatible = "qcom,ipq8074-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:844`: `phys = <&pcie_qmp1>;`
-- `arch/arm64/boot/dts/qcom/ipq8074.dtsi:932`: `phys = <&pcie_qmp0>;`
-- `arch/arm64/boot/dts/qcom/sc7280-qcard.dtsi:461`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sc7280-qcard.dtsi:467`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc7280-qcard.dtsi:472`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/msm8996.dtsi:682`: `compatible = "qcom,msm8996-qmp-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/msm8996.dtsi:2169`: `compatible = "qcom,msm8996-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/msm8996.dtsi:3109`: `compatible = "qcom,msm8996-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/msm8996.dtsi:3162`: `compatible = "qcom,msm8996-qmp-usb3-phy";`
-- `arch/arm64/boot/dts/qcom/msm8996.dtsi:3471`: `compatible = "qcom,msm8996-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sc7280-herobrine.dtsi:623`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sc7280-herobrine.dtsi:648`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sc7280-herobrine.dtsi:659`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sc7280-idp.dtsi:522`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sc7280-idp.dtsi:528`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sc7280-idp.dtsi:542`: `&usb_1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/msm8998.dtsi:986`: `compatible = "qcom,msm8998-qmp-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/msm8998.dtsi:1055`: `compatible = "qcom,msm8998-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/msm8998.dtsi:2180`: `compatible = "qcom,msm8998-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/msm8998.dtsi:2228`: `compatible = "qcom,msm8998-qmp-usb3-phy";`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:24`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:976`: `<&usb_1_qmpphy QMP_USB43DP_USB3_PIPE_CLK>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:2305`: `compatible = "qcom,sm8250-qmp-gen3x1-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:2439`: `compatible = "qcom,sm8250-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:2555`: `compatible = "qcom,sc7280-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:2633`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3305`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3314`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3317`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3329`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3345`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3373`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3401`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3436`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3461`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3478`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3506`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3530`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3557`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3577`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3597`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3617`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3637`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3657`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3677`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3697`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3715`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3792`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3862`: `usb_1_hsphy: phy@88e3000 {`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3875`: `usb_2_hsphy: phy@88e4000 {`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3888`: `usb_1_qmpphy: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3889`: `compatible = "qcom,sc7280-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3918`: `usb_dp_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3925`: `usb_dp_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3926`: `remote-endpoint = <&usb_1_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3933`: `usb_dp_qmpphy_dp_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3940`: `usb_2: usb@8c00000 {`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:3985`: `phys = <&usb_2_hsphy>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4037`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4046`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4050`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4185`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4195`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4198`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4361`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4370`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4373`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4487`: `usb_1: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4489`: `reg = <0 0x0a600000 0 0xfc100>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4538`: `phys = <&usb_1_hsphy>, <&usb_1_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4549`: `usb_1_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4556`: `usb_1_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4557`: `remote-endpoint = <&usb_dp_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4909`: `<&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:4910`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:5260`: `assigned-clock-parents = <&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:5261`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:5262`: `phys = <&usb_1_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:5286`: `remote-endpoint = <&usb_dp_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:5365`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:5366`: `compatible = "qcom,sc7280-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:5369`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sc7280.dtsi:5372`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:109`: `remote-endpoint = <&usb_1_ss0_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:146`: `remote-endpoint = <&usb_1_ss1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:826`: `remote-endpoint = <&usb_1_ss0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:926`: `remote-endpoint = <&usb_1_ss1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1395`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1404`: `&usb_1_ss0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1411`: `&usb_1_ss0 {`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1415`: `&usb_1_ss0_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1419`: `&usb_1_ss0_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1423`: `&usb_1_ss0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1427`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1436`: `&usb_1_ss1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1443`: `&usb_1_ss1 {`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1447`: `&usb_1_ss1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1451`: `&usb_1_ss1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1455`: `&usb_1_ss1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1479`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi:1486`: `&usb_mp_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:89`: `remote-endpoint = <&usb_1_ss0_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:126`: `remote-endpoint = <&usb_1_ss1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:827`: `remote-endpoint = <&usb_1_ss0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:950`: `remote-endpoint = <&usb_1_ss1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1487`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1496`: `&usb_1_ss0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1503`: `&usb_1_ss0 {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1507`: `&usb_1_ss0_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1511`: `&usb_1_ss0_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1515`: `&usb_1_ss0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1519`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1528`: `&usb_1_ss1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1535`: `&usb_1_ss1 {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1539`: `&usb_1_ss1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1543`: `&usb_1_ss1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1547`: `&usb_1_ss1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1551`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1555`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1559`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1590`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/x1e78100-lenovo-thinkpad-t14s.dtsi:1597`: `&usb_mp_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/ipq9574.dtsi:218`: `tz_region: tz@4a600000 {`
-- `arch/arm64/boot/dts/qcom/ipq9574.dtsi:219`: `reg = <0x0 0x4a600000 0x0 0x400000>;`
-- `arch/arm64/boot/dts/qcom/ipq9574.dtsi:243`: `compatible = "qcom,ipq9574-qmp-gen3x1-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/ipq9574.dtsi:266`: `compatible = "qcom,ipq9574-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/ipq9574.dtsi:306`: `compatible = "qcom,ipq9574-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/ipq9574.dtsi:329`: `compatible = "qcom,ipq9574-qmp-gen3x1-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/ipq9574.dtsi:719`: `usb_0_qmpphy: phy@7d000 {`
-- `arch/arm64/boot/dts/qcom/ipq9574.dtsi:720`: `compatible = "qcom,ipq9574-qmp-usb3-phy";`
-- `arch/arm64/boot/dts/qcom/ipq9574.dtsi:745`: `compatible = "qcom,ipq9574-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/ipq9574.dtsi:780`: `phys = <&usb_0_qusbphy>, <&usb_0_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:18`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:808`: `<&usb_1_ss0_qmpphy QMP_USB43DP_USB3_PIPE_CLK>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:809`: `<&usb_1_ss1_qmpphy QMP_USB43DP_USB3_PIPE_CLK>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:810`: `<&usb_1_ss2_qmpphy QMP_USB43DP_USB3_PIPE_CLK>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2823`: `usb_1_ss0_hsphy: phy@fd3000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2837`: `usb_1_ss0_qmpphy: phy@fd5000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2838`: `compatible = "qcom,x1e80100-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2872`: `usb_1_ss0_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2879`: `usb_1_ss0_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2880`: `remote-endpoint = <&usb_1_ss0_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2887`: `usb_1_ss0_qmpphy_dp_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2894`: `usb_1_ss1_hsphy: phy@fd9000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2908`: `usb_1_ss1_qmpphy: phy@fda000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2909`: `compatible = "qcom,x1e80100-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2921`: `power-domains = <&gcc GCC_USB_1_PHY_GDSC>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2943`: `usb_1_ss1_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2950`: `usb_1_ss1_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2951`: `remote-endpoint = <&usb_1_ss1_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2958`: `usb_1_ss1_qmpphy_dp_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2965`: `usb_1_ss2_hsphy: phy@fde000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2979`: `usb_1_ss2_qmpphy: phy@fdf000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2980`: `compatible = "qcom,x1e80100-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:2992`: `power-domains = <&gcc GCC_USB_2_PHY_GDSC>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:3014`: `usb_1_ss2_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:3021`: `usb_1_ss2_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:3022`: `remote-endpoint = <&usb_1_ss2_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:3029`: `usb_1_ss2_qmpphy_dp_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:3327`: `compatible = "qcom,x1e80100-qmp-gen4x8-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:3458`: `compatible = "qcom,x1e80100-qmp-gen4x4-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:3589`: `compatible = "qcom,x1e80100-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:3729`: `compatible = "qcom,x1e80100-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:3969`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4090`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4099`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4102`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4678`: `usb_2_hsphy: phy@88e0000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4720`: `usb_mp_qmpphy0: phy@88e3000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4721`: `compatible = "qcom,x1e80100-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4748`: `usb_mp_qmpphy1: phy@88e5000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4749`: `compatible = "qcom,x1e80100-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4776`: `usb_1_ss2: usb@a0f8800 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4777`: `compatible = "qcom,x1e80100-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4833`: `usb_1_ss2_dwc3: usb@a000000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4841`: `phys = <&usb_1_ss2_hsphy>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4842`: `<&usb_1_ss2_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4861`: `usb_1_ss2_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4868`: `usb_1_ss2_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4869`: `remote-endpoint = <&usb_1_ss2_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4876`: `usb_2: usb@a2f8800 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4877`: `compatible = "qcom,x1e80100-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4930`: `usb_2_dwc3: usb@a200000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4935`: `phys = <&usb_2_hsphy>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4944`: `usb_2_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:4951`: `compatible = "qcom,x1e80100-dwc3-mp", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5022`: `phys = <&usb_mp_hsphy0>, <&usb_mp_qmpphy0>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5023`: `<&usb_mp_hsphy1>, <&usb_mp_qmpphy1>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5038`: `usb_1_ss0: usb@a6f8800 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5039`: `compatible = "qcom,x1e80100-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5088`: `usb_1_ss0_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5090`: `reg = <0 0x0a600000 0 0xcd00>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5096`: `phys = <&usb_1_ss0_hsphy>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5097`: `<&usb_1_ss0_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5116`: `usb_1_ss0_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5123`: `usb_1_ss0_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5124`: `remote-endpoint = <&usb_1_ss0_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5131`: `usb_1_ss1: usb@a8f8800 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5132`: `compatible = "qcom,x1e80100-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5188`: `usb_1_ss1_dwc3: usb@a800000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5196`: `phys = <&usb_1_ss1_hsphy>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5197`: `<&usb_1_ss1_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5216`: `usb_1_ss1_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5223`: `usb_1_ss1_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5224`: `remote-endpoint = <&usb_1_ss1_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5485`: `assigned-clock-parents = <&usb_1_ss0_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5486`: `<&usb_1_ss0_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5487`: `<&usb_1_ss0_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5493`: `phys = <&usb_1_ss0_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5517`: `remote-endpoint = <&usb_1_ss0_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5573`: `assigned-clock-parents = <&usb_1_ss1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5574`: `<&usb_1_ss1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5575`: `<&usb_1_ss1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5581`: `phys = <&usb_1_ss1_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5605`: `remote-endpoint = <&usb_1_ss1_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5661`: `assigned-clock-parents = <&usb_1_ss2_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5662`: `<&usb_1_ss2_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5663`: `<&usb_1_ss2_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5669`: `phys = <&usb_1_ss2_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5692`: `remote-endpoint = <&usb_1_ss2_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5861`: `<&usb_1_ss0_qmpphy QMP_USB43DP_DP_LINK_CLK>, /* dp0 */`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5862`: `<&usb_1_ss0_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5863`: `<&usb_1_ss1_qmpphy QMP_USB43DP_DP_LINK_CLK>, /* dp1 */`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5864`: `<&usb_1_ss1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5865`: `<&usb_1_ss2_qmpphy QMP_USB43DP_DP_LINK_CLK>, /* dp2 */`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5866`: `<&usb_1_ss2_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5888`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5889`: `compatible = "qcom,x1e80100-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5892`: `interrupts-extended = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:5894`: `mboxes = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6642`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6658`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6678`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6715`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6734`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6771`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6816`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6853`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6872`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6891`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6910`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6929`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6953`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6961`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:6981`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7001`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7020`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7057`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7081`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7126`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7150`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7174`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7235`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7254`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7273`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7292`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7311`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7330`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7350`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7375`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7400`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7419`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7448`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7467`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7486`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7555`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7600`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7619`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7638`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7691`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7715`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7737`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7766`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7790`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7819`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7838`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7857`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7876`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7895`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7914`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7933`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7952`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:7971`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:8056`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:8631`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:8640`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/x1e80100.dtsi:8643`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sdm845-oneplus-common.dtsi:758`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sdm845-oneplus-common.dtsi:768`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sdm845-oneplus-common.dtsi:778`: `phys = <&usb_1_hsphy>;`
-- `arch/arm64/boot/dts/qcom/sdm845-oneplus-common.dtsi:782`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qcs8550-aim300.dtsi:391`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/qcs8550-aim300.dtsi:398`: `&usb_dp_qmpphy {`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:20`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1193`: `compatible = "qcom,sm6350-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1308`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1317`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1320`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1593`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1602`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1605`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1632`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1641`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1644`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1759`: `usb_1_hsphy: phy@88e3000 {`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1771`: `usb_1_qmpphy: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1772`: `compatible = "qcom,sm6350-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1801`: `usb_1_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1808`: `usb_1_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1809`: `remote-endpoint = <&usb_1_dwc3_ss_out>;`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1816`: `usb_1_qmpphy_dp_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1946`: `usb_1: usb@a6f8800 {`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1947`: `compatible = "qcom,sm6350-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1984`: `usb_1_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1986`: `reg = <0x0 0x0a600000 0x0 0xcd00>;`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:1997`: `phys = <&usb_1_hsphy>, <&usb_1_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:2008`: `usb_1_dwc3_hs_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:2015`: `usb_1_dwc3_ss_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:2016`: `remote-endpoint = <&usb_1_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:2273`: `assigned-clock-parents = <&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:2274`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:2276`: `phys = <&usb_1_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:2435`: `<&usb_1_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:2436`: `<&usb_1_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:2480`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:2481`: `compatible = "qcom,sm6350-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:2483`: `interrupts-extended = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm6350.dtsi:2485`: `mboxes = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/qdu1000.dtsi:932`: `usb_1_hsphy: phy@88e3000 {`
-- `arch/arm64/boot/dts/qcom/qdu1000.dtsi:946`: `usb_1_qmpphy: phy@88e5000 {`
-- `arch/arm64/boot/dts/qcom/qdu1000.dtsi:947`: `compatible = "qcom,qdu1000-qmp-usb3-uni-phy";`
-- `arch/arm64/boot/dts/qcom/qdu1000.dtsi:972`: `usb_1: usb@a6f8800 {`
-- `arch/arm64/boot/dts/qcom/qdu1000.dtsi:973`: `compatible = "qcom,qdu1000-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/qdu1000.dtsi:1018`: `usb_1_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/qdu1000.dtsi:1020`: `reg = <0 0x0a600000 0 0xcd00>;`
-- `arch/arm64/boot/dts/qcom/qdu1000.dtsi:1029`: `phys = <&usb_1_hsphy>,`
-- `arch/arm64/boot/dts/qcom/qdu1000.dtsi:1030`: `<&usb_1_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/qdu1000.dtsi:1041`: `usb_1_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/qdu1000.dtsi:1048`: `usb_1_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1221`: `compatible = "qcom,qcs615-qmp-gen3x1-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1342`: `compatible = "qcom,qcs615-qmp-ufs-phy", "qcom,sm6115-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1709`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1725`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1826`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1850`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1858`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1866`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1874`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1882`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1890`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1898`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1906`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1914`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1922`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1930`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1938`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1946`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1954`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1962`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1970`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:1978`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2015`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2060`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2097`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2126`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2150`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2175`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2183`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2203`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2222`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2243`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2262`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2286`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2294`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2314`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2336`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2355`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2379`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2399`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2419`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2427`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2435`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2443`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2451`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2475`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2513`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2533`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2553`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2561`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2569`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2577`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2585`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2622`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2646`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2683`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2691`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2710`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2721`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2730`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2749`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2757`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2765`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2774`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2793`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2802`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2821`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2830`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2849`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2858`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2877`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2886`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2905`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2914`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2933`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2942`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2961`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2970`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:2989`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3074`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3135`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3154`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3178`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3197`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3221`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3240`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3259`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3283`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3307`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3315`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3323`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3350`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3686`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3687`: `compatible = "qcom,qcs615-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:3980`: `usb_1_hsphy: phy@88e2000 {`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:4011`: `usb_qmpphy: phy@88e6000 {`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:4012`: `compatible = "qcom,qcs615-qmp-usb3-phy";`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:4038`: `usb_1: usb@a6f8800 {`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:4039`: `compatible = "qcom,qcs615-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:4081`: `usb_1_dwc3: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:4083`: `reg = <0x0 0x0a600000 0x0 0xcd00>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:4088`: `phys = <&usb_1_hsphy>, <&usb_qmpphy>;`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:4102`: `usb_2: usb@a8f8800 {`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:4103`: `compatible = "qcom,qcs615-dwc3", "qcom,dwc3";`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:4145`: `usb_2_dwc3: usb@a800000 {`
-- `arch/arm64/boot/dts/qcom/sm6150.dtsi:4199`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8250-samsung-common.dtsi:166`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8250-samsung-common.dtsi:173`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8250-samsung-common.dtsi:177`: `phys = <&usb_1_hsphy>;`
-- `arch/arm64/boot/dts/qcom/sm8250-samsung-common.dtsi:181`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:100`: `remote-endpoint = <&usb_1_ss0_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:137`: `remote-endpoint = <&usb_1_ss1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:174`: `remote-endpoint = <&usb_1_ss2_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:947`: `remote-endpoint = <&usb_1_ss2_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1004`: `remote-endpoint = <&usb_1_ss0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1082`: `remote-endpoint = <&usb_1_ss1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1682`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1691`: `&usb_1_ss0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1698`: `&usb_1_ss0 {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1702`: `&usb_1_ss0_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1706`: `&usb_1_ss0_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1710`: `&usb_1_ss0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1714`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1723`: `&usb_1_ss1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1730`: `&usb_1_ss1 {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1734`: `&usb_1_ss1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1738`: `&usb_1_ss1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1742`: `&usb_1_ss1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1746`: `&usb_1_ss2_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1755`: `&usb_1_ss2_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1762`: `&usb_1_ss2 {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1766`: `&usb_1_ss2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1770`: `&usb_1_ss2_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1774`: `&usb_1_ss2_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1799`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/x1-crd.dtsi:1806`: `&usb_mp_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/x1p42100.dtsi:152`: `compatible = "qcom,x1p42100-qmp-gen4x4-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/x1p42100.dtsi:165`: `compatible = "qcom,x1p42100-qmp-gen4x4-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:89`: `remote-endpoint = <&usb_1_ss0_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:126`: `remote-endpoint = <&usb_1_ss1_dwc3_hs>;`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:869`: `remote-endpoint = <&usb_1_ss0_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:964`: `remote-endpoint = <&usb_1_ss1_qmpphy_out>;`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1554`: `&usb_1_ss0 {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1558`: `&usb_1_ss0_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1562`: `&usb_1_ss0_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1566`: `&usb_1_ss0_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1575`: `&usb_1_ss0_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1582`: `&usb_1_ss0_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1586`: `&usb_1_ss1 {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1590`: `&usb_1_ss1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1594`: `&usb_1_ss1_dwc3_hs {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1598`: `&usb_1_ss1_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1607`: `&usb_1_ss1_qmpphy {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1614`: `&usb_1_ss1_qmpphy_out {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1618`: `&usb_2 {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1622`: `&usb_2_dwc3 {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1626`: `&usb_2_hsphy {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1648`: `&usb_mp_qmpphy0 {`
-- `arch/arm64/boot/dts/qcom/x1-dell-thena.dtsi:1662`: `&usb_mp_qmpphy1 {`
-- `arch/arm64/boot/dts/qcom/sm8250-xiaomi-elish-common.dtsi:748`: `remote-endpoint = <&usb_1_dwc3_hs_out>;`
-- `arch/arm64/boot/dts/qcom/sm8250-xiaomi-elish-common.dtsi:827`: `&usb_1 {`
-- `arch/arm64/boot/dts/qcom/sm8250-xiaomi-elish-common.dtsi:833`: `&usb_1_dwc3 {`
-- `arch/arm64/boot/dts/qcom/sm8250-xiaomi-elish-common.dtsi:837`: `phys = <&usb_1_hsphy>;`
-- `arch/arm64/boot/dts/qcom/sm8250-xiaomi-elish-common.dtsi:842`: `&usb_1_hsphy {`
-- `arch/arm64/boot/dts/qcom/sm8250-xiaomi-elish-common.dtsi:849`: `&usb_1_dwc3_hs_out {`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:22`: `#include <dt-bindings/phy/phy-qcom-qmp.h>`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:1959`: `<&pcie1_phy QMP_PCIE_PIPE_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:1960`: `<&pcie1_phy QMP_PCIE_PHY_AUX_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:1964`: `<&usb_dp_qmpphy QMP_USB43DP_USB3_PIPE_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:3710`: `compatible = "qcom,sm8650-qmp-gen3x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:3897`: `compatible = "qcom,sm8650-qmp-gen4x2-pcie-phy";`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:3930`: `compatible = "qcom,sm8650-qmp-ufs-phy";`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:4247`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:4354`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:4396`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:4405`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:4409`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:4445`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:4454`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:4458`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:4979`: `usb_1_hsphy: phy@88e3000 {`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:4994`: `usb_dp_qmpphy: phy@88e8000 {`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:4995`: `compatible = "qcom,sm8650-qmp-usb3-dp-phy";`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5029`: `usb_dp_qmpphy_out: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5036`: `usb_dp_qmpphy_usb_ss_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5037`: `remote-endpoint = <&usb_1_dwc3_ss>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5044`: `usb_dp_qmpphy_dp_in: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5051`: `usb_1: usb@a600000 {`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5053`: `reg = <0 0x0a600000 0 0xfc100>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5087`: `phys = <&usb_1_hsphy>,`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5088`: `<&usb_dp_qmpphy QMP_USB43DP_USB3_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5127`: `usb_1_dwc3_hs: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5134`: `usb_1_dwc3_ss: endpoint {`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5135`: `remote-endpoint = <&usb_dp_qmpphy_usb_ss_in>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5674`: `assigned-clock-parents = <&usb_dp_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5675`: `<&usb_dp_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5676`: `<&usb_dp_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5682`: `phys = <&usb_dp_qmpphy QMP_USB43DP_DP_PHY>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5730`: `remote-endpoint = <&usb_dp_qmpphy_dp_in>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5749`: `<&usb_dp_qmpphy QMP_USB43DP_DP_LINK_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5750`: `<&usb_dp_qmpphy QMP_USB43DP_DP_VCO_DIV_CLK>,`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5825`: `aoss_qmp: power-management@c300000 {`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5826`: `compatible = "qcom,sm8650-aoss-qmp", "qcom,aoss-qmp";`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5830`: `interrupts-extended = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5833`: `mboxes = <&ipcc IPCC_CLIENT_AOP IPCC_MPROC_SIGNAL_GLINK_QMP>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:5841`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:6620`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:6650`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:6680`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:6710`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:6727`: `clocks = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:7277`: `qcom,qmp = <&aoss_qmp>;`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:7286`: `IPCC_MPROC_SIGNAL_GLINK_QMP`
-- `arch/arm64/boot/dts/qcom/sm8650.dtsi:7290`: `IPCC_MPROC_SIGNAL_GLINK_QMP>;`
+### usb_1 (arch/arm64/boot/dts/qcom/sm8250.dtsi:4164)
 
-## Evidence boundary
+[DTS source block]
+		usb_1: usb@a6f8800 {
+			compatible = "qcom,sm8250-dwc3", "qcom,dwc3";
+			reg = <0 0x0a6f8800 0 0x400>;
+			status = "disabled";
+			#address-cells = <2>;
+			#size-cells = <2>;
+			ranges;
+			dma-ranges;
 
-- Kconfig and DTS/DTSI findings are **STATIC-ONLY**.
-- This audit does not resolve a final board USB node, supply/clock/reset wiring, role-switch policy or board overlay.
+			clocks = <&gcc GCC_CFG_NOC_USB3_PRIM_AXI_CLK>,
+				 <&gcc GCC_USB30_PRIM_MASTER_CLK>,
+				 <&gcc GCC_AGGRE_USB3_PRIM_AXI_CLK>,
+				 <&gcc GCC_USB30_PRIM_SLEEP_CLK>,
+				 <&gcc GCC_USB30_PRIM_MOCK_UTMI_CLK>,
+				 <&gcc GCC_USB3_SEC_CLKREF_EN>;
+			clock-names = "cfg_noc",
+				      "core",
+				      "iface",
+				      "sleep",
+				      "mock_utmi",
+				      "xo";
+
+			assigned-clocks = <&gcc GCC_USB30_PRIM_MOCK_UTMI_CLK>,
+					  <&gcc GCC_USB30_PRIM_MASTER_CLK>;
+			assigned-clock-rates = <19200000>, <200000000>;
+
+			interrupts-extended = <&intc GIC_SPI 130 IRQ_TYPE_LEVEL_HIGH>,
+					      <&intc GIC_SPI 131 IRQ_TYPE_LEVEL_HIGH>,
+					      <&pdc 14 IRQ_TYPE_EDGE_BOTH>,
+					      <&pdc 15 IRQ_TYPE_EDGE_BOTH>,
+					      <&pdc 17 IRQ_TYPE_LEVEL_HIGH>;
+			interrupt-names = "pwr_event",
+					  "hs_phy_irq",
+					  "dp_hs_phy_irq",
+					  "dm_hs_phy_irq",
+					  "ss_phy_irq";
+
+			power-domains = <&gcc USB30_PRIM_GDSC>;
+			wakeup-source;
+
+			resets = <&gcc GCC_USB30_PRIM_BCR>;
+
+			interconnects = <&aggre1_noc MASTER_USB3 0 &mc_virt SLAVE_EBI_CH0 0>,
+					<&gem_noc MASTER_AMPSS_M0 0 &config_noc SLAVE_USB3 0>;
+			interconnect-names = "usb-ddr", "apps-usb";
+
+			usb_1_dwc3: usb@a600000 {
+				compatible = "snps,dwc3";
+				reg = <0 0x0a600000 0 0xcd00>;
+				interrupts = <GIC_SPI 133 IRQ_TYPE_LEVEL_HIGH>;
+				iommus = <&apps_smmu 0x0 0x0>;
+				snps,dis_u2_susphy_quirk;
+				snps,dis_enblslpm_quirk;
+				snps,dis-u1-entry-quirk;
+				snps,dis-u2-entry-quirk;
+				phys = <&usb_1_hsphy>, <&usb_1_qmpphy QMP_USB43DP_USB3_PHY>;
+				phy-names = "usb2-phy", "usb3-phy";
+
+				ports {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					port@0 {
+						reg = <0>;
+
+						usb_1_dwc3_hs_out: endpoint {
+						};
+					};
+
+					port@1 {
+						reg = <1>;
+
+						usb_1_dwc3_ss_out: endpoint {
+							remote-endpoint = <&usb_1_qmpphy_usb_ss_in>;
+						};
+					};
+				};
+			};
+		};
+
+### usb_1_dwc3 (arch/arm64/boot/dts/qcom/sm8250.dtsi:4210)
+
+[DTS source block]
+			usb_1_dwc3: usb@a600000 {
+				compatible = "snps,dwc3";
+				reg = <0 0x0a600000 0 0xcd00>;
+				interrupts = <GIC_SPI 133 IRQ_TYPE_LEVEL_HIGH>;
+				iommus = <&apps_smmu 0x0 0x0>;
+				snps,dis_u2_susphy_quirk;
+				snps,dis_enblslpm_quirk;
+				snps,dis-u1-entry-quirk;
+				snps,dis-u2-entry-quirk;
+				phys = <&usb_1_hsphy>, <&usb_1_qmpphy QMP_USB43DP_USB3_PHY>;
+				phy-names = "usb2-phy", "usb3-phy";
+
+				ports {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					port@0 {
+						reg = <0>;
+
+						usb_1_dwc3_hs_out: endpoint {
+						};
+					};
+
+					port@1 {
+						reg = <1>;
+
+						usb_1_dwc3_ss_out: endpoint {
+							remote-endpoint = <&usb_1_qmpphy_usb_ss_in>;
+						};
+					};
+				};
+			};
+
+### usb_1_hsphy (arch/arm64/boot/dts/qcom/sm8250.dtsi:3878)
+
+[DTS source block]
+		usb_1_hsphy: phy@88e3000 {
+			compatible = "qcom,sm8250-usb-hs-phy",
+				     "qcom,usb-snps-hs-7nm-phy";
+			reg = <0 0x088e3000 0 0x400>;
+			status = "disabled";
+			#phy-cells = <0>;
+
+			clocks = <&rpmhcc RPMH_CXO_CLK>;
+			clock-names = "ref";
+
+			resets = <&gcc GCC_QUSB2PHY_PRIM_BCR>;
+		};
+
+### usb_1_qmpphy (arch/arm64/boot/dts/qcom/sm8250.dtsi:3904)
+
+[DTS source block]
+		usb_1_qmpphy: phy@88e8000 {
+			compatible = "qcom,sm8250-qmp-usb3-dp-phy";
+			reg = <0 0x088e8000 0 0x3000>;
+			status = "disabled";
+
+			clocks = <&gcc GCC_USB3_PRIM_PHY_AUX_CLK>,
+				 <&rpmhcc RPMH_CXO_CLK>,
+				 <&gcc GCC_USB3_PRIM_PHY_COM_AUX_CLK>,
+				 <&gcc GCC_USB3_PRIM_PHY_PIPE_CLK>;
+			clock-names = "aux",
+				      "ref",
+				      "com_aux",
+				      "usb3_pipe";
+
+			resets = <&gcc GCC_USB3_DP_PHY_PRIM_BCR>,
+				 <&gcc GCC_USB3_PHY_PRIM_BCR>;
+			reset-names = "phy", "common";
+
+			#clock-cells = <1>;
+			#phy-cells = <1>;
+
+			orientation-switch;
+
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				port@0 {
+					reg = <0>;
+					usb_1_qmpphy_out: endpoint {};
+				};
+
+				port@1 {
+					reg = <1>;
+
+					usb_1_qmpphy_usb_ss_in: endpoint {
+						remote-endpoint = <&usb_1_dwc3_ss_out>;
+					};
+				};
+
+				port@2 {
+					reg = <2>;
+
+					usb_1_qmpphy_dp_in: endpoint {};
+				};
+			};
+		};
+
+### usb_2 (arch/arm64/boot/dts/qcom/sm8250.dtsi:4253)
+
+[DTS source block]
+		usb_2: usb@a8f8800 {
+			compatible = "qcom,sm8250-dwc3", "qcom,dwc3";
+			reg = <0 0x0a8f8800 0 0x400>;
+			status = "disabled";
+			#address-cells = <2>;
+			#size-cells = <2>;
+			ranges;
+			dma-ranges;
+
+			clocks = <&gcc GCC_CFG_NOC_USB3_SEC_AXI_CLK>,
+				 <&gcc GCC_USB30_SEC_MASTER_CLK>,
+				 <&gcc GCC_AGGRE_USB3_SEC_AXI_CLK>,
+				 <&gcc GCC_USB30_SEC_SLEEP_CLK>,
+				 <&gcc GCC_USB30_SEC_MOCK_UTMI_CLK>,
+				 <&gcc GCC_USB3_SEC_CLKREF_EN>;
+			clock-names = "cfg_noc",
+				      "core",
+				      "iface",
+				      "sleep",
+				      "mock_utmi",
+				      "xo";
+
+			assigned-clocks = <&gcc GCC_USB30_SEC_MOCK_UTMI_CLK>,
+					  <&gcc GCC_USB30_SEC_MASTER_CLK>;
+			assigned-clock-rates = <19200000>, <200000000>;
+
+			interrupts-extended = <&intc GIC_SPI 135 IRQ_TYPE_LEVEL_HIGH>,
+					      <&intc GIC_SPI 136 IRQ_TYPE_LEVEL_HIGH>,
+					      <&pdc 12 IRQ_TYPE_EDGE_BOTH>,
+					      <&pdc 13 IRQ_TYPE_EDGE_BOTH>,
+					      <&pdc 16 IRQ_TYPE_LEVEL_HIGH>;
+			interrupt-names = "pwr_event",
+					  "hs_phy_irq",
+					  "dp_hs_phy_irq",
+					  "dm_hs_phy_irq",
+					  "ss_phy_irq";
+
+			power-domains = <&gcc USB30_SEC_GDSC>;
+			wakeup-source;
+
+			resets = <&gcc GCC_USB30_SEC_BCR>;
+
+			interconnects = <&aggre1_noc MASTER_USB3_1 0 &mc_virt SLAVE_EBI_CH0 0>,
+					<&gem_noc MASTER_AMPSS_M0 0 &config_noc SLAVE_USB3_1 0>;
+			interconnect-names = "usb-ddr", "apps-usb";
+
+			usb_2_dwc3: usb@a800000 {
+				compatible = "snps,dwc3";
+				reg = <0 0x0a800000 0 0xcd00>;
+				interrupts = <GIC_SPI 138 IRQ_TYPE_LEVEL_HIGH>;
+				iommus = <&apps_smmu 0x20 0>;
+				snps,dis_u2_susphy_quirk;
+				snps,dis_enblslpm_quirk;
+				snps,dis-u1-entry-quirk;
+				snps,dis-u2-entry-quirk;
+				phys = <&usb_2_hsphy>, <&usb_2_qmpphy>;
+				phy-names = "usb2-phy", "usb3-phy";
+			};
+		};
+
+### usb_2_dwc3 (arch/arm64/boot/dts/qcom/sm8250.dtsi:4299)
+
+[DTS source block]
+			usb_2_dwc3: usb@a800000 {
+				compatible = "snps,dwc3";
+				reg = <0 0x0a800000 0 0xcd00>;
+				interrupts = <GIC_SPI 138 IRQ_TYPE_LEVEL_HIGH>;
+				iommus = <&apps_smmu 0x20 0>;
+				snps,dis_u2_susphy_quirk;
+				snps,dis_enblslpm_quirk;
+				snps,dis-u1-entry-quirk;
+				snps,dis-u2-entry-quirk;
+				phys = <&usb_2_hsphy>, <&usb_2_qmpphy>;
+				phy-names = "usb2-phy", "usb3-phy";
+			};
+
+### usb_2_hsphy (arch/arm64/boot/dts/qcom/sm8250.dtsi:3891)
+
+[DTS source block]
+		usb_2_hsphy: phy@88e4000 {
+			compatible = "qcom,sm8250-usb-hs-phy",
+				     "qcom,usb-snps-hs-7nm-phy";
+			reg = <0 0x088e4000 0 0x400>;
+			status = "disabled";
+			#phy-cells = <0>;
+
+			clocks = <&rpmhcc RPMH_CXO_CLK>;
+			clock-names = "ref";
+
+			resets = <&gcc GCC_QUSB2PHY_SEC_BCR>;
+		};
+
+### usb_2_qmpphy (arch/arm64/boot/dts/qcom/sm8250.dtsi:3952)
+
+[DTS source block]
+		usb_2_qmpphy: phy@88eb000 {
+			compatible = "qcom,sm8250-qmp-usb3-uni-phy";
+			reg = <0 0x088eb000 0 0x1000>;
+
+			clocks = <&gcc GCC_USB3_SEC_PHY_AUX_CLK>,
+				 <&gcc GCC_USB3_SEC_CLKREF_EN>,
+				 <&gcc GCC_USB3_SEC_PHY_COM_AUX_CLK>,
+				 <&gcc GCC_USB3_SEC_PHY_PIPE_CLK>;
+			clock-names = "aux",
+				      "ref",
+				      "com_aux",
+				      "pipe";
+			clock-output-names = "usb3_uni_phy_pipe_clk_src";
+			#clock-cells = <0>;
+			#phy-cells = <0>;
+
+			resets = <&gcc GCC_USB3_PHY_SEC_BCR>,
+				 <&gcc GCC_USB3PHY_PHY_SEC_BCR>;
+			reset-names = "phy",
+				      "phy_phy";
+
+			status = "disabled";
+		};
+
+## SM8250 board DTS reference patterns (not copied as DBY-W09 wiring)
+
+- arch/arm64/boot/dts/qcom/sm8250-hdk.dts:421: &usb_1_hsphy {
+- arch/arm64/boot/dts/qcom/sm8250-hdk.dts:428: &usb_2_hsphy {
+- arch/arm64/boot/dts/qcom/sm8250-hdk.dts:435: &usb_1_qmpphy {
+- arch/arm64/boot/dts/qcom/sm8250-hdk.dts:441: &usb_2_qmpphy {
+- arch/arm64/boot/dts/qcom/sm8250-hdk.dts:447: &usb_1 {
+- arch/arm64/boot/dts/qcom/sm8250-hdk.dts:451: &usb_2 {
+- arch/arm64/boot/dts/qcom/sm8250-hdk.dts:455: &usb_1_dwc3 {
+- arch/arm64/boot/dts/qcom/sm8250-hdk.dts:459: &usb_2_dwc3 {
+- arch/arm64/boot/dts/qcom/sm8250-mtp.dts:847: &usb_1 {
+- arch/arm64/boot/dts/qcom/sm8250-mtp.dts:851: &usb_1_dwc3 {
+- arch/arm64/boot/dts/qcom/sm8250-mtp.dts:855: &usb_1_hsphy {
+- arch/arm64/boot/dts/qcom/sm8250-mtp.dts:863: &usb_1_qmpphy {
+- arch/arm64/boot/dts/qcom/sm8250-mtp.dts:870: &usb_2 {
+- arch/arm64/boot/dts/qcom/sm8250-mtp.dts:874: &usb_2_dwc3 {
+- arch/arm64/boot/dts/qcom/sm8250-mtp.dts:878: &usb_2_hsphy {
+- arch/arm64/boot/dts/qcom/sm8250-mtp.dts:886: &usb_2_qmpphy {
+- arch/arm64/boot/dts/qcom/sm8250-samsung-common.dtsi:166: &usb_1 {
+- arch/arm64/boot/dts/qcom/sm8250-samsung-common.dtsi:173: &usb_1_dwc3 {
+- arch/arm64/boot/dts/qcom/sm8250-samsung-common.dtsi:181: &usb_1_hsphy {
+- arch/arm64/boot/dts/qcom/sm8250-sony-xperia-edo.dtsi:699: &usb_1 {
+- arch/arm64/boot/dts/qcom/sm8250-sony-xperia-edo.dtsi:703: &usb_1_dwc3 {
+- arch/arm64/boot/dts/qcom/sm8250-sony-xperia-edo.dtsi:707: &usb_1_hsphy {
+- arch/arm64/boot/dts/qcom/sm8250-sony-xperia-edo.dtsi:715: &usb_1_qmpphy {
+- arch/arm64/boot/dts/qcom/sm8250-xiaomi-elish-common.dtsi:827: &usb_1 {
+- arch/arm64/boot/dts/qcom/sm8250-xiaomi-elish-common.dtsi:833: &usb_1_dwc3 {
+- arch/arm64/boot/dts/qcom/sm8250-xiaomi-elish-common.dtsi:842: &usb_1_hsphy {
+- arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts:502: &usb_1 {
+- arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts:506: &usb_1_dwc3 {
+- arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts:510: &usb_1_hsphy {
+- arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts:517: &usb_1_qmpphy {
+
+## Static conclusions and evidence boundary
+
+- The SoC include defines usb_1_dwc3 at 0xa600000, matching the stock HOS4.3 sys.usb.controller=a600000.dwc3 name at the address level. This is a static identity correlation, not a driver-probe result.
+- The exact SoC USB1 node block provides the reference PHY/controller wiring; the final DBY-W09 VD board must be populated only from HOS4.3 evidence, not copied from another SM8250 tablet/phone DTS.
+- USB_CONFIGFS_ACM is a bool gated by USB_CONFIGFS and TTY; it selects USB_U_SERIAL and USB_F_ACM.
+- USB_DWC3_QCOM is the Qualcomm glue driver and defaults to USB_DWC3; the DWC3 core depends on (USB || USB_GADGET) && HAS_DMA.
+- The exact Kconfig name for any Android gadget uevent option must be taken from its definition above; do not assume a legacy symbol name.
+- Kconfig and DTS/DTSI findings are STATIC-ONLY. This audit does not resolve final board supplies, clocks, resets, role-switch policy or board overlay.
 - No R14 .config was resolved with USB options; no USB object/module was built by this audit.
 - No controller/PHY probe, ConfigFS ACM gadget setup, or host serial enumeration was performed.
 - USB ACM must not be reported as working until evidence level 5 (host enumerates and receives logs) is observed.
 
-## Machine-readable result
-
-See `R14_USB_DEBUG_KCONFIG_AUDIT.json` in the same report set.
+See R14_USB_DEBUG_KCONFIG_AUDIT.json for machine-readable details.

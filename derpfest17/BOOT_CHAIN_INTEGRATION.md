@@ -34,14 +34,15 @@ Required categories:
    - `/init` must be the init binary built from the exact Android 17 source tree.
    - Do not use the stock HOS4.3 `/init` or `/init.real` as Android 17 PID 1. Those belong to the older Huawei Android 12 userspace / its boot shim.
 2. **First-stage mount configuration**
-   - `/fstab.qcom` from `device/huawei/dby_w09/rootdir/fstab.qcom`.
-   - Preserve the five super logical partition names and Huawei mountpoints.
-   - Android 17 `fs_mgr::GetFstabPath()` chooses only `fstab.<fstab_suffix>`, `fstab.<hardware>`, or `fstab.<hardware.platform>`; it searches ODM/Vendor paths and then first-stage ramdisk/system locations. The current filename is therefore valid only if one selected bootconfig suffix is exactly `qcom`.
-   - AI2 must supply the final `androidboot.fstab_suffix`, `androidboot.hardware`, and `androidboot.hardware.platform` values from the actual boot interface. Do not invent a `qcom` selector just to match the filename.
+   - Stage the same `rootdir/fstab.qcom` bytes as both `/fstab.default` and `/fstab.qcom` in the root of the new ramdisk.
+   - Preserve the five super logical partition names, Huawei mountpoints, and the observed physical `/metadata` first-stage row.
+   - ROUND2 HOS4.3 properties show `ro.boot.fstab_suffix=default` and `ro.boot.hardware=qcom`; `default` is the primary suffix, and `qcom` is the hardware fallback. Preserve these values in the R14 FIT bootconfig; do not invent a new selector.
+   - Confirm that no earlier `/odm/etc/fstab.default` or `/vendor/etc/fstab.default` shadows the ramdisk copy.
    - The current static HOS4.3 boot properties are `ro.boot.fstab_suffix=default`, `ro.boot.hardware=qcom`; this makes `fstab.qcom` a hardware-suffix candidate after the default suffix. Ensure no earlier `fstab.default` in ODM/Vendor shadows it, and carry the same properties into the R14 boot config.
    - Include physical `/metadata` using the directly observed `/dev/block/by-name/metadata` symlink; it is ext4, rw with noatime/nosuid/nodev/discard, first_stage_mount/check/formattable, and not AVB/logical. AOSP first-stage init mounts metadata before logical partitions so it can inspect snapshot-merge state. Retain formattable only with a verified block symlink/filesystem; second-stage fs_mgr can format a wiped or encryption-interrupted formattable partition.
-   - The final live FDT must not silently override this file with a stale `/firmware/android/fstab`.
-   - For each mountpoint the EROFS row must precede a contiguous ext4 fallback row; both alternatives must share identical AVB/fs_mgr flags. AOSP first-stage init tries the next row for that same mountpoint only after the earlier mount fails.
+   - Physical metadata source is the observed `/dev/block/by-name/metadata` link; R14 ueventd must recreate it from the verified `androidboot.boot_devices` before fs_mgr mounts metadata.
+   - The final live FDT must not silently override these ramdisk rows with a stale `/firmware/android/fstab`.
+   - For each logical mountpoint, ext4 must precede a contiguous EROFS fallback row, matching ROUND65 stock order; both alternatives share identical AVB/fs_mgr flags. `cust` and `hw_product` retain stock `nofail`. AOSP first-stage init tries the next row for that same mountpoint only after the earlier mount fails.
 3. **Init and ueventd configuration**
    - Android 17 generic first-stage and second-stage init rc files from the same build.
    - Only import Huawei-specific rc files after static review; do not blindly include the old HOS init service graph.

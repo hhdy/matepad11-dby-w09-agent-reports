@@ -45,3 +45,6 @@ Pass 17: repair the second escaped-newline defect in the Kconfig validator resul
 
 
 Pass 18: Pass13 proved the exact R14 Image build succeeds and declared 105 module outputs, but the module-output staging script located an earlier `kernel_build =` attribute inside `yukawa_initramfs` instead of the actual `kernel_build(` rule. This caused `module_outs` to be inserted into `//common:yukawa_initramfs`, which fails Bazel rule validation. The locator is now anchored to the last `kernel_build(` invocation before `name = "dby_w09"`, and the unit fixture now includes a preceding initramfs target to prevent regression. Run the preflight tests before any full compile, then stage 105 module_outs on the actual dby_w09 kernel_build, build modules_install with depmod outputs, and verify module inventory/vmlinux release.
+
+
+Pass 19: retain the corrected BUILD target locator and regression fixture, and rename the pre-build module list evidence from `r14-built-modules.txt` to `r14-declared-modules.txt`. Pass13 showed those 105 paths are only discovered/declaration candidates until the dedicated `modules_install` and inventory checks complete; never label them built before that. Run preflight, exact R14 Image, module outputs, depmod metadata, vmlinux/vermagic and inventory checks.

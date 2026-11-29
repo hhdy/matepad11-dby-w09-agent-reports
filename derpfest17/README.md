@@ -31,10 +31,10 @@ Some core Android framework services are still necessary for a stable boot. The 
 | DerpFest Android 17 manifest identified | SOURCE PINNED |
 | Same-device 6.18.32 R14 kernel source/build identified | SOURCE PINNED |
 | DBY-W09 product-tree bootstrap | CREATED, NOT BUILD-TESTED |
-| 6.18.33 → 6.18.32 patch migration | NOT STARTED / REQUIRES SOURCE CHECKOUT |
-| R14 kernel + matching modules build | NOT BUILT |
-| DBY-W09 DTB/DTBO build | NOT BUILT |
-| Android first-stage init + super/EROFS mounts | NOT BOOT-TESTED |
+| 6.18.33 → 6.18.32 patch migration | NINE PATCHES CLEAN-APPLY IN DISPOSABLE R14 CHECKOUT; semantic/build/runtime validation remains separate |
+| R14 kernel + matching modules build | PASS12 IMAGE BUILD IN PROGRESS; final config/hash validation and modules target discovery pending |
+| DBY-W09 DTB/DTBO build | VD SOURCE CANDIDATE + DISPOSABLE DTC/FIXUP COMPOSITE CHECK; schema and production DTB/DTBO not accepted |
+| Android first-stage init + super/EROFS mounts | NOT BOOT-TESTED; UFS runtime / memory handoff / PMIC input topology remain blocked |
 | Minimum Huawei Vendor / VINTF / SELinux integration | BLOCKED ON COMPLETE BLOB + MANIFEST INPUTS |
 | Zygote + system_server + boot-completed validation | NOT ACHIEVED |
 | Display / GPU / launcher visual validation | DEFERRED |
@@ -63,3 +63,12 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `vendor/huawei/dby_w09/README.md`: proprietary blob and VINTF input requirements.
 
 The product files are a bootstrap scaffold only. They are not yet a complete or buildable ROM device tree.
+
+
+### AI2 R14 kernel/board work (2026-11-29)
+
+- Pass12 Actions: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598 — steps 1–8 passed; the exact R14 Image build was in progress at the latest check; resolved config/hash and module/DTB target discovery were pending. Do not treat this as a completed build until the run finishes.
+- R14 source identity is frozen at android17-6.18-2026-09_r14 / 26c72498ee16574e937fb78bfbbdd2c4ddf3e806, GKI build ID 16943748, 4 KB page ABI.
+- AI2 has added the external DBY-W09 case study, R14 CoWave UFS/PMIC/USB audit, kernel config report, module inventory gate, and minimal boot DTS report under kernel/ and board/.
+- Current gates: KERNEL_READY PARTIAL (awaiting Pass12 final config/Image/modules acceptance); BOARD_CANDIDATE_READY BLOCKED (final post-ABL memory handoff and physical PMIC input-parent evidence unavailable); DEBUG_READY BLOCKED (USB1 VD wiring/probe and ACM host enumeration not proven).
+- No production DTB/DTBO, matching module set, or flashable image is accepted. No device was flashed, no partition written, and no AI1 product/ramdisk tree modified.

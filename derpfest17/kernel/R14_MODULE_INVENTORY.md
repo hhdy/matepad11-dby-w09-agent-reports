@@ -1,0 +1,55 @@
+# R14 DBY-W09 matching module inventory
+
+Date: 2026-11-29  
+Target: DBY-W09 VD / ACK android17-6.18-2026-09_r14  
+Source commit: 26c72498ee16574e937fb78bfbbdd2c4ddf3e806  
+Status: **NOT BUILT / NOT ACCEPTED**
+
+## Current result
+
+No complete matching R14 module set has been built or accepted yet. The earlier successful Pass4/Pass5 work built an Image only; it did not produce a complete board modules inventory. Pass12 is currently executing the R14 Image build and its module/DTB Kleaf target discovery is still pending.
+
+- Current run: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598
+- Last checked job: 141330258209
+- Steps 1–8 success; step 9 Image build in progress; step 10 config validation pending; step 11 module/DTB target discovery pending.
+- No Pass12 artifact was available at last check.
+
+## Inventory
+
+| Field | Current status |
+|---|---|
+| Exact R14 modules target label | UNKNOWN — await actual Kleaf graph discovery |
+| Matching module build output | NOT BUILT / NOT VERIFIED |
+| Complete module paths | UNKNOWN |
+| File sizes | UNKNOWN |
+| SHA-256 per module | UNKNOWN |
+| vermagic | UNKNOWN |
+| symbol dependency / modversions compatibility | UNKNOWN |
+| module signing state / signer | UNKNOWN |
+| depmod metadata (modules.dep, modules.alias, modules.softdep) | UNKNOWN |
+| R14 Image release alignment | PENDING Pass12 built Image |
+| GKI ABI / KMI compatibility | UNKNOWN |
+| First-stage ramdisk module placement | UNKNOWN; AI1 ramdisk composition is not modified by AI2 |
+
+No 6.18.33 module may be used with the R14 Image.
+
+## Built-in versus module policy
+
+The current storage-first fragment keeps the critical UFS, SCSI, QMP UFS PHY, clock, reset, interconnect, RPMh/regulator and first-stage filesystem dependency chain built-in. This avoids relying on an unverified first-stage module loader or an unverified /lib/modules path before the super partition is found.
+
+USB DWC3/QCOM and USB1 PHY prerequisites are also requested built-in for the early debug route. The final resolved .config must prove these choices; fragment contents alone are not proof.
+
+Optional or non-critical modules must not be promoted to a required early-load list until the actual target graph and AI1 ramdisk loading sequence are known.
+
+## Required completion procedure
+
+1. Discover the actual device modules target(s) from the exact R14 Kleaf cquery/build graph. Do not invent a target label based on other devices or prior kernel branches.
+2. Build modules from the same manifest, source commit, toolchain and resolved config as the accepted R14 Image.
+3. Produce a complete inventory with relative path, byte size, SHA-256, module name, vermagic, depends, signer/signature state, and originating target.
+4. Compare every module's vermagic and symbol-version dependencies to the accepted Image and its System.map/Module.symvers or equivalent KMI metadata.
+5. Record which modules are needed before /metadata, /system, /vendor or /super can be mounted. If any are required before first-stage has access to the module directory, either build them in or provide a verified AI1 ramdisk placement/load contract.
+6. Publish sanitized inventory and hashes; keep large binaries in the authorized Actions artifact/private workspace. Do not publish Huawei firmware or proprietary vendor blobs.
+
+## Acceptance
+
+This file becomes an accepted inventory only after a matching R14 modules artifact exists and every field above is populated from the artifact or exact build logs. Until then the module gate remains **BLOCKED**, and the kernel handoff must explicitly state the built-in fallback policy.

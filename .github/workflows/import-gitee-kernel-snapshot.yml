@@ -1,0 +1,140 @@
+name: Import sanitized DBY-W09 6.18.33 Gitee snapshot
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - .github/workflows/import-gitee-kernel-snapshot.yml
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project branch
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+          fetch-depth: 0
+
+      - name: Fetch the exact Gitee snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-kernel
+          git -C /tmp/gitee-kernel checkout --detach 90cae935bbf5c5f1c8e028f11537adb214552225
+          test "$(git -C /tmp/gitee-kernel rev-parse HEAD)" = "90cae935bbf5c5f1c8e028f11537adb214552225"
+
+      - name: Build a safe source-only mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import hashlib, gzip, io, tarfile
+
+          src = Path("/tmp/gitee-kernel")
+          root = Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          raw = src / "kernel-port/kernel-changes.tar.gz"
+          if not raw.is_file():
+              raise SystemExit("missing kernel-port/kernel-changes.tar.gz")
+
+          root.mkdir(parents=True, exist_ok=True)
+          for name in ("README.txt", "filelist.txt", "tracked-changes.patch"):
+              source = src / "kernel-port" / name
+              if not source.is_file():
+                  raise SystemExit(f"missing {source}")
+              (root / name).write_bytes(source.read_bytes())
+
+          excluded_ext = {".o", ".a", ".cmd", ".d"}
+          kept, excluded = [], []
+          out = root / "kernel-changes-source-only.tar.gz"
+          with tarfile.open(raw, "r:gz") as original:
+              members = original.getmembers()
+              with open(out, "wb") as raw_out:
+                  with gzip.GzipFile(fileobj=raw_out, mode="wb", compresslevel=9, mtime=0) as gz:
+                      with tarfile.open(fileobj=gz, mode="w|", format=tarfile.PAX_FORMAT) as clean:
+                          for member in sorted(members, key=lambda item: item.name):
+                              path = PurePosixPath(member.name)
+                              if path.is_absolute() or ".." in path.parts:
+                                  raise SystemExit(f"unsafe archive path: {member.name}")
+                              if not member.isfile():
+                                  continue
+                              if path.suffix in excluded_ext:
+                                  excluded.append(member.name)
+                                  continue
+                              stream = original.extractfile(member)
+                              if stream is None:
+                                  raise SystemExit(f"cannot read {member.name}")
+                              data = stream.read()
+                              info = tarfile.TarInfo(member.name)
+                              info.size = len(data)
+                              info.mode = member.mode & 0o777
+                              info.uid = 0
+                              info.gid = 0
+                              info.uname = ""
+                              info.gname = ""
+                              info.mtime = 0
+                              clean.addfile(info, io.BytesIO(data))
+                              kept.append(member.name)
+
+          (root / "source-only.FILELIST").write_text("\n".join(kept) + "\n", encoding="utf-8")
+          inner_sha = hashlib.sha256(raw.read_bytes()).hexdigest()
+          clean_sha = hashlib.sha256(out.read_bytes()).hexdigest()
+          (root / "SHA256SUMS").write_text(
+              f"{clean_sha}  kernel-changes-source-only.tar.gz\n"
+              f"{inner_sha}  ORIGINAL_kernel-changes.tar.gz\n",
+              encoding="utf-8"
+          )
+
+          provenance = f"""# DBY-W09 6.18.33 Gitee snapshot — sanitized GitHub mirror
+
+          Source: https://gitee.com/wqsqsqw/kernel-dby-w09-6.18
+          Pinned source commit: 90cae935bbf5c5f1c8e028f11537adb214552225
+
+          ## Package contents
+
+          The source-only archive retains {len(kept)} regular source/configuration files. It filters out {len(excluded)} generated .o, .a, .cmd, and .d build products. The original README, filelist, and tracked patch are preserved next to the archive.
+
+          ## Deliberately excluded
+
+          The outer repository's VM/QEMU helper scripts and historical transcript were not copied. Static review of the downloaded snapshot found hard-coded VM login credentials in multiple scripts and in the history extract. Those values are not copied into this public mirror.
+
+          ## Base revision
+
+          The upstream instructions identify TUNA kernel/common, branch android17-6.18, commit f35dd806b1f7ee47e6217510f6719a52da599ce2, Linux 6.18.33. This is not the current ACK R14 commit 26c72498ee16574e937fb78bfbbdd2c4ddf3e806; do not overlay the archive wholesale onto R14.
+
+          ## Licensing
+
+          The source Gitee project has no repository-level LICENSE file. Many retained files contain SPDX tags, mostly GPL-2.0 variants, but a static scan found code files without SPDX identifiers. This is not a legal determination. Preserve original headers and ask the maintainer to confirm redistribution terms before downstream reuse.
+
+          ## QEMU limitation
+
+          The Gitee ZIP includes QEMU launcher/preparation scripts but not the referenced runner, kernel image, initramfs, virtual disks, or a v99y run log. The launcher uses QEMU virt-8.2, --cpu max, 768 MiB RAM, two vCPUs, and virtio display. This is a virtual platform, not DBY-W09 hardware emulation; the ZIP itself does not prove sys.boot_completed=1.
+
+          ## Hashes
+
+          - Original inner archive SHA-256: {inner_sha}
+          - Sanitized source-only archive SHA-256: {clean_sha}
+          """
+          (root / "MIRROR_PROVENANCE.md").write_text(provenance, encoding="utf-8")
+          print(f"kept={len(kept)} excluded_build_artifacts={len(excluded)}")
+          print(f"source_only_sha256={clean_sha}")
+          PY
+
+      - name: Commit sanitized snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Import sanitized DBY-W09 6.18.33 kernel snapshot"
+          git push origin HEAD:derpfest17-r14-port

@@ -85,3 +85,10 @@ This makes a no-parent RPMh provider DTS shape **software-compatible** with the 
 ### Pass4 exact-source wiring confirmation
 
 Pass4 audit run `46263536475` confirms byte-identical baseline/R14 blobs for `drivers/regulator/Makefile` (`b3101376029d71b0e8e2133dd28aa6660815fee0`), `drivers/regulator/Kconfig` (`d84f3d054c59d86d91d859808aa73a3b609d16d0`), `drivers/regulator/dummy.c` (`e5197ec7234d01518b26844c555f3900a4ee5750`), `drivers/of/base.c` (`57420806c1a2b9a3c67b5dcc0f95610a87c2e46f`), `include/linux/of.h` (`9bbdcf25a2b448ba4ec5ddee8b35a105ca4aab8b`) and `include/linux/regulator/driver.h` (`3f63da8c4b141258ee55f6da9c35e23561b79011`). The `CONFIG_REGULATOR` Makefile still builds `dummy.o`, and the populated-DT full-constraints implementation is unchanged. The software no-parent fallback is now source-closed for R14; physical PMIC input rails remain unknown.
+
+
+## 7. UFS required-opps is inherited and active; this is separate from a second GenPD attachment
+
+The R14 SM8250 SoC DTSI attaches `operating-points-v2 = <&ufs_opp_table>` to `/soc/ufshc@1d84000`. Its 37.5 MHz and 300 MHz entries carry `required-opps = <&rpmhpd_opp_low_svs>` and `<&rpmhpd_opp_nom>`. The UFS core's `ufshcd_opp_set_rate()` finds the selected OPP and calls `dev_pm_opp_set_opp()`, so the inherited required-opps relationship is part of the active OPP request path when UFS clock scaling selects those rates. It is **not dormant** merely because the host has only the inherited GCC `UFS_PHY_GDSC` entry in `power-domains`.
+
+The board candidate therefore preserves the inherited UFS OPP table and required-opps references, but does not invent a second MMCX `power-domains` phandle. The required-opps vote relationship and an explicit dual-GenPD attachment are different mechanisms. Source-level OPP mapping to MMCX remains as previously audited; whether HOS4.3 ARC/proxy semantics propagate the required RPMh vote correctly on this VD board remains a hardware/runtime question. No runtime RPMh vote is claimed.

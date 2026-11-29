@@ -1,0 +1,5 @@
+/bin -> /system/bin ino 224 mode 0o40751 size 8192
+/system/bin -> /system/bin ino 224 mode 0o40751 size 8192
+/system/bin/init -> /system/bin/init ino 392 mode 0o100755 size 2606296
+/init -> /system/bin/init ino 392 mode 0o100755 size 2606296
+sha256 016f6f222a7760671655788133bb933e0afe6af769d4c8be7690b66c86b8c654 len 2606296

@@ -1,0 +1,140 @@
+name: Audit v35 kernel payload embedded mainline DTB
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - .github/workflows/audit-v35-kernel-embedded-fdt.yml
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout reports
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+      - name: Install device-tree compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y device-tree-compiler
+      - name: Fetch v35 boot image through partial Gitee clone
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            rm -rf /tmp/gitee-current
+            if git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:limit=25m --no-checkout --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-current; then ok=1; break; fi
+            echo "Gitee attempt $attempt failed"
+            sleep $((attempt * 5))
+          done
+          test "$ok" -eq 1
+          git -C /tmp/gitee-current show HEAD:boot-ramdisk/boot_618_qseecom_cma_v35.img.gz > /tmp/boot.img.gz
+          git -C /tmp/gitee-current rev-parse HEAD > /tmp/gitee-head
+      - name: Decompress kernel and find embedded FDT structures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import gzip, struct, hashlib, re, subprocess
+
+          boot=gzip.decompress(Path("/tmp/boot.img.gz").read_bytes())
+          u32=lambda b,o: struct.unpack_from("<I",b,o)[0]
+          al=lambda n,a:(n+a-1)//a*a
+          pg,ks,rs,ss,hv=[u32(boot,o) for o in (36,8,16,24,40)]
+          ko=pg
+          kseg=boot[ko:ko+ks]
+          if kseg[:2]!=bytes.fromhex("1f8b"):
+              raise SystemExit("kernel header segment not gzip")
+          image=gzip.decompress(kseg)
+          Path("/tmp/kernel.bin").write_bytes(image)
+          magic=bytes.fromhex("d00dfeed")
+          offsets=[]; pos=0
+          while True:
+              idx=image.find(magic,pos)
+              if idx<0: break
+              offsets.append(idx); pos=idx+4
+          arms=[]
+          for needle in (b"ARMd",b"Linux version ",b"DBY-W09",b"sm8250-huawei",b"vph_pwr",b"qcom,board-id",b"qcom,msm-id"):
+              if needle==b"ARMd":
+                  p=0; found=[]
+                  while True:
+                      i=image.find(needle,p)
+                      if i<0: break
+                      found.append(i); p=i+4
+                  arms.append((needle.decode(),found[:30],len(found)))
+              else:
+                  i=image.find(needle)
+                  arms.append((needle.decode(),[i] if i>=0 else [],1 if i>=0 else 0))
+          report=[]
+          def p(s=""): report.append(str(s))
+          p("# v35 kernel payload embedded FDT audit")
+          p("")
+          p("- Gitee HEAD: "+Path("/tmp/gitee-head").read_text().strip())
+          p("- Uncompressed kernel payload bytes: "+str(len(image)))
+          p("- Kernel payload SHA256: "+hashlib.sha256(image).hexdigest())
+          p("- Linux ARM64 Image magic at +0x38: "+image[56:60].hex())
+          vers=re.search(rb"Linux version [^\\x00\\n]{1,180}",image)
+          p("- Embedded Linux version: "+(vers.group(0).decode("ascii","replace") if vers else "not found"))
+          p("")
+          p("## Embedded magic scan")
+          p("- FDT magic occurrences: "+str(len(offsets)))
+          for label,positions,count in arms:
+              p("- "+label+": count="+str(count)+" positions="+", ".join(hex(x) for x in positions))
+          p("")
+          p("## Candidate FDT records")
+          valid=[]
+          for idx,off in enumerate(offsets,1):
+              if off+8>len(image): continue
+              total=struct.unpack_from(">I",image,off+4)[0]
+              if total<40 or off+total>len(image):
+                  p("- candidate "+str(idx)+" at "+hex(off)+": invalid totalsize="+str(total))
+                  continue
+              blob=image[off:off+total]
+              path=Path("/tmp/fdt-kernel-"+str(idx)+".dtb")
+              path.write_bytes(blob)
+              dts=Path(str(path)+".dts")
+              res=subprocess.run(["dtc","-I","dtb","-O","dts","-o",str(dts),str(path)],capture_output=True,text=True)
+              txt=dts.read_text(errors="replace") if dts.exists() else ""
+              valid.append((off,total,hashlib.sha256(blob).hexdigest(),txt,res.returncode,res.stderr))
+              p("- FDT at "+hex(off)+" total="+str(total)+" sha256="+hashlib.sha256(blob).hexdigest()+" dtc_rc="+str(res.returncode))
+          p("")
+          for n,(off,total,digest,txt,rc,warn) in enumerate(valid,1):
+              p("## Candidate FDT "+str(n))
+              p("- offset="+hex(off)+" total_size="+str(total)+" sha256="+digest)
+              if warn.strip(): p("- dtc warnings: "+warn.strip().replace("\n"," | ")[:1000])
+              lines=txt.splitlines()
+              patt=re.compile(r"(model|compatible|qcom,msm-id|qcom,board-id|qcom,board-rev|memory@|reserved-memory|vph_pwr|qseecom|ufshc|firmware/android/fstab)",re.I)
+              for i,line in enumerate(lines):
+                  if patt.search(line):
+                      p(str(i+1)+": "+line.strip()[:360])
+                      if i>0 and ("qcom,msm-id" in line or "qcom,board-id" in line or "memory@" in line):
+                          p("  "+lines[i-1].strip()[:220])
+          p("")
+          p("## Interpretation")
+          p("- The stock FDT in the Android boot header is the ABL-facing candidate; any additional FDT embedded inside the kernel payload may be a shim/mainline handoff DTB and must be distinguished from it.")
+          p("- If no additional FDT exists inside the kernel payload, the kernel may consume the ABL/DTBO-composed FDT directly or use another handoff mechanism; absence of an embedded FDT is not by itself a failure.")
+          p("- Compare embedded FDT and memory/reserved-memory values with the exact device VD / board-id 0x200e handoff evidence before changing RAM carveouts.")
+          p("- Read-only audit only; no device or partition modified.")
+          out=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"GITEE_V35_KERNEL_EMBEDDED_FDT_AUDIT.md").write_text("\n".join(report)+"\n",encoding="utf-8")
+          PY
+      - name: Commit report
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_V35_KERNEL_EMBEDDED_FDT_AUDIT.md
+          git commit -m "Audit embedded FDT in Gitee v35 kernel payload"
+          git fetch origin derpfest17-r14-port
+          git rebase origin/derpfest17-r14-port
+          git push origin HEAD:derpfest17-r14-port

@@ -52,7 +52,8 @@ No pre-super-mount module list is approved yet. The current candidate keeps the 
 ## 4. DTB / DTBO interface
 
 - R14 board DTB hash: UNKNOWN — no production DBY-W09 VD DTB built.
-- R14 board DTBO hash: UNKNOWN — no R14 board DTBO built.
+- R14 board DTBO hash: UNKNOWN — no R14 base/composite DTBO built.
+- Frozen HOS4.3 Entry 2 component (separate ROUND159 review): one-entry table, page size 4096, table id/rev `0/0`, static ABL selector result index 0; raw overlay SHA-256 `5d596c2e38d18d71ebe6cee3a77617a9185ab13a941b995e57e75d8fc6ae7ea3`, table image SHA-256 `f185c13de5f9d2ca8dc2610c4cef33d12db601bfa29bae079fb5827951c1a6cc`. This is a bounded component result, not an R14 board composite or end-to-end boot proof; `ro.boot.dtbo_idx` userspace consumers remain unaudited.
 - Board model string from the stock HOS4.3 Entry 2 evidence: `DBY_W09_VD` — STATIC-ONLY.
 - Product name: `DBY-W09` — STATIC-ONLY.
 - Hardware version string: `SH1DBSLM` — STATIC-ONLY.

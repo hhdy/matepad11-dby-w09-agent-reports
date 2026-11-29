@@ -29,12 +29,23 @@
   "embedded_fdt_sha256": "3b597c068a815ea78742c85cb92e4bf69bba90a4e8fd70e7e6cbdfbd906b0b1b",
   "embedded_fdt_totalsize": 131825,
   "embedded_fdt_ramoops_node_found": true,
-  "embedded_fdt_ramoops_reg_matches_0xa3800000_2mib": false,
+  "embedded_fdt_ramoops_reg_cells": [
+    "0x0",
+    "0xa3800000",
+    "0x0",
+    "0x200000"
+  ],
+  "embedded_fdt_ramoops_reg_matches_0xa3800000_2mib": true,
   "embedded_fdt_ramoops_console_size": 1572864,
   "embedded_fdt_ramoops_record_size": 131072,
   "pstore_config_markers": {
-    "status": "not-verifiable-from-published-build-config"
+    "CONFIG_PSTORE": "y",
+    "CONFIG_PSTORE_RAM": "y",
+    "CONFIG_PSTORE_CONSOLE": "y",
+    "CONFIG_PSTORE_PMSG": "y"
   },
+  "pstore_config_source": "arch/arm64/configs/gki_defconfig",
+  "ramoops_fdt_node_excerpt": "\n\t\t\tno-map = [00];\n\t\t\tpmsg-size = <0x40000>;\n\t\t\tconsole-size = <0x180000>;\n\t\t\trecord-size = <0x20000>;\n\t\t\treg = <0x00 0xa3800000 0x00 0x200000>;\n\t\t\tcompatible = \"ramoops\";",
   "final_build_config_embedded_and_verified": false,
   "pstore_ready_for_flash": false,
   "important_limit": "This is only a host-side diagnostic boot candidate. Do not flash until the exact final build config confirms PSTORE=y, PSTORE_RAM=y and PSTORE_CONSOLE=y, the ramoops FDT node has non-zero record-size and console-size, and the final post-shim FDT preserves the reservation."

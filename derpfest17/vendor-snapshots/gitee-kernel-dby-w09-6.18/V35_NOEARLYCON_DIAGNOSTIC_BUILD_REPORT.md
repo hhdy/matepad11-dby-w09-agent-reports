@@ -7,9 +7,9 @@
 - Changed bytes: 433; changes confined to boot cmdline slots: True
 - Kernel/shim payload unchanged: True
 - DTB payload unchanged: True
-- Embedded ramoops node found: True; address/size correct: False; console-size: 1572864; record-size: 131072
+- Embedded ramoops node found: True; address/size correct: True; console-size: 1572864; record-size: 131072
 - Final build config embedded and verified: False
-- PSTORE config markers: `{"status": "not-verifiable-from-published-build-config"}`
+- PSTORE config markers: `{"CONFIG_PSTORE": "y", "CONFIG_PSTORE_RAM": "y", "CONFIG_PSTORE_CONSOLE": "y", "CONFIG_PSTORE_PMSG": "y"}`
 - **PSTORE ready for flash: False**
 
 **Safety:** host-side output only; no device operation was performed. Do not flash until pstore config and final post-shim ramoops handoff are confirmed.

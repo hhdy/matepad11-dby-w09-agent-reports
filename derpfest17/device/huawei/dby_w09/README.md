@@ -11,7 +11,18 @@ This is the initial product/device bootstrap for Huawei MatePad 11 (2021), DBY-W
 - Form factor: tablet
 - Display: 1600 x 2560
 
-## Important
+## First milestone scope
+
+The first acceptance target is a stable DerpFest Android 17 framework boot, preferably observed through ADB/USB ACM:
+
+- first-stage partition mounting succeeds;
+- second-stage init proceeds;
+- zygote and system_server remain alive;
+- `sys.boot_completed=1` or equivalent boot-complete evidence is captured.
+
+Touchscreen, full display/GPU acceleration, launcher visibility, Wi-Fi/BT, audio, battery, sensors and other peripheral services are deferred. Mandatory framework services are not optional; only nonessential hardware/vendor services can be deferred based on logs.
+
+## Known gaps
 
 This is not a complete device tree and does not build a bootable ROM yet.
 
@@ -20,9 +31,12 @@ Missing items include:
 - full HOS4.3 DTB/DTBO memory and reserved-memory integration;
 - R14 kernel/Kconfig/module/DTB outputs;
 - Huawei proprietary vendor/odm files and makefiles;
-- VINTF and SELinux reconciliation;
-- DSI panel, DRM/MSM, Adreno/GMU and Composer integration;
-- touch, Wi-Fi/BT, audio, battery and other service configuration;
+- minimum VINTF, linker/ABI and SELinux reconciliation;
 - exact boot ramdisk and U-Boot/FIT assembly rules.
+
+Later-stage work also remains for:
+- DSI panel, DRM/MSM, Adreno/GMU and Composer;
+- touchscreen and rotation;
+- Wi-Fi/BT, audio, battery, sensors and other peripheral services.
 
 Do not fill these gaps with Motorola SM8250 device-tree values. Use Motorola pstar/nio only for DerpFest product conventions and generic SM8250 build structure.

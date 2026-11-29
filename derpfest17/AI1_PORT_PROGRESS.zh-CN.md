@@ -145,3 +145,27 @@ AI2 已新增同型号 CoWave UFS/PMIC/USB 案例审计：
 
 截至本次核查，AI2 Pass 12（run `46257498598`）仍在执行 R14 Image build 阶段；最终 config、modules/DTB target discovery 和 AI1 handoff 尚未形成可接收的终态产物。
 
+## AI1 增量工作：Android 17 first-stage 与调试时序核对（2026-11-29）
+
+根据 exact AOSP Android 17 R1 源码重新核对第一阶段启动与 USB ACM 调试路线，避免把普通 Android `init.rc` 的 `early-init` 误当成 kernel/first-stage initramfs 阶段：
+
+1. AOSP Android 17 的 `/init` 入口先执行 `FirstStageMain()`；完成 first-stage 挂载后才执行 SELinux setup，再进入 second-stage init 的 `init.rc` action/trigger 序列。正常 `on early-init` ConfigFS 动作不能作为 UFS/super 尚未挂载时的第一阶段日志保证。
+2. 同型号 svesnav Linux 7.0 的 `sd_root_init.sh` 确实在自定义 BusyBox PID1 中、挂载 SD root 之前挂载 configfs 并创建 ACM gadget。这证明的是 Linux 自定义 initramfs 方案，不是可直接替换 Android 17 `/init` 的代码。
+3. 当前安全方向是保留与 DerpFest 同一次构建完全一致的 Android 17 `/init`，不直接把 Linux shell initramfs 搬入 Android。基于 `init.rc` 的 ConfigFS ACM / ADB 只能先作为 first-stage 完成之后的 rescue 通道。若需要 first-stage 之前提供 ACM，必须单独设计并实测不破坏 Android PID1 的链式启动方案；此工作尚未实现。
+4. AOSP ueventd 为 block device 建立全局 `/dev/block/by-name/<PARTNAME>` 链接时，必须先把对应 block device 识别为 boot device；AOSP 推荐 `androidboot.boot_part_uuid`，也允许 `androidboot.boot_devices`。如果二者同时存在，boot-partition UUID 优先。现有 HOS4.3 `soc/1d84000.ufshc` 与 `metadata/super` symlink 只标为 STATIC-ONLY；R14 实际 UFS parent、bootconfig 和 global symlink 尚未验证。
+5. ramdisk 预 FIT validator 已新增根目录 `/ueventd.rc` regular-file 检查及对应缺失文件测试；目前 validator 专属测试数为 14。该检查只保证标准 rootdir payload 在包中，**不等于**证明 R14 ueventd 已创建 metadata/super by-name 链接。
+
+相关提交：
+- validator 增补：`589d02e1a30282eb17114204995b389335c61312`
+- 新增缺失 ueventd.rc 回归测试：`df5acf416102a9aeadfb1fa32a78d13308ff6fde`
+- 更新验证文档与 AOSP first-stage/ueventd/ACM 时序说明：`3bd790bc4e173edfc8284899c3c6bd0883d63c60`
+
+主源码参考：
+- AOSP Android 17 init README：https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/README.md
+- AOSP Android 17 init main：https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/main.cpp
+- AOSP Android 17 ueventd README：https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/README.ueventd.md
+- AOSP Android 17 ueventd implementation：https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
+- 同型号早期 ACM 实现参考：https://github.com/svesnav/linux-dby-w09/blob/main/sd_root_init.sh
+
+**验证边界：** 这轮只修改了校验脚本、合成测试和文档；没有 DerpFest full build、没有实际 ramdisk 可供验证、没有 R14 UFS/runtime USB 测试、没有 FIT 组装或设备操作。新提交触发的 Actions 结果尚未独立读回，因此不提前标记 CI PASS。
+

@@ -23,7 +23,7 @@ AOSP defines:
 - Matching uses the device manifest target-level to select the framework compatibility matrix with the same FCM level.
 - Framework releases can retain older FCM versions for upgrade compatibility; HAL requirements must be checked for the actual target level, not assumed from the Android release number.
 
-Android 17 release sources map Android 17 to FCM level C / 202604. Separately, a current AOSP framework-matrix build file lists older FCM targets 5, 6, 7, 8, 202404 and 202504, with 202604 under an unfrozen-AIDL development variable. These are useful indicators that older FCM targets may be retained, but they do **not** prove what the exact DerpFest 17 release tree packages. The original HOS4.3 system matrices at levels 4/5/6 are not Android 17 matrices and must not be used for that comparison.
+Android 17 release sources map Android 17 to FCM level C / 202604. DerpFest branch 17 packages FCM `6.android17`, `7`, `8`, `202404`, `202504`, and `202604`. FCM 5 is not listed. However, absence of a same-numbered FCM file is **not by itself a compatibility failure**: Android 17's own `libvintf` combination algorithm handles missing exact levels by merging higher-level FCM requirements as optional.
 
 ## Same-device evidence that changes the strategy
 
@@ -46,28 +46,38 @@ The public research repository has no code license grant. It is used as a techni
 | Device manifest target-level | Main Vendor manifest was not byte-exactly recovered | UNKNOWN |
 | Device matrix XML schema version | version="2.0", type="device" | CONFIRMED; not an FCM level |
 | Merged Vendor+ODM device manifest | Vendor main manifest partly compressed; fragments listed | INCOMPLETE |
-| Framework FCM file selected by target level | DerpFest 17 branch 17 matrix set excludes FCM 5; includes 6.android17, 7, 8, 202404, 202504, 202604 | TARGET-LEVEL UNKNOWN; MATCH NOT CLOSED |
+| Framework FCM file selected by target level | DerpFest 17 branch 17 contains FCM 6.android17, 7, 8, 202404, 202504, 202604; higher levels are optional when target level is lower | TARGET-LEVEL UNKNOWN; exact merged compatibility pending |
 | Target DerpFest 17 libvintf result | No exact-target replay performed yet | PENDING |
 | AIDL/HIDL HAL compatibility at target FCM | Must be evaluated from the matching framework/device matrices | PENDING |
 | Init/service runtime compatibility | No Android 17 boot logs yet | PENDING |
 
-## New DerpFest 17 branch finding — FCM 5 is not included
+## New DerpFest 17 branch finding — FCM 5 is not listed, but newer FCMs are optional for older targets
 
-The target ROM's own source was checked, not inferred from a generic AOSP main branch:
+The target ROM's own source was checked directly:
 
 - Repository: `https://github.com/DerpFest-AOSP/android_hardware_interfaces/tree/17/compatibility_matrices`
 - Build list: `https://github.com/DerpFest-AOSP/android_hardware_interfaces/blob/17/compatibility_matrices/Android.bp`
 - FCM 6 Android17 special matrix: `https://github.com/DerpFest-AOSP/android_hardware_interfaces/blob/17/compatibility_matrices/compatibility_matrix.6.android17.xml`
+- Exact Android 17 merge implementation: `https://android.googlesource.com/platform/system/libvintf/+/refs/tags/android-17.0.0_r1/CompatibilityMatrix.cpp`
 
-The branch `17` build list includes only `6.android17`, `7`, `8`, `202404`, `202504`, `202604` for the Android 17 compatibility matrix set. FCM 5 is absent. The `6.android17` special matrix specifically describes extended support for the HIDL radio interface on devices launching at FCM 6; it is not evidence that FCM 5 is retained.
+The branch 17 build list includes `6.android17`, `7`, `8`, `202404`, `202504`, and `202604`; it does not include FCM 5. The important part is the `CompatibilityMatrix::combine()` and `addAllAsOptional()` logic in the exact Android 17 `libvintf` source:
 
-**Conditional consequence:**
-- If Huawei's merged device manifest has `target-level=5`, the unmodified Vendor does not have a matching FCM 5 matrix in the DerpFest 17 matrix set. Treat direct VINTF compatibility as a hard blocker until an evidence-based compatibility route is designed.
-- If the actual `target-level` is `6` or higher, continue with the corresponding DerpFest 17 matrix and exact target `checkvintf`; the existence of the matrix alone does not prove HAL compatibility.
-- Do not change the manifest to `target-level=6` just to bypass the missing FCM5 file. The device must actually satisfy the target-level 6 contract.
+- FCM levels lower than the device `target-level` contribute kernel requirements (when a kernel FCM level is known).
+- The matrix whose level equals the device `target-level` contributes mandatory requirements.
+- FCM levels higher than the device target are merged as **optional** HAL/XML/kernel requirements; higher-level sepolicy and AVB requirements are not imported as mandatory constraints.
+
+Therefore, if Huawei's true merged device manifest says `target-level=5`, the absence of an explicit FCM5 XML file is **not itself a NO-GO**. DerpFest17's FCM6-and-newer requirements are merged as optional for that target. We do not need to invent or inject an empty compatibility_matrix.5.xml merely to satisfy the filename. The real compatibility outcome still depends on the merged Huawei device compatibility matrix, Android17 framework manifest, runtime `libvintf`, kernel requirements and concrete init/service dependencies.
+
+The FCM6 Android17 special matrix requires HIDL Radio/RadioConfig interfaces for devices that actually target FCM6. If the Huawei merged manifest says `target-level=6`, verify the required radio instances against the main Vendor manifest; the existing preflight's partial fragment extraction did not establish whether those instances are present.
+
+**Consequences:**
+- `target-level=5`: no hard blocker merely because FCM5 has no same-numbered file; run exact target `checkvintf` and test the combined framework matrix.
+- `target-level=6`: FCM6 is mandatory; specifically compare the HIDL radio/RadioConfig requirements as well as all other HALs.
+- `target-level>=7`: use that exact mandatory FCM plus optional higher levels and inspect all required HALs.
+- Never change `target-level` to a higher value to make checks appear to pass. It must reflect the actual launch/upgrade contract.
 - The value cannot be inferred solely from `ro.product.first_api_level=30`; recover it from the merged device manifest.
 
-This is why the immediate task is now to recover the exact device `target-level` and compare it to the exact DerpFest branch 17 matrix set. Preserve stock Vendor files while this is measured; do not replace or edit them pre-emptively.
+Preserve stock Vendor files while this is measured; do not replace or edit them pre-emptively.
 
 ## Implementation strategy
 
@@ -130,11 +140,15 @@ Because the user's first milestone is headless-capable, display/touch/GPU are no
 - Same-device DBY-W09 API32 research: https://github.com/glasses666/dby-w09-boot-research
 - Same-device exact-target API32 GNSS/VINTF result: https://github.com/glasses666/dby-w09-boot-research/blob/main/docs/API32_GNSS_1_1_SUCCESS.md
 
+## VINTF matrix combination is not the same as HAL service success
+
+A compatible combined matrix does not prove that a vendor service starts, that its binary is loadable by Android 17 linker namespaces, or that SELinux permits it. Conversely, a missing exact-numbered FCM file does not automatically make the VINTF combination fail. We must separately run exact target `checkvintf`, inspect the merged manifests, then use runtime logs to identify hard init/zygote/system_server dependencies.
+
 ## Explicit correction to the original preflight
 
 The preflight's `Vendor Target FCM Level` section treated the device compatibility-matrix XML `version="2.0"` as if it meant FCM Level 2, then combined the original Android 12 system's FCM 4/5/6 files into an inferred Vendor `FCM ≤5` range. That conclusion is withdrawn. `version="2.0"` is a schema version, and the HOS4.3 system matrices describe the HOS4.3 framework. Neither establishes the Vendor device manifest's `target-level` or the Android 17 framework's supported matrices. The only defensible status today is **device target-level UNKNOWN; exact Android 17 VINTF compatibility NOT TESTED**.
 
-The new inventory script has therefore been corrected so it reads framework FCM levels **only** from an explicitly supplied `--framework-matrix-root`. It will not silently combine the stock Android 12 system matrices with the Android 17 target set. A synthetic regression suite lives at `tests/test_audit_huawei_android_boot_inputs.py`; it covers FCM5-not-found with the DerpFest17 FCM6 matrix, FCM6-match, missing target-level, and init-service inventory. It has been added but has not been executed in this environment.
+The new inventory script has therefore been corrected so it reads framework FCM levels **only** from an explicitly supplied `--framework-matrix-root`. It will not silently combine the stock Android 12 system matrices with the Android 17 target set. It now reports `NO_EXACT_MATRIX_HIGHER_FCMS_OPTIONAL` when an exact level is absent but the target-level algorithm can merge higher FCMs as optional; this is an informational merge-path result, not a VINTF PASS. A synthetic regression suite lives at `tests/test_audit_huawei_android_boot_inputs.py`; it covers stock Android12 FCM files not being reused, FCM5→FCM6 optional merge, FCM6 exact match, missing target-level, and init-service inventory. It has been added but has not been executed in this environment.
 
 ## Evidence boundary
 

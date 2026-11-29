@@ -120,3 +120,21 @@
 - 因此 AVB 从“确定性早期签名阻断”细化为 `BLOCKED_PENDING_DEVICE_EVIDENCE_AND_DM_VERITY_COMPATIBILITY`，总体 Package 依旧 NOT READY。
 
 后续最小动作：用户接入设备并保持当前模式，Agent 只读采集属性、marker 和日志；不得创建/删除 metadata marker，不得移除 fstab AVB flags，不得刷写 flags=1/2 vbmeta。
+
+
+## 10. AI1 补充：最终 boot header ID 已重算，候选再次通过独立回读（2026-11-30）
+
+本节取代第 8 节里 workflow 46288498694 生成的旧 boot candidate hash；旧候选仅保留历史记录，**不再使用**。
+
+- 新 Workflow: [46289630063](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46289630063) — 全部 steps PASS。
+- 最新 artifact ID: `15320703831`
+- Artifact ZIP SHA-256: `c73a04bf829436638d1a21cf499242dc285d41de006a64368b56c60d496ae2d0`
+- Boot candidate: `boot_v35_nofmt_candidate.img`, 100,663,296 B, SHA-256 `7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070`.
+- Ramdisk candidate: `ramdisk_v35_nofmt_candidate.img`, 2,097,152 B, SHA-256 `5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118`.
+- Original boot header ID: `bce02dc7bd9847e40b25c39544a12fb70ee00891000000000000000000000000`.
+- Original stored sections按 AOSP mkbootimg 公式重算 ID：`233655004ba0036a75cb61a2a61a4a7b1bf9e2f0000000000000000000000000`；与原 header ID 不同。
+- Candidate ID: `9273aaae6c18804ecad84d101f49cf2bc16332f3000000000000000000000000`；构建器自检通过，且从下载后的 artifact 解包再算一次也完全相同。
+- Kernel/shim payload SHA 仍为 `704fed9059446d631280ef9f42683788ebfdbb26b023a43b68044dc490a4267e`。
+- Ramdisk 非目标 CPIO entries 与 `/init` payload 不变；API36 标记仍在。
+
+Artifact 独立回读确认 candidate boot/ramdisk 文件 SHA 与报告一致。此工作仅修正 header ID/DTB pool 和 metadata fstab；没有 AVB signature，不代表刷写 READY。设备不在线、AVB/dm-verity、运行时 VD DTBO 选择、物理 super 容量、分区备份和用户刷写授权仍未通过。

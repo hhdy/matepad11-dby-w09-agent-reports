@@ -48,8 +48,8 @@ class DeviceProductWiringTests(unittest.TestCase):
         fstab = (DEVICE / "rootdir" / "fstab.qcom").read_text(encoding="utf-8")
         self.assertRegex(
             fstab,
-            r"(?m)^/dev/block/by-name/metadata\\s+/metadata\\s+ext4\\s+"
-            r"rw,noatime,nosuid,nodev,discard\\s+wait,first_stage_mount,check,formattable$",
+            r"(?m)^/dev/block/by-name/metadata\s+/metadata\s+ext4\s+"
+            r"rw,noatime,nosuid,nodev,discard\s+wait,first_stage_mount,check,formattable$",
         )
 
     def test_device_matrix_is_wired_without_overwriting_other_inputs(self) -> None:

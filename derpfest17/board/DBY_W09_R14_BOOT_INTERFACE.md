@@ -196,3 +196,15 @@ CoWave same-model patch follow-up (blob `b1addfc8ed92ab9ef8612f637c413dfb2f80f61
 HOS4.3 ROUND138 Entry2/Entry8 comparison records no UART/serial/console target or property in the variant overlay delta; the differences are rootparam identity, Wi-Fi pubfile selector and a duplicate sensor fragment. Thus CoWave's UART12 enablement is a base-DTS decision, not something supplied by the HOS4.3 VD Entry2 overlay. Whether this device's HOS4.3 base FDT already enables/aliases UART12 remains UNKNOWN because the final post-ABL FDT is unavailable. Keep UART12 as a candidate only; do not enable it or invent a console bootarg.
 
 Detailed USB ACM levels, AI1 initramfs ownership and UART12 fallback analysis: [R14 debug transport audit](DBY_W09_R14_DEBUG_TRANSPORT_AUDIT.md).
+
+
+## R14 UFS / GenPD source-delta implications
+
+The expanded exact blob audit confirms `drivers/ufs/host/ufshcd-pltfrm.c`, `ufs-qcom.c`, `qcom-rpmh-regulator.c`, `regulator/dummy.c`, SM8250 GCC, RPMhPD, SM8250 interconnect, QMP Combo, Femto V2, DWC3 core/glue, ConfigFS and `f_acm.c` are byte-identical to the comparison baseline. The changed R14 paths that matter to bring-up are:
+
+- `drivers/ufs/core/ufshcd.c`: lane upper-bound validation was removed; LU reset request clearing was rewritten for MCQ and legacy. UFS enumeration alone will not validate this recovery path; a device reset/error-recovery test is required.
+- `drivers/clk/qcom/gdsc.c`: subdomain addition now returns immediately on failure without rolling back already-added subdomains. Validate UFS PHY GDSC registration and power transitions on device.
+- `drivers/phy/qualcomm/phy-qcom-qmp-ufs.c`: the only shown hunk removes a PLL register write from the SM8750 table, not the SM8250 table used by DBY-W09.
+- `drivers/usb/core/driver.c`: removes Android host-side trace/bypass hooks; it does not change the DWC3 UDC or ConfigFS ACM implementation.
+
+These source deltas do not block Image compilation, but they keep UFS runtime and USB debug readiness UNKNOWN until tested. Full blob IDs and the impact matrix are in [R14 relevant source delta](../kernel/R14_RELEVANT_SOURCE_DELTA.md).

@@ -1,0 +1,9 @@
+fdt            src=/sys/firmware/fdt        bytes=800316     expect=800316     size_ok=True sha256=fefeaa049f64a9cc79f0aa7558883f7a31ba98cf0ad73f541834c0ec2d46b700
+vbmeta         src=/dev/block/sde12         bytes=1048576    expect=1048576    size_ok=True sha256=e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d
+vbmeta_system  src=/dev/block/sda25         bytes=1048576    expect=1048576    size_ok=True sha256=8cf59433d16973adf542ec570c1656a773cdf77a0efb82f6544a7ce9fa735bf6
+vbmeta_vendor  src=/dev/block/sda26         bytes=1048576    expect=1048576    size_ok=True sha256=375ec9c09cc829736359b86b2b09179b46995fba68a661d0cbf2e11df6c61a0a
+vbmeta_odm     src=/dev/block/sda27         bytes=1048576    expect=1048576    size_ok=True sha256=c99184823142b9351b601e101a80ebecd947845002d561d9c9f3a42623420747
+ramdisk        src=/dev/block/sda22         bytes=2097152    expect=2097152    size_ok=True sha256=4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb
+dtbo           src=/dev/block/sde13         bytes=25165824   expect=25165824   size_ok=True sha256=51a5d7b81bc149765c1b4038e9aba5917392cd7370e029ea9f1b2933a8970c0c
+boot           src=/dev/block/sde9          bytes=100663296  expect=100663296  size_ok=True sha256=7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8
+ALL_SIZE_OK=True

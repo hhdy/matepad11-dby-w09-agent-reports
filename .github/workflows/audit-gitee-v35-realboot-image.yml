@@ -24,12 +24,21 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/v35
-          git clone --depth 1 --filter=blob:limit=25m --no-checkout --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-current
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            rm -rf /tmp/gitee-current
+            if git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:limit=25m --no-checkout --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-current; then ok=1; break; fi
+            echo "Gitee clone attempt $attempt failed; retrying"
+            sleep $((attempt * 5))
+          done
+          test "$ok" -eq 1
           git -C /tmp/gitee-current show HEAD:boot-ramdisk/boot_618_qseecom_cma_v35.img.gz > /tmp/v35/boot.img.gz
           git -C /tmp/gitee-current show HEAD:DBY-W09_6.18.33_移植全景.md > /tmp/v35/overview.md
-          git -C /tmp/gitee-current config --get remote.origin.promisor || true
-          du -h /tmp/v35/boot.img.gz /tmp/v35/overview.md
+          git -C /tmp/gitee-current show HEAD:kernel-port/kernel-changes.tar.gz > /tmp/v35/kernel-changes.tar.gz
+          git -C /tmp/gitee-current show HEAD:kernel-port/tracked-changes.patch > /tmp/v35/tracked-changes.patch
+          du -sh /tmp/gitee-current/.git/objects /tmp/v35/*
           gzip -t /tmp/v35/boot.img.gz
+          gzip -t /tmp/v35/kernel-changes.tar.gz
       - name: Parse boot header, kernel, DTB and test log notes
         shell: bash
         run: |
@@ -147,6 +156,64 @@ jobs:
               if any(x.lower() in line.lower() for x in patterns):
                   hits.append(str(i)+": "+safe(line[:500]))
           for item in hits[:220]: p(item)
+          p("")
+          p("")
+          p("## Inner compressed kernel inspection")
+          kernel=data[k_off:k_off+ks] if data[:8]==b"ANDROID!" else b""
+          if kernel[:2]==bytes.fromhex("1f8b"):
+              decoded_kernel=gzip.decompress(kernel)
+              p("- kernel gzip decoded bytes: "+str(len(decoded_kernel)))
+              p("- kernel gzip decoded SHA256: "+hashlib.sha256(decoded_kernel).hexdigest())
+              p("- decoded kernel first 64 bytes: "+decoded_kernel[:64].hex())
+              p("- arm64 Image magic at +0x38: "+decoded_kernel[56:60].hex())
+              version_match=re.search(rb"Linux version [^\\x00\\n]{1,160}",decoded_kernel)
+              p("- Linux version: "+(version_match.group(0).decode("ascii","replace") if version_match else "not found"))
+          else:
+              p("- kernel segment is not a gzip stream at its first byte")
+          p("")
+          p("## Current kernel overlay archive comparison")
+          import tarfile
+          archive=Path("/tmp/v35/kernel-changes.tar.gz")
+          patchfile=Path("/tmp/v35/tracked-changes.patch")
+          current_paths=set()
+          regular=[]
+          with tarfile.open(archive,"r:gz") as tf:
+              members=[m for m in tf.getmembers() if m.isfile()]
+              for m in members:
+                  name=m.name.lstrip("./")
+                  current_paths.add(name)
+                  regular.append(m)
+              p("- kernel-changes.tar.gz bytes: "+str(archive.stat().st_size))
+              p("- kernel overlay members: "+str(len(regular)))
+              p("- kernel overlay uncompressed bytes: "+str(sum(m.size for m in regular)))
+              artifact_suffixes=(".o",".a",".ko",".cmd",".d",".mod",".mod.c")
+              artifacts=[m for m in regular if m.name.endswith(artifact_suffixes)]
+              p("- obvious build artifacts: "+str(len(artifacts)))
+              large=[m for m in regular if m.size>=1024*1024]
+              p("- files >=1 MiB: "+str(len(large)))
+              for m in sorted(large,key=lambda x:x.size,reverse=True)[:20]:
+                  p("  - "+m.name+" ("+str(m.size)+" bytes)")
+              dts=[m.name for m in regular if m.name.endswith((".dts",".dtsi"))]
+              p("- DTS/DTSI file count: "+str(len(dts)))
+              for name in dts[:100]: p("  - "+name)
+          patch_paths=[]
+          for line in patchfile.read_text(errors="replace").splitlines():
+              if line.startswith("diff --git "):
+                  patch_paths.append(line.split(" b/",1)[-1])
+          p("- tracked-changes.patch paths: "+str(len(patch_paths)))
+          old_list=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/source-only.FILELIST")
+          if old_list.exists():
+              old_paths=set(x.strip().lstrip("./") for x in old_list.read_text(errors="replace").splitlines() if x.strip())
+              new_paths=sorted(current_paths-old_paths)
+              removed_paths=sorted(old_paths-current_paths)
+              p("- new paths vs previously mirrored source-only snapshot: "+str(len(new_paths)))
+              for x in new_paths[:250]: p("  + "+x)
+              p("- previous paths not present in current overlay: "+str(len(removed_paths)))
+              for x in removed_paths[:120]: p("  - "+x)
+          else:
+              p("- prior source-only file list not present; cross-version path delta unavailable")
+          p("")
+          (out/"GITEE_V35_KERNEL_OVERLAY_AUDIT.md").write_text("\\n".join(lines)+"\\n",encoding="utf-8")
           p("")
           p("## Assessment boundaries")
           p("- Header and payload hashes establish file identity, not successful hardware boot.")

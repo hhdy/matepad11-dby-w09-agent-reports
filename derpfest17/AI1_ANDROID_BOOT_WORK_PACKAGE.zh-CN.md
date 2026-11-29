@@ -20,11 +20,13 @@ Build the Android 17 side so it can consume the R14 kernel/DTB/module interface 
 ### B. Android first-stage boot
 
 - Produce a precise logical partition map from the existing DBY-W09 super metadata.
+- The FIT ramdisk must contain the Android 17-built `/init`; it must be packaged using the known-working U-Boot FIT handoff rather than assuming the stock separate `ramdisk` partition is automatically loaded.
 - Derive first-stage ramdisk fstab entries for the required logical partitions and correct filesystem types (including EROFS where the source image is EROFS).
 - Include `logical` and `first_stage_mount` only where warranted by the actual launch/mount sequence.
 - Validate AVB and footer behavior. Do not blindly disable verification or patch authenticated payloads while retaining stale AVB metadata.
 - Wait for AI2's confirmed UFS block path/controller path before finalizing `androidboot.boot_devices` and storage-specific BoardConfig values.
-- Keep the known-good BusyBox FIT unchanged; output a separate Android candidate.
+- Keep the known-good BusyBox FIT unchanged; build a separate Android 17 initramfs + FIT candidate.
+- Stock HOS4.3 boot.img's embedded ramdisk has no init; the separate ramdisk.img holds the old HOS init. Do not reuse the old `/init` or `/init.real` as Android 17 PID 1.
 
 ### C. Huawei Vendor minimum compatibility
 

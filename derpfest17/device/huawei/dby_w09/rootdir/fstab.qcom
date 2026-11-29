@@ -22,11 +22,6 @@
 # hashtree descriptors in the corresponding child vbmeta images. Keep the
 # stock generic avb flag; do not guess a per-partition avb=vbmeta_* override.
 #
-# The stock FDT also has /metadata as ext4 + first_stage_mount/check/formattable.
-# Its source is a physical by-name path whose exact boot-device prefix has not
-# yet been supplied by the R14 boot-interface handoff. Do not guess that path;
-# metadata is deliberately omitted from this candidate until AI2 confirms it.
-#
 # ROUND65 confirms a stock physical /metadata ext4 first-stage mount. ROUND2
 # device capture shows /dev/block/by-name/metadata -> /dev/block/sda32 and
 # ro.boot.boot_devices=soc/1d84000.ufshc. Use the observed by-name symlink,

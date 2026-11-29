@@ -42,3 +42,6 @@ Pass 16: the preflight audit found and corrected an escaped-newline defect in th
 
 
 Pass 17: repair the second escaped-newline defect in the Kconfig validator result dictionary. The current branch script now has separate valid `required_symbols` and `audit_symbol_values` entries. The next run must execute the py_compile and unit-test preflight first; do not start a long compile if any script preflight fails. Then continue exact R14 Image, module_outs, modules_install, depmod and vmlinux/vermagic checks.
+
+
+Pass 18: Pass13 proved the exact R14 Image build succeeds and declared 105 module outputs, but the module-output staging script located an earlier `kernel_build =` attribute inside `yukawa_initramfs` instead of the actual `kernel_build(` rule. This caused `module_outs` to be inserted into `//common:yukawa_initramfs`, which fails Bazel rule validation. The locator is now anchored to the last `kernel_build(` invocation before `name = "dby_w09"`, and the unit fixture now includes a preceding initramfs target to prevent regression. Run the preflight tests before any full compile, then stage 105 module_outs on the actual dby_w09 kernel_build, build modules_install with depmod outputs, and verify module inventory/vmlinux release.

@@ -122,3 +122,6 @@ Build/audit automation added on the AI2 branch:
 - R14 source-delta Pass4 succeeded: exact regulator Makefile/Kconfig/dummy and OF source blobs confirm the no-parent RPMh dummy fallback is software-compatible on the populated-DT target. Physical PMIC input topology remains unverified; details are in the [impact review](kernel/R14_SOURCE_DELTA_IMPACT_REVIEW.md).
 - The inherited UFS `operating-points-v2` table and `required-opps` requests to RPMhPD low-SVS/nominal remain active through `ufshcd_opp_set_rate()` / `dev_pm_opp_set_opp()`. The candidate keeps the single inherited GCC `UFS_PHY_GDSC` GenPD and does not invent a second MMCX GenPD phandle; actual HOS4.3 ARC/proxy vote propagation remains untested. See [power/OPP semantics](kernel/R14_POWER_OPP_SEMANTICS_REPORT.md).
 - Pass12 Kleaf discovery found `//common:dby_w09` but **no DBY-W09-specific DTB/DTBO target**; the DTB-related labels were generic source files, not built artifacts. Pass19 will repeat discovery after module staging. The board DTS report records this gate.
+
+
+**中文阶段报告：** [R14 适配阶段报告（简体中文）](R14_ADAPTATION_STATUS.zh-CN.md)

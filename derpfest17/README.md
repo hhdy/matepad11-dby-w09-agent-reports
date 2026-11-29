@@ -93,3 +93,11 @@ AI2 working reports (current R14 branch):
 - The stock `ro.boot.console=ttyMSM0` property suggests UART12 GENI as a possible fallback, but HOS4.3 VD board enable, pinmux and physical host accessibility remain UNKNOWN. No UART node or bootargs were changed.
 
 - [R14 USB ACM / UART12 debug transport audit](board/DBY_W09_R14_DEBUG_TRANSPORT_AUDIT.md) — five-level ACM evidence and same-model UART12 fallback.
+
+
+### Latest R14 build status — Pass12 complete, Pass13 active
+
+- Pass12 run [46257498598](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598) **SUCCESS**: exact R14 Image built; resolved Kconfig validation passed all 53 required symbols; Image SHA-256 `4118668a284d4e24b7fcbc09cdf70d0bc6d02e243e8300cc3bcde58d4631aaf7`, size 44,751,360 bytes; `.config` SHA-256 `bcff6e773aac0e5f790a9bf32f5ef6034b33669b71f1e694808ded3b77a4aa7b`.
+- Pass12 also exposed a module collection gap: 105 `.ko` files were built but not copied because the DBY-W09 Kleaf target lacked `module_outs`; no device-specific modules_install target existed. The generic GKI modules_install target is not accepted as DBY-W09 output.
+- Pass13 [46261177065](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46261177065) is now running a tested follow-up to declare all 105 `module_outs`, create `//common:dby_w09_modules_install`, collect depmod metadata and per-module hashes/vermagic/signing data, and strengthen the Kconfig dependency closure.
+- The Pass12 Image is accepted as build evidence only; no module package, production DTB/DTBO, or flashable boot image is accepted yet. No device was flashed or written.

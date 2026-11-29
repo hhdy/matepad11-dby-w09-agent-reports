@@ -125,6 +125,7 @@ Because the user's first milestone is headless-capable, display/touch/GPU are no
 - Android 17 libvintf FCM mapping: https://android.googlesource.com/platform/system/libvintf/+/refs/tags/android-vts-17.0_r1/RuntimeInfo.cpp
 - DerpFest Android 17 branch matrix build list: https://github.com/DerpFest-AOSP/android_hardware_interfaces/blob/17/compatibility_matrices/Android.bp
 - DerpFest Android 17 FCM6 special matrix: https://github.com/DerpFest-AOSP/android_hardware_interfaces/blob/17/compatibility_matrices/compatibility_matrix.6.android17.xml
+- DerpFest Android17 FCM matrix inventory regression test: `tests/test_audit_huawei_android_boot_inputs.py`
 - Android 17 hardware interfaces release tag: https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-17.0.0_r1
 - Same-device DBY-W09 API32 research: https://github.com/glasses666/dby-w09-boot-research
 - Same-device exact-target API32 GNSS/VINTF result: https://github.com/glasses666/dby-w09-boot-research/blob/main/docs/API32_GNSS_1_1_SUCCESS.md
@@ -133,7 +134,7 @@ Because the user's first milestone is headless-capable, display/touch/GPU are no
 
 The preflight's `Vendor Target FCM Level` section treated the device compatibility-matrix XML `version="2.0"` as if it meant FCM Level 2, then combined the original Android 12 system's FCM 4/5/6 files into an inferred Vendor `FCM ≤5` range. That conclusion is withdrawn. `version="2.0"` is a schema version, and the HOS4.3 system matrices describe the HOS4.3 framework. Neither establishes the Vendor device manifest's `target-level` or the Android 17 framework's supported matrices. The only defensible status today is **device target-level UNKNOWN; exact Android 17 VINTF compatibility NOT TESTED**.
 
-The new inventory script has therefore been corrected so it reads framework FCM levels **only** from an explicitly supplied `--framework-matrix-root`. It will not silently combine the stock Android 12 system matrices with the Android 17 target set.
+The new inventory script has therefore been corrected so it reads framework FCM levels **only** from an explicitly supplied `--framework-matrix-root`. It will not silently combine the stock Android 12 system matrices with the Android 17 target set. A synthetic regression suite lives at `tests/test_audit_huawei_android_boot_inputs.py`; it covers FCM5-not-found with the DerpFest17 FCM6 matrix, FCM6-match, missing target-level, and init-service inventory. It has been added but has not been executed in this environment.
 
 ## Evidence boundary
 

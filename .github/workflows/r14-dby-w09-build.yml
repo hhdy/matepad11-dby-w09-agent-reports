@@ -109,7 +109,7 @@ jobs:
           common=[p for p in projects if p["path"]=="common"]
           if len(common)!=1 or common[0]["revision"]!=sys.argv[3]: raise SystemExit("R14 common revision mismatch")
           obj={"kernel":"Android Common Kernel","tag":"android17-6.18-2026-09_r14","commit":sys.argv[3],"tag_object":"4ddd8e8c3e672665c51b034b713211c287dcdbaf","tree":"d50844ca0c3ef306d8569b6524df2f8fde7607ce","gki_build_id":"16943748","manifest_sha256":hashlib.sha256(raw).hexdigest(),"manifest_project_count":len(projects),"projects":projects,"status":"MANIFEST_VERIFIED; BUILD_PENDING"}
-          json.dump(obj,open(sys.argv[2],"w"),indent=2); open(sys.argv[2],"a").write("\\n")
+          json.dump(obj,open(sys.argv[2],"w"),indent=2); open(sys.argv[2],"a").write("\n")
           PY
           sha256sum "$ART/manifest_$R14_BUILD_ID.xml" | tee "$ART/manifest.sha256"
           echo "MANIFEST_OK=true" >> "$GITHUB_ENV"

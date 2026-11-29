@@ -6,6 +6,10 @@
 - Linux ARM64 Image magic at +0x38: 41524d64
 - Embedded Linux version: Linux version 6.18.33-4k-gf35dd8
 
+## ARM64 Image headers
+- candidate at 0x0: text_offset=0x80000 image_size=0x4000000 flags=0xa
+- candidate at 0x1f8000: text_offset=0x0 image_size=0x2030000 flags=0xa
+
 ## Embedded magic scan
 - FDT magic occurrences: 3
 - ARMd: count=2 positions=0x38, 0x1f8038
@@ -24,6 +28,39 @@
 ## Candidate FDT 1
 - offset=0x4880 total_size=131825 sha256=3b597c068a815ea78742c85cb92e4bf69bba90a4e8fd70e7e6cbdfbd906b0b1b
 - dtc warnings: /tmp/fdt-kernel-1.dtb.dts: Warning (unit_address_vs_reg): /soc: node has a reg or ranges property, but no unit name | /tmp/fdt-kernel-1.dtb.dts: Warning (unit_address_vs_reg): /memory: node has a reg or ranges property, but no unit name | /tmp/fdt-kernel-1.dtb.dts: Warning (avoid_unnecessary_addr_size): /soc/display-subsystem@ae00000/dsi@ae96000: unnecessary #address-cells/#size-cells without "ranges", "dma-ranges" or child "reg" property | /tmp/fdt-kernel-1.dtb.dts: Warning (avoid_unnecessary_addr_size): /soc/spmi@c440000/pmic@3: unnecessary #address-cells/#size-cells without "ranges", "dma-ranges" or child "reg" property | /tmp/fdt-kernel-1.dtb.dts: Warning (avoid_unnecessary_addr_size): /soc/spmi@c440000/pmic@5/pwm: unnecessary #address-cells/#size-cells without "ranges", "dma-ranges" or child "reg" property | /tmp/fdt-kernel-1.dtb.dts: Warning (unique_unit_address): /soc/geniqup@8c0000/i2c@880000: duplicate unit-address (also used in node /soc/geniqup@8c0000/spi@880000) | /tmp/fdt-
+### DBY-W09 inner FDT1 focused identity and memory map
+- / model: 51 75 61 6c 63 6f 6d 6d 20 54 65 63 68 6e 6f 6c 6f 67 69 65 73 2c 20 49 6e 63 2e 20 6b 6f 6e 61 20 76 32 2e 31 20 53 6f 43 0
+- / compatible: 71 63 6f 6d 2c 6b 6f 6e 61 0
+- / qcom,msm-id: 164 20001
+- / qcom,board-id: 
+- /memory@80000000 reg: 0 80000000 0 0
+- /chosen bootargs: ABSENT
+- reserved-memory nodes: 24
+  - ramoops@a3800000: 0 a3800000 0 200000
+  - memory@80000000: 0 80000000 0 600000
+  - memory@80700000: 0 80700000 0 160000
+  - memory@80860000: 0 80860000 0 20000
+  - memory@80900000: 0 80900000 0 200000
+  - memory@80b00000: 0 80b00000 0 5300000
+  - memory@86200000: 0 86200000 0 500000
+  - memory@86700000: 0 86700000 0 100000
+  - memory@86800000: 0 86800000 0 10000
+  - memory@86810000: 0 86810000 0 a000
+  - memory@8681a000: 0 8681a000 0 4000
+  - memory@86900000: 0 86900000 0 500000
+  - memory@86e00000: 0 86e00000 0 500000
+  - memory@87300000: 0 87300000 0 500000
+  - memory@87800000: 0 87800000 0 1400000
+  - memory@88c00000: 0 88c00000 0 1500000
+  - memory@8a100000: 0 8a100000 0 1d00000
+  - memory@8be00000: 0 8be00000 0 100000
+  - memory@8bf00000: 0 8bf00000 0 4600000
+  - memory@80880000: 0 80880000 0 14000
+  - memory@9c000000: 0 9c000000 0 2300000
+  - memory@9e300000: 0 9e300000 0 100000
+- root has rootparam node: False
+- root has chosen node: True
+
 7: model = "Qualcomm Technologies, Inc. kona v2.1 SoC";
 8: compatible = "qcom,kona";
 10: qcom,msm-id = <0x164 0x20001>;

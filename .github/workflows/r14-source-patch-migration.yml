@@ -247,7 +247,7 @@ jobs:
           echo "remote=aosp" >> "$GITHUB_OUTPUT"
           echo "ok=true" >> "$GITHUB_OUTPUT"
 
-      - name: Fetch and verify exact R14 tag from official Gitiles or trusted mirror
+      - name: Fallback only — fetch and verify R14 tag if manifest sync fails
         id: mirror
         if: steps.manifest.outputs.ok != 'true'
         shell: bash

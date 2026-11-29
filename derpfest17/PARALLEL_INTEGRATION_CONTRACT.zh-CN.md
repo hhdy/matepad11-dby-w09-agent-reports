@@ -16,11 +16,31 @@ AI1 owns the Android boot stack; AI2 owns the R14 kernel/board layer. The handof
 | Android 17 fstab, init and super mount layout | AI1 | Kernel+Android combined image | In progress |
 | Minimum Huawei Vendor/VINTF/SELinux changes | AI1 | Android framework | Pending full input audit |
 
+## AI2 required R14 kernel handoff
+
+AI2's report must label each value VERIFIED, STATIC-ONLY, INFERRED or UNKNOWN and provide:
+
+1. Exact ACK R14 tag, commit, build ID, manifest and toolchain.
+2. Kernel release, config SHA-256, Image hash and matching module-set hash.
+3. DTB/DTBO hashes, compatible strings and ABL load/selection method.
+4. Exact UFS host/controller path and evidence for `androidboot.boot_devices`.
+5. Super block device path and observed logical-volume/backing-device discovery.
+6. Built-in vs module status and load ordering for UFS, QMP PHY, regulators, clocks, resets, interconnect, device-mapper, EROFS and ext4.
+7. R14 config evidence for at least:
+   - `CONFIG_BLK_DEV_DM=y`
+   - `CONFIG_EROFS_FS=y`
+   - `CONFIG_EXT4_FS=y` (if ext4 alternatives are retained)
+   - `CONFIG_DM_VERITY=y` when AVB hashtree verification is used
+   - `CONFIG_DM_VERITY_FEC=y` if the exact AVB descriptors require FEC
+8. Kernel command line / bootconfig / page-size constraints.
+9. USB ACM status separated into configured, controller-probed, host-enumerated and Android-gadget-ready evidence.
+10. Explicit unverified items and failure logs.
+
 ## Integration rules
 
-1. AI2's interface report must label each value VERIFIED, STATIC-ONLY, INFERRED or UNKNOWN.
-2. AI1 must not finalize device-specific storage bootargs until AI2 provides the UFS path evidence.
-3. AI2 must not guess Android fstab, logical partition mount flags or Vendor compatibility.
-4. Both sides preserve hashes and use isolated candidate artifacts.
-5. The image assembled by AI1 must use the exact kernel/DTB/module hashes delivered by AI2.
-6. Hardware flash or partition writes require a separate explicit user authorization. Parallel branch creation and source/build work do not authorize flashing.
+- AI1 will not finalize device-specific storage bootargs until AI2 supplies verified UFS path evidence.
+- AI2 will not guess Android fstab, logical partition mount flags or Vendor compatibility.
+- The Android-side fstab candidate uses the five DBY-W09 super logical volumes and keeps AVB flags; the exact stock FDT rows and AVB descriptor chain must be reconciled before packaging.
+- AI2 must not change AI1-owned product/device files; AI1 must not edit AI2-owned kernel/DTS files.
+- Both sides preserve hashes and use isolated candidate artifacts.
+- Hardware flash or partition writes require separate explicit user authorization. Successful compilation does not authorize flashing.

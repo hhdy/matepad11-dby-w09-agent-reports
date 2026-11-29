@@ -1,0 +1,21 @@
+### su -c 'cat /proc/cmdline'
+cgroup_disable=pressure rcupdate.rcu_expedited=1 rcu_nocbs=0-7 kpti=off earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.console=ttyMSM0 androidboot.memcg=1 lpm_levels.sleep_disabled=1 video=vfb:640x400,bpp=32,memsize=3072000 msm_rtb.filter=0x237 service_locator.enable=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 cgroup.memory=nokmem,nosocket reboot=panic_warm androidboot.selinux=enforce unmovable_isolate1=2:256M,3:312M,4:348M buildvariant=user nokaslr androidboot.verifiedbootstate=orange androidboot.keymaster=1  androidboot.bootdevice=1d84000.ufshc androidboot.fstab_suffix=default androidboot.boot_devices=soc/1d84000.ufshc androidboot.serialno=<REDACTED> androidboot.swtype=normal fg_cali=0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0 direct_charger=0,0,0,0 androidboot.hwsim=single normal_reset_type=NORMALBOOT reboot_reason=NORMALBOOT sreason=D_PS_HOLD reset_type=COLD oba_version=20230714121121_OBA_VERSION HIMNTN=0x401C85F2FE console=NULL loglevel=0 androidboot.baseband=mdm msm_drm.dsi_display0=lcd_kit_debussy_290_20d_10p9_qcom: hw_backlight=hw_rt8555 TP_COLOR=210  panel_sn=<REDACTED>  enter_recovery=0 devmodel=DBY-W09 marketingName="HUAWEI MatePad 11" androidboot.product.hardware.sku=DBY-W09 check_vc=1 androidboot.dtbo_idx=2 usb_macbt=normal androidboot.odm.conn.chiptype=Q userlock=locked androidboot.oemmode=rd  boot_detector_enable=1  boot_recovery_enable=1 bopd_mem_sp=on bopd.mode=0x bootfailno=0x  userdata_2mb_align=true ro.boot.powerkey_restart_type=1
+### exit=0
+### su -c 'sha256sum /sys/firmware/fdt'
+fefeaa049f64a9cc79f0aa7558883f7a31ba98cf0ad73f541834c0ec2d46b700  /sys/firmware/fdt
+### exit=0
+### su -c 'wc -c < /sys/firmware/fdt'
+800316
+### exit=0
+### su -c 'blockdev --getsize64 /dev/block/sda37 /dev/block/sde9 /dev/block/sda22 /dev/block/sde12 /dev/block/sde13 /dev/block/sda25 /dev/block/sda26 /dev/block/sda27'
+blockdev: Max 1 argument (see "blockdev --help")
+### exit=1
+### su -c 'ls -l /dev/block/by-name/super /dev/block/by-name/boot /dev/block/by-name/ramdisk /dev/block/by-name/vbmeta /dev/block/by-name/dtbo'
+lrwxrwxrwx 1 root root 15 2026-11-29 17:01 /dev/block/by-name/boot -> /dev/block/sde9
+lrwxrwxrwx 1 root root 16 2026-11-29 17:01 /dev/block/by-name/dtbo -> /dev/block/sde13
+lrwxrwxrwx 1 root root 16 2026-11-29 17:01 /dev/block/by-name/ramdisk -> /dev/block/sda22
+lrwxrwxrwx 1 root root 16 2026-11-29 17:01 /dev/block/by-name/super -> /dev/block/sda37
+lrwxrwxrwx 1 root root 16 2026-11-29 17:01 /dev/block/by-name/vbmeta -> /dev/block/sde12
+### exit=0
+### su -c 'dmesg | grep -iE "avb|verity|hashtree|dm-verity|ramoops" | tail -40'
+### exit=0

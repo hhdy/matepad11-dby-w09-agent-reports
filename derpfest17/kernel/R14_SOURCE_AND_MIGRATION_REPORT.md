@@ -115,3 +115,8 @@ R14 vs ACK 6.18.33 relevant source delta: https://github.com/hhdy/matepad11-dby-
 ## Safety boundary
 
 No device was accessed. No bootloader or partition was changed. No image was flashed. No Huawei firmware or proprietary artifact was uploaded. Kernel binaries are not published to this public repository; only sanitized reports, metadata and hashes are intended for publication.
+
+
+### VD rootparam overlay component compile
+
+The exact R14 kernel common DTC 1.7.2-g52f07dcc compiled `dts/dby-w09-ack18-rootparam-vd.dtso.candidate` with `-@`. `__fixups__/rootparam` passed; raw DTBO SHA-256 `7927de2d2602f9110a896c8f13d374c33f5ddec5b4eee4c4218f8683c1a2f6f6`, size 536 bytes. The binary was deleted and not uploaded. See [raw rootparam overlay compile report](R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md) and [compile workflow](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46256137198). A disposable base/overlay composite against the incomplete R14 board DTS candidate is queued as run `46256422826`; this will validate symbol/fixup wiring only, not production memory/PMIC correctness.

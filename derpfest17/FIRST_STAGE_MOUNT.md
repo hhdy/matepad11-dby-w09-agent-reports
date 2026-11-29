@@ -6,7 +6,7 @@
 - Product copy destinations: `$(TARGET_COPY_OUT_RAMDISK)/fstab.default` and `$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom` (both are the same bytes, matching ROUND2 `ro.boot.fstab_suffix=default` and `ro.boot.hardware=qcom`).
 - The candidate contains five logical LP groups plus the physical `/metadata` first-stage ext4 row.
 - `fs_mgr::GetFstabPath()` selects `fstab.<fstab_suffix>`, `fstab.<hardware>`, then `fstab.<hardware.platform>`; for each it checks `/odm/etc`, `/vendor/etc`, `/system/etc`, `/first_stage_ramdisk/system/etc`, `/`, and `/first_stage_ramdisk` locations.
-- The current filename `fstab.qcom` is discoverable only if one of those boot-config suffix values resolves to `qcom`; the exact R14 bootconfig/cmdline value remains unverified and must come from AI2 or a captured boot artifact. Do not assume the filename alone guarantees it is selected.
+- The product stages identical bytes as both `fstab.default` and `fstab.qcom`. ROUND2 HOS4.3 captures `ro.boot.fstab_suffix=default` and `ro.boot.hardware=qcom`, so `default` is the primary suffix and `qcom` the hardware fallback. R14 must preserve both properties. Confirm that no earlier `/odm/etc/fstab.default` or `/vendor/etc/fstab.default` shadows the ramdisk copy.
 - Logical sources: `system`, `vendor`, `odm`, `cust`, `hw_product`; physical first-stage source: `/dev/block/by-name/metadata` → `/metadata`.
 - Each source has ext4 and EROFS alternatives, in the stock order. Android first-stage init groups consecutive entries with the same mountpoint: it tries the first row and only tries subsequent rows for that same mountpoint if the previous mount failed. The ext4-first/EROFS-second order and contiguous grouping are therefore intentional, not cosmetic.
 - Logical required flags: `wait,logical,first_stage_mount,avb`; `cust` and `hw_product` additionally keep stock `nofail`.
@@ -55,7 +55,7 @@ Do not remove the stock FDT subtree blindly. Establish whether ABL uses it for o
 
 ROUND139 has now closed the stock chain at the descriptor level: root `vbmeta.img` chains to `vbmeta_system`, `vbmeta_vendor`, `vbmeta_odm`, `vbmeta_hw_product`, and `vbmeta_cust`; the corresponding child vbmeta images contain hashtree descriptors for `system`, `vendor`, `odm`, `hw_product`, and `cust`. The stock FDT uses the generic `avb` flag on all five logical mount groups. The Android17 candidate therefore retains generic `avb` exactly as stock; it does not invent per-partition `avb=vbmeta_<name>` selectors. `vbmeta_cust` still has a footer/original-size anomaly, so `cust` remains `nofail` as in the stock fstab.
 
-The fstab `dev` column correctly uses the logical partition names rather than /dev paths; AOSP's dynamic-partition implementation expects the partition name here. The exact UFS controller path and `androidboot.boot_devices` still come from AI2. AOSP documentation notes that Android 12+ devices should pass the boot-device path through bootconfig.
+The fstab `dev` column correctly uses the logical partition names rather than /dev paths; AOSP's dynamic-partition implementation expects the partition name here. ROUND2 static HOS4.3 capture records `ro.boot.boot_devices=soc/1d84000.ufshc`; the final R14 FIT must pass the equivalent bootconfig value and AI2 must verify the UFS sysfs parent before treating it as R14 evidence. AOSP notes that Android 12+ devices should pass the boot-device path through bootconfig.
 
 ## Metadata mount ordering — first-stage prerequisite
 
@@ -83,12 +83,12 @@ https://android.googlesource.com/platform/system/core/+/c7ea8817ea5b832f388495ce
 1. Compare the five LP mountpoints and physical `/metadata` row with the extracted HOS4.3 live FDT fstab rows. The known Huawei `/hw_product` path is not interchangeable with AOSP `/product`. The current by-name path is directly observed as `/dev/block/by-name/metadata -> /dev/block/sda32` in ROUND2.
 2. Keep ext4 as the first row and EROFS as the immediately following fallback for each logical mountpoint, matching the stock FDT. Preserve identical AVB/fs_mgr flags across both rows. Keep `nofail` on both `cust` and `hw_product` alternatives only.
 3. Preserve the physical metadata entry at `/dev/block/by-name/metadata` → `/metadata`, ext4, `rw,noatime,nosuid,nodev,discard`, `wait,first_stage_mount,check,formattable`; do not add AVB/logical flags to this physical partition.
-3. Reconcile AVB flags with the actual root and chained vbmeta descriptors. Any new/changed logical images need matching descriptor/hash-tree metadata. Keep AVB enabled; do not remove the flag as a workaround.
-4. Confirm the R14 kernel has built-in or early-loadable device-mapper, EROFS and ext4 support as required by the chosen logical images.
-5. Confirm the exact UFS path and `androidboot.boot_devices` with AI2; don't guess it in BoardConfig or bootargs.
-6. Confirm that ABL exposes the assembled Android first-stage ramdisk in the expected path despite the legacy boot-v2 + separate-ramdisk layout.
-7. Confirm the final bootconfig suffix selector (`fstab_suffix`, `hardware`, or `hardware.platform`) resolves to `qcom` before retaining the filename `fstab.qcom`; AI2's final boot-interface report must supply this value.
-8. Run the actual Android 17 `fs_mgr` / first-stage-init path against the assembled ramdisk + final DTB offline or in a controlled boot experiment before accepting the config.
+4. Reconcile AVB flags with the actual root and chained vbmeta descriptors. Any new/changed logical images need matching descriptor/hash-tree metadata. Keep AVB enabled; do not remove the flag as a workaround.
+5. Confirm the R14 kernel has built-in or early-loadable device-mapper, EROFS and ext4 support as required by the chosen logical images.
+6. Confirm the exact UFS path and `androidboot.boot_devices` with AI2; don't guess it in BoardConfig or bootargs.
+7. Confirm that ABL exposes the assembled Android first-stage ramdisk in the expected path despite the legacy boot-v2 + separate-ramdisk layout.
+8. Confirm the final R14 bootconfig preserves `fstab_suffix=default` and `hardware=qcom`, and confirm no earlier ODM/Vendor `fstab.default` shadows the two ramdisk aliases.
+9. Run the actual Android 17 `fs_mgr` / first-stage-init path against the assembled ramdisk + final DTB offline or in a controlled boot experiment before accepting the config.
 
 ## Static checker
 

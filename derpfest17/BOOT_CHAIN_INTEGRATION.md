@@ -91,7 +91,6 @@ Consequences for this device:
 - A ConfigFS ACM command added only as a normal Android `init.rc` `on early-init` action must not be described as a pre-first-stage debug console. It can only serve after second-stage init starts and triggers the relevant action.
 - The same-model svesnav Linux 7.0 script creates ConfigFS ACM directly in its own BusyBox PID 1 before mounting the SD root. This is useful ordering evidence for a custom Linux initramfs, but is not a drop-in replacement for Android 17 `/init`. Keep Android's same-build `/init`; do not replace it with the Linux shell script.
 - Current safe plan: retain kernel console/early logging where verified; provide ConfigFS ACM or ADB from Android init once second-stage starts. A genuinely pre-first-stage ACM route would require a separate, tested handoff mechanism (for example kernel-native gadget or an independently proven chainloader stage) that does not replace or race Android PID 1. That mechanism is not yet implemented.
-- The ramdisk validator's root `/ueventd.rc` check only proves that this rootdir payload was packaged. It does not prove how the Android 17 ueventd binary selects its configuration, nor that a UFS block uevent created the global by-name links.
 
 ### UFS boot-device / by-name dependency
 

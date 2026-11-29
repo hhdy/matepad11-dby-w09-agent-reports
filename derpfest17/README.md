@@ -68,6 +68,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `FIRST_STAGE_MOUNT.md`: fstab precedence, DTB integration requirements and mount validation gates.
 - `BOOT_CHAIN_INTEGRATION.md`: Android 17 PID 1 / initramfs and separate FIT handoff design.
 - `VINTF_REASSESSMENT.md`: correction of the preflight's invalid FCM inference and the exact Vendor-preservation validation path.
+- `VINTF_DEVICE_MATRIX.md`: device-specific framework matrix and `checkUnusedHals` integration; separate from runtime service enablement.
 - `scripts/audit_huawei_android_boot_inputs.py`: read-only local VINTF / properties / init-service inventory.
 - `tests/test_audit_huawei_android_boot_inputs.py`: synthetic regression tests proving that stock Android12 FCM files are not used as Android17 matrices.
 - AI2 kernel task lives on the separate branch `derpfest17-ai2-r14-kernel`.

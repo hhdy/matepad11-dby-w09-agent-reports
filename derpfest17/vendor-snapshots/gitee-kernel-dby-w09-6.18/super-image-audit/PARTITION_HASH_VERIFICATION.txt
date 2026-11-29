@@ -1,0 +1,21 @@
+PARTITION CONTENT HASH VERIFICATION (streamed, read-only)
+Method: SHA-256 computed by streaming each logical partition byte range directly out of
+the sparse file (RAW payload reads, FILL/zero synthesis for DONT_CARE). No extraction,
+no temp raw image, no write to the source file. Ranges come from LP extents, not from
+an assumed order.
+
+TOOL=custom sparse streaming hasher (no temp file, no extraction)
+INPUT=D:/Downloads/super_a17_aosp_v35_qsee_cma.img
+EXPANDED_BYTES=7516192768
+
+name	raw_sectors	raw_bytes	sha256	v35_recorded_sha256	status
+cust	15672	8024064	32214acff646f643ea7674339505531fc0f9897c26fa035ba75d2752c28a3359	32214acff646f643ea7674339505531fc0f9897c26fa035ba75d2752c28a3359	MATCH
+odm	100768	51593216	32911db303a7e5ef4aaf092dfa310041a0093b8a482f2395c0543b6673daf3b3	32911db303a7e5ef4aaf092dfa310041a0093b8a482f2395c0543b6673daf3b3	MATCH
+system	3720272	1904779264	c0f4a0552b460dec69d62cd074b644b176cf05cef6ea0cce6ca81f20987dbb0e	c0f4a0552b460dec69d62cd074b644b176cf05cef6ea0cce6ca81f20987dbb0e	MATCH
+vendor	2205144	1129033728	7e9764ae6e4bdecc7d6e294c95c15e06e33a845401a4d93a4ae52ad8b435734e	7e9764ae6e4bdecc7d6e294c95c15e06e33a845401a4d93a4ae52ad8b435734e	MATCH
+
+ALL_PARTITIONS_MATCH=True
+
+Interpretation: all four declared partitions reproduce the v35 raw-partition SHA-256
+records exactly. Content identity is therefore VERIFIED for all four, not merely
+inferred from names or sizes.

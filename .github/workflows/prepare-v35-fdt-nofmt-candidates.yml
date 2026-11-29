@@ -62,7 +62,9 @@ jobs:
           h = lambda b: hashlib.sha256(b).hexdigest()
           assert h(boot) == "93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb"
           assert len(boot) == 100663296 and boot[:8] == b"ANDROID!"
-          kernel_size, ramdisk_size, second_size = struct.unpack_from("<III", boot, 8)
+          kernel_size = struct.unpack_from("<I", boot, 8)[0]
+          ramdisk_size = struct.unpack_from("<I", boot, 16)[0]
+          second_size = struct.unpack_from("<I", boot, 24)[0]
           page = struct.unpack_from("<I", boot, 36)[0]
           version = struct.unpack_from("<I", boot, 40)[0]
           recovery_dtbo_size = struct.unpack_from("<I", boot, 1632)[0]
@@ -190,7 +192,7 @@ jobs:
                   metadata_rows.append(cols[:4]+[after])
           if len(changed) != 1:
               raise RuntimeError("expected exactly one original metadata row; found " + str(len(changed)))
-          candidate_fstab = ("\\n".join(lines)+"\\n").encode()
+          candidate_fstab = ("\n".join(lines)+"\n").encode()
           candidate_fstab_path.write_bytes(candidate_fstab)
           validator = Path("derpfest17/scripts/validate_lineage24_noformat.py")
           report = {"status":"PASS_CANDIDATE_GENERATED","boot_sha256":h(boot),"boot_bytes":len(boot),

@@ -188,3 +188,8 @@ The follow-up fetched CoWave `kernel/defconfig` (blob `4d3bb3765d4581a38939d53b6
 The stock HOS4.3 `ro.boot.console=ttyMSM0` value is consistent with the QCOM GENI driver's registered console name `ttyMSM`. The SM8250 UART12 node (`qcom,geni-debug-uart`, base `0x00a90000`) is therefore a useful UART fallback candidate, but the generic SoC node is disabled and the target VD DTBO/board status, pinmux and connector accessibility remain unverified. The R14 candidate should verify GENI console built-in symbols but must not enable the node or add `console=ttyMSM0` until the HOS4.3 handoff evidence confirms it.
 
 The detailed source/identity/hash records and the svesnav DTBO/boot-repack audit are in [R14_EXTERNAL_CASE_STUDY_2026-11-29.md](../kernel/R14_EXTERNAL_CASE_STUDY_2026-11-29.md).
+
+
+## 13. Optional UFS HBA supply cross-check
+
+The actual CoWave same-model UFS host patch includes VCC/VCCQ/VCCQ2 consumer supplies but no `vdd-hba-supply` or `vdd-hba-fixed-regulator` property. The R14 relevant-source delta does not list `drivers/ufs/host/ufshcd-pltfrm.c` as a changed relevant path. In the ACK platform parser lineage, `ufshcd_populate_vreg(dev, "vdd-hba", ...)` treats an absent optional phandle as assumed enabled and leaves the HBA vreg pointer NULL; the parser does not consume the `vdd-hba-fixed-regulator` boolean. This supports keeping the HBA supply omitted in the minimal candidate rather than inventing a fixed regulator. It does not prove the physical HBA rail is the GCC UFS_PHY_GDSC, and the HOS4.3 placeholder phandle target remains unresolved. Exact R14 parser hash and UFS runtime probe remain open.

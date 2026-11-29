@@ -1,0 +1,4 @@
+R14 source delta audit pass 1.
+Compare exact R14 commit 26c72498ee16574e937fb78bfbbdd2c4ddf3e806/tree d50844ca0c3ef306d8569b6524df2f8fde7607ce against ACK 6.18.33 baseline commit 8ad08f75ddf056e1ee600e1339e0463c5fcbdc9a.
+Capture exact unified hunks and changed/unchanged status for GKI config, SM8250 DTSI, UFS host/core/PHY, RPMh regulator/GenPD/OPP, SM8250 GCC/interconnect, DWC3/QCOM, QMP USB/UFS PHY, QUSB2 and USB ConfigFS ACM.
+No source modifications, no builds, no firmware publication and no device access.

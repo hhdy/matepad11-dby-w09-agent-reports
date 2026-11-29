@@ -113,3 +113,16 @@ The final validation must record the exact resolved values for the entire taskbo
 The board candidate records the HOS4.3 VD UFS host `vcc-voltage-level = <2504000 2950000>` as source evidence. The fixed ACK UFS host parser audit reports that this Qualcomm vendor property is not consumed by the current R14 host driver path. Therefore it is **not** a runtime voltage-selection guarantee. The actual regulator constraints are supplied by the PM8150 L17 provider node's `regulator-min-microvolt` / `regulator-max-microvolt`; the consumer's `vcc-max-microamp` is a load request and does not itself program voltage. Preserve the evidence in the DTS candidate, but do not claim the host property enforces the voltage window.
 
 The board candidate also retains `qcom,vccq-parent-supply` to PM8150L S8 as topology metadata. The current ACK host driver does not consume that property as an enable/load vote. It must not be described as proof that S8 is enabled or that the UFS VCCQ parent sequence is operational.
+
+
+## UART console fallback symbols
+
+The stock HOS4.3 property snapshot includes `ro.boot.console=ttyMSM0` (STATIC-ONLY). SM8250's UART12 is a GENI debug UART candidate and the Qualcomm GENI serial driver registers its console as `ttyMSM`; therefore `ttyMSM0` does not uniquely identify the legacy `SERIAL_MSM` driver.
+
+Pass12's resolved config audit should record:
+- `CONFIG_SERIAL_QCOM_GENI`;
+- `CONFIG_SERIAL_QCOM_GENI_CONSOLE`;
+- `CONFIG_SERIAL_MSM`;
+- `CONFIG_SERIAL_MSM_CONSOLE`.
+
+Only the driver matching the final HOS4.3 VD UART node compatible should be required. For the UART12 GENI path, the expected candidate is QCOM GENI built-in + console built-in; do not force-enable a legacy MSM UART driver without node/compatible evidence. This config addition alone does not authorize UART12 DTS enablement or a new kernel command line.

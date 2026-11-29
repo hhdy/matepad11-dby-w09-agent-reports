@@ -24,7 +24,8 @@ AI2's report must label each value VERIFIED, STATIC-ONLY, INFERRED or UNKNOWN an
 2. Kernel release, config SHA-256, Image hash and matching module-set hash.
 3. DTB/DTBO hashes, compatible strings and ABL load/selection method.
 4. Exact UFS host/controller path and evidence for `androidboot.boot_devices`.
-5. Final live FDT behavior for `/firmware/android/fstab`: report whether ABL injects/retains it. AOSP first-stage init prefers a DT fstab over the ramdisk default fstab; if the node remains, it must contain the same five logical entries plus `first_stage_mount`, or be proven safe to omit.
+5. Confirm the exact current hardware revision from HOS4.3 live FDT/DTBO. AI2's inventory says current target is `DBY_W09_VD`, stock DTBO Entry2 board-id `0x200e`; old draft `DBY_W09_VG` / `0x206a` must not be reused.
+6. Final live FDT behavior for `/firmware/android/fstab`: report whether ABL injects/retains it. AOSP first-stage init prefers a DT fstab over the ramdisk default fstab; if the node remains, it must contain the same five logical entries plus `first_stage_mount`, or be proven safe to omit.
 5. Super block device path and observed logical-volume/backing-device discovery.
 6. Built-in vs module status and load ordering for UFS, QMP PHY, regulators, clocks, resets, interconnect, device-mapper, EROFS and ext4.
 7. R14 config evidence for at least:
@@ -34,7 +35,7 @@ AI2's report must label each value VERIFIED, STATIC-ONLY, INFERRED or UNKNOWN an
    - `CONFIG_DM_VERITY=y` when AVB hashtree verification is used
    - `CONFIG_DM_VERITY_FEC=y` if the exact AVB descriptors require FEC
 8. Kernel command line / bootconfig / page-size constraints.
-9. USB ACM status separated into configured, controller-probed, host-enumerated and Android-gadget-ready evidence.
+10. USB ACM status separated into configured, controller-probed, host-enumerated and Android-gadget-ready evidence.
 11. Explicit unverified items and failure logs.
 
 ## Integration rules

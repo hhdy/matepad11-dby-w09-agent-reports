@@ -160,7 +160,8 @@ jobs:
           set -euo pipefail
           apply_one() {
             local rel="$1" label="$2"
-            local file="$PRIOR/$rel"
+            local file
+            if [[ "$rel" = /* ]]; then file="$rel"; else file="$PRIOR/$rel"; fi
             test -s "$file"
             git -C "$WORK/common" apply --check "$file" 2>&1 | tee "$ART/$label.apply-check.log"
             git -C "$WORK/common" apply "$file"
@@ -177,6 +178,7 @@ jobs:
           apply_one kernel-baseline/round61/patches/round63-0002-qmp-ufs-phy-binding.patch 07-round63-phy-binding
           apply_one kernel-baseline/round61/patches/round63-0001-phy-qcom-qmp-ufs-always-on.patch 08-round63-phy-always-on
           apply_one kernel-baseline/round61/patches/round58-kleaf-target.patch 09-round58-kleaf-target
+          apply_one "$GITHUB_WORKSPACE/derpfest17/kernel/round64-dby-w09-modules.patch" 10-round64-kleaf-modules
           install -m 0644 "$GITHUB_WORKSPACE/derpfest17/kernel/dby_w09_storage_first.fragment.draft" "$WORK/common/arch/arm64/configs/dby_w09_storage_first.fragment"
           git -C "$WORK/common" diff --check
           git -C "$WORK/common" diff --stat | tee "$ART/r14-candidate-source-diff-stat.txt"
@@ -197,7 +199,7 @@ jobs:
           set -euo pipefail
           cd "$WORK"
           set -o pipefail
-          tools/bazel build --jobs=3 --verbose_failures //common:dby_w09 2>&1 | tee "$ART/r14-kernel-build.log"
+          tools/bazel build --allow_undeclared_modules --jobs=3 --verbose_failures //common:dby_w09 2>&1 | tee "$ART/r14-kernel-build.log"
 
       - name: Validate resolved R14 config and hash outputs
         shell: bash
@@ -215,6 +217,9 @@ jobs:
           case "$vmlinux" in /*) ;; *) vmlinux="$WORK/$vmlinux" ;; esac
           python3 "$GITHUB_WORKSPACE/derpfest17/scripts/check_r14_dby_w09_config.py" "$config" --fragment "$GITHUB_WORKSPACE/derpfest17/kernel/dby_w09_storage_first.fragment.draft" --json | tee "$ART/final-config-validation.json"
           sha256sum "$image" "$system_map" "$vmlinux" "$config" | tee "$ART/r14-build-output-hashes.txt"
+          grep -E "LD \\[M\\].*\\.ko|CC \\[M\\].*\\.o" "$ART/r14-kernel-build.log" > "$ART/r14-module-build-lines.txt" || true
+          grep -E "LD \\[M\\].*\\.ko" "$ART/r14-kernel-build.log" | sed -E "s/.*LD \\[M\\] //" > "$ART/r14-built-modules.txt" || true
+          printf "module build log entries: %s\\n" "$(wc -l < "$ART/r14-built-modules.txt")" > "$ART/r14-module-build-summary.txt"
           stat -c '%n %s bytes' "$image" "$system_map" "$vmlinux" "$config" | tee "$ART/r14-build-output-sizes.txt"
 
       - name: Discover module and DTB Kleaf targets
@@ -222,20 +227,37 @@ jobs:
         run: |
           set -euo pipefail
           cd "$WORK"
-          tools/bazel query '//common:*' --output=label 2>&1 | tee "$ART/common-direct-targets.txt"
-          grep -Ei '(module|dtb|dtbo|kernel)' "$ART/common-direct-targets.txt" | sort -u | tee "$ART/module-dtb-target-candidates.txt" || true
+          tools/bazel query 'kind("kernel_build", //common:*)' --output=label 2>&1 | tee "$ART/kernel-build-targets.txt"
+          tools/bazel query 'kind("kernel_modules_install", //common:*)' --output=label 2>&1 | tee "$ART/kernel-modules-install-targets.txt"
+          tools/bazel query 'filter("kernel_aarch64|dby_w09|dtb|dtbo", //common:*)' --output=label 2>&1 | sort -u | tee "$ART/arm64-module-dtb-target-candidates.txt"
+          grep -Ei '(dtb|dtbo)' "$ART/arm64-module-dtb-target-candidates.txt" | tee "$ART/dtb-dtbo-target-candidates.txt" || true
+          for target in //common:dby_w09 //common:kernel_aarch64_modules //common:kernel_aarch64_modules_install //common:kernel_aarch64_modules_staging_archive; do
+            if tools/bazel query "$target" >/dev/null 2>&1; then
+              safe="$(printf '%s' "$target" | tr '/:@' '___')"
+              tools/bazel cquery "$target" --output=files > "$ART/cquery-$safe.txt" 2>&1 || true
+            fi
+          done
           while IFS= read -r target; do
             [ -n "$target" ] || continue
             safe="$(printf '%s' "$target" | tr '/:@' '___')"
             tools/bazel cquery "$target" --output=files > "$ART/cquery-$safe.txt" 2>&1 || true
-          done < "$ART/module-dtb-target-candidates.txt"
+          done < "$ART/dtb-dtbo-target-candidates.txt"
           {
             echo "# R14 Kleaf module/DTB target discovery"
             echo
-            echo "Only target labels and declared output paths are recorded. No binary artifacts are published."
+            echo "The device target builds Image plus modules using --allow_undeclared_modules. Generic kernel_aarch64 module-install targets are listed separately and are not treated as DBY-W09 modules."
             echo
-            echo "## Candidate labels"
-            cat "$ART/module-dtb-target-candidates.txt"
+            echo "## Kernel build targets"
+            cat "$ART/kernel-build-targets.txt"
+            echo
+            echo "## Kernel module install targets"
+            cat "$ART/kernel-modules-install-targets.txt"
+            echo
+            echo "## ARM64 / DBY-W09 candidate labels"
+            cat "$ART/arm64-module-dtb-target-candidates.txt"
+            echo
+            echo "## DTB / DTBO candidate labels"
+            cat "$ART/dtb-dtbo-target-candidates.txt"
             echo
             echo "## Declared outputs"
             for f in "$ART"/cquery-*.txt; do [ -f "$f" ] || continue; echo "### $(basename "$f")"; cat "$f"; done
@@ -255,7 +277,7 @@ jobs:
             echo "- R14: $R14_TAG / $R14_COMMIT"
             echo "- GKI build ID: $R14_BUILD_ID"
             echo
-            for f in patch-application.tsv toolchain-pins.txt clang-version.txt rust-version.txt bazel-version.txt final-config-validation.json r14-build-output-hashes.txt r14-build-output-sizes.txt; do
+            for f in patch-application.tsv toolchain-pins.txt clang-version.txt rust-version.txt bazel-version.txt final-config-validation.json r14-build-output-hashes.txt r14-build-output-sizes.txt r14-module-build-summary.txt r14-built-modules.txt; do
               if [ -f "$ART/$f" ]; then echo "## $f"; cat "$ART/$f"; echo; fi
             done
             if [ -f "$ART/r14-kernel-build.log" ]; then echo "## Build log tail"; tail -n 120 "$ART/r14-kernel-build.log"; fi

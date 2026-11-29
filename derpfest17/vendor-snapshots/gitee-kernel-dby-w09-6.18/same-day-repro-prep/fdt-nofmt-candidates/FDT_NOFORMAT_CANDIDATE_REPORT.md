@@ -41,3 +41,8 @@ No boot repack, no ramdisk repack, no flashing, no device operation.
 - No final ramdisk image or boot image was assembled.
 - Dynamic image has no independent vbmeta; AVB remains separate.
 - Candidate FDTs are not approved for flashing.
+
+
+## Full-image candidate handoff
+
+See `NOFORMAT_IMAGE_BUILD_REPORT.md` for the final complete image copies. The final boot candidate SHA is `7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070`; the ramdisk candidate SHA remains `5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118`. The latest artifact is from workflow `46289630063`, artifact ID `15320703831`. The previous boot candidate from run `46288498694` is superseded.

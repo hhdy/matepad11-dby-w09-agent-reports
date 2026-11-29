@@ -15,3 +15,6 @@ Pass 7: supersede the broad all-label cquery scan. Rebuild exact R14 Image with 
 
 
 Pass 8: rerun Pass 7 after correcting the Kleaf module-goal patch context to the exact one-line make_goals declaration. Keep the expanded 4K/EXT4/USB1 config, module goal, targeted ARM64/DTB discovery and Node24 actions. Do not promote board DTB/DTBO or flash.
+
+
+Pass 9: rebuild the R14 DBY-W09 Image with the corrected USB-C dual-role configuration from the prior DBY-W09 candidate and stock HOS4.3 extcon evidence: CONFIG_USB=y, USB_GADGET=y, USB_DWC3_DUAL_ROLE=y, USB_DWC3_QCOM=y, EXTCON=y, USB_ROLE_SWITCH=y, Type-C DP/TBT alt modes, QMP Combo and Femto V2 built-in. Keep board-level extcon payload, qmp-phy-init-seq, supplies and exact dr_mode unresolved until raw HOS4.3 FDT/DTBO values are available. Build all modules selected by the exact config and run narrowed ARM64/DTB discovery. Do not flash or promote an incomplete DTB.

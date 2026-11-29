@@ -1,7 +1,7 @@
 # TODAY_STATUS
 
 - 任务：SAME_DAY_V35_REPRO_PACKAGE_PREP（2026-11-30）
-- 最终状态：**NOT READY**（不用等内核自编译；卡在设备只读数据、AVB、metadata 三个门禁）
+- 最终状态：**NOT READY**（主机侧 boot/ramdisk no-format 候选已完成；仍卡在设备只读映射/备份、AVB-dm-verity、运行时 FDT/DTBO 选择和 API36 init 兼容性）
 - 本轮性质：主机只读审计 + 身份冻结；未连设备、未刷写、未编译、未生成可刷包。
 
 ## 1. P0 任务完成情况
@@ -12,7 +12,7 @@
 | P0-A-4 实际 initramfs 归属 | **UNRESOLVED** | QEMU 用的是 `initboot_a17_v3.cpio.gz` / `keymint-virtio-zram-server-v93.cpio.gz`，两者都不在本机/仓库；真机 34 秒日志不在本机 |
 | P0-B 角色与写入目标 | **PARTIAL** | README 明确 boot/ramdisk/super；`format userdata` + `erase metadata` 已标记禁止；设备侧映射缺失 |
 | P0-C 设备只读映射 | **BLOCKED_NO_DEVICE_PRESENT** | `adb devices` 与 `fastboot devices` 均为空；未重启、未切模式 |
-| P0-D1 metadata no-format | **FAIL** | ramdisk fstab 与 boot FDT0/1/2 的 metadata 行都仍是 `wait,first_stage_mount,check,formattable` |
+| P0-D1 metadata no-format | **HOST_CANDIDATE_STATIC_PASS / RUNTIME_UNRESOLVED** | 原始输入仍含 `check,formattable`；独立 boot/ramdisk candidate 已生成，FDT0/1/2 + ramdisk fstab 静态验证通过；实际 ABL/DTBO 选中项仍待设备证据 |
 | P0-D2 AVB/vbmeta | **BLOCKED** | v35 boot/ramdisk 未签名；stock vbmeta 的 hashtree 描述符与 v35 内容尺寸/摘要全不符 |
 | P0-D3 shim/FDT handoff | **PARTIAL / GAP** | 公开源只有 `dtb_embed.S`（源码缺口）；但 64 MiB 容器内已定位到改写 `bootargs` / `/memory reg` / `initrd-start/end` 的 fdt_setprop 调用点（12 处字符串 xref），机制有二进制证据、运行时数值未定 |
 
@@ -24,13 +24,13 @@
 | 2 | 三件文件与 SHA 冻结 | **PASS** | boot `93925169…`、ramdisk `73359388…`、super `e2e5de8c…`，均与目标一致 |
 | 3 | 写入分区映射被 README + 设备双确认 | **BLOCKED** | 只有 README 单侧；设备无数据 |
 | 4 | super 展开尺寸与设备分区容量匹配 | **BLOCKED** | 7,516,196,864 B vs 设备容量未知 |
-| 5 | 最终 selected FDT + ramdisk fstab 双来源 no-format 且 validator PASS | **FAIL** | 4 个来源 FAIL、1 个 N/A、参考件 PASS |
+| 5 | 最终 selected FDT + ramdisk fstab 双来源 no-format 且 validator PASS | **HOST_CANDIDATE_PASS / RUNTIME_UNRESOLVED** | FDT0/1/2 与 ramdisk candidate 双来源通过；最终运行时 selected FDT/DTBO 尚未确认，完整 package 未 READY |
 | 6 | vbmeta/AVB 描述符与写入内容匹配 | **BLOCKED** | 无候选 vbmeta；stock 描述符尺寸/摘要不符 |
 | 7 | shim/FDT handoff 对 DBY_W09_VD / 0x200e 有足够证据 | **PARTIAL（仍 BLOCKED）** | 机制有二进制证据（`SHIM_FDT_HANDOFF_REPORT.md`），但源码缺口 + base DTB 无 0x200e 字面量 + 运行时 RAM/bootargs/initrd 数值未定 |
 | 8 | 所有计划写入分区可备份、回读、SHA 一致 | **BLOCKED** | 无设备，未读取任何分区 |
 | 9 | 用户对这份冻结 manifest 明确批准刷写 | **未取得** | — |
 
-一句话：**9 条里 1 条 PASS、1 条 FAIL、5 条 BLOCKED、1 条部分、1 条未取得**。
+一句话：**资产身份与主机 no-format candidate 已通过；设备映射/备份、AVB-dm-verity、运行时 FDT handoff 和 API37 init 仍未闭环，Release 仍 NOT READY。**
 
 ## 3. 今天真正的硬阻塞（只需看这四条）
 
@@ -53,7 +53,7 @@
 | 3 | 对 boot / ramdisk / vbmeta 做只读备份并算 SHA | 回滚基线 | READY #8 |
 | 4 | 拿到 `ro.boot.vbmeta.device_state` 与 `ro.boot.veritymode` | 判断“未签名可启动”是否成立 | READY #6 |
 | 5 | 确认最近那次真机 34 秒日志用的 ramdisk 文件名 + SHA | 归属结论 | READY #1 的 UNRESOLVED |
-| 6 | 在 #4 成立的前提下，产出 no-format candidate（ramdisk + 所有可能选中的 DT），重打包后复验 | candidate 与差异报告 | READY #5 |
+| 6 | 设备接入后只读确认 runtime selected FDT/DTBO、post-shim FDT 与 fstab；对现有 host candidates 做身份比对 | runtime DT/FDT 选择与加载证据 | READY #5 / #7 |
 
 ## 5. 本轮可交付的“真东西”
 
@@ -141,3 +141,12 @@ Artifact 独立回读确认 candidate boot/ramdisk 文件 SHA 与报告一致。
 
 
 **重要更正：** §8 中 boot SHA `727b2eee…` 的候选 ID 未更新，已废弃。当前唯一有效的主机侧 boot 候选是 §10 中 SHA `7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070` 的文件；ramdisk 候选 SHA 仍为 `5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118`。只使用 workflow `46289630063` / artifact `15320703831`。
+
+
+## 11. 顶部状态修订（供 Agent 快速读取）
+
+- no-format：原始 v35 输入 `FAIL`；host-only boot/ramdisk candidates `PASS_STATIC`；runtime selected FDT/DTBO `UNRESOLVED`。
+- 当前 boot candidate 唯一有效 SHA-256：`7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070`。
+- 当前 ramdisk candidate SHA-256：`5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118`。
+- 只使用 workflow `46289630063` / artifact `15320703831`；早期 boot candidate 已废弃。
+- 本节的 AVB gate 应按 `AVB_UNLOCKED_MODE_ANDROID17_REASSESSMENT.md` 理解，不能将 unlocked 等同于 dm-verity disabled。

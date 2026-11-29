@@ -105,19 +105,6 @@ class VendorInputAuditTests(unittest.TestCase):
             '</compatibility-matrix>',
             encoding="utf-8",
         )
-        # Synthetic lower FCM used only to verify that its HAL declarations
-        # are not imported into target-level HAL requirements; only its
-        # kernel requirements are separately captured for kernel-FCM review.
-        (self.android17_matrices / "compatibility_matrix.5.xml").write_text(
-            '<compatibility-matrix version="1.0" type="framework" level="5">'
-            '<hal format="hidl"><name>android.hardware.legacy</name>'
-            '<version>1.0</version></hal>'
-            '<kernel version="5.4.0"><condition><config>'
-            '<key>CONFIG_ANDROID_BINDER_IPC</key><value type="bool">y</value>'
-            '</config></condition></kernel>'
-            '</compatibility-matrix>',
-            encoding="utf-8",
-        )
 
     def tearDown(self) -> None:
         self.temp.cleanup()
@@ -166,6 +153,19 @@ class VendorInputAuditTests(unittest.TestCase):
         manifest = self.root / "vendor" / "etc" / "vintf" / "manifest.xml"
         manifest.write_text(
             '<manifest version="1.0" type="device" target-level="6"/>',
+            encoding="utf-8",
+        )
+        # Add a synthetic lower-level FCM only for this target-level 6 case.
+        # Lower FCM HALs must not be counted as target-level HAL requirements;
+        # lower FCM kernel requirements are captured separately.
+        (self.android17_matrices / "compatibility_matrix.5.xml").write_text(
+            '<compatibility-matrix version="1.0" type="framework" level="5">'
+            '<hal format="hidl"><name>android.hardware.legacy</name>'
+            '<version>1.0</version></hal>'
+            '<kernel version="5.4.0"><condition><config>'
+            '<key>CONFIG_ANDROID_BINDER_IPC</key><value type="bool">y</value>'
+            '</config></condition></kernel>'
+            '</compatibility-matrix>',
             encoding="utf-8",
         )
         result = MODULE.audit(self.root, self.android17_matrices)

@@ -51,9 +51,9 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 
 **新增 VNDK / linker 兼容工作：** 已提交只读 ELF 审计器 `scripts/audit_huawei_vendor_elf_abi.py`，用于提取 Vendor/ODM ELF 的 class/machine、SONAME、DT_NEEDED 和 Build ID，并可与候选 Android17 system/system_ext 目录做库名比较。预检只确认 Vendor Android11、first API30，没有 byte-exact 的 `ro.vndk.version`；不能把它从 first API30 推断出来。精确核对 Android17 R1 的 `packages/modules/vndk/apex/Android.bp`，其默认 APEX 仅含 v31-v34，没有 v30；但 AOSP Android15 release 仍提供 v30 snapshot，官方 `android-15.0.0_r30` commit 为 `5f9884aa352825291757dfd6694b874ad8c1805e`。公开 Android17 Redmi 9A 旧 Vendor case 使用相同模式补入 v29 APEX，并配合旧 sepolicy mapping 和 linkerconfig bootstrap 改动。该案例证明旧 Vendor Android17 启动可行，但 Huawei 是否需要 v30/30.0 mapping 仍必须等本地属性和策略版本证据。详见 `VNDK_LINKER_REASSESSMENT.md` 与 `ANDROID17_LEGACY_VENDOR_CASE_STUDY.md`。
 
-**R14 最新交叉审查（AI2 run 46247620672）：** exact R14 source/tag/manifest/tree identity 已核验；九项 Stage-A patch 在 disposable worktree 全部 CLEAN_APPLY，tracked diff SHA-256 `3201446261de77bf0ce5cf94464fbe439215e5aa44d3b62da0c38c4690ffd245`。这不是编译结果。独立审查报告见 `R14_PATCH_REVIEW_AI1.zh-CN.md`，后续构建/VD DTS 任务见 `AI2_R14_BUILD_AND_BOARD_FOLLOWUP.zh-CN.md`。
+**R14 最新交叉审查与真实 Image 构建（AI2 run 46249453450）：** exact R14 source/tag/manifest/tree identity 已核验；九项 Stage-A patch 在 disposable worktree 全部 CLEAN_APPLY。随后执行了真实 Kleaf `//common:dby_w09` Image build，775 个 action 成功，Image、System.map、vmlinux、.config 均产出；最终 config validator `ok=true`，35 个首阶段必需符号全部为 `y`，无 fragment missing/value mismatch/duplicate。Image SHA-256 `1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e`，44,685,824 B；.config SHA-256 `2112b7fcf5bbf20184401f55ad110d2668a5ed89536075ca6c3ef345dd187a57`。完整哈希及构建日志见 AI2 branch `R14_KERNEL_CONFIG_REPORT.md`。**边界：** 这只是 ACK R14 内核 Image/config 构建 PASS，不含 DBY_W09_VD board DTS、DTB/DTBO、最终 modules package、Android initramfs/FIT 或实机启动。
 
-关键边界：UFS dual-GenPD helper 在最终 Host 节点仍为单域时不会执行；当前九补丁没有 DBY_W09_VD board DTS。VDDP L6 会被驱动 get/load/enable；VCCQ-parent S8 当前只是 DT binding metadata，driver 不消费。MMCX→MX ARC 等价和 PM8150 物理 rail parent 仍未解决。
+关键边界：UFS dual-GenPD helper 在最终 Host 节点仍为单域时不会执行；九补丁没有 DBY_W09_VD board DTS，AI2 后续正在查找 Kleaf DTB/modules targets。VDDP L6 会被驱动 get/load/enable；VCCQ-parent S8 当前只是 DT binding metadata，driver 不消费。MMCX→MX ARC 等价和 PM8150 物理 rail parent 仍未解决。
 
 **最新验证/构建进展（2026-11-29）：** AI1 静态 CI run `46251017627` 已成功：脚本/测试 compileall、17 项合成测试、first-stage fstab audit、device-specific matrix XML 均 PASS。新增 Vendor/ODM 分区级 VNDK 属性与 `plat_sepolicy_vers.txt` 哈希读取测试也通过。测试同时覆盖 lower-FCM HAL 不并入 target HAL 集合、lower-FCM kernel requirement 分开记录。AI2 R14 Kconfig/Image workflow run `46249453450` 已完成 exact manifest 同步、工具链发现、九补丁应用和 Bazel/Kconfig 静态 target 分析；最后一次读取时 Image build 步骤仍在运行，后续 final config/hash 步骤尚未执行，故不能记录 kernel Image PASS。之前 shell `set -u` local 初始化故障已由后续 workflow 修复；旧失败 run `46248680208` 和取消 run `46249226052` 不作为最新状态。
 
@@ -61,8 +61,8 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 
 ## Critical remaining integration gates
 
-1. Compare every fstab row and mountpoint against the exact HOS4.3 live `/firmware/android/fstab` subtree before packaging. If the exact stock FDT row differs, the stock device evidence wins.
-2. Finish descriptor-level AVB inspection and generate a matching, coherent vbmeta chain for any replaced logical images. Do not remove AVB flags to make the image boot.
+1. Fstab source/alternative order/nofail/AVB rows have now been reconciled against ROUND65 and ROUND139; exact final DTB `/firmware/android/fstab` handoff behavior is still pending AI2.
+2. ROUND139 descriptor-level stock AVB chain mapping is now reconciled against `fstab.qcom`: root vbmeta chains to vbmeta_system/vendor/odm/hw_product/cust, the matching child hashtree descriptors are present, and the candidate retains stock generic `avb`. Any replaced image still requires a coherent new signed/verified vbmeta chain; do not remove AVB flags.
 3. Receive AI2's R14 kernel interface report, especially:
    - exact UFS controller/host path and `androidboot.boot_devices`;
    - super block discovery and device-mapper support;
@@ -73,17 +73,18 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 5. Run `scripts/audit_huawei_android_boot_inputs.py` on a local read-only extraction; recover exact device manifest `target-level`, merged Vendor+ODM manifests, init rc and linker namespace inputs. Supply a **separate exact DerpFest 17 framework matrix directory** using `--framework-matrix-root`; the script no longer reuses the stock Android 12 system's FCM files as Android 17 evidence. Do not publish proprietary blobs.
 6. Use Android17 `libvintf` merge semantics rather than treating a missing exact FCM5 file as a blocker: higher FCMs are optional for a lower target-level. If target-level=6, check the FCM6 HIDL Radio/RadioConfig declarations against the merged Vendor manifest; validate runtime service startup separately. Then run exact DerpFest 17 `checkvintf` / target `libvintf` with untouched Huawei Vendor first.
 7. Recover exact `ro.vndk.version` / `ro.product.vndk.version`, confirm matching legacy VNDK APEX availability and system_ext placement, and run the private ELF DT_NEEDED audit before claiming linker compatibility.
-8. Follow AI2 R14 build workflow for exact Kconfig/Image compile; only after a real Image build PASS proceed to DBY_W09_VD board DTS + DTB/schema integration.
+8. R14 Image build PASS is complete. Proceed only with the separate DBY_W09_VD board DTS, DTB/schema and modules targets; do not infer them from the generic Image target.
 
 ## Validation performed
 
-- AI1 GitHub Actions static audit run `46251017627`: PASS. The complete synthetic suite (17 tests), Python compileall, first-stage fstab structural audit and device-specific matrix XML check all passed. New Vendor/ODM VNDK property and SELinux policy version extraction tests also passed.
+- AI1 GitHub Actions static audit run `46252113489`: PASS. The current complete synthetic suite, Python compileall, first-stage fstab structural audit and device-specific matrix XML check all passed. New Vendor/ODM VNDK property and SELinux policy version extraction tests also passed.
+- AI2 R14 Image run `46249453450`: PASS. Exact R14 manifest (58 projects), pinned toolchain, nine patches, Kleaf `//common:dby_w09`, final config closure and Image build all passed. Image SHA-256: `1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e`; Image size 44,685,824 B. This is not yet a VD board DTB/DTBO build or device boot.
 - Vendor audit tests now distinguish higher-FCM optional merge from the Android16+ ignored XML optional attribute, exclude lower-FCM HAL declarations from target-level HAL matching, and report lower-FCM kernel requirements separately pending kernel FCM selection.
 - Public Android17 legacy-vendor case study added at `ANDROID17_LEGACY_VENDOR_CASE_STUDY.md`; no foreign device patch was copied.
 
 - The fstab row set passed a local static structural check: five logical sources, five columns per entry, EROFS/ext4 alternatives, expected mountpoints, read-only mount flags, required fs_mgr flags and consecutive alternative groups.
 - The committed `audit-first-stage-fstab.py` provides the repeatable check. This is not an Android `fs_mgr` parse; it does not inspect the final DTB, AVB descriptors, super metadata or ABL packaging.
-- AI1 has not run a full DerpFest Android source build in this environment. AI2's separate R14 Image build is tracked independently under workflow run `46249453450`; its latest observed status was Image build in progress, not PASS.
+- AI1 has not run a full DerpFest Android source build in this environment. AI2's separate ACK R14 kernel Image build succeeded; Android ROM build, DTB/DTBO board integration and device boot remain unperformed.
 - No device was connected, rebooted, flashed or written.
 - Known-good BusyBox FIT and previous kernel branches are untouched.
 

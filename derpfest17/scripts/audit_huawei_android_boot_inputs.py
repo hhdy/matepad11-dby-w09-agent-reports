@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""Read-only inventory of extracted DBY-W09 Android partitions for Android 17 boot.
+
+Input is an already-extracted directory tree containing any of:
+  <root>/system, <root>/vendor, <root>/odm, <root>/cust, <root>/hw_product
+
+The script never mounts or modifies images and never copies proprietary binaries.
+It reads text metadata (build.prop, VINTF XML, init rc and linker config), then
+emits a local JSON/Markdown inventory. Do not publish its output unredacted.
+"""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+import re
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+PARTITIONS = ("system", "vendor", "odm", "cust", "hw_product")
+PROPERTY_KEYS = (
+    "ro.build.version.release", "ro.build.version.sdk",
+    "ro.system.build.version.release", "ro.system.build.version.sdk",
+    "ro.vendor.build.version.release", "ro.vendor.build.version.sdk",
+    "ro.product.first_api_level", "ro.vendor.api_level", "ro.vndk.version",
+    "ro.board.platform", "ro.boot.dynamic_partitions", "ro.build.type",
+)
+SERVICE_CATEGORIES = {
+    "graphics_display": re.compile(r"composer|allocator|mapper|display|surfaceflinger|graphics", re.I),
+    "audio": re.compile(r"audio|sound|pal|agm", re.I),
+    "camera": re.compile(r"camera|camx|mm-qcamera", re.I),
+    "wireless": re.compile(r"wifi|wlan|bluetooth|bt_|wpa|hostapd", re.I),
+    "sensors": re.compile(r"sensor|ssc|sns", re.I),
+    "power_health": re.compile(r"power|health|thermal|battery|charger", re.I),
+    "security": re.compile(r"keymaster|gatekeeper|keystore|secure|widevine|drm", re.I),
+    "location": re.compile(r"gnss|gps|location", re.I),
+    "usb": re.compile(r"usb|adbd|configfs", re.I),
+}
+CORE_SERVICE_NAMES = {
+    "servicemanager", "hwservicemanager", "vndservicemanager", "zygote",
+    "zygote_secondary", "surfaceflinger", "logd", "lmkd",
+}
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def locate_partition(root: Path, name: str) -> Path | None:
+    direct = root / name
+    if direct.is_dir():
+        return direct
+    if root.name == name and ((root / "etc").is_dir() or (root / "build.prop").is_file()):
+        return root
+    return None
+
+def parse_properties(partition_root: Path) -> tuple[dict[str, str], list[dict[str, Any]]]:
+    values: dict[str, str] = {}
+    sources: list[dict[str, Any]] = []
+    for path in sorted(set(partition_root.rglob("build.prop"))):
+        rel = str(path.relative_to(partition_root))
+        try:
+            raw = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        local: dict[str, str] = {}
+        for line in raw.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            if key in PROPERTY_KEYS:
+                local[key] = value.strip()
+        if local:
+            sources.append({"path": rel, "sha256": sha256(path), "properties": local})
+            for key, value in local.items():
+                values.setdefault(key, value)
+    return values, sources
+
+def text_of(node: ET.Element | None) -> str | None:
+    if node is None or node.text is None:
+        return None
+    value = node.text.strip()
+    return value or None
+
+def parse_vintf_file(path: Path, partition: str, partition_root: Path) -> dict[str, Any]:
+    rel = str(path.relative_to(partition_root))
+    record: dict[str, Any] = {
+        "partition": partition, "path": rel, "size": path.stat().st_size,
+        "sha256": sha256(path), "parse": "ok",
+    }
+    try:
+        root = ET.parse(path).getroot()
+    except (ET.ParseError, OSError) as exc:
+        record.update({"parse": "error", "error": str(exc)})
+        return record
+    tag = root.tag.rsplit("}", 1)[-1]
+    record["root"] = tag
+    record["schema_version"] = root.attrib.get("version")
+    record["type"] = root.attrib.get("type")
+    target_level = root.attrib.get("target-level") or root.attrib.get("target_level")
+    if target_level is None:
+        target_level = text_of(root.find("target-level"))
+    if target_level is not None:
+        record["target_level"] = target_level
+    if "level" in root.attrib:
+        record["fcm_level"] = root.attrib["level"]
+    hals: list[dict[str, Any]] = []
+    for hal in root.findall(".//hal"):
+        name = text_of(hal.find("name"))
+        version_text = text_of(hal.find("version")) or ""
+        versions = [x.strip() for x in version_text.split(",") if x.strip()]
+        fqnames = [x.strip() for x in (hal.findtext("fqname") or "").splitlines() if x.strip()]
+        interfaces = []
+        for interface in hal.findall("interface"):
+            interfaces.append({
+                "name": text_of(interface.find("name")),
+                "instances": [x.strip() for x in (interface.findtext("instance") or "").splitlines() if x.strip()],
+            })
+        hals.append({
+            "format": hal.attrib.get("format", "hidl/default"),
+            "name": name, "versions": versions, "fqnames": fqnames,
+            "interfaces": interfaces, "optional": hal.attrib.get("optional"),
+            "max_level": hal.attrib.get("max-level"),
+            "transport": text_of(hal.find("transport")),
+        })
+    record["hal_count"] = len(hals)
+    record["hals"] = hals
+    return record
+
+def parse_init_file(path: Path, partition: str, partition_root: Path) -> dict[str, Any]:
+    rel = str(path.relative_to(partition_root))
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError as exc:
+        return {"partition": partition, "path": rel, "error": str(exc)}
+    imports: list[str] = []
+    services: list[dict[str, Any]] = []
+    current: dict[str, Any] | None = None
+    for number, raw in enumerate(lines, start=1):
+        line = raw.split("#", 1)[0].rstrip()
+        if not line.strip():
+            continue
+        if not line[0].isspace():
+            current = None
+            stripped = line.strip()
+            if stripped.startswith("import "):
+                imports.append(stripped[7:].strip())
+                continue
+            match = re.match(r"service\s+(\S+)\s+(.+)$", stripped)
+            if match:
+                command = match.group(2).split()
+                current = {
+                    "name": match.group(1), "command": command,
+                    "binary": command[0] if command else None,
+                    "line": number, "options": {}, "flags": [],
+                }
+                services.append(current)
+            continue
+        if current is None:
+            continue
+        parts = line.strip().split()
+        if not parts:
+            continue
+        key = parts[0]
+        if key in {
+            "disabled", "oneshot", "critical", "override", "updatable",
+            "reboot_on_failure", "enter_namespace",
+        }:
+            current["flags"].append(key)
+        elif key in {
+            "class", "user", "group", "seclabel", "interface", "socket",
+            "capabilities", "writepid", "oom_score_adjust", "namespace",
+            "priority", "task_profiles", "restart_period",
+        }:
+            current["options"].setdefault(key, []).append(" ".join(parts[1:]))
+    return {
+        "partition": partition, "path": rel, "sha256": sha256(path),
+        "imports": imports, "services": services,
+    }
+
+def classify_service(service: dict[str, Any]) -> str:
+    name = str(service.get("name") or "")
+    binary = str(service.get("binary") or "")
+    if name in CORE_SERVICE_NAMES:
+        return "core_framework_or_runtime"
+    joined = name + " " + binary
+    for category, pattern in SERVICE_CATEGORIES.items():
+        if pattern.search(joined):
+            return category
+    return "other_vendor_or_init"
+
+def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
+    partitions: dict[str, Any] = {}
+    all_vintf: list[dict[str, Any]] = []
+    all_init: list[dict[str, Any]] = []
+    all_properties: dict[str, str] = {}
+    warnings: list[str] = []
+
+    for name in PARTITIONS:
+        part = locate_partition(root, name)
+        if part is None:
+            warnings.append(f"partition directory not supplied: {name}")
+            continue
+        properties, property_sources = parse_properties(part)
+        for key, value in properties.items():
+            all_properties.setdefault(key, value)
+
+        vintf_files = sorted(
+            p for p in part.rglob("*.xml")
+            if "vintf" in {piece.lower() for piece in p.relative_to(part).parts}
+            and ("manifest" in p.name.lower() or "compatibility_matrix" in p.name.lower())
+        )
+        vintf_records = [parse_vintf_file(p, name, part) for p in vintf_files]
+
+        init_files: set[Path] = set()
+        for sub in ("etc/init", "etc/init/hw"):
+            directory = part / sub
+            if directory.is_dir():
+                init_files.update(p for p in directory.rglob("*.rc") if p.is_file())
+        init_files.update(p for p in part.glob("init*.rc") if p.is_file())
+        init_records = [parse_init_file(p, name, part) for p in sorted(init_files)]
+
+        linker_files = [
+            p for p in part.rglob("*")
+            if p.is_file() and (
+                p.name.startswith("ld.config.")
+                or p.name.startswith("linker.config")
+                or p.name.startswith("public.libraries")
+                or p.name in {"plat_sepolicy_vers.txt", "vendor_sepolicy_vers.txt"}
+            )
+        ]
+        partitions[name] = {
+            "root": str(part),
+            "build_properties": properties,
+            "build_prop_sources": property_sources,
+            "vintf_file_count": len(vintf_records),
+            "init_rc_count": len(init_records),
+            "linker_and_sepolicy_inputs": [
+                {"path": str(p.relative_to(part)), "size": p.stat().st_size, "sha256": sha256(p)}
+                for p in sorted(linker_files)
+            ],
+        }
+        all_vintf.extend(vintf_records)
+        all_init.extend(init_records)
+
+    target_levels: list[dict[str, Any]] = []
+    device_matrix_schema: list[dict[str, Any]] = []
+    framework_levels: set[str] = set()
+    for record in all_vintf:
+        if record.get("parse") != "ok":
+            continue
+        if record.get("root") == "manifest" and record.get("type") == "device":
+            if record.get("target_level") is not None:
+                target_levels.append({
+                    "partition": record["partition"], "path": record["path"],
+                    "target_level": record["target_level"],
+                })
+        if record.get("root") == "compatibility-matrix" and record.get("type") == "device":
+            device_matrix_schema.append({
+                "partition": record["partition"], "path": record["path"],
+                "schema_version": record.get("schema_version"),
+                "note": "Root version is XML schema version, not device Target FCM level.",
+            })
+        if record.get("root") == "compatibility-matrix" and record.get("type") == "framework":
+            if record.get("fcm_level") is not None:
+                framework_levels.add(str(record["fcm_level"]))
+
+    if matrix_root and matrix_root.is_dir():
+        for path in sorted(matrix_root.glob("compatibility_matrix.*.xml")):
+            try:
+                xml_root = ET.parse(path).getroot()
+            except (ET.ParseError, OSError):
+                continue
+            if xml_root.tag.rsplit("}", 1)[-1] == "compatibility-matrix" and xml_root.attrib.get("level"):
+                framework_levels.add(xml_root.attrib["level"])
+
+    service_records: list[dict[str, Any]] = []
+    counts: Counter[str] = Counter()
+    for init_file in all_init:
+        for service in init_file.get("services", []):
+            category = classify_service(service)
+            counts[category] += 1
+            service_records.append({
+                "partition": init_file["partition"], "rc": init_file["path"],
+                **service, "category": category,
+            })
+
+    if not target_levels:
+        warnings.append("No merged device manifest target-level found; do not infer it from compatibility_matrix.xml version=2.0.")
+    elif len({entry["target_level"] for entry in target_levels}) > 1:
+        warnings.append("Conflicting device manifest target-level values found; resolve manifest merge/override order.")
+
+    match_present = bool(target_levels) and any(x["target_level"] in framework_levels for x in target_levels)
+    return {
+        "schema": "dby-w09-android-boot-input-audit-v1",
+        "scope": "static-local-metadata-only",
+        "input_root": str(root),
+        "properties": all_properties,
+        "device_target_level_candidates": target_levels,
+        "device_compatibility_matrix_schema_versions": device_matrix_schema,
+        "framework_fcm_levels_found": sorted(framework_levels),
+        "framework_matrix_target_level_match": "MATCH_PRESENT" if match_present else "UNKNOWN_OR_NO_MATCH",
+        "partitions": partitions,
+        "vintf_files": all_vintf,
+        "init_files": all_init,
+        "init_services": service_records,
+        "init_service_category_counts": dict(sorted(counts.items())),
+        "warnings": warnings,
+    }
+
+def make_markdown(data: dict[str, Any]) -> str:
+    props = data.get("properties", {})
+    lines = [
+        "# DBY-W09 Android boot-input audit", "",
+        "**Evidence level:** static local metadata inventory only. This is not a target libvintf compatibility check or boot test.",
+        "", "## Framework and Vendor identity", "",
+        "| Property | Value |", "|---|---|",
+    ]
+    for key in PROPERTY_KEYS:
+        lines.append(f"| {key} | {props.get(key, 'UNKNOWN')} |")
+    lines.extend([
+        "", f"- Device manifest target-level candidates: {json.dumps(data.get('device_target_level_candidates', []), ensure_ascii=False)}",
+        f"- Device compatibility-matrix schema versions: {json.dumps(data.get('device_compatibility_matrix_schema_versions', []), ensure_ascii=False)}",
+        f"- Framework FCM levels found: {', '.join(data.get('framework_fcm_levels_found', [])) or 'none found'}",
+        f"- Static level-match indicator: **{data.get('framework_matrix_target_level_match')}**",
+        "", "The compatibility-matrix root version is an XML schema version; do not treat it as target-level.",
+        "", "## Init service inventory", "", "| Category | Count |", "|---|---:|",
+    ])
+    for category, count in data.get("init_service_category_counts", {}).items():
+        lines.append(f"| {category} | {count} |")
+    lines.extend([
+        "", "Service classifications are investigation hints only. This tool does not decide which services are safe to disable.",
+        "", "## Warnings", "",
+    ])
+    warnings = data.get("warnings", [])
+    lines.extend([f"- {item}" for item in warnings] if warnings else ["- None from the static scan."])
+    lines.extend([
+        "", "## Required next validation", "",
+        "1. Resolve the merged vendor+ODM device manifest and its exact target-level.",
+        "2. Run the exact DerpFest Android 17 checkvintf/target libvintf against the unmodified device manifest and built system/product/system_ext framework manifests.",
+        "3. If it fails, isolate the exact required HAL or duplicate declaration before changing any manifest.",
+        "4. Keep original Vendor/ODM/CUST/HW_PRODUCT images unchanged unless a specific, evidence-backed blocker proves a change is required.",
+        "5. Compare init service startup failures from captured logs before classifying any service as optional.", "",
+    ])
+    return "\n".join(lines)
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", required=True, type=Path, help="Parent directory containing extracted system/vendor/odm/cust/hw_product")
+    parser.add_argument("--out", required=True, type=Path, help="New empty output directory; existing paths are rejected")
+    parser.add_argument("--framework-matrix-root", type=Path, help="Optional compatibility_matrices directory from exact DerpFest/AOSP source")
+    args = parser.parse_args()
+    root = args.root.resolve()
+    out = args.out.resolve()
+    if not root.is_dir():
+        parser.error(f"--root is not a directory: {root}")
+    if out.exists():
+        parser.error(f"--out already exists; refusing to overwrite: {out}")
+    data = audit(root, args.framework_matrix_root.resolve() if args.framework_matrix_root else None)
+    out.mkdir(parents=True)
+    json_path = out / "android_boot_input_audit.json"
+    md_path = out / "android_boot_input_audit.md"
+    json_path.write_text(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    md_path.write_text(make_markdown(data), encoding="utf-8")
+    print(f"wrote: {json_path}")
+    print(f"wrote: {md_path}")
+    print(f"device_target_level={data['device_target_level_candidates'] or 'UNKNOWN'}")
+    print(f"framework_fcm_levels={data['framework_fcm_levels_found']}")
+    print(f"init_services={len(data['init_services'])}")
+    print("READ-ONLY: input partitions were not modified; no binaries were copied.")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

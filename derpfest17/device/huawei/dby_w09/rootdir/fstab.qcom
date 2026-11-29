@@ -4,9 +4,10 @@
 # super logical volumes confirmed by HOS4.3 preflight:
 #   system, vendor, odm, cust, hw_product
 #
-# EROFS was signature-confirmed for vendor and odm. Stock live FDT carried
-# ext4/EROFS alternatives for the five logical volumes; retaining both
-# alternatives lets fs_mgr match the actual image filesystem at mount time.
+# The HOS4.3 preflight super parser reports EROFS signatures on all five
+# logical volumes. The stock live FDT audit also reported ext4/EROFS candidate
+# rows for these mountpoints. Keep both alternatives until the exact live-FDT
+# rows are reconciled; signature detection is not a runtime mount test.
 #
 # Mountpoints follow the Huawei layout: /cust and /hw_product are distinct
 # mountpoints (hw_product is NOT renamed to /product).

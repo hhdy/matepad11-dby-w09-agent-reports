@@ -95,9 +95,9 @@ jobs:
             file "$ART/r14-artifact-index.bin" 2>&1 | tee -a "$ART/manifest-fetch.txt" || true
             head -c 4000 "$ART/r14-artifact-index.bin" 2>/dev/null | strings | tee -a "$ART/manifest-fetch.txt" || true
             page="$base/kernel_aarch64/latest"
-            script_path="$(grep -oE '<script[^>]+src="[^"]+"' "$ART/r14-artifact-index.bin" | sed -E 's/.*src="([^"]+)"/\1/' | grep 'artifact_page_bin_mashed.js' | head -n 1 || true)"
-            if [ -n "$script_path" ]; then
-              case "$script_path" in http*) script_url="$script_path" ;; /*) script_url="https://ci.android.com$script_path" ;; *) script_url="https://ci.android.com/$script_path" ;; esac
+            cache_bust="$(grep -oE '"CacheBust":"[0-9]+"' "$ART/r14-artifact-index.bin" | head -n 1 | cut -d '"' -f 4 || true)"
+            if [ -n "$cache_bust" ]; then
+              script_url="https://ci.android.com/public_builds/elements/artifact_page/artifact_page_bin_mashed.js?c=$cache_bust"
               echo "ARTIFACT_UI_SCRIPT=$script_url" | tee "$ART/r14-artifact-script-url.txt"
               curl -fsSL "$script_url" -o "$ART/r14-artifact-ui.js" || true
               if [ -s "$ART/r14-artifact-ui.js" ]; then

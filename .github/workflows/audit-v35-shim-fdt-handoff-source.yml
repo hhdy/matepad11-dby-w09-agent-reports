@@ -1,0 +1,133 @@
+name: Audit v35 shim FDT and ABL handoff source
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - .github/workflows/audit-v35-shim-fdt-handoff-source.yml
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout reports
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+      - name: Retrieve latest Gitee source overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            rm -rf /tmp/gitee-current
+            if git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:limit=25m --no-checkout --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-current; then ok=1; break; fi
+            echo "Gitee attempt $attempt failed"
+            sleep $((attempt * 5))
+          done
+          test "$ok" -eq 1
+          git -C /tmp/gitee-current show HEAD:kernel-port/kernel-changes.tar.gz > /tmp/kernel-changes.tar.gz
+          git -C /tmp/gitee-current show HEAD:kernel-port/tracked-changes.patch > /tmp/tracked-changes.patch
+          git -C /tmp/gitee-current rev-parse HEAD > /tmp/gitee-head
+      - name: Inspect FDT handoff implementation and patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import tarfile, re, hashlib
+
+          archive=Path("/tmp/kernel-changes.tar.gz")
+          patch=Path("/tmp/tracked-changes.patch")
+          needles=("shim","handoff","fdt","dtb","bootargs","initrd","memory","chosen","reserved-memory","payload","x0","x1","relocate")
+          interesting=("arch/arm64/boot/compressed","arch/arm64/kernel/head","arch/arm64/kernel/setup","drivers/of/fdt","drivers/of/overlay","dtb_embed","shim","boot")
+          report=[]
+          def p(s=""): report.append(str(s))
+          def redact(s):
+              s=re.sub(r"(?i)(password|passwd|token|api[_-]?key|secret)(\\s*[:=]\\s*)([^\\s#]+)",r"\\1\\2[REDACTED]",s)
+              s=re.sub(r"(?i)(://[^/:\\s@]+:)[^@/\\s]+@",r"\\1[REDACTED]@",s)
+              return s
+          p("# Gitee v35 shim / mainline FDT handoff source audit")
+          p("")
+          p("- Gitee HEAD: "+Path("/tmp/gitee-head").read_text().strip())
+          p("- kernel-changes.tar.gz SHA256: "+hashlib.sha256(archive.read_bytes()).hexdigest())
+          p("- tracked-changes.patch SHA256: "+hashlib.sha256(patch.read_bytes()).hexdigest())
+          p("")
+          with tarfile.open(archive,"r:gz") as tf:
+              members=[m for m in tf.getmembers() if m.isfile()]
+              p("## 1. Relevant members in kernel-changes.tar.gz")
+              selected=[m for m in members if any(k in m.name.lower() for k in interesting)]
+              p("- Total regular files: "+str(len(members)))
+              p("- Matching source/build members: "+str(len(selected)))
+              for m in selected[:250]:
+                  p("- "+m.name+" ("+str(m.size)+" bytes)")
+              p("")
+              p("## 2. Source snippets relating to image and FDT handoff")
+              source_ext=(".c",".h",".S",".s",".ld",".lds",".mk",".py",".sh")
+              for m in selected:
+                  if not m.name.endswith(source_ext) or m.size>300000:
+                      continue
+                  f=tf.extractfile(m)
+                  if not f: continue
+                  text=f.read().decode("utf-8","replace")
+                  rows=text.splitlines()
+                  hits=[i for i,line in enumerate(rows) if any(n in line.lower() for n in needles)]
+                  if not hits: continue
+                  # Merge nearby hits and cap each source file.
+                  windows=[]
+                  for i in hits:
+                      a=max(0,i-2); b=min(len(rows),i+4)
+                      if windows and a<=windows[-1][1]+1:
+                          windows[-1]=(windows[-1][0],max(windows[-1][1],b))
+                      else: windows.append((a,b))
+                  p("### "+m.name)
+                  emitted=0
+                  for a,b in windows:
+                      for i in range(a,b):
+                          p(str(i+1)+": "+redact(rows[i])[:400])
+                          emitted+=1
+                          if emitted>=160: break
+                      if emitted>=160: break
+                  p("")
+          p("## 3. Tracked patch paths and FDT-related hunks")
+          rows=patch.read_text(errors="replace").splitlines()
+          paths=[line.split(" b/",1)[-1] for line in rows if line.startswith("diff --git ")]
+          p("- Patch paths: "+str(len(paths)))
+          for name in paths:
+              if any(k in name.lower() for k in ("compressed","head.s","setup.c","fdt","dtb","boot","shim","memory")):
+                  p("- "+name)
+          for i,line in enumerate(rows):
+              if line.startswith("diff --git "):
+                  current=line.split(" b/",1)[-1]
+                  if any(k in current.lower() for k in ("compressed","head.s","setup.c","fdt","dtb","boot","shim","memory")):
+                      p("")
+                      p("### Patch excerpt: "+current)
+                      for j in range(i,min(len(rows),i+80)):
+                          if j>i and rows[j].startswith("diff --git "): break
+                          p(redact(rows[j])[:400])
+          p("")
+          p("## 4. Required proof boundary")
+          p("- An embedded DBY FDT with zero-size /memory/reg and no /chosen/bootargs requires an explicit ABL-to-shim handoff or patch-up before the inner 6.18 kernel consumes it.")
+          p("- Static presence of a helper symbol or patch hunk is not runtime proof. Verify the exact selected FDT pointer, RAM-bank copy, chosen bootargs, initrd start/end, kaslr seed, and any ABL-added rootparam/DTBO data.")
+          p("- If the overlay does not contain the handoff code, it may live in an untracked build input or the shim image binary; that is a remaining opaque dependency.")
+          p("- No device, partition, flash, or erase operation was performed.")
+          out=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"GITEE_V35_SHIM_FDT_HANDOFF_SOURCE_AUDIT.md").write_text("\n".join(report)+"\n",encoding="utf-8")
+          PY
+      - name: Commit report
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_V35_SHIM_FDT_HANDOFF_SOURCE_AUDIT.md
+          git commit -m "Audit v35 shim and ABL FDT handoff source"
+          git fetch origin derpfest17-r14-port
+          git rebase origin/derpfest17-r14-port
+          git push origin HEAD:derpfest17-r14-port

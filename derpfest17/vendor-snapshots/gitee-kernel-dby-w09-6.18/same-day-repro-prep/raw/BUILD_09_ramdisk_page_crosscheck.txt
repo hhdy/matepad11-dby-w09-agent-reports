@@ -1,0 +1,9 @@
+== v35_original   bytes=2097152 page_size=2048 ramdisk_size=1716799  header_ver=0
+   gzip at [2048] ; payload@page magic 1f8b080000000000
+   gzip@2048  -> 3758592 bytes, head b'070701', CPIO
+== device_live    bytes=2097152 page_size=2048 ramdisk_size=1406106  header_ver=0
+   gzip at [2048] ; payload@page magic 1f8b080000000000
+   gzip@2048  -> 3192124 bytes, head b'070701', CPIO
+== new_candidate  bytes=2097152 page_size=2048 ramdisk_size=1716471  header_ver=0
+   gzip at [2048] ; payload@page magic 1f8b080000000000
+   gzip@2048  -> 3758592 bytes, head b'070701', CPIO

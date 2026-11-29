@@ -89,3 +89,24 @@ README 同时声明：boot 为 kernel-only（`ramdisk_size=0`），一级 init �
 2. Agent 只读执行 §1 的 getvar/getprop 清单并把原始输出脱敏保存。
 3. 对 boot / ramdisk / vbmeta 做 `fastboot fetch` 或 ADB `dd` 只读备份（super 需先确认容量与磁盘空间）。
 4. 备份 SHA-256 与设备侧 `partition-size` 落盘后，本文件即可从 BLOCKED 改为实测映射。
+
+
+## 7. AI1 补充：连接设备后的 AVB 只读采集
+
+现有 adb/fastboot 探测均为空。设备再次连接后，只有当它已经处于 ADB 可用状态时，追加以下只读信息（不 reboot、不切模式、不写 metadata）：
+
+~~~sh
+getprop ro.boot.vbmeta.device_state
+getprop ro.boot.verifiedbootstate
+getprop ro.boot.veritymode
+getprop ro.boot.vbmeta.digest
+getprop ro.boot.vbmeta.size
+ls -l /metadata
+ls -l /metadata/gsi/avb_enforce
+ls -l /dev/block/mapper
+dmesg | grep -iE 'avb|dm-verity|hashtree|verity|Failed to set up AVB|Skipping.*mount|device is too small'
+~~~
+
+注意：`/metadata/gsi/avb_enforce` 是待核对路径，不应在未确认 Android 17 `DSU_METADATA_PREFIX` 前作为唯一判断依据。先只读确认宏的实际值，再检查对应文件存在性。不得创建或删除 marker。
+
+AVB 解锁状态只影响 verification error 是否可容忍；不等于 dm-verity 已关闭。若 AVB flags 未明确禁用 hashtree/verification，fs_mgr 仍会尝试构建 verity table。具体背景见 `AVB_UNLOCKED_MODE_ANDROID17_REASSESSMENT.md`。

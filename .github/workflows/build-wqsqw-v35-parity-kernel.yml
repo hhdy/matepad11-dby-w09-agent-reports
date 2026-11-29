@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           ARCHIVE="derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/kernel-changes-source-only.tar.gz"
           echo "3e4a19b44732a558d410fb130a85a4395abf6f749fd634e116975a54549abb74  $ARCHIVE" | sha256sum -c -
-          tar -tzf "$ARCHIVE" | head -n 30
+          tar -tzf "$ARCHIVE" | sed -n "1,30p"
           tar -xzf "$ARCHIVE" -C /tmp/wqsqw-kernel
           test -f /tmp/wqsqw-kernel/arch/arm64/configs/gki_defconfig
           test -f /tmp/wqsqw-kernel/arch/arm64/boot/dts/qcom/sm8250-huawei-dby-w09.dts

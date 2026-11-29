@@ -31,6 +31,8 @@ Use scripts/audit_huawei_android_boot_inputs.py on locally extracted partition d
 
 This is a static inventory only. It does not run target libvintf, decide if a service can be disabled, or copy binaries.
 
+The separate `scripts/audit_huawei_vendor_elf_abi.py` scans Vendor/ODM ELF metadata locally (ELF class/machine, SONAME, DT_NEEDED and Build ID) and compares dependency names against an optional candidate Android17 system tree. Keep the output private; library names can be proprietary.
+
 ## Minimum boot-phase integration
 
 For the first milestone, preserve all original vendor services initially. After the exact target VINTF check and first boot logs, separate:
@@ -48,6 +50,12 @@ Touch, display acceleration, Wi-Fi, Bluetooth, audio, camera, sensors, battery, 
 4. Android 17 framework compatibility matrices and manifests from the exact synced DerpFest source/build.
 5. Vendor/ODM/system init rc files, properties, linker config, public libraries and SELinux policy versions.
 6. File inventory with SHA-256, ELF ABI, dependencies and partition source where required by a concrete boot failure.
+
+## VNDK / linker compatibility gate
+
+The preflight confirms Vendor Android 11 and first API level 30, but it does not give a byte-exact `ro.vndk.version`. Do not infer the latter from first API level. The Android17 platform's LinkerConfig is generated from runtime Vendor/Product VNDK version and installed APEX modules. DerpFest's Android17 manifest syncs `packages/modules/vndk` but its manifest currently syncs only VNDK snapshot inputs v31-v34; this does not by itself prove whether the legacy runtime APEX v30 module is built or installed. AOSP upstream main currently declares `com.android.vndk.v30`, but that is not a release-branch install proof.
+
+Before preserving the Vendor unchanged, recover `ro.vndk.version`, inspect whether `com.android.vndk.v<version>` is packaged and mounted, and compare ELF DT_NEEDED names to the Vendor/ODM and candidate system libraries. The upstream v30 APEX is system_ext-specific; DBY-W09's original super inventory has no separate system_ext logical volume, so system_ext packaging/placement must be reconciled before adding the APEX. Do not set `BOARD_VNDK_VERSION=current` or add a VNDK APEX blindly.
 
 ## Compatibility validation order
 

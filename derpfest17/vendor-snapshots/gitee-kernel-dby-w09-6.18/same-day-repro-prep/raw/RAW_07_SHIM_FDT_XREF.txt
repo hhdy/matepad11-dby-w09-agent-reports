@@ -1,0 +1,86 @@
+# RAW_07_SHIM_FDT_XREF — generated 2026-11-30T01:00:42+08:00
+
+$ python shim_xref.py
+XREF_HITS=12
+  pc=0x000ac4 add=0x000ac8 -> 0x04540  bootargs
+  pc=0x000adc add=0x000ae4 -> 0x04558  reg
+  pc=0x000ae0 add=0x000ae8 -> 0x04560  /memory
+  pc=0x000b00 add=0x000b04 -> 0x04568  linux,initrd-start
+  pc=0x000b1c add=0x000b20 -> 0x04580  linux,initrd-end
+  pc=0x0021fc add=0x002200 -> 0x04598  phandle
+  pc=0x002244 add=0x002248 -> 0x045a0  linux,phandle
+  pc=0x0023dc add=0x0023e0 -> 0x045b0  /aliases
+  pc=0x002620 add=0x002624 -> 0x045c0  /__symbols__
+  pc=0x0026a0 add=0x0026a8 -> 0x045c0  /__symbols__
+  pc=0x002f50 add=0x002f54 -> 0x045d0  compatible
+  pc=0x003000 add=0x003004 -> 0x045d0  compatible
+
+--- context around first xref (0xac4) ---
+00000a84  b8236a64
+00000a88  72bacbe2
+00000a8c  b8216a62
+00000a90  d5033f9f
+00000a94  d2a06016
+00000a98  8b160276
+00000a9c  aa1603e1
+00000aa0  52a00202
+00000aa4  94000d23
+00000aa8  35000860
+00000aac  90000037
+00000ab0  911542f7
+00000ab4  aa1703e2
+00000ab8  aa1603e1
+00000abc  aa1403e0
+00000ac0  52800024
+00000ac4  90000023
+00000ac8  91150063
+00000acc  97fffece
+00000ad0  aa1603e1
+00000ad4  aa1403e0
+00000ad8  52800024
+00000adc  90000023
+00000ae0  90000022
+00000ae4  91156063
+00000ae8  91158042
+00000aec  97fffec6
+00000af0  aa1703e2
+00000af4  aa1603e1
+00000af8  aa1403e0
+00000afc  52800004
+00000b00  90000023
+00000b04  9115a063
+00000b08  97fffebf
+00000b0c  aa1703e2
+00000b10  aa1603e1
+00000b14  aa1403e0
+00000b18  52800004
+00000b1c  90000023
+00000b20  91160063
+
+$ python - (printable strings 0x4500-0x4700 in container.bin)
+0x04540 'bootargs'
+0x04550 '/chosen'
+0x04558 'reg'
+0x04560 '/memory'
+0x04568 'linux,initrd-start'
+0x04580 'linux,initrd-end'
+0x04598 'phandle'
+0x045a0 'linux,phandle'
+0x045b0 '/aliases'
+0x045c0 '/__symbols__'
+0x045d0 'compatible'
+0x045e0 '<valid offset/length>'
+0x045f8 '<no error>'
+0x04608 '<unknown error>'
+0x04618 'FDT_ERR_NOTFOUND'
+0x04630 'FDT_ERR_EXISTS'
+0x04640 'FDT_ERR_NOSPACE'
+0x04650 'FDT_ERR_BADOFFSET'
+0x04668 'FDT_ERR_BADPATH'
+0x04678 'FDT_ERR_BADPHANDLE'
+0x04690 'FDT_ERR_BADSTATE'
+0x046a8 'FDT_ERR_TRUNCATED'
+0x046c0 'FDT_ERR_BADMAGIC'
+0x046d8 'FDT_ERR_BADVERSION'
+0x046f0 'FDT_ERR_BADSTRUCTURE'
+0x04708 'FDT_ERR_BADLAYOUT'

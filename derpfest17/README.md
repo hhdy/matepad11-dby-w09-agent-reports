@@ -33,6 +33,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 | DBY-W09 tablet / Wi-Fi-only product inheritance | IMPLEMENTED, NOT BUILD-TESTED |
 | First-stage fstab candidate (five super LPs + physical metadata) | ADDED; ROUND65/ROUND139 row, order, nofail and AVB chain reconciled; final booted DT fstab/ueventd still pending |
 | Static fstab / suffix-shadow audit | PASS in AI1 CI run 46254823945; 29 synthetic tests; Android fs_mgr runtime / final DTB path not tested |
+| Android17 initramfs pre-FIT validator | IMPLEMENTED; checks AArch64 `/init`, `/init.rc`, exact fstab aliases and source bytes; latest synthetic CI run pending |
 | 6.18.33 → R14 nine-patch migration | CLEAN_APPLY and included in successful exact R14 Image build |
 | R14 kernel Image build | PASS — run 46249453450; exact R14 `//common:dby_w09`; Image SHA-256 `1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e` |
 | R14 modules package / DTB / DTBO | PENDING separate AI2 Kleaf target discovery / VD board DTS |
@@ -75,6 +76,9 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `VINTF_DEVICE_MATRIX.md`: device-specific framework matrix and `checkUnusedHals` integration; separate from runtime service enablement.
 - `scripts/audit_huawei_android_boot_inputs.py`: read-only local VINTF / properties / init-service inventory.
 - `scripts/audit_huawei_vendor_elf_abi.py`: private local ELF SONAME/DT_NEEDED inventory for VNDK and linker dependency triage.
+- `scripts/validate_android17_ramdisk.py`: read-only pre-FIT check for Android17 AArch64 `/init`, root init.rc and exact DBY-W09 fstab aliases.
+- `tests/test_validate_android17_ramdisk.py`: synthetic cpio/gzip, ELF architecture, fstab and CRC regression tests.
+- `ANDROID17_RAMDISK_VALIDATION.md`: command, PASS conditions and evidence limits for the ramdisk check.
 - `VNDK_LINKER_REASSESSMENT.md`: Android11 Vendor VNDK/APEX and Android17 LinkerConfig compatibility gates.
 - `LINKERCONFIG_ANDROID17_BOOTSTRAP_ANALYSIS.md`: exact-source analysis of the missing legacy VNDK APEX / undefined-variable failure path.
 - `ANDROID17_LEGACY_VENDOR_CASE_STUDY.md`: real Android17 boot precedent with an older stock Vendor and the compatibility layers it required.

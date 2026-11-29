@@ -90,6 +90,52 @@ jobs:
             fi
           done
           if [ "$found" != true ]; then
+            api_url="https://ci.android.com/api/buildartifacts/list"
+            if curl --retry 1 --retry-delay 1 -fsSL -X POST -H "Content-Type: application/json" --data-binary '["16943748","kernel_aarch64","latest"]' "$api_url" -o "$ART/artifact-list.json"; then
+              python3 - "$ART/artifact-list.json" <<'PY' | tee "$ART/artifact-list-names.txt"
+          import json, sys
+          data=json.load(open(sys.argv[1]))
+          vals=[]
+          def walk(x):
+              if isinstance(x,str):
+                  if x not in vals: vals.append(x)
+              elif isinstance(x,list):
+                  for y in x: walk(y)
+              elif isinstance(x,dict):
+                  for y in x.values(): walk(y)
+          walk(data)
+          print("API_RESPONSE_TYPE",type(data).__name__)
+          for x in vals:
+              if "manifest" in x.lower() or x.lower().endswith(".xml"):
+                  print("MANIFEST_CANDIDATE",x)
+          print("ALL_STRING_FIELDS")
+          for x in vals[:300]:
+              print(x)
+          PY
+              while IFS= read -r name; do
+                case "$name" in MANIFEST_CANDIDATE*) name="${name#MANIFEST_CANDIDATE }" ;; *) continue ;; esac
+                name="${name# }"
+                if curl --retry 1 --retry-delay 1 -fsSL "$base/kernel_aarch64/latest/$name" -o "$ART/manifest_$R14_BUILD_ID.xml"; then
+                  if python3 - "$ART/manifest_$R14_BUILD_ID.xml" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          try:
+              root=ET.parse(sys.argv[1]).getroot()
+              raise SystemExit(0 if any(x.get("path")=="common" or x.get("name")=="kernel/common" for x in root.findall("project")) else 1)
+          except Exception:
+              raise SystemExit(1)
+          PY
+                  then
+                    echo "FOUND_ARTIFACT $name" | tee -a "$ART/manifest-fetch-attempts.txt"
+                    found=true
+                    break
+                  fi
+                fi
+              done < "$ART/artifact-list-names.txt"
+            else
+              echo "ARTIFACT_LIST_API=BLOCKED" | tee "$ART/artifact-list-api-error.txt"
+            fi
+          fi
+          if [ "$found" != true ]; then
             echo "Artifact endpoint response probe:" | tee "$ART/manifest-fetch.txt"
             curl -sS -L -D "$ART/r14-artifact-headers.txt" -o "$ART/r14-artifact-index.bin" "$base/kernel_aarch64/latest" || true
             file "$ART/r14-artifact-index.bin" 2>&1 | tee -a "$ART/manifest-fetch.txt" || true

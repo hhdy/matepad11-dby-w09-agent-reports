@@ -1,0 +1,48 @@
+name: DerpFest17 DBY-W09 static audit
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - "derpfest17/**"
+      - ".github/workflows/derpfest17-static-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile audit scripts and tests
+        run: python -m compileall -q derpfest17/scripts derpfest17/tests
+
+      - name: Run synthetic VINTF audit tests
+        run: python -m unittest discover -s derpfest17/tests -p 'test_*.py' -v
+
+      - name: Audit first-stage fstab candidate
+        run: python derpfest17/scripts/audit-first-stage-fstab.py
+
+      - name: Validate device-specific matrix XML
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          p = Path("derpfest17/device/huawei/dby_w09/vintf/device_framework_compatibility_matrix.xml")
+          root = ET.parse(p).getroot()
+          assert root.tag == "compatibility-matrix"
+          assert root.attrib.get("type") == "framework"
+          assert len(root.findall("./hal")) == 0, "scaffold must remain empty until complete Vendor manifest extraction"
+          print(f"PASS: {p} is well-formed and intentionally empty")
+          PY

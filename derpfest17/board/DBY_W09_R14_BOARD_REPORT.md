@@ -164,3 +164,8 @@ This review does not change the current gates: final ABL memory handoff BLOCKED;
 The HOS4.2 CoWave and svesnav DTS files are not acceptable sources for a production memory map. The youzjuzi project also requires an owner-specific memory include and explicitly does not distribute it; this reinforces that a same-model public DTS is not a substitute for this unit's HOS4.3 handoff.
 
 No production memory reg tuple is added by this decision. The R14 base candidate continues to inherit the SoC's zero-size placeholder until an authorized final handoff proves the values ABL supplies. The rootparam overlay candidate remains a separate source-only candidate; its DTC/fdtoverlay pass does not establish DTBO table metadata, ABL selection or schema acceptance.
+
+
+## 11. USB ACM timing reference
+
+The [CoWave reference audit](R14_COWAVE_POWER_UFS_USB_REFERENCE_AUDIT.md) now distinguishes two public designs: CoWave's `dby-console.service` creates ACM+ECM after configfs is mounted in the normal rootfs at multi-user target; svesnav's Linux 7.0 `sd_root_init.sh` creates ACM in initramfs before mounting its SD root and relies on `serial-getty@ttyGS0` after switch_root. The latter is the better early-debug pattern, but its board wiring is HOS4.2/VG and is not transplanted. AI2 supplies the built-in R14 drivers and board nodes; AI1 owns initramfs gadget creation/getty. The R14/VD controller probe and host enumeration remain UNKNOWN.

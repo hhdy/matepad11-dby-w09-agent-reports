@@ -68,7 +68,10 @@ jobs:
           recovery_dtbo_size = struct.unpack_from("<I", boot, 1632)[0]
           dtb_size = struct.unpack_from("<I", boot, 1648)[0]
           dtb_off = ((page + kernel_size + ramdisk_size + second_size + recovery_dtbo_size + page - 1) // page) * page
-          assert (kernel_size, ramdisk_size, second_size, page, version, dtb_size, dtb_off) == (14608889, 0, 0, 4096, 2, 1664243, 0x00df0000)
+          actual = (kernel_size, ramdisk_size, second_size, page, version, dtb_size, dtb_off)
+          expected = (14608889, 0, 0, 4096, 2, 1664243, 0x00df0000)
+          print("BOOT_HEADER_ACTUAL", actual, "EXPECTED", expected)
+          assert actual == expected
           pool = boot[dtb_off:dtb_off + dtb_size]
           fdts, off = [], 0
           while off < len(pool):

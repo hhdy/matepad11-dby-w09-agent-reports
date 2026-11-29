@@ -25,7 +25,11 @@ class ModuleCollectionTests(unittest.TestCase):
                 encoding="utf-8",
             )
             build.write_text(
-                'load("//build/kernel/kleaf:kernel.bzl", "kernel_build", "kernel_modules_install")\n\n'
+                'load("//build/kernel/kleaf:kernel.bzl", "kernel_build", "kernel_modules_install", "initramfs")\n\n'
+                "initramfs(\n"
+                '    name = "yukawa_initramfs",\n'
+                '    kernel_build = ":kernel_aarch64",\n'
+                ")\n\n"
                 "kernel_build(\n"
                 '    name = "dby_w09",\n'
                 '    srcs = [":kernel_aarch64_sources"],\n'
@@ -55,6 +59,9 @@ class ModuleCollectionTests(unittest.TestCase):
             second = build.read_text(encoding="utf-8")
             self.assertEqual(second.count('name = "dby_w09_modules_install"'), 1)
             self.assertEqual(second.count("module_outs = ["), 1)
+            initramfs_end = second.index("\n)\n", second.index('name = "yukawa_initramfs"'))
+            self.assertNotIn("module_outs", second[second.index('initramfs('):initramfs_end])
+            self.assertLess(second.index('name = "dby_w09"'), second.index("module_outs = ["))
 
     def test_extract_vmlinux_release(self):
         with tempfile.TemporaryDirectory() as td:

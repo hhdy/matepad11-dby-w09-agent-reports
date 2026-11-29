@@ -341,14 +341,16 @@ jobs:
           cp out/fdt-nofmt/NOFORMAT_IMAGE_BUILD_REPORT.json "$DEST/"
           cp out/fdt-nofmt/EARLYCON_DIAGNOSTIC_REPORT.md "$DEST/"
           cp out/fdt-nofmt/EARLYCON_DIAGNOSTIC_REPORT.json "$DEST/"
+          cp out/fdt-nofmt/CORRECTED_EARLYCON_DIAGNOSTIC_REPORT.md "$DEST/"
+          cp out/fdt-nofmt/CORRECTED_EARLYCON_DIAGNOSTIC_REPORT.json "$DEST/"
           {
             printf '%s\n' '# WQSQW v35 no-format candidate delivery index'
             printf '%s\n' ''
             printf '%s\n' '- Branch: derpfest17-wqsqw-v35-parity'
             printf '%s\n' '- Directory: derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/same-day-repro-prep/fdt-nofmt-candidates/'
             printf '%s\n' "- Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            printf '%s\n' '- Binary boot/ramdisk/FDT candidates, source DTBs and separate no-earlycon diagnostic boot: artifact WQSQW-v35-FDT-noformat-candidates on the linked run'
-            printf '%s\n' '- Text audit, original/candidate ramdisk fstab, image build reports and earlycon diagnostic report are committed in this directory.'
+            printf '%s\n' '- Binary boot/ramdisk/FDT candidates, source DTBs and separate no-earlycon and corrected qcom_geni earlycon diagnostic boots: artifact WQSQW-v35-FDT-noformat-candidates on the linked run'
+            printf '%s\n' '- Text audit, original/candidate ramdisk fstab, image build reports and earlycon removal and corrected qcom_geni diagnostic reports are committed in this directory.'
             printf '%s\n' '- This is a host-only candidate set; AVB, device map, selected DTBO, backup and authorization gates remain open.'
           } > "$DEST/DELIVERY_INDEX.md"
 

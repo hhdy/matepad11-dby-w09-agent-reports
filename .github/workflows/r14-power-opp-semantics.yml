@@ -163,7 +163,7 @@ jobs:
             git push origin HEAD:derpfest17-ai2-r14-kernel || true
           fi
           mkdir -p "$GITHUB_WORKSPACE/power-audit-evidence"
-          cp "$ART"/*.txt "$ART"/*.json "$ART"/*.sha256 "$ART"/*.md "$GITHUB_WORKSPACE/power-audit-evidence/" 2>/dev/null || true
+          cp "$ART"/*.txt "$ART"/*.json "$ART"/*.sha256 "$ART"/*.md "$ART"/*.diff "$GITHUB_WORKSPACE/power-audit-evidence/" 2>/dev/null || true
 
       - name: Upload sanitized source evidence
         if: always()

@@ -6,7 +6,7 @@
 
 ## 1. 结论
 
-**群主 v35 使用的 system 分区有原始 SHA256 和尺寸，但公开仓库快照没有标明确切 GSI 项目、release tag、构建日期或下载地址。** 用户补充说明：群主在群聊分享的实际文件已由 Agent 定位并完成只读审计：真实文件名为 super_a17_aosp_v35_qsee_cma.img，大小 3,025,839,616 B，SHA-256 e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73。它是 Android Sparse 1.0，展开容量 7,516,196,864 B；自写只读 liblp 解析器校验四份 metadata，四个逻辑分区的 raw SHA 与 v35 记录 4/4 匹配。lpdump 尚未交叉核验；AVB 和设备侧 super 容量仍未验证。详见 DYNAMIC_IMAGE_AUDIT_AI1_REVIEW_2026-11-30.zh-CN.md。GSI system 的确切 release identity 仍标为 SYSTEM_GSI_IDENTITY_BLOCKED，不能拿一个“最新版 LineageOS 24 GSI”直接替换，否则内核之外的差异（init、init.rc、VNDK、APEX、SELinux、fstab/system-as-root）会混入首次启动结果。
+**群主 v35 使用的 system 分区有原始 SHA256 和尺寸，但公开仓库快照没有标明确切 GSI 项目、release tag、构建日期或下载地址。** 用户补充说明：群主在群聊分享的实际文件已由 Agent 定位并完成只读审计：真实文件名为 super_a17_aosp_v35_qsee_cma.img，大小 3,025,839,616 B，SHA-256 e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73。它是 Android Sparse 1.0，展开容量 7,516,196,864 B；自写只读 liblp 解析器校验四份 metadata，四个逻辑分区的 raw SHA 与 v35 记录 4/4 匹配。lpdump 尚未交叉核验；AVB 和设备侧 super 容量仍未验证。详见 DYNAMIC_IMAGE_AUDIT_AI1_REVIEW_2026-11-30.zh-CN.md。GSI system 的确切 release identity 仍标为 SYSTEM_GSI_IDENTITY_BLOCKED，不需要另行下载或替换 GSI 来追平当前群主输入；不得拿一个“最新版 LineageOS 24 GSI”覆盖现有内容哈希已匹配的 system，否则内核之外的差异（init、init.rc、VNDK、APEX、SELinux、fstab/system-as-root）会混入首次启动结果。
 
 公开 v35 资产说明称 system 是未修改的公开 GSI，并提供 raw system SHA256；但是说明没有提供可复现的 release URL/build ID。最终 v35 super.img 未被跟踪在公开仓库快照中。
 
@@ -57,7 +57,7 @@
 
 ## 7. 当前状态
 
-- system GSI release identity：BLOCKED / NOT PINNED
+- system GSI release URL/tag provenance：NOT PINNED；但当前 parity image 中 system raw content identity 已冻结并与群主 v35 记录 SHA256 精确匹配，因此不再阻断复现相同输入。
 - cust/odm/vendor raw SHA：STATIC IDENTITY RECORDED
 - 群聊共享动态分区镜像：IDENTIFIED_AND_AUDITED；真实文件名 super_a17_aosp_v35_qsee_cma.img；3,025,839,616 B；SHA-256 e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73；Sparse/LP metadata 已读；四个分区内容 SHA 4/4 MATCH。lpdump、AVB、设备侧容量仍待核验
 - final super.img in public repo：NOT TRACKED
@@ -73,3 +73,8 @@
 - 四个逻辑分区 raw SHA 与本文件第 2 节旧记录逐一匹配。super/GSI 输入身份不再是当前主要阻塞。
 - lpdump 未安装；Agent 用自写只读 liblp reader 检查并做 SHA-256 校验锚定，状态记为 PASS_WITH_CUSTOM_READER，lpdump 交叉核验待办。AVB、设备 super 容量、实际分区映射仍不在本次审计范围。
 - 详见 DYNAMIC_IMAGE_AUDIT_AI1_REVIEW_2026-11-30.zh-CN.md。
+
+
+## 9. 同日复现输入的定位
+
+当前 system raw SHA 与群主 v35 记录逐字节相同，故原样复现时不再需要追查另一个 GSI 文件。公开 release URL / tag 属于来源链条补充项，不是当前 super/system 内容身份阻塞。首轮的主要待办转为：群主实际 ramdisk 身份、metadata no-format、外置 vbmeta、目标设备 super 容量/分区映射与备份。

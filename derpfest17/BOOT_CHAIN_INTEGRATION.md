@@ -38,7 +38,7 @@ Required categories:
    - Preserve the five super logical partition names, Huawei mountpoints, and the observed physical `/metadata` first-stage row.
    - ROUND2 HOS4.3 properties show `ro.boot.fstab_suffix=default` and `ro.boot.hardware=qcom`; `default` is the primary suffix, and `qcom` is the hardware fallback. Preserve these values in the R14 FIT bootconfig; do not invent a new selector.
    - Confirm that no earlier `/odm/etc/fstab.default` or `/vendor/etc/fstab.default` shadows the ramdisk copy.
-   - The current static HOS4.3 boot properties are `ro.boot.fstab_suffix=default`, `ro.boot.hardware=qcom`; this makes `fstab.qcom` a hardware-suffix candidate after the default suffix. Ensure no earlier `fstab.default` in ODM/Vendor shadows it, and carry the same properties into the R14 boot config.
+   - The physical metadata source is the observed `/dev/block/by-name/metadata` link. R14 ueventd must recreate that global link from the verified `androidboot.boot_devices` before fs_mgr mounts metadata.
    - Include physical `/metadata` using the directly observed `/dev/block/by-name/metadata` symlink; it is ext4, rw with noatime/nosuid/nodev/discard, first_stage_mount/check/formattable, and not AVB/logical. AOSP first-stage init mounts metadata before logical partitions so it can inspect snapshot-merge state. Retain formattable only with a verified block symlink/filesystem; second-stage fs_mgr can format a wiped or encryption-interrupted formattable partition.
    - Physical metadata source is the observed `/dev/block/by-name/metadata` link; R14 ueventd must recreate it from the verified `androidboot.boot_devices` before fs_mgr mounts metadata.
    - The final live FDT must not silently override these ramdisk rows with a stale `/firmware/android/fstab`.
@@ -102,4 +102,4 @@ Display, touch, GPU acceleration and peripheral HAL completeness are not accepta
 
 ## Evidence boundary
 
-This document defines a candidate integration strategy based on the static firmware audit and the existing custom FIT boot route. No Android 17 initramfs, FIT, image, or kernel has been built here. No device image was modified, no partition was written, and the known-good BusyBox FIT remains untouched.
+This document defines the candidate integration strategy based on the static firmware audit and the existing custom FIT boot route. AI2 has built a generic ACK R14 kernel Image, but the DBY_W09_VD board DTS/DTB/DTBO, final matching module package, Android17 initramfs and FIT candidate are not yet complete. No device image was modified, no partition was written, and the known-good BusyBox FIT remains untouched.

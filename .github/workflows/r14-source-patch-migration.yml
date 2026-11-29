@@ -1,0 +1,233 @@
+name: R14 exact-source and patch migration audit
+
+on:
+  push:
+    branches: [derpfest17-ai2-r14-kernel]
+    paths:
+      - "derpfest17/kernel/R14_MIGRATION_TRIGGER.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: r14-source-patch-migration
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    env:
+      R14_TAG: android17-6.18-2026-09_r14
+      R14_COMMIT: 26c72498ee16574e937fb78bbdd2c4ddf3e806
+      R14_TAG_OBJECT: 4ddd8e8c3e672665c51b034b713211c287dcdbaf
+      R14_BUILD_ID: "16943748"
+      ACK_633_TAG: android17-6.18.33_r00
+      ACK_633_COMMIT: 8ad08f75ddf056e1ee600e1339e0463c5fcbdc9a
+      PRIOR_COMMIT: aafae6b55b001f7e992514e457070c550bb58a45
+    steps:
+      - name: Checkout R14 task branch
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-ai2-r14-kernel
+
+      - name: Prepare isolated audit workspace and prior patch inputs
+        id: prepare
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/r14-work"
+          ART="$RUNNER_TEMP/r14-artifacts"
+          PRIOR="$RUNNER_TEMP/prior-6.18.33"
+          mkdir -p "$WORK" "$ART" "$PRIOR"
+          echo "WORK=$WORK" >> "$GITHUB_ENV"
+          echo "ART=$ART" >> "$GITHUB_ENV"
+          echo "PRIOR=$PRIOR" >> "$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y curl git python3 rsync unzip zip bc bison flex libelf-dev libssl-dev libncurses-dev libxml2-utils
+          git config --global user.name "R14 Migration Audit"
+          git config --global user.email "r14-migration@users.noreply.github.com"
+          git init "$PRIOR"
+          git -C "$PRIOR" remote add origin https://github.com/hhdy/matepad11-dby-w09-agent-reports.git
+          git -C "$PRIOR" fetch --depth=1 origin "$PRIOR_COMMIT"
+          git -C "$PRIOR" checkout --detach FETCH_HEAD
+          test "$(git -C "$PRIOR" rev-parse HEAD)" = "$PRIOR_COMMIT"
+          echo "PRIOR_HEAD=$(git -C "$PRIOR" rev-parse HEAD)" | tee "$ART/prior-source-identity.txt"
+
+      - name: Retrieve official R14 CI reproduction manifest
+        id: manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://ci.android.com/builds/submitted/$R14_BUILD_ID/manifest_$R14_BUILD_ID.xml"
+          if ! curl --retry 2 --retry-delay 2 -fsSL "$url" -o "$ART/manifest_$R14_BUILD_ID.xml"; then
+            echo "MANIFEST_FETCH=BLOCKED" | tee "$ART/manifest-fetch.txt"
+            echo "The official CI manifest_$R14_BUILD_ID.xml was not retrievable from the documented CI build root URL." | tee -a "$ART/manifest-fetch.txt"
+            echo "MANIFEST_OK=false" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          python3 - "$ART/manifest_$R14_BUILD_ID.xml" "$R14_COMMIT" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          p, expected = sys.argv[1:]
+          root = ET.parse(p).getroot()
+          projects = root.findall("project")
+          matches = [x for x in projects if x.get("path") == "common" or x.get("name") == "kernel/common"]
+          print("COMMON_PROJECTS:")
+          for x in matches:
+              print(x.attrib)
+          if not matches:
+              raise SystemExit("manifest has no kernel/common project")
+          PY
+          sha256sum "$ART/manifest_$R14_BUILD_ID.xml" | tee "$ART/manifest.sha256"
+          echo "MANIFEST_FETCH=PASS" | tee "$ART/manifest-fetch.txt"
+          echo "MANIFEST_OK=true" >> "$GITHUB_ENV"
+
+      - name: Initialize and sync the immutable R14 manifest
+        id: sync
+        if: env.MANIFEST_OK == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          repo init -u https://android.googlesource.com/kernel/manifest --repo-url=https://gerrit.googlesource.com/git-repo --depth=1
+          cp "$ART/manifest_$R14_BUILD_ID.xml" .repo/manifests/manifest_$R14_BUILD_ID.xml
+          repo init -m "manifest_$R14_BUILD_ID.xml" --depth=1
+          repo sync -c --no-tags --no-clone-bundle --optimized-fetch -j4 2>&1 | tee "$ART/repo-sync.log"
+          test -d common/.git
+          git -C common remote -v | tee "$ART/common-remotes.txt"
+          actual="$(git -C common rev-parse HEAD)"
+          echo "R14_COMMON_HEAD=$actual" | tee "$ART/r14-common-head.txt"
+          test "$actual" = "$R14_COMMIT"
+          git -C common status --porcelain | tee "$ART/common-status-before.txt"
+          test -z "$(git -C common status --porcelain)"
+          echo "SYNC_OK=true" >> "$GITHUB_ENV"
+
+      - name: Compare exact R14 source with prior pinned 6.18.33 ACK
+        id: compare
+        if: env.SYNC_OK == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C "$WORK/common" fetch --depth=1 aosp "refs/tags/$ACK_633_TAG:refs/tags/$ACK_633_TAG"
+          tag_object="$(git -C "$WORK/common" rev-parse "refs/tags/$ACK_633_TAG")"
+          peeled="$(git -C "$WORK/common" rev-parse "refs/tags/$ACK_633_TAG^{}")"
+          printf 'ACK_633_TAG_OBJECT=%s\nACK_633_PEELED=%s\n' "$tag_object" "$peeled" | tee "$ART/ack-633-tag-identity.txt"
+          test "$peeled" = "$ACK_633_COMMIT"
+          git -C "$WORK/common" diff --name-status "$R14_COMMIT" "$ACK_633_COMMIT" > "$ART/r14-vs-633-name-status.txt"
+          git -C "$WORK/common" diff --stat "$R14_COMMIT" "$ACK_633_COMMIT" > "$ART/r14-vs-633-diff-stat.txt"
+          for p in arch/arm64/configs/gki_defconfig arch/arm64/boot/dts/qcom/sm8250.dtsi drivers/ufs/host drivers/phy/qualcomm drivers/regulator drivers/pmdomain drivers/clk/qcom drivers/usb/dwc3 drivers/interconnect/qcom Documentation/devicetree/bindings/ufs Documentation/devicetree/bindings/phy BUILD.bazel build.config.constants; do
+            git -C "$WORK/common" diff --name-status "$R14_COMMIT" "$ACK_633_COMMIT" -- "$p"
+          done > "$ART/r14-vs-633-relevant-paths.txt"
+          echo "SOURCE_COMPARE=PASS" >> "$GITHUB_ENV"
+
+      - name: Apply the prior reviewed nine-patch Stage-A series to disposable R14 source
+        id: patches
+        if: env.SOURCE_COMPARE == 'PASS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$WORK/common"
+          : > "$ART/patch-application.tsv"
+          apply_one() {
+            local rel="$1" label="$2"
+            local file="$PRIOR/$rel"
+            if [ ! -s "$file" ]; then
+              printf '%s\tMISSING_INPUT\n' "$label" | tee -a "$ART/patch-application.tsv"
+              return 1
+            fi
+            if git apply --check "$file" > "$ART/$label.apply-check.log" 2>&1; then
+              git apply "$file"
+              git diff --check
+              printf '%s\tCLEAN_APPLY\n' "$label" | tee -a "$ART/patch-application.tsv"
+            else
+              printf '%s\tAPPLY_CHECK_FAILED_REVIEW_REQUIRED\n' "$label" | tee -a "$ART/patch-application.tsv"
+              cat "$ART/$label.apply-check.log"
+              return 1
+            fi
+          }
+          apply_one kernel-baseline/round36/0001-dt-bindings-ufs-allow-sm8250-dual-power-domains.patch.draft 01-round36-dual-genpd || exit 20
+          apply_one kernel-baseline/round61/patches/round52-0001-context-corrected.patch 02-round52-ufs-supplies-binding || exit 21
+          apply_one kernel-baseline/round61/patches/round36-corrected-power-domain-range.patch 03-round36-pd-range || exit 22
+          apply_one kernel-baseline/round61/patches/round32-corrected-sc7180-clock-names.patch 04-round32-clock-names || exit 23
+          apply_one kernel-baseline/round61/patches/round33-checkpatch-clean.patch 05-round33-dual-genpd-ufs-driver || exit 24
+          apply_one kernel-baseline/round61/patches/round52-0002-checkpatch-clean.patch 06-round52-ufs-supplies-driver || exit 25
+          apply_one kernel-baseline/round61/patches/round63-0002-qmp-ufs-phy-binding.patch 07-round63-phy-binding || exit 26
+          apply_one kernel-baseline/round61/patches/round63-0001-phy-qcom-qmp-ufs-always-on.patch 08-round63-phy-always-on || exit 27
+          apply_one kernel-baseline/round61/patches/round58-kleaf-target.patch 09-round58-kleaf-target || exit 28
+          git diff --check
+          git diff --stat | tee "$ART/r14-applied-diff-stat.txt"
+          git diff --binary > "$ART/r14-applied-source.diff"
+          sha256sum "$ART/r14-applied-source.diff" | tee "$ART/r14-applied-source.diff.sha256"
+          git status --short | tee "$ART/r14-source-status-after.txt"
+          echo "PATCH_APPLY_OK=true" >> "$GITHUB_ENV"
+
+      - name: Record manifest, source delta and patch migration disposition
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          {
+            echo "# R14 source and patch migration audit"
+            echo
+            echo "- Date UTC: $(date -u +%FT%TZ)"
+            echo "- Workflow run: $GITHUB_RUN_ID"
+            echo "- Task branch commit: $GITHUB_SHA"
+            echo "- R14 tag: $R14_TAG"
+            echo "- R14 expected commit: $R14_COMMIT"
+            echo "- R14 build ID: $R14_BUILD_ID"
+            echo "- Previous ACK 6.18.33 tag: $ACK_633_TAG"
+            echo "- Previous ACK 6.18.33 commit: $ACK_633_COMMIT"
+            echo "- Prior patch input commit: $PRIOR_COMMIT"
+            echo
+            echo "## Stage state"
+            echo "- Manifest fetch: ${{ steps.manifest.outcome }}"
+            echo "- Manifest sync: ${{ steps.sync.outcome }}"
+            echo "- Source comparison: ${{ steps.compare.outcome }}"
+            echo "- Patch application: ${{ steps.patches.outcome }}"
+            echo
+            if [ -f "$ART/manifest-fetch.txt" ]; then cat "$ART/manifest-fetch.txt"; fi
+            if [ -f "$ART/manifest.sha256" ]; then cat "$ART/manifest.sha256"; fi
+            if [ -f "$ART/r14-common-head.txt" ]; then cat "$ART/r14-common-head.txt"; fi
+            if [ -f "$ART/common-remotes.txt" ]; then cat "$ART/common-remotes.txt"; fi
+            if [ -f "$ART/ack-633-tag-identity.txt" ]; then cat "$ART/ack-633-tag-identity.txt"; fi
+            if [ -f "$ART/r14-vs-633-diff-stat.txt" ]; then cat "$ART/r14-vs-633-diff-stat.txt"; fi
+            if [ -f "$ART/r14-vs-633-relevant-paths.txt" ]; then
+              echo; echo "## Relevant source path delta"; cat "$ART/r14-vs-633-relevant-paths.txt"
+            fi
+            if [ -f "$ART/patch-application.tsv" ]; then
+              echo; echo "## Ordered patch application"; cat "$ART/patch-application.tsv"
+            fi
+            if [ -f "$ART/r14-applied-diff-stat.txt" ]; then
+              echo; echo "## Applied source diff"; cat "$ART/r14-applied-diff-stat.txt"
+            fi
+            echo
+            echo "## Boundary"
+            echo "This workflow only fetches public source, compares immutable commits and applies patches in a disposable GitHub-hosted worktree. It does not build, package, boot, access a device or write partitions."
+            echo "No patch is copied into the R14 source branch by this workflow."
+          } > "$ART/R14_SOURCE_PATCH_MIGRATION_AUDIT.md"
+
+      - name: Publish audit report to the R14 task branch
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f "$ART/R14_SOURCE_PATCH_MIGRATION_AUDIT.md" ]; then
+            printf '# R14 source and patch migration audit\n\nWorkflow run %s ended before report creation.\n' "$GITHUB_RUN_ID" > "$ART/R14_SOURCE_PATCH_MIGRATION_AUDIT.md"
+          fi
+          git fetch origin derpfest17-ai2-r14-kernel
+          git checkout derpfest17-ai2-r14-kernel
+          git reset --hard FETCH_HEAD
+          cp "$ART/R14_SOURCE_PATCH_MIGRATION_AUDIT.md" derpfest17/kernel/R14_SOURCE_PATCH_MIGRATION_AUDIT.md
+          git add derpfest17/kernel/R14_SOURCE_PATCH_MIGRATION_AUDIT.md
+          git commit -m "R14: publish exact-source and patch migration audit" || true
+          git push origin HEAD:derpfest17-ai2-r14-kernel
+
+      - name: Upload public source audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r14-source-patch-migration-${{ github.run_id }}
+          path: ${{ runner.temp }}/r14-artifacts/
+          if-no-files-found: warn
+          retention-days: 30

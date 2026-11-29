@@ -102,7 +102,7 @@ Android-side work now has a concrete tablet product base and first-stage fstab c
 - 根目录 `/fstab.default` 与 `/fstab.qcom` 同时存在、字节完全一致，并与已审阅的 DBY-W09 `rootdir/fstab.qcom` 完全一致；
 - 支持 raw newc 与 gzip(newc)，对 070702 CRC cpio 项验证 checksum；可选比对精确 Android17 `/init` SHA-256。
 
-该脚本与测试已推送至本分支；随后扩展了 070702 CRC 校验，以及同一构建 `/init` 参考文件比对和哈希 pin。CLI 强制指定 `--init-reference` 或 `--expected-init-sha256`，防止只凭 ELF 架构误判旧 HOS init。最终验证：GitHub Actions run `46257353844` PASS（提交 `6b7a07cc06127d96286277f67d585f4a1f7e79fa`）；当时全套 43 项测试通过，其中 ramdisk 验证器专属 13 项；Python compileall、first-stage fstab audit、device-specific matrix XML 均 PASS。此后 validator 增加了缺失 `/ueventd.rc` 负向用例，当前实现覆盖 14 项；新增用例所在提交的 CI 状态尚未核实，不扩张历史 PASS 结论。
+该脚本与测试已推送至本分支；随后扩展了 070702 CRC 校验，以及同一构建 `/init` 参考文件比对和哈希 pin。CLI 强制指定 `--init-reference` 或 `--expected-init-sha256`，防止只凭 ELF 架构误判旧 HOS init。最终验证：GitHub Actions run `46257353844` PASS（提交 `6b7a07cc06127d96286277f67d585f4a1f7e79fa`）；当时全套 43 项测试通过，其中 ramdisk 验证器专属 13 项；Python compileall、first-stage fstab audit、device-specific matrix XML 均 PASS。此后曾临时增加根目录 `/ueventd.rc` 检查；对照 Android17 R1 的 ueventd.cpp 后发现普通设备实际读取 `/system/etc/ueventd.rc`，已撤销根目录检查及其负向测试。当前 validator 回到 13 项合成测试，不将无关文件作为 ramdisk gate。
 
 **证据边界：** 目前环境没有完整同步的 DerpFest Android 17 源码树和真实 `out/target/product/dby_w09/ramdisk.img`，所以尚未对真实 ramdisk 执行此验证，也未完成 Android ROM 编译、FIT 组装、ABL/FDT、AVB 或实机启动。该工具仅用于真实 ramdisk 产出后的静态内容校验，不能替代实机 first-stage init / zygote / system_server 证据。具体用法见 `ANDROID17_RAMDISK_VALIDATION.md`。
 
@@ -176,9 +176,35 @@ AI2 已新增同型号 CoWave UFS/PMIC/USB 案例审计：
 新增的实际工程变化：
 - ramdisk pre-FIT validator 要求根目录包含 /ueventd.rc，并新增缺失文件测试；当前共 14 个 synthetic cases，新增测试 CI 尚未读回。
 - 精确核对 AOSP Android 17 的 PID1 first-stage → SELinux setup → second-stage 顺序，纠正了普通 init.rc on early-init 可用于 first-stage 前 ACM console 的错误假设。
-- 明确 HOS4.3 的 androidboot.boot_devices=soc/1d84000.ufshc 与 metadata/super by-name 链接仅为 STATIC-ONLY，R14 仍需真实 sysfs parent 和 ueventd 输出证明。
+- 明确 Android17 在 DoFirstStageMount 前通过 BlockDevInitializer / DeviceHandler 建立必须的 block node/by-name links；androidboot.boot_devices / androidboot.boot_part_uuid 与真实 UFS sysfs parent 决定全局 by-name link。HOS4.3 的 soc/1d84000.ufshc 与 metadata/super 路径仍为 STATIC-ONLY，R14 需 first-stage 实机证据。
 - 更新 BOOT_CHAIN_INTEGRATION.md 和项目 README，加入 first-stage、ueventd、ACM 的时序与交付边界。
 - 更新 AI2 任务书，要求继续查同型号/SM8250/上游案例，重点完成 Pass12、R14 modules、VD UFS/power/DTB 和日志通道。
 
 截至报告写入时，AI2 Pass12 最新检查仍为 step 1–8 success、step 9 Image build in progress、step 10–11 pending。没有 expanded Image/config/modules artifact 可供 AI1 集成。完整 DerpFest ROM build、真实 Android17 ramdisk、FIT 组装、R14/VD first-stage 实机测试均未完成。
+
+## AI1 源码纠正：Android17 first-stage block-device links（2026-11-29）
+
+进一步阅读 exact Android17 R1 源码，补正先前只从 ueventd 角度解释 by-name links 的不完整说法：
+
+- FirstStageMain 在 DoFirstStageMount 前执行 DoCreateDevices。
+- FirstStageMount::InitDevices 调用 BlockDevInitializer；它读取 GetBootDevices / GetBootPartUuid，枚举 fstab 要求的 physical block devices 和 super/vbmeta 依赖。
+- BlockDevInitializer 扫描 block uevents；DeviceHandler 依据 UFS block sysfs DEVPATH 算出 parent identity。
+- DeviceHandler 为设备创建 platform-local by-name link；只有 parent 被识别为 boot device 时，才创建 global /dev/block/by-name/<PARTNAME> link。
+- 若 androidboot.boot_part_uuid 存在，BlockDevInitializer 先通过该 UUID 找到 kernel boot partition 所在的 parent device，并据此设置 boot_devices。R14 需要准确检查两种 boot-device selector，不能只看历史 ro.boot.boot_devices。
+
+此外，Android17 R1 普通设备 ueventd 配置由 /system/etc/ueventd.rc 提供；ramdisk 根目录 /ueventd.rc 不属于当前 validator 必要项，已撤销相关检查和测试，避免把旧路径错误带入 Android17 ramdisk gate。
+
+已更新：
+- UEVENTD_BOOT_DEVICE_SYMLINK.md
+- ANDROID17_RAMDISK_VALIDATION.md
+- BOOT_CHAIN_INTEGRATION.md
+- AI1_ADAPTATION_REPORT_2026-11-29.zh-CN.md
+
+源码：
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
+
 

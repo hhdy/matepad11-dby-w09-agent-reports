@@ -365,6 +365,28 @@
         "defaults": []
       }
     ],
+    "TYPEC_DP_ALTMODE": [
+      {
+        "file": "drivers/usb/typec/altmodes/Kconfig",
+        "line": 5,
+        "depends": [
+          "depends on DRM"
+        ],
+        "selects": [],
+        "implies": [],
+        "defaults": []
+      }
+    ],
+    "TYPEC_TBT_ALTMODE": [
+      {
+        "file": "drivers/usb/typec/altmodes/Kconfig",
+        "line": 26,
+        "depends": [],
+        "selects": [],
+        "implies": [],
+        "defaults": []
+      }
+    ],
     "DRM": [
       {
         "file": "drivers/gpu/drm/Kconfig",
@@ -624,7 +646,9 @@
     "CONFIG_USB_CONFIGFS": "y",
     "CONFIG_ANDROID_USB_CONFIGFS_UEVENT": "y",
     "CONFIG_USB_CONFIGFS_ACM": "y",
-    "CONFIG_TYPEC": "y"
+    "CONFIG_TYPEC": "y",
+    "CONFIG_TYPEC_DP_ALTMODE": "y",
+    "CONFIG_TYPEC_TBT_ALTMODE": "y"
   },
   "sm8250_soc_usb_nodes": [
     {

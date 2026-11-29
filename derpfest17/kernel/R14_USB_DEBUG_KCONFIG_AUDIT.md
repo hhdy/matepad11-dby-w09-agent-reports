@@ -163,6 +163,15 @@
 
 - Definition: drivers/usb/typec/Kconfig:3
 
+### CONFIG_TYPEC_DP_ALTMODE
+
+- Definition: drivers/usb/typec/altmodes/Kconfig:5
+- depends: 'depends on DRM'
+
+### CONFIG_TYPEC_TBT_ALTMODE
+
+- Definition: drivers/usb/typec/altmodes/Kconfig:26
+
 ### CONFIG_DRM
 
 - Definition: drivers/gpu/drm/Kconfig:8
@@ -213,6 +222,8 @@
 - CONFIG_ANDROID_USB_CONFIGFS_UEVENT=y
 - CONFIG_DRM=y
 - CONFIG_TYPEC=y
+- CONFIG_TYPEC_DP_ALTMODE=y
+- CONFIG_TYPEC_TBT_ALTMODE=y
 - CONFIG_USB_CONFIGFS=y
 - CONFIG_USB_CONFIGFS_ACM=y
 - CONFIG_USB_DWC3=y
@@ -589,29 +600,3 @@
 - USB ACM must not be reported as working until evidence level 5 (host enumerates and receives logs) is observed.
 
 See R14_USB_DEBUG_KCONFIG_AUDIT.json for machine-readable details.
-
-
-## Exact USB1 driver-to-Kconfig mapping
-
-The SM8250 USB1 node's actual compatibles map to these exact R14 drivers and Kconfig symbols:
-
-- DWC3 Qualcomm wrapper: `qcom,sm8250-dwc3` / fallback `qcom,dwc3`; Kconfig `CONFIG_USB_DWC3_QCOM=y`, with generic DWC3 core/gadget already enabled by GKI.
-- USB3/DP PHY: `qcom,sm8250-qmp-usb3-dp-phy` → `phy-qcom-qmp-combo.c` → `CONFIG_PHY_QCOM_QMP_COMBO=y` (with `CONFIG_PHY_QCOM_QMP=y`). The separate `qcom,sm8250-qmp-usb3-uni-phy` maps to `phy-qcom-qmp-usb.c`, but that is not the USB1 DP-combo node.
-- USB2 HS PHY: `qcom,usb-snps-hs-7nm-phy` → `phy-qcom-snps-femto-v2.c` → `CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2=y` (Kconfig definition at `drivers/phy/qualcomm/Kconfig:180`, object mapping at `drivers/phy/qualcomm/Makefile:25`). `PHY_QCOM_QUSB2` and `PHY_QCOM_USB_HS` are not the matched driver for this exact USB1 HS PHY node.
-- GKI defconfig already enables `USB_GADGET`, `USB_DWC3`, `USB_CONFIGFS`, `USB_CONFIGFS_ACM`, `ANDROID_USB_CONFIGFS_UEVENT`, `DRM` and `TYPEC`; these satisfy the core gadget and QMP Combo dependency path.
-
-These are source/config prerequisites only. The generic SoC USB1 wrapper and both PHY nodes remain disabled until exact HOS4.3 board-level status/supply/role wiring is established. No USB1 probe or ACM host enumeration is proven.
-
-
-## HOS4.3 stock DTBO correlation — USB3 PHY remains partially unresolved
-
-The frozen ROUND138 HOS4.3 Entry2/Entry8 comparison identifies stock DTBO fragments `fragment@10` and `fragment@113` targeting `/soc/ssphy@88e8000`, adding the properties `extcon` and `qmp-phy-init-seq`. The address `0x88e8000` matches the R14 SM8250 USB1 QMP Combo PHY node. This is additional static evidence that the stock USB3 PHY needs board-level extcon and QMP initialization data.
-
-The ROUND138 report does not contain the raw property payload bytes, resolved extcon phandle, or the final post-ABL base FDT. It also does not prove the DWC3 wrapper/child and USB2 HS PHY board-level status/supply values. Therefore the R14 board DTS candidate intentionally does not invent `extcon`, `qmp-phy-init-seq`, supplies, or status overrides. These exact values remain a blocker to USB1 PHY probe and USB3 operation. See the frozen [ROUND138 DTBO comparison report](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/493df45b209f72f36e61087ad9566c35f9965f72/firmware-analysis/round138/round138-dtbo-variant-and-live-fdt-delta-audit.md).
-
-
-## Historical DBY-W09 config cross-check (not stock proof)
-
-The prior Library artifact `dby_w09.config` (Linux/arm64 6.18.33, saved 2026-11-25) used `CONFIG_USB=y`, `USB_GADGET=y`, `USB_DWC3_DUAL_ROLE=y`, `USB_DWC3_QCOM=y`, `EXTCON=y`, `USB_ROLE_SWITCH=y`, `TYPEC_DP_ALTMODE=y`, `TYPEC_TBT_ALTMODE=y`, and `PHY_QCOM_QMP_COMBO=y`. It left `USB_DWC3_HOST` and `USB_DWC3_GADGET` unset in favor of the DWC3 dual-role choice. It also left `PHY_QCOM_USB_SNPS_FEMTO_V2` unset despite the SoC HS PHY compatible mapping to that driver.
-
-This historical config is not the exact R14 resolved .config and is not a stock HOS4.3 FDT proof. It supports retaining the dual-role/EXTCON/role-switch/Type-C candidate path rather than forcing gadget-only mode, while the stock Entry2 extcon overlay further supports that direction. The R14 candidate adds the missing Femto V2 driver based on the exact R14 compatible match. Exact DWC3 `dr_mode`, extcon phandle and QMP init-sequence payload remain unresolved.

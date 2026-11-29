@@ -22,7 +22,7 @@ AI2's current R14 migration inventory identifies the user's board evidence as **
 
 Android 17 `fs_mgr::GetFstabPath()` does not scan arbitrary filenames in the ramdisk. It checks configured suffixes in this order: `fstab_suffix`, `hardware`, and `hardware.platform`. For each selected suffix it searches the ODM/vendor fstab directories and then early-boot locations including `/system/etc`, `/first_stage_ramdisk/system/etc`, `/`, and `/first_stage_ramdisk`.
 
-Existing ROUND2 `adb_getprop_redacted.txt` records `ro.boot.fstab_suffix=default`, `ro.boot.hardware=qcom`, and `ro.boot.boot_devices=soc/1d84000.ufshc`; no `ro.boot.hardware.platform` value was captured. fs_mgr tries the configured fstab_suffix first, then hardware, then hardware.platform. Thus `fstab.qcom` is selected by the second suffix when no earlier `fstab.default` file is found in the search path. The R14 candidate must preserve the same properties and AI2 must confirm that no earlier Vendor/ODM `fstab.default` shadows it. No boot argument is invented.
+Existing ROUND2 adb_getprop capture records `ro.boot.fstab_suffix=default`, `ro.boot.hardware=qcom`, and `ro.boot.boot_devices=soc/1d84000.ufshc`; no hardware.platform value was captured. fs_mgr tries fstab_suffix first, so the candidate now stages identical content under both `/fstab.default` and `/fstab.qcom`: `default` is the primary observed suffix, `qcom` is the hardware fallback. R14 must preserve these properties and confirm that the final initramfs exposes the matching root files before first-stage mount. No boot argument is invented.
 
 ## Critical: DT fstab can take precedence over ramdisk fstab
 

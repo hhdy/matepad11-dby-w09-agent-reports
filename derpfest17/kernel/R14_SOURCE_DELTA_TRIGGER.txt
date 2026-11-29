@@ -5,3 +5,6 @@ No source modifications, no builds, no firmware publication and no device access
 
 
 R14 source delta audit pass 2: retain the same immutable baseline/R14 commits, but extend critical-path status and exact Git blob SHA reporting to `drivers/regulator/core.c`, `drivers/regulator/dummy.c`, `drivers/regulator/qcom-rpmh-regulator.c`, `drivers/ufs/host/ufshcd-pltfrm.c`, PMIC/RPMh/GenPD/OPP/interconnect/clock paths, DWC3/QMP/Femto V2, ConfigFS ACM, and Qualcomm GENI/MSM UART drivers. Report changed/unchanged/missing per path with both baseline and R14 blob IDs. No source modifications, no builds, no firmware publication and no device access.
+
+
+R14 source delta audit pass 3: include Qualcomm serial drivers, RPMh clock and SoC RPMh provider paths in the unified-hunk filter as well as the per-path blob inventory. Ensure any changed critical UART/clock/RPMh file is included in the patch artifact, not only reported by blob ID.

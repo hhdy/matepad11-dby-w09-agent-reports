@@ -92,7 +92,7 @@ def parse_newc(raw: bytes) -> tuple[dict[str, tuple[int, bytes]], str]:
                     f"invalid hexadecimal cpio header field at offset {offset}"
                 ) from exc
 
-        mode, file_size, name_size = fields[1], fields[6], fields[11]
+        mode, file_size, name_size, checksum = fields[1], fields[6], fields[11], fields[12]
         if name_size < 1:
             raise RamdiskValidationError("cpio entry has an empty name")
 
@@ -113,6 +113,8 @@ def parse_newc(raw: bytes) -> tuple[dict[str, tuple[int, bytes]], str]:
         if data_end > len(archive):
             raise RamdiskValidationError(f"cpio data for {name!r} extends beyond archive")
         data = archive[data_start:data_end]
+        if magic == b"070702" and (sum(data) & 0xFFFFFFFF) != checksum:
+            raise RamdiskValidationError(f"CRC mismatch for cpio entry {name!r}")
         offset = align4(data_end)
 
         if name == "TRAILER!!!":

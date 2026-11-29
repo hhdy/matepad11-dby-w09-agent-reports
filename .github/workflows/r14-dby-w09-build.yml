@@ -215,6 +215,8 @@ jobs:
             --module-list "$ART/dby_w09_module_outs.txt"
           test -s "$ART/dby_w09_module_outs.txt"
           wc -l "$ART/dby_w09_module_outs.txt" | tee "$ART/r14-module-out-count.txt"
+          cp "$ART/dby_w09_module_outs.txt" "$ART/r14-built-modules.txt"
+          printf "module outputs discovered: %s\n" "$(wc -l < "$ART/dby_w09_module_outs.txt")" > "$ART/r14-module-build-summary.txt"
           git -C "$WORK/common" diff --check
           tools/bazel query //common:dby_w09_modules_install --output=label | tee "$ART/dby_w09-modules-install-query.txt"
           tools/bazel build --jobs=3 --verbose_failures //common:dby_w09_modules_install //common:dby_w09_kmi_symbol_list 2>&1 | tee "$ART/r14-modules-install-build.log"

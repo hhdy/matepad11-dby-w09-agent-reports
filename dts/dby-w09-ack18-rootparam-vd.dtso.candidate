@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Huawei MatePad 11 (2021), DBY-W09 VD — rootparam-only DT overlay candidate.
+ *
+ * TARGET: DBY_W09_VD, not the older DBY_W09_VG variant.
+ * Source values are transcribed from the HOS4.3 stock Entry 2 evidence:
+ *   qcom,board-id = <0x200e 0x0>
+ *   qcom,boardid = <0x08 0x02 0x00 0x06>
+ *   qcom,board_name = "DBY_W09_VD"
+ *   qcom,product_name = "DBY-W09"
+ *   hardware_version = "SH1DBSLM"
+ *   huawei,modem_id = <0xffffffff 0x00>
+ *
+ * CANDIDATE ONLY:
+ * - raw DTBO compilation/composite validation is allowed;
+ * - no dtbo.img table id/rev is selected here;
+ * - HOS4.3 ABL table-selection policy remains UNKNOWN;
+ * - no packaging, flashing, or boot attempt is authorized by this file.
+ *
+ * The base board DTS must export the rootparam symbol (dtc -@), and the
+ * composite check must confirm all __fixups__ resolve against that base.
+ */
+/dts-v1/;
+/plugin/;
+
+/ {
+	model = "Huawei MatePad 11 (2021) DBY-W09 VD";
+	compatible = "huawei,dby-w09", "qcom,sm8250";
+	qcom,board-id = <0x200e 0x0>;
+
+	fragment@0 {
+		target = <&rootparam>;
+
+		__overlay__ {
+			qcom,boardid = <0x08 0x02 0x00 0x06>;
+			qcom,board_name = "DBY_W09_VD";
+			qcom,product_name = "DBY-W09";
+			hardware_version = "SH1DBSLM";
+			huawei,modem_id = <0xffffffff 0x00>;
+		};
+	};
+};

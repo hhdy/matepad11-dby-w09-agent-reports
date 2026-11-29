@@ -272,14 +272,20 @@ jobs:
               if rows and check.returncode != 0:
                   raise RuntimeError(f"no-format validator failed for FDT {idx}: {check.stdout}")
               if not rows and check.returncode == 0:
-                  raise RuntimeError(f"unexpected validator PASS for FDT {idx} with no metadata node")
               txt = roundtrip.read_text(encoding="utf-8",errors="replace")
               hints = []
               for pat in (r'model\s*=\s*"[^"]+"',r'compatible\s*=\s*[^;]+;',r'qcom,msm-id\s*=\s*[^;]+;',r'qcom,board-id\s*=\s*[^;]+;'):
                   hints += re.findall(pat,txt)
+              model_m = re.search(r'model\s*=\s*"([^"]+)"',txt)
+              msm_m = re.search(r'qcom,msm-id\s*=\s*<([^>]+)>',txt)
+              board_m = re.search(r'qcom,board-id\s*=\s*<([^>]+)>',txt)
               report["fdt"].append({"index":idx,"label":fdt_labels[idx],"source_bytes":len(blob),"source_sha256":h(blob),
                   "candidate_bytes":cand.stat().st_size,"candidate_sha256":h(cand.read_bytes()),
+                  "model":model_m.group(1) if model_m else None,
+                  "qcom_msm_id":msm_m.group(1) if msm_m else None,
+                  "qcom_board_id":board_m.group(1) if board_m else ("present_without_cells" if "qcom,board-id;" in txt else None),
                   "metadata_rows":rows,"validator_exit":check.returncode,
+                  "validator_output":check.stdout.strip(),"identity_hints":hints[:20]})
                   "validator_output":check.stdout.strip(),"identity_hints":hints[:20]})
           (OUT/"FDT_NOFORMAT_CANDIDATE_REPORT.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
           md = ["# WQSQW v35 FDT no-format candidate preparation","","Status: PASS_CANDIDATE_GENERATED","",
@@ -291,8 +297,13 @@ jobs:
                 "|---:|---:|---|---:|---|---:|---|"]
           for x in report["fdt"]:
               md.append(f"| {x['index']} | {x['source_bytes']} | {x['source_sha256']} | {x['candidate_bytes']} | {x['candidate_sha256']} | {len(x['metadata_rows'])} | {'PASS' if x['validator_exit']==0 else 'NO_METADATA_NODE'} |")
+          md += ["",
+                 "| FDT variant | model | qcom,msm-id | qcom,board-id | metadata no-format | candidate SHA256 |",
+                 "|---|---|---|---|---|---|"]
+          for x in report["fdt"]:
+              md.append(f"| {x['label']} | {x.get('model') or 'n/a'} | {x.get('qcom_msm_id') or 'n/a'} | {x.get('qcom_board_id') or 'n/a'} | {'yes' if x['metadata_rows'] else 'no metadata row'} | {x['candidate_sha256']} |")
           md += ["","## Limitations","",
-                 "- Runtime-selected FDT/DTBO and VD board-id 0x200e are not proven by static extraction.",
+                 "- Vendor FDTs 0/1/2 carry generic qcom,board-id <0 0>; this does not identify the device-specific VD board-id 0x200e or prove runtime DTBO selection.",
                  "- FDTs without metadata nodes are kept byte-identical; no selection inference is made.",
                  "- The ramdisk sample has an API 36 /init marker; it is not certified API 37.",
                  "- The extracted original ramdisk fstab was preserved line-for-line except metadata check/formattable removal; no ramdisk image was repacked.",

@@ -229,9 +229,9 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin derpfest17-r14-port
-          git rebase origin/derpfest17-r14-port
           git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_V35_REALBOOT_IMAGE_AUDIT.md
           git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_V35_KERNEL_OVERLAY_AUDIT.md
           git commit -m "Audit Gitee v35 real-device boot image and kernel overlay"
+          git fetch origin derpfest17-r14-port
+          git rebase origin/derpfest17-r14-port
           git push origin HEAD:derpfest17-r14-port

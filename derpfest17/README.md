@@ -72,6 +72,8 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `scripts/audit_huawei_android_boot_inputs.py`: read-only local VINTF / properties / init-service inventory.
 - `scripts/audit_huawei_vendor_elf_abi.py`: private local ELF SONAME/DT_NEEDED inventory for VNDK and linker dependency triage.
 - `VNDK_LINKER_REASSESSMENT.md`: Android11 Vendor VNDK/APEX and Android17 LinkerConfig compatibility gates.
+- `R14_PATCH_REVIEW_AI1.zh-CN.md`: AI1 independent review of nine R14 source patches and integration blockers.
+- `AI2_R14_BUILD_AND_BOARD_FOLLOWUP.zh-CN.md`: exact R14 Kconfig/Image build and DBY_W09_VD DTB follow-up.
 - `tests/test_audit_huawei_android_boot_inputs.py`: synthetic regression tests proving that stock Android12 FCM files are not used as Android17 matrices.
 - `tests/test_audit_huawei_vendor_elf_abi.py`: synthetic ELF metadata and DT_NEEDED summary tests.
 - AI2 kernel task lives on the separate branch `derpfest17-ai2-r14-kernel`.

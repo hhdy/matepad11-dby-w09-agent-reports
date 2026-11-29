@@ -1,69 +1,68 @@
-# DEVICE_PARTITION_MAP_AND_CAPACITY — 本轮相关分区映射与容量判定
+# DEVICE_PARTITION_MAP_AND_CAPACITY — 分区映射与容量（root 轮闭环）
 
-- 采集时间：2026-11-30 02:05–02:14 (UTC+8) / 03:05–03:14 (JST)
-- 接口：ADB（Fastboot 未在线，`fastboot devices -l` 空输出）
-- 原始输出：`raw/DEVICE_DELTA_02_adb_props.txt`、`raw/DEVICE_DELTA_07_adb_denied_probes.txt`
-- 本轮未重新枚举完整 by-name 目录（遵守任务书 §1.1），只读取任务关心的 symlink；未读取任何分区内容。
+- 采集时间：无 root 轮 2026-11-30 02:05–02:14；**root 轮 02:15–02:25 (UTC+8) / 03:15–03:25 (JST)**
+- 接口：ADB（Fastboot 始终未在线 → 全部 `getvar` 仍为 NOT_EXECUTED）
+- 原始输出：`raw/DEVICE_DELTA_02`、`raw/DEVICE_DELTA_07`、**`raw/DEVICE_DELTA_17`**、**`raw/DEVICE_DELTA_18`**
+- 结论：`SUPER_PHYSICAL_CAPACITY = **PASS**`（第一次拿到设备真实容量）
 
-## 1. 本轮相关分区 symlink（实测）
+## 1. 容量实测（`blockdev --getsize64`，root）
 
-| by-name | 实际块设备 | 设备号 | 权限 | 用途 |
-|---|---|---|---|---|
-| `boot` | `/dev/block/sde9` | 8,73 | brw------- root | boot image |
-| `dtbo` | `/dev/block/sde13` | 8,77 | brw------- root | DTBO |
-| `ramdisk` | `/dev/block/sda22` | 259,6 | brw------- root | 该机独立 ramdisk 分区（非 init_boot） |
-| `super` | `/dev/block/sda37` | 259,21 | brw------- root | dynamic super |
-| `vbmeta` | `/dev/block/sde12` | 8,76 | brw------- root | 主 vbmeta |
-| `vbmeta_system` | `/dev/block/sda25` | — | brw------- root | 链式 vbmeta |
-| `vbmeta_vendor` | `/dev/block/sda26` | — | brw------- root | 链式 vbmeta |
-| `vbmeta_odm` | `/dev/block/sda27` | — | brw------- root | 链式 vbmeta |
-| `init_boot` | **不存在**（`No such file or directory`） | — | — | 该机为 boot+ramdisk 分体，无 init_boot |
-| `metadata` | `/dev/block/sda32`（由 mount 反查） | — | 已挂载 ext4 rw | metadata |
-
-- `/dev/block/by-name` 条目计数：**86**（`ls /dev/block/by-name | wc -l`）。
-- 历史 PREP12 记录为 **88** 项。两轮口径可能不同（历史含 `by-uuid`/额外别名或不同固件版本），**本轮不重新全量枚举，也不声称两个分区消失**；只把「86 vs 88」作为待解释差异记录。
-- `init_boot` 缺失与 host 侧 ramdisk 候选（`ramdisk_initboot_a17_v2.img`，2,097,152 B）并不矛盾：本机把 ramdisk 放在独立 `ramdisk` 分区，刷写路径应为 `ramdisk`，这是首轮刷机脚本必须核对的分区名。
-
-## 2. dynamic 分区映射（`/dev/block/mapper`）
-
-| mapper 节点 | dm 设备 | 挂载点 | 文件系统 |
+| 分区 | 块设备 | 设备容量 (B) | 备注 |
 |---|---|---|---|
-| `system` | dm-3 | `/` | erofs, ro |
-| `vendor` | dm-4 | `/vendor` | erofs, ro |
-| `odm` | dm-2 | `/odm` | erofs, ro |
-| `cust` | dm-0 | `/cust` | erofs, ro |
-| `hw_product` | dm-1 | `/hw_product` | erofs, ro |
+| super | `/dev/block/sda37` | **7,692,353,536** | 7.16 GiB |
+| boot | `/dev/block/sde9` | 100,663,296 | 与 v35 boot 原件同尺寸（96 MiB） |
+| ramdisk | `/dev/block/sda22` | 2,097,152 | 与 v35 ramdisk 原件同尺寸（2 MiB） |
+| vbmeta | `/dev/block/sde12` | 1,048,576 | 1 MiB |
+| vbmeta_system | `/dev/block/sda25` | 1,048,576 | 1 MiB |
+| vbmeta_vendor | `/dev/block/sda26` | 1,048,576 | 1 MiB |
+| vbmeta_odm | `/dev/block/sda27` | 1,048,576 | 1 MiB |
+| dtbo | `/dev/block/sde13` | 25,165,824 | 24 MiB |
+| metadata | `/dev/block/sda32` | 16,777,216 | 16 MiB |
+| init_boot | — | **不存在** | 该机 ramdisk 为独立分区 |
 
-说明：以上是 **HOS 4.3 运行态**的映射（dm-3 = 设备自己的 system），不是 v35 镜像内的 LP 布局；v35 镜像内 system 为 **ext4**（见 `API37_INIT_SOURCE_AND_ABI_AUDIT.md` §2）。两者不能混用。
+## 2. super 容量判定（任务书 §2.3 的精确比较）
 
-## 3. 容量判定
+| 项 | 值 |
+|---|---|
+| 设备物理容量 | 7,692,353,536 B |
+| frozen super expanded size | 7,516,196,864 B |
+| 差值（余量） | **+176,156,672 B（+168.0 MiB，+2.34 %）** |
 
-| 目标 | 尝试的命令 | 结果 |
-|---|---|---|
-| super 物理容量 | `blockdev --getsize64 /dev/block/sda37` | `Permission denied` |
-| super 物理容量 | `cat /sys/class/block/sda37/size` | `Permission denied` |
-| 全盘分区表 | `cat /proc/partitions` | `Permission denied` |
-| super 物理容量 | `fastboot getvar partition-size:super` | **未执行**（Fastboot 不在线，且禁止为采集切换模式） |
-| boot/ramdisk/vbmeta/dtbo 容量 | 同上 | **未执行** |
+判定：`SUPER_PHYSICAL_CAPACITY = PASS`（设备容量 > 镜像 expanded size）。
+按任务书口径，这只证明「容量条件成立」，**不构成 READY**，也不证明分区表/条目/LP 元数据能接受该镜像（那需要实刷，本轮不做）。
 
-结论：
-- `SUPER_PHYSICAL_CAPACITY = UNKNOWN`。
-- 与 frozen super expanded size **7,516,196,864 B** 的精确比较 **NOT PERFORMED**，不产生 `SUPER_CAPACITY_FAIL`，也不产生 PASS。
-- 已知的 3,025,839,616 B（sparse 文件）/ 7,516,196,864 B（expanded）都是 **host 镜像侧**事实，不能当设备分区容量。
+## 3. 分区映射（root 轮复核，与前一轮一致）
 
-## 4. Fastboot getvar 清单（全部 NOT_EXECUTED）
+| by-name | 块设备 | 设备号 | 权限 |
+|---|---|---|---|
+| boot | sde9 | 8,73 | brw------- root |
+| dtbo | sde13 | 8,77 | brw------- root |
+| ramdisk | sda22 | 259,6 | brw------- root |
+| super | sda37 | 259,21 | brw------- root |
+| vbmeta | sde12 | 8,76 | brw------- root |
+| vbmeta_system | sda25 | — | brw------- root |
+| vbmeta_vendor | sda26 | — | brw------- root |
+| vbmeta_odm | sda27 | — | brw------- root |
+| init_boot | 不存在 | — | — |
 
-任务书 §2.3 的 17 条 getvar 全部未执行，原因统一：`fastboot devices -l` 无输出，接口不在线，且本轮无授权为采集切换模式。
+- `/dev/block/by-name` 条目计数 **86**（历史 PREP12 记录 88；本轮未全量枚举，不解释该差异为分区消失）。
+- 无 root 轮记录的「全部 Permission denied」仍然成立且已存档（`raw/DEVICE_DELTA_07`），root 轮只是解除了该限制。
 
-`product`, `secure`, `unlocked`, `is-userspace`, `current-slot`, `slot-count`, `has-slot:boot`,
-`partition-size:super`, `partition-type:super`, `partition-size:boot`, `partition-size:ramdisk`,
-`partition-size:init_boot`, `partition-size:vbmeta`, `partition-size:vbmeta_system`,
-`partition-size:vbmeta_vendor`, `partition-size:vbmeta_odm`, `partition-size:dtbo` → 均为 **NOT_EXECUTED**。
+## 4. Fastboot getvar（仍全部 NOT_EXECUTED）
 
-附带一致证据（ADB 侧）：`ro.boot.slot_suffix` 为空 → 单槽；`ro.boot.dynamic_partitions=true` → super 存在且启用。
+`fastboot devices -l` 全程空输出。任务书 §2.3 列出的 17 条 `getvar` 一条都没有执行，也未为采集切换模式。
+因此以下两项仍需 Fastboot 才能升级：
+- `CURRENT_AVB_BOOT_STATE` 从「ADB 推断」→「bootloader 实测 `unlocked`/`secure`」；
+- `partition-size:*` 的 bootloader 口径复核（目前容量来自内核 blockdev，属内核视角，已足够但与 getvar 来源不同）。
 
-## 5. 待下一轮接口在线时的一次性取数清单
+## 5. 与镜像侧尺寸的对照（host static）
 
-1. `fastboot getvar partition-size:super`（十六进制 → 十进制）与 7,516,196,864 B 精确比较。
-2. `fastboot getvar partition-size:ramdisk` / `boot` / `vbmeta` / `dtbo`，用于校验 host 候选尺寸是否与分区容量兼容。
-3. `fastboot getvar unlocked` / `secure`，用于把 `CURRENT_AVB_BOOT_STATE` 从「ADB 推断」升级为「bootloader 实测」。
+| 对象 | 镜像/候选侧 | 设备分区 | 相容性 |
+|---|---|---|---|
+| boot | v35 原件 100,663,296 B | 100,663,296 B | 尺寸刚好相等（无余量，刷写必须精确匹配） |
+| ramdisk | v35 原件 2,097,152 B | 2,097,152 B | 尺寸刚好相等 |
+| dtbo | 25,165,824 B（stock dtbo 实测） | 25,165,824 B | 相等 |
+| vbmeta | 1,048,576 B | 1,048,576 B | 相等 |
+| super | expanded 7,516,196,864 B | 7,692,353,536 B | 余量 168 MiB |
+
+注：boot/ramdisk 尺寸「刚好相等」意味着任何尺寸增长的候选（例如加 shim、加 second-stage 资源）都会溢出分区，这一条应写进刷写脚本的前置检查。

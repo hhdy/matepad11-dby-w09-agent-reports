@@ -147,7 +147,7 @@ jobs:
                       raise RuntimeError("unexpected metadata mapping: " + repr((dev.group(1), mount.group(1))))
                   before = flags_m.group(1)
                   parts = [x.strip() for x in before.split(",") if x.strip()]
-                  after_parts = [x for x in parts if x.lower() not in {"formattable", "format"}]
+                  after_parts = [x for x in parts if x.lower() not in {"formattable", "format", "check"}]
                   if "first_stage_mount" not in after_parts:
                       raise RuntimeError("metadata row has no first_stage_mount")
                   after = ",".join(after_parts)
@@ -155,7 +155,7 @@ jobs:
                   if count != 1: raise RuntimeError("cannot patch metadata fsmgr_flags")
                   result = result[:start] + block2 + result[end:]
                   rows.append({"dev":dev.group(1),"mount_point":mount.group(1),"flags_before":before,
-                               "flags_after":after,"removed":[x for x in parts if x.lower() in {"formattable","format"}]})
+                               "flags_after":after,"removed":[x for x in parts if x.lower() in {"formattable","format","check"}]})
               rows.reverse()
               return result, rows
 
@@ -198,7 +198,7 @@ jobs:
                       raise RuntimeError("unexpected original ramdisk metadata mapping: " + repr(cols[:5]))
                   before = cols[4]
                   flags = [x.strip() for x in before.split(",") if x.strip()]
-                  after_flags = [x for x in flags if x.lower() not in {"formattable","format"}]
+                  after_flags = [x for x in flags if x.lower() not in {"formattable","format","check"}]
                   if "first_stage_mount" not in after_flags:
                       raise RuntimeError("original ramdisk metadata row lacks first_stage_mount")
                   if not any(x.lower() == "formattable" for x in flags):
@@ -277,7 +277,7 @@ jobs:
                  "- Runtime-selected FDT/DTBO and VD board-id 0x200e are not proven by static extraction.",
                  "- FDTs without metadata nodes are kept byte-identical; no selection inference is made.",
                  "- The ramdisk sample has an API 36 /init marker; it is not certified API 37.",
-                 "- The extracted original ramdisk fstab was preserved line-for-line except metadata formattable removal; no ramdisk image was repacked.",
+                 "- The extracted original ramdisk fstab was preserved line-for-line except metadata check/formattable removal; no ramdisk image was repacked.",
                  "- No final ramdisk image or boot image was assembled.",
                  "- Dynamic image has no independent vbmeta; AVB remains separate.",
                  "- Candidate FDTs are not approved for flashing."]

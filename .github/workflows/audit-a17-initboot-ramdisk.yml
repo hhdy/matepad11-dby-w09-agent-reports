@@ -20,6 +20,10 @@ jobs:
         with:
           ref: derpfest17-r14-port
           fetch-depth: 0
+      - name: Install ramdisk decoders
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lz4
       - name: Fetch Gitee source and inspect ramdisk
         shell: bash
         run: |
@@ -94,6 +98,15 @@ jobs:
                           return candidate, entries, "xz"
                   except Exception as e:
                       emit("xz decompression error: " + str(e))
+              if data[:4] in (bytes.fromhex("04224d18"), bytes.fromhex("02214c18")):
+                  try:
+                      result = subprocess.run(["lz4", "-dc"], input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
+                      candidate = result.stdout
+                      entries = parse_cpio(candidate)
+                      if entries:
+                          return candidate, entries, "lz4"
+                  except Exception as e:
+                      emit("lz4 decompression error: " + str(e))
               for magic in (b"070701", b"070702"):
                   offset = data.find(magic)
                   if offset >= 0:
@@ -128,7 +141,22 @@ jobs:
               emit("- v3/v4 cmdline: " + raw[44:1580].split(bytes([0]), 1)[0].decode("ascii", "replace")[:500])
           else:
               emit("- No ANDROID! magic at offset 0; this is not a standard Android boot image header at offset zero.")
-          payload, entries, fmt = locate_cpio(raw)
+          ramdisk_region = raw
+          if raw[:8] == b"ANDROID!":
+              version = u32(raw, 40)
+              if version is not None and version >= 3:
+                  ramdisk_size = u32(raw, 12) or 0
+                  ramdisk_offset = 4096
+                  ramdisk_region = raw[ramdisk_offset:ramdisk_offset+ramdisk_size]
+                  emit("- Extracted standard v3/v4 ramdisk region: offset=" + hex(ramdisk_offset) + ", size=" + str(ramdisk_size))
+              elif version is not None and version <= 2:
+                  kernel_size = u32(raw, 8) or 0
+                  ramdisk_size = u32(raw, 16) or 0
+                  page_size = u32(raw, 36) or 4096
+                  ramdisk_offset = page_size + ((kernel_size + page_size - 1) // page_size * page_size)
+                  ramdisk_region = raw[ramdisk_offset:ramdisk_offset+ramdisk_size]
+                  emit("- Extracted standard v0-v2 ramdisk region: offset=" + hex(ramdisk_offset) + ", size=" + str(ramdisk_size))
+          payload, entries, fmt = locate_cpio(ramdisk_region)
           emit("")
           emit("## Ramdisk payload")
           emit("- Detected format: " + fmt)

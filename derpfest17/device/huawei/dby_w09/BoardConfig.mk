@@ -23,10 +23,11 @@ BOARD_KERNEL_PAGESIZE := 4096
 # still needs an exact image-level confirmation.
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
 
-# Device-specific system FCM / framework compatibility matrix.
-# Keep this matrix empty until the complete HOS4.3 Vendor+ODM manifests are
-# recovered. Later it may list otherwise-unmapped Huawei/QTI vendor HALs as
-# optional=true only; the Android build rejects required HALs in this file.
+# Device-specific system framework compatibility matrix.
+# Keep empty until the complete HOS4.3 Vendor+ODM manifests are recovered.
+# It is a device-specific VINTF declaration/unused-HAL recognition surface,
+# not a runtime service enable/disable switch. Android 16+ libvintf ignores
+# the matrix HAL optional attribute; do not use optional=true to defer services.
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := device/huawei/dby_w09/vintf/device_framework_compatibility_matrix.xml
 
 TARGET_SCREEN_WIDTH := 1600

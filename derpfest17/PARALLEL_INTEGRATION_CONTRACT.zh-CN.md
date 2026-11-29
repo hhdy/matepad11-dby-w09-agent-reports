@@ -8,7 +8,7 @@ AI1 owns the Android boot stack; AI2 owns the R14 kernel/board layer. The handof
 |---|---|---|
 | Exact R14 source | Tag `android17-6.18-2026-09_r14`, commit `26c72498ee16574e937fb78bfbbdd2c4ddf3e806`, tree `d50844ca0c3ef306d8569b6524df2f8fde7607ce` | SOURCE IDENTITY VERIFIED |
 | Matching GKI CI manifest | Build ID `16943748`; manifest SHA `77c76b97fd812b4138675de4e8b1d81d5e691001cf70bf663559e406fae47bbe` | MANIFEST VERIFIED |
-| Nine prior Stage-A patches | All nine `git apply --check` and apply steps reported `CLEAN_APPLY` in disposable worktree | PATCH MIGRATION VERIFIED, NOT COMPILED |
+| Nine prior Stage-A patches | All nine applied cleanly in the disposable R14 tree; the patched `//common:dby_w09` target compiled in Pass 4 | IMAGE COMPILE PASS; DT binding/schema and board DTB remain unverified |
 | Tracked applied source diff | SHA-256 `3201446261de77bf0ce5cf94464fbe439215e5aa44d3b62da0c38c4690ffd245`; 7 files, +477/-7 | PATCH DIFF EVIDENCE |
 | Storage-first config fragment | Copied into temporary tree from committed draft `derpfest17/kernel/dby_w09_storage_first.fragment.draft` | CONFIG INPUT PRESENT IN BUILD WORKFLOW |
 | Kconfig / final .config | Pass 4 run `46249453450` passed 35-symbol closure; AI2 then added explicit `CONFIG_ARM64_4K_PAGES=y` and `CONFIG_EXT4_FS=y` after comparing AI1's metadata/fstab requirements; expanded closure awaits Pass 6 run `46252758015` | BASE CLOSURE PASS; FINAL HANDOFF CONFIG PENDING |
@@ -16,7 +16,7 @@ AI1 owns the Android boot stack; AI2 owns the R14 kernel/board layer. The handof
 | R14 vmlinux / System.map | PASS; vmlinux SHA `c733bcdbb5810e986bf4159ee1b53f9fd325e3bb7576fe5b7ce4cc4276546351`; System.map SHA `281d610cd399d3671503ae0635edf8189615357db3d6587f3fe9b4d252c2b273` | BUILD OUTPUTS HASHED |
 | DBY_W09_VD DTS/DTB/DTBO | VD base DTS candidate `dts/dby-w09-ack-r14-vd-board.dts.candidate` and rootparam overlay candidate `dts/dby-w09-ack18-rootparam-vd.dtso.candidate` created; no R14 compile/composite or DTBO table metadata | SOURCE CANDIDATES ONLY |
 | Final UFS dual-domain board property | Driver supports MMCX index 0 + GCC UFS_PHY_GDSC index 1, but current upstream SM8250 DTSI still defaults to single GCC domain | BOARD DTS REQUIRED BEFORE DUAL-GENPD PATH ACTIVATES |
-| USB ACM / ADB host enumeration | No new R14 hardware evidence | UNKNOWN |
+| USB ACM / ADB host enumeration | ROUND2 stock properties show ConfigFS gadget + DWC3 controller and functions `hisuite,mtp,mass_storage,adb`; no ACM function or host serial enumeration evidence | STOCK USB STATIC-ONLY; ACM / R14 driver / host enumeration UNKNOWN |
 
 The static migration report is in AI2 branch `derpfest17-ai2-r14-kernel`, path `derpfest17/kernel/R14_SOURCE_PATCH_MIGRATION_AUDIT.md`; AI1's independent boundary review is `R14_PATCH_REVIEW_AI1.zh-CN.md`.
 
@@ -26,8 +26,8 @@ The static migration report is in AI2 branch `derpfest17-ai2-r14-kernel`, path `
 
 | Interface field | Producer | Consumer | Status |
 |---|---|---|---|
-| Kernel release/source commit/build ID/page size | AI2 | AI1 BoardConfig and module contract | R14 Image compiled and hashed; DTB/modules still pending |
-| Kernel Image + exact module inventory/hash/vermagic | AI2 | AI1 boot image/ramdisk packaging | Pending build |
+| Kernel release/source commit/build ID/page size | AI2 | AI1 BoardConfig and module contract | Source/build ID fixed; Image hash exists; explicit 4K Kconfig assertion and matching modules/DTB pending Pass 6 and later output builds |
+| Kernel Image + exact module inventory/hash/vermagic | AI2 | AI1 boot image/ramdisk packaging | Pass 4 Image hash available but not accepted until 4K/ext4 rebuild; module inventory/hash/vermagic still pending |
 | DTB/DTBO compatible/model/hash and load method | AI2 | AI1 boot/FIT assembly | VD DTB not yet integrated |
 | UFS host controller path | AI2 | AI1 bootargs/fstab device discovery | HOS4.3 static path `/soc/ufshc@1d84000`; ROUND2 `ro.boot.boot_devices=soc/1d84000.ufshc` and backing `/dev/block/sda` are STATIC-ONLY; R14 runtime revalidation pending |
 | `androidboot.boot_devices` | ROUND2 read-only getprop: `soc/1d84000.ufshc`; AI2 revalidates against R14 | AI1 ramdisk/init | STATIC-ONLY; not yet an R14 boot capture |

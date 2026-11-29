@@ -1,48 +1,74 @@
-# DBY-W09 ueventd boot-device classification and by-name symlink requirements
+# DBY-W09 Android 17 first-stage block-device creation and boot-device matching
 
-Date: 2026-11-29
-Target: DerpFest Android 17 / Huawei MatePad 11 DBY-W09
-Evidence: existing ROUND2 HOS4.3 ADB capture plus AOSP init/ueventd implementation
+Date: 2026-11-29  
+Target: DerpFest Android 17 / Huawei MatePad 11 DBY-W09 VD / ACK R14  
+Evidence: exact AOSP Android 17 R1 source review + historical ROUND2 HOS4.3 ADB capture
 
-## Why `/dev/block/by-name/metadata` needs a boot-device match
+## Corrected implementation path
 
-AOSP ueventd's block-node logic distinguishes two by-name link locations:
-- It creates `/dev/block/<type>/<parent>/by-name/<PARTNAME>` for a recognized platform block device.
-- It creates the global `/dev/block/by-name/<PARTNAME>` symlink only when that device is classified as a boot device.
+The first-stage global by-name links needed by the physical metadata and super fstab rows are created by Android init's **first-stage BlockDevInitializer**, not by requiring a root-of-ramdisk ueventd.rc.
 
-The implementation computes the `boot_device` identity from the platform sysfs path after removing `/devices/platform/` or `/devices/`. For a block device below `/sys/devices/platform/soc/1d84000.ufshc/...`, the device identity used for matching is `soc/1d84000.ufshc`. The string must match the `androidboot.boot_devices` entry (or the relevant DT `boot_devices` property).
+The relevant AOSP Android 17 R1 source sequence is:
 
-AOSP also documents that if both `androidboot.boot_part_uuid` and `androidboot.boot_devices` are supplied, the boot-partition UUID takes precedence and the boot-device list is ignored. Therefore the R14 bootconfig must be checked for both properties.
+1. PID 1 enters FirstStageMain().
+2. FirstStageMount::InitDevices() initializes the block devices needed by first-stage mounts.
+3. BlockDevInitializer captures fs_mgr::GetBootDevices() and fs_mgr::GetBootPartUuid().
+4. InitBootDevicesFromPartUuid() scans block uevents. If androidboot.boot_part_uuid is supplied, it finds the partition carrying that UUID and sets boot_devices to the corresponding parent block device. When no UUID is supplied, the configured androidboot.boot_devices list is used directly.
+5. InitRequiredDevices() replays block uevents, matches the needed partitions, creates /dev/block nodes and asks DeviceHandler to create symlinks.
+6. DeviceHandler derives the parent device identity from the block uevent's sysfs path. It creates a platform-local link for recognized block devices; it creates the global /dev/block/by-name/<PARTNAME> link only when the block device is classified as a boot device.
+7. DoFirstStageMount() then mounts the requested fstab entries using the created block nodes/links.
 
-## DBY-W09 existing HOS4.3 capture
+This is the mechanism that must satisfy the current /dev/block/by-name/metadata and /dev/block/by-name/super fstab sources before fs_mgr first-stage mounts. The later ueventd daemon uses the same boot-device classification concept for subsequent block events, but it is not the pre-mount creator that should be relied on in the fstab handoff explanation.
 
-The ROUND2 capture records:
-- `ro.boot.boot_devices=soc/1d84000.ufshc`;
-- `ro.boot.bootdevice=1d84000.ufshc`;
-- `/dev/block/by-name/metadata -> /dev/block/sda32`;
-- `/dev/block/by-name/super -> /dev/block/sda37`.
+## Exact AOSP Android 17 source behavior
 
-This is STATIC-ONLY evidence from the existing HOS4.3 runtime, not R14 evidence. It is internally consistent with AOSP's boot-device matching rule if the R14 UFS block uevent retains the same platform parent path.
+### First-stage dispatch and fstab device initialization
+
+- first_stage_init.cpp: FirstStageMain sets up the minimal first-stage filesystem and runs the block-device preparation before executing /system/bin/init selinux_setup.
+- first_stage_mount.cpp: FirstStageMount::InitDevices calls InitBootDevicesFromPartUuid, resolves the super partition, adds extra physical block devices and vbmeta dependencies, then calls InitRequiredDevices. FirstStageMain calls DoCreateDevices before DoFirstStageMount.
+- block_dev_initializer.cpp: constructor reads GetBootDevices and GetBootPartUuid; InitBootDevicesFromPartUuid scans partition uevents; InitDevices waits for expected partition names and handles their block uevents.
+- devices.cpp: GetBlockDeviceInfo derives platform (or MMC/NVMe/SCSI when UUID mode is used) identity from sysfs DEVPATH. GetBlockDeviceSymlinks creates the platform-local by-name link and, only when the parent is the boot device, the global /dev/block/by-name link.
+
+### ueventd configuration file location
+
+The Android 17 R1 ueventd.cpp GetConfiguration() path for normal devices is /system/etc/ueventd.rc (Microdroid has a separate system/vendor config list). The validator therefore does not require /ueventd.rc at the root of the ramdisk; that would be an unnecessary and potentially false gate. Validate the actual PRODUCT_OUT/system/etc/ueventd.rc in the built system tree when the full DerpFest system output exists.
+
+## Historical DBY-W09 HOS4.3 capture
+
+The ROUND2 device capture records:
+- ro.boot.boot_devices=soc/1d84000.ufshc;
+- ro.boot.bootdevice=1d84000.ufshc;
+- /dev/block/by-name/metadata -> /dev/block/sda32;
+- /dev/block/by-name/super -> /dev/block/sda37.
+
+These values are **STATIC-ONLY historical HOS4.3 observations**, not an R14 boot result. They are consistent with an Android first-stage platform-device match if the R14 UFS block uevent's sysfs DEVPATH still resolves to the platform identity soc/1d84000.ufshc and no overriding boot_part_uuid changes the classification.
 
 ## R14 acceptance observations
 
-Before claiming the physical `/metadata` fstab row or logical super discovery is ready, collect all of:
-1. Actual R14 bootconfig/cmdline: `androidboot.boot_devices`, `androidboot.boot_part_uuid`, `androidboot.fstab_suffix`, and `androidboot.hardware`.
-2. Actual R14 UFS block sysfs DEVPATH / parent platform device. Confirm the derived platform identity equals one of the `androidboot.boot_devices` entries if using `boot_devices`.
-3. `/dev/block/platform/soc/1d84000.ufshc/by-name/metadata` exists and resolves to the metadata partition.
-4. `/dev/block/by-name/metadata` exists and resolves to the same device. This global link is required by the current fstab source.
-5. `/dev/block/platform/soc/1d84000.ufshc/by-name/super` and `/dev/block/by-name/super` resolve to the observed super partition before logical mapping.
-6. First-stage logs confirm `/metadata` mounts ext4 and super LP metadata can be read before `CreateLogicalPartitions()`.
+Before claiming the physical /metadata fstab row or logical super discovery is ready, collect all of the following from the actual R14 boot:
 
-If the global symlink is missing but the platform-local symlink exists, do not guess or add a block path. Determine whether a valid `androidboot.boot_part_uuid` should be used, whether the R14 UFS parent identity changed, or whether the first-stage fstab should use the verified platform-local path instead. Any such change must be based on an actual R14 uevent/sysfs capture.
+1. Actual kernel cmdline and bootconfig: androidboot.boot_devices, androidboot.boot_part_uuid, androidboot.fstab_suffix and androidboot.hardware. Record whether both boot-device selectors are present; UUID mode takes priority.
+2. Actual UFS block uevent DEVPATH, parent sysfs device, and any partition UUID. Do not infer the path from the stock HOS property.
+3. First-stage InitDevices logs showing which block partitions were requested, discovered and passed to DeviceHandler.
+4. Before DoFirstStageMount(), confirm both platform-local and global metadata links exist and resolve to the same block device:
+   - /dev/block/platform/<actual-ufs-parent>/by-name/metadata
+   - /dev/block/by-name/metadata
+5. Confirm the same for super:
+   - /dev/block/platform/<actual-ufs-parent>/by-name/super
+   - /dev/block/by-name/super
+6. Confirm first-stage metadata ext4 mount, super metadata discovery, dm-linear logical partition creation and required logical mounts.
+
+If the platform-local link exists but the global link does not, the likely issue is boot-device classification/identity, not a missing root ueventd.rc. Diagnose the actual UFS parent and the boot_devices/boot_part_uuid values first. A platform-local fstab alternative is only acceptable after its exact runtime path has been observed and reviewed; do not guess it.
 
 ## Sources
 
-- AOSP ueventd README: https://android.googlesource.com/platform/system/core/+/master/init/README.ueventd.md
-- AOSP block symlink creation: https://chromium.googlesource.com/aosp/platform/system/core/+/e180ec52a28d7097ceaa62d35dbb3803bb25dcf5/init/devices.cpp
-- AOSP ueventd boot-partition discovery: https://android.googlesource.com/platform/system/core/+/master/init/ueventd.cpp
-- Android dynamic partition implementation / `androidboot.boot_devices`: https://source.android.com/docs/core/ota/dynamic_partitions/implement
+- AOSP Android 17 first-stage init: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
+- AOSP Android 17 first-stage mount / InitDevices ordering: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
+- AOSP Android 17 BlockDevInitializer: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
+- AOSP Android 17 DeviceHandler / by-name symlink implementation: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
+- AOSP Android 17 ueventd config path and later boot-device processing: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
+- Android dynamic partition boot-device requirements: https://source.android.com/docs/core/ota/dynamic_partitions/implement
 
 ## Evidence boundary
 
-No new R14 device boot, uevent capture, partition access, or write has been performed. The HOS4.3 values above are historical static runtime evidence. No device path is considered R14-verified until it is observed after the R14 kernel starts.
+No new R14 device boot, uevent capture, partition access or write has been performed. The HOS4.3 values above are historical runtime evidence only. No device path is considered R14-verified until it is observed during an R14 first-stage boot.

@@ -180,3 +180,12 @@ References inspected:
 **Fallback candidate:** retain stock `ttyMSM0` as the first UART console candidate, but only enable UART12 after the HOS4.3 VD selected DTBO / final FDT confirms the node status, pin mux, clock, power domain and actual serial alias/index. The exact R14 resolved config must show `SERIAL_QCOM_GENI=y` and `SERIAL_QCOM_GENI_CONSOLE=y` (or the precise matching driver path if the final node compatible differs). The final bootargs must preserve the stock console only if the handoff data confirms it. No UART connector/pad accessibility or host capture is currently proven.
 
 This is potentially a more reliable kernel-console fallback than relying solely on USB ACM gadget startup, but it does not replace the need for an externally accessible physical UART connection. Current level remains **STATIC-ONLY / UNKNOWN runtime**; no UART12 enablement is added to the production candidate and no console= argument is invented.
+
+
+## Latest independent AI2 continuation findings
+
+- Pass12 `46257498598` is still in progress at step 9; steps 1–8 succeeded, steps 10–13 are pending, and no artifact exists yet. Job-log download is not available while the job is active. No duplicate build was started.
+- A `modules` make goal is not accepted as a modules deliverable by itself. Kleaf's in-tree `module_outs`, external module targets, `kernel_modules_install`/depmod outputs and any first-stage placement contract must be distinguished. See [R14_MODULE_INVENTORY.md](../kernel/R14_MODULE_INVENTORY.md).
+- CoWave's Linux 7.3.4 defconfig is not copied: it uses `BLK_DEV_DM=m` and lacks EROFS; its build script produces Image + DTB but no modules_install package. See [external case study](../kernel/R14_EXTERNAL_CASE_STUDY_2026-11-29.md).
+- svesnav's one-entry DTBO packer is useful format reference only; its VG/0x206a selector values are not copied. Its boot repacker retains an old AVB tail/footer while replacing payload and does not recompute the AVB descriptor, so it is not a valid repack recipe for this target.
+- The stock `ro.boot.console=ttyMSM0` property has a plausible SM8250 UART12 GENI interpretation. UART12 is `qcom,geni-debug-uart` at `0x00a90000`, but its HOS4.3 VD enable/pinmux/connector accessibility remain unknown. No new `console=` argument or DTS enablement is proposed.

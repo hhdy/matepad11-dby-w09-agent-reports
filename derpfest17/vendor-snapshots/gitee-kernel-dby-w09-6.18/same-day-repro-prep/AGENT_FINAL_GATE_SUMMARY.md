@@ -63,3 +63,37 @@
 ## 5. 一句话总结
 
 root 轮把「四个 BLOCKED」一次性变成「一个 PASS、三个有证据的定量结论」，并且顺手证伪了两条旧假设：**flags=2/3 不是签名值而是单字节改写**、**API37 system init 不能当 first-stage init**。现在挡在首轮进系统前面的，不再是拿不到数据，而是三个需要用户拍板的工程改动（fstab / dtbo 条目 / init 版本）。
+
+---
+
+## 6. 刷写预检追加（2026-11-30 02:38–02:52 UTC+8）— `FLASH_TEST`
+
+任务书：`AGENT_CONTROLLED_FIRST_BOOT_FLASH_TEST_2026-11-30.md`（用户已授权一次受控刷写）。
+
+| Gate | 状态 | 依据 |
+|---|---|---|
+| `FLASH_CANDIDATE_BOOT_IDENTITY` | **BLOCKED** | `d342cd64…`（100,663,296 B）在本机 **NOT_FOUND**；其基座 `7ecb1c4a…` 同样缺失 |
+| `FLASH_CANDIDATE_RAMDISK_IDENTITY` | **BLOCKED** | `5c9a1d63…`（2,097,152 B）在本机 **NOT_FOUND**；仅有 `73359388…`(v35 原件) / `4dd6d91a…`(live) / `5c20e478…`(HOS payload) |
+| `FLASH_CANDIDATE_SUPER_IDENTITY` | **PASS** | `e2e5de8c…`，3,025,839,616 B，MATCH |
+| `FLASH_BACKUP_GATE` | **PASS** | 8/8 备份重算一致（boot/ramdisk/vbmeta×4/dtbo/FDT） |
+| `FLASH_NOFORMAT_BASELINE` | **NOT_VERIFIABLE** | 候选不存在；原件 fstab 含 `formattable`；参考文本仅 11/21 条条目 |
+| `FLASH_DTBO_POLICY` | **HOLD** | 不写 dtbo；stock `51a5d7b8…` 在册；index 2 / board-id 0x200e 沿用 R158 结论 |
+| `FLASH_AVB_POLICY` | **HOLD** | 不动 vbmeta；live 仍 `e9b6e8ac…`（与备份一致，设备未变） |
+| `FLASH_DEVICE_BATTERY` | **FAIL** | 49% < 建议 60% |
+| `FLASH_FASTBOOT_IFACE` | **NOT_ENTERED** | 未切模式；`fastboot devices` 空 |
+| `FLASH_PERFORMED` | **NO** | 0 个分区被写；未 reboot；设备状态未变 |
+| `FLASH_FIRST_BOOT` | **NOT_EXECUTED** | 预检阻断 |
+| `FLASH_TEST_OVERALL` | **BLOCKED** | 停在上游：候选镜像不存在 |
+
+### 6.1 本轮新增的两条独立事实
+
+1. **「原厂备份」是「设备当前态」，不是「HOS 4.3 刷机包原厂态」**：设备 live boot `7a95c897…`（kernel 22,256,282）≠ HOS 4.3 payload boot `027f88fd…`（kernel 22,264,379），差 8,097 B；`KernelSU_LKM/ksu_boot_lkm.img` 与 `ksu_ramdisk_lkm.img` 的 hash 分别等于 live boot/ramdisk（KernelSU 为 LKM 模式，不替换 boot）。→ 回滚只能回到「现在这个能开机的状态」。
+2. **no-format 参考 fstab 条目不全**：`_v35prep/refs/fstab.qcom.noformat` 只有 11 条（10 logical + metadata），原件 21 条；缺 `version` / `preload` / `preas` / `preavs` / `patch`（后者带 `avb_keys=/patch_avb_key`）。用它生成候选会静默丢 5 个分区挂载。
+
+### 6.2 交付
+
+`FLASH_TEST_PREFLIGHT.md`、`FLASH_TEST_COMMAND_LOG_REDACTED.txt`、`FLASH_TEST_FIRST_BOOT_RESULT.md`、`FLASH_TEST_FAILURE_TRIAGE.md`（同目录），本文件同步更新。
+
+### 6.3 复跑条件
+
+补齐 boot/ramdisk 两个候选（含解决 11/21 条目问题）→ 电量 ≥ 60% → 明确回滚口径 → 重新走预检。

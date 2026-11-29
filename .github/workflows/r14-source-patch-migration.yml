@@ -227,14 +227,13 @@ jobs:
               rm -rf "$WORK/common"
               continue
             fi
+            git -C "$WORK/common" fetch --depth=1 origin "refs/tags/$R14_TAG:refs/tags/$R14_TAG"
             actual="$(git -C "$WORK/common" rev-parse HEAD)"
             tree="$(git -C "$WORK/common" rev-parse 'HEAD^{tree}')"
-            refs="$(git ls-remote "$url" "refs/tags/$R14_TAG" "refs/tags/$R14_TAG^{}")"
-            printf 'R14_HEAD=%s\nR14_TREE=%s\nREMOTE_TAG_REFS:\n%s\n' "$actual" "$tree" "$refs" | tee "$ART/r14-tag-identity.txt"
-            tag_object="$(printf '%s\n' "$refs" | awk -v ref="refs/tags/$R14_TAG" '$2==ref {print $1}')"
-            peeled="$(printf '%s\n' "$refs" | awk -v ref="refs/tags/$R14_TAG^{}" '$2==ref {print $1}')"
+            tag_object="$(git -C "$WORK/common" rev-parse "refs/tags/$R14_TAG")"
+            peeled="$(git -C "$WORK/common" rev-parse "refs/tags/$R14_TAG^{}")"
+            printf 'R14_HEAD=%s\nR14_TREE=%s\nR14_TAG_OBJECT=%s\nR14_PEELED_COMMIT=%s\nSOURCE_REMOTE=%s\n' "$actual" "$tree" "$tag_object" "$peeled" "$name" | tee "$ART/r14-tag-identity.txt"
             if [ "$tag_object" = "$R14_TAG_OBJECT" ] && [ "$actual" = "$R14_COMMIT" ] && [ "$peeled" = "$R14_COMMIT" ] && [ "$tree" = "d50844ca0c3ef306d8569b6524df2f8fde7607ce" ]; then
-              printf 'R14_TAG_OBJECT=%s\nR14_PEELED_COMMIT=%s\nR14_TREE=%s\nSOURCE_REMOTE=%s\n' "$tag_object" "$peeled" "$tree" "$name" | tee -a "$ART/r14-tag-identity.txt"
               selected="$name"
               break
             fi

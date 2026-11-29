@@ -21,3 +21,6 @@ Pass 9: rebuild the R14 DBY-W09 Image with the corrected USB-C dual-role configu
 
 
 Pass 10: rerun the exact R14 DBY-W09 expanded build after Pass 9 stopped before compilation due an invalid unified-diff hunk in round64-dby-w09-modules.patch. The patch hunk count is corrected (make_goals Image + modules); reapply all ten reviewed patches in a disposable exact-R14 worktree, validate 4K/EXT4/USB1 dual-role resolved config, build Image plus all configured modules, and run only narrowed ARM64/DBY-W09/DTB target discovery. Publish hashes/module inventory/declared output paths only; do not publish binaries or promote unresolved board DTB. No device access or writes.
+
+
+Pass 11: rerun Pass 10 after removing the duplicate CONFIG_PHY_QCOM_QMP=y line from the draft fragment. The storage-first UFS section remains the single owner of CONFIG_PHY_QCOM_QMP; the USB1 section enables only CONFIG_PHY_QCOM_QMP_COMBO. Confirm zero duplicate fragment assignments, exact resolved 4K/EXT4/UFS/USB1 dual-role config, Image and module build, and narrowed target discovery. Publish only sanitized hashes/reports/module inventory; no binary publication, DTBO packaging, device access or writes.

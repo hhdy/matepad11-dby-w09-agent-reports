@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate resolved R14 DBY-W09 storage-first .config and fragment closure."""
+"""Validate resolved R14 DBY-W09 storage-first + USB1 debug .config closure."""
 from __future__ import annotations
 import argparse, json, re, sys
 from pathlib import Path
@@ -14,6 +14,9 @@ REQUIRED_SYMBOLS = (
     "QCOM_RPMHPD", "REGULATOR", "REGULATOR_QCOM_RPMH",
     "IOMMU_SUPPORT", "ARM_SMMU", "ARM_SMMU_QCOM", "QCOM_SCM",
     "BLK_DEV_DM", "EROFS_FS", "EXT4_FS", "DM_VERITY", "DM_VERITY_FEC",
+    "USB_GADGET", "USB_DWC3", "USB_DWC3_QCOM", "USB_DWC3_GADGET",
+    "USB_CONFIGFS", "USB_CONFIGFS_ACM", "ANDROID_USB_CONFIGFS_UEVENT",
+    "PHY_QCOM_QMP_COMBO", "PHY_QCOM_USB_SNPS_FEMTO_V2", "TYPEC", "DRM",
 )
 SET_RE = re.compile(r"^CONFIG_([A-Z0-9_]+)=(.*)$")
 UNSET_RE = re.compile(r"^# CONFIG_([A-Z0-9_]+) is not set$")

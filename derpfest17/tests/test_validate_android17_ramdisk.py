@@ -27,15 +27,21 @@ def make_elf(machine: int = 183) -> bytes:
     return bytes(header)
 
 
-def make_newc(entries: dict[str, tuple[int, bytes]]) -> bytes:
+def make_newc(
+    entries: dict[str, tuple[int, bytes]],
+    *,
+    crc: bool = False,
+    corrupt_crc: bool = False,
+) -> bytes:
     output = bytearray()
     ino = 1
     for name, (mode, data) in [*entries.items(), ("TRAILER!!!", (0, b""))]:
         name_bytes = name.encode("utf-8") + b"\x00"
+        checksum = (sum(data) + int(corrupt_crc)) & 0xFFFFFFFF if crc else 0
         fields = [
-            ino, mode, 0, 0, 1, 0, len(data), 0, 0, 0, 0, len(name_bytes), 0,
+            ino, mode, 0, 0, 1, 0, len(data), 0, 0, 0, 0, len(name_bytes), checksum,
         ]
-        output.extend(b"070701")
+        output.extend(b"070702" if crc else b"070701")
         output.extend(b"".join(f"{value:08x}".encode("ascii") for value in fields))
         output.extend(name_bytes)
         output.extend(b"\x00" * ((-len(output)) % 4))
@@ -61,8 +67,10 @@ class ValidateAndroid17RamdiskTests(unittest.TestCase):
         entries: dict[str, tuple[int, bytes]],
         *,
         gzip_archive: bool = True,
+        crc: bool = False,
+        corrupt_crc: bool = False,
     ) -> Path:
-        archive = make_newc(entries)
+        archive = make_newc(entries, crc=crc, corrupt_crc=corrupt_crc)
         raw = gzip.compress(archive) if gzip_archive else archive
         path = self.root / "ramdisk.img"
         path.write_bytes(raw)
@@ -89,6 +97,21 @@ class ValidateAndroid17RamdiskTests(unittest.TestCase):
         path = self.write_ramdisk(self.valid_entries(), gzip_archive=False)
         report = MODULE.validate(path, self.fstab_path)
         self.assertEqual(report["archive_format"], "newc")
+
+
+    def test_accepts_crc_checked_newc(self) -> None:
+        archive = make_newc(self.valid_entries(), crc=True)
+        path = self.root / "ramdisk.img"
+        path.write_bytes(gzip.compress(archive))
+        report = MODULE.validate(path, self.fstab_path)
+        self.assertEqual(report["status"], "PASS")
+
+    def test_rejects_crc_mismatch(self) -> None:
+        archive = make_newc(self.valid_entries(), crc=True, corrupt_crc=True)
+        path = self.root / "ramdisk.img"
+        path.write_bytes(gzip.compress(archive))
+        with self.assertRaisesRegex(MODULE.RamdiskValidationError, "CRC mismatch"):
+            MODULE.validate(path, self.fstab_path)
 
     def test_rejects_x86_64_init(self) -> None:
         entries = self.valid_entries()

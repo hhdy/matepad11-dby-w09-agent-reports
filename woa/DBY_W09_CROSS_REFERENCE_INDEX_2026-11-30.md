@@ -3,19 +3,19 @@
 本文件只是索引。**正文只存放在主工作仓库**，避免两个仓库各存一套会过期的副本。
 
 - 主仓库：`hhdy/matepad11-dby-w09-woa`，分支 `main`
-- 提交：`617277ecbccffb2efc10aab6c00821ec7210c684`
+- 提交：`e7be003712364fac20507d0a4bb3e57970275150`
 - 目录：`reports/`
 
 ## 完整结果（主仓库）
 
 | 文档 | 内容 |
 |---|---|
-| [DBY_W09_CROSS_REFERENCE_AND_FLASH_GATE_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/617277ecbccffb2efc10aab6c00821ec7210c684/reports/DBY_W09_CROSS_REFERENCE_AND_FLASH_GATE_2026-11-30.md) | 总报告 + G1–G9 Gate 矩阵 |
-| [DBY_W09_EVIDENCE_REGISTER_2026-11-30.csv](https://github.com/hhdy/matepad11-dby-w09-woa/blob/617277ecbccffb2efc10aab6c00821ec7210c684/reports/DBY_W09_EVIDENCE_REGISTER_2026-11-30.csv) | 40 条跨仓库证据登记 |
-| [DBY_W09_BUILD_REPORT_RECONCILIATION_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/617277ecbccffb2efc10aab6c00821ec7210c684/reports/DBY_W09_BUILD_REPORT_RECONCILIATION_2026-11-30.md) | Target A/B/C 报告矛盾裁定 |
-| [DBY_W09_BDS_HANDOFF_AUDIT_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/617277ecbccffb2efc10aab6c00821ec7210c684/reports/DBY_W09_BDS_HANDOFF_AUDIT_2026-11-30.md) | BDS / Windows loader 交接审查 |
-| [DBY_W09_MEMORY_HANDOFF_AUDIT_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/617277ecbccffb2efc10aab6c00821ec7210c684/reports/DBY_W09_MEMORY_HANDOFF_AUDIT_2026-11-30.md) | 12GB / FDT / EFI handoff 审查 |
-| [DBY_W09_PARTITION_AVB_RECOVERY_AUDIT_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/617277ecbccffb2efc10aab6c00821ec7210c684/reports/DBY_W09_PARTITION_AVB_RECOVERY_AUDIT_2026-11-30.md) | 分区 / AVB / 备份恢复审查 |
+| [DBY_W09_CROSS_REFERENCE_AND_FLASH_GATE_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/e7be003712364fac20507d0a4bb3e57970275150/reports/DBY_W09_CROSS_REFERENCE_AND_FLASH_GATE_2026-11-30.md) | 总报告 + G1–G9 Gate 矩阵 |
+| [DBY_W09_EVIDENCE_REGISTER_2026-11-30.csv](https://github.com/hhdy/matepad11-dby-w09-woa/blob/e7be003712364fac20507d0a4bb3e57970275150/reports/DBY_W09_EVIDENCE_REGISTER_2026-11-30.csv) | 40 条跨仓库证据登记 |
+| [DBY_W09_BUILD_REPORT_RECONCILIATION_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/e7be003712364fac20507d0a4bb3e57970275150/reports/DBY_W09_BUILD_REPORT_RECONCILIATION_2026-11-30.md) | Target A/B/C 报告矛盾裁定 |
+| [DBY_W09_BDS_HANDOFF_AUDIT_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/e7be003712364fac20507d0a4bb3e57970275150/reports/DBY_W09_BDS_HANDOFF_AUDIT_2026-11-30.md) | BDS / Windows loader 交接审查 |
+| [DBY_W09_MEMORY_HANDOFF_AUDIT_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/e7be003712364fac20507d0a4bb3e57970275150/reports/DBY_W09_MEMORY_HANDOFF_AUDIT_2026-11-30.md) | 12GB / FDT / EFI handoff 审查 |
+| [DBY_W09_PARTITION_AVB_RECOVERY_AUDIT_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/e7be003712364fac20507d0a4bb3e57970275150/reports/DBY_W09_PARTITION_AVB_RECOVERY_AUDIT_2026-11-30.md) | 分区 / AVB / 备份恢复审查 |
 
 ## 结论摘要
 
@@ -25,11 +25,19 @@
 | G2 UEFI ZIP 基线与 submodule 身份 | PARTIAL |
 | G3 BDS / Windows loader 语义 | **BLOCKED** |
 | G4 filesystem / ESP / BCD | PARTIAL |
-| G5 HOS4.3 最终 FDT / EFI memory map | **BLOCKED** |
-| G6 12GB RAM / reserved-memory | **BLOCKED** |
+| G5 HOS4.3 最终 FDT / EFI memory map | PARTIAL（原 BLOCKED，root 采集后升级） |
+| G6 12GB RAM / reserved-memory | PARTIAL（原 BLOCKED，root 采集后升级） |
 | G7 分区布局与 AVB | PARTIAL |
 | G8 备份与恢复 | **BLOCKED** |
 | G9 离线验证（不冒充实机） | PASS |
+
+九个 gate：2 BLOCKED（G3/G8）、6 PARTIAL（G1/G2/G4/G5/G6/G7）、1 PASS（G9）。
+
+## root 只读采集补充证据
+
+- `reports/live-fdt-2026-11-30/`：`live_fdt.dtb`（800,316 B）、`memory_regions.csv`、`reserved_memory_regions.csv`（37 行）、`dmesg_full.txt`、`iomem.txt`、`zoneinfo.txt`、`meminfo.txt`、`efi_absence.txt`、`compare_output.txt`、`tuple_diff.txt`、`SHA256SUMS.txt`。
+- 只读证明：`boot_id` 采集前后一致；未写盘、未重启、未刷写。
+- 关键结论：`/memory` 3 段合计 11.8994 GiB，`MemTotal=11,984,584 kB`，zoneinfo managed pages 逐字节吻合；`MemoryMapLib.c:68` 的 `0xD0000000/0x130000000`（≈5.68 GiB）确认错误。
 
 **整体判定：NO-GO，禁止刷入。** 设备全程未连接、未刷写、未重启。
 

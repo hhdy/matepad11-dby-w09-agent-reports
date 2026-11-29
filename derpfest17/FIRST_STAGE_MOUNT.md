@@ -22,7 +22,7 @@ AI2's current R14 migration inventory identifies the user's board evidence as **
 
 Android 17 `fs_mgr::GetFstabPath()` does not scan arbitrary filenames in the ramdisk. It checks configured suffixes in this order: `fstab_suffix`, `hardware`, and `hardware.platform`. For each selected suffix it searches the ODM/vendor fstab directories and then early-boot locations including `/system/etc`, `/first_stage_ramdisk/system/etc`, `/`, and `/first_stage_ramdisk`.
 
-Therefore the staging output `$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom` is a plausible root-ramdisk location, but it is only selected when the effective first-stage boot configuration has suffix `qcom`. The final R14 U-Boot/FIT cmdline/bootconfig has not been received, so this filename selection is **not yet verified**. AI2 must deliver the real `androidboot.hardware`, `androidboot.hardware.platform`, or `androidboot.fstab_suffix` evidence; AI1 will then make the file name match that exact value. Do not invent an additional alias file or boot argument.
+Existing ROUND2 `adb_getprop_redacted.txt` records `ro.boot.fstab_suffix=default` and `ro.boot.hardware=qcom`; no `ro.boot.hardware.platform` value was captured. fs_mgr tries the configured fstab_suffix first, then hardware, then hardware.platform. Thus `fstab.qcom` is a real observed hardware-suffix candidate, although the new R14 FIT still needs to reproduce the same bootconfig values and must prove no earlier vendor/odm `fstab.default` shadows it. No boot argument is invented.
 
 ## Critical: DT fstab can take precedence over ramdisk fstab
 
@@ -64,8 +64,9 @@ https://android.googlesource.com/platform/system/core/+/c7ea8817ea5b832f388495ce
 
 ## Validation gates before image assembly
 
-1. Compare the five mountpoints and source names byte-for-byte with the extracted HOS4.3 live FDT fstab rows. The known Huawei `/hw_product` path is not interchangeable with AOSP `/product`.
-2. Keep ext4 as the first row and EROFS as the immediately following fallback for each mountpoint, matching the stock FDT. Preserve identical AVB/fs_mgr flags across both rows. Keep `nofail` on both `cust` and `hw_product` alternatives only.
+1. Compare the five LP mountpoints and the physical `/metadata` row with the extracted HOS4.3 live FDT fstab rows. The known Huawei `/hw_product` path is not interchangeable with AOSP `/product`.
+2. Keep ext4 as the first row and EROFS as the immediately following fallback for each logical mountpoint, matching the stock FDT. Preserve identical AVB/fs_mgr flags across both rows. Keep `nofail` on both `cust` and `hw_product` alternatives only.
+3. Preserve the physical metadata entry at `/dev/block/by-name/metadata` → `/metadata`, ext4, `rw,noatime,nosuid,nodev,discard`, `wait,first_stage_mount,check,formattable`; do not add AVB/logical flags to this physical partition.
 3. Reconcile AVB flags with the actual root and chained vbmeta descriptors. Any new/changed logical images need matching descriptor/hash-tree metadata. Keep AVB enabled; do not remove the flag as a workaround.
 4. Confirm the R14 kernel has built-in or early-loadable device-mapper, EROFS and ext4 support as required by the chosen logical images.
 5. Confirm the exact UFS path and `androidboot.boot_devices` with AI2; don't guess it in BoardConfig or bootargs.

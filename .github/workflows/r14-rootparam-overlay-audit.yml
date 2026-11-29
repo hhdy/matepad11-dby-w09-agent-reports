@@ -61,7 +61,11 @@ jobs:
           FDTOVERLAY="$SRC/scripts/dtc/fdtoverlay"
           sha256sum "$BASE_SOURCE" "$OVERLAY_SOURCE" | tee "$ART/dts-source-hashes.txt"
           DTC_INCLUDES=(-i "$SRC/arch/arm64/boot/dts/qcom" -i "$SRC/include" -i "$SRC/arch/arm64/boot/dts")
-          "$DTC" -@ -I dts -O dtb "${DTC_INCLUDES[@]}" -o "$BASE_DTB" "$BASE_SOURCE" 2>&1 | tee "$ART/base-dtb-compile.log"
+          CPP_INCLUDES=(-I "$SRC/include" -I "$SRC/arch/arm64/boot/dts" -I "$SRC/arch/arm64/boot/dts/qcom")
+          cpp --version | tee "$ART/cpp-version.txt"
+          cpp -nostdinc "${CPP_INCLUDES[@]}" -undef -D__DTS__ -x assembler-with-cpp "$BASE_SOURCE" > "$ART/base-preprocessed.dts"
+          sha256sum "$ART/base-preprocessed.dts" | tee "$ART/base-preprocessed.sha256"
+          "$DTC" -@ -I dts -O dtb "${DTC_INCLUDES[@]}" -o "$BASE_DTB" "$ART/base-preprocessed.dts" 2>&1 | tee "$ART/base-dtb-compile.log"
           "$DTC" -@ -I dts -O dtb -o "$OVERLAY_DTB" "$OVERLAY_SOURCE" 2>&1 | tee "$ART/overlay-compile.log"
           "$DTC" -I dtb -O dts "$BASE_DTB" > "$ART/base-dtb-decompiled.dts"
           "$DTC" -I dtb -O dts "$OVERLAY_DTB" > "$ART/overlay-decompiled.dts"
@@ -129,7 +133,7 @@ jobs:
           git commit -m "R14: publish raw VD rootparam overlay compile audit" || true
           git push origin HEAD:derpfest17-ai2-r14-kernel || true
           mkdir -p "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence"
-          cp "$ART"/dtc-version.txt "$ART"/dtc-configure.log "$ART"/dtc-overlay-configure.log "$ART"/dtc-build.log "$ART"/base-dtb-compile.log "$ART"/overlay-compile.log "$ART"/fdtoverlay-composite.log "$ART"/dts-source-hashes.txt "$ART"/compiled-dtb-hashes.txt "$ART"/compiled-dtb-sizes.txt "$ART"/base-dtb-decompiled.dts "$ART"/overlay-decompiled.dts "$ART"/composite-decompiled.dts "$ART"/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence/" 2>/dev/null || true
+          cp "$ART"/cpp-version.txt "$ART"/base-preprocessed.sha256 "$ART"/base-preprocessed.dts "$ART"/dtc-version.txt "$ART"/dtc-configure.log "$ART"/dtc-overlay-configure.log "$ART"/dtc-build.log "$ART"/base-dtb-compile.log "$ART"/overlay-compile.log "$ART"/fdtoverlay-composite.log "$ART"/dts-source-hashes.txt "$ART"/compiled-dtb-hashes.txt "$ART"/compiled-dtb-sizes.txt "$ART"/base-dtb-decompiled.dts "$ART"/overlay-decompiled.dts "$ART"/composite-decompiled.dts "$ART"/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence/" 2>/dev/null || true
 
       - name: Upload sanitized overlay compile evidence (no DTBO binary)
         if: always()

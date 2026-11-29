@@ -26,7 +26,10 @@
 # device capture shows /dev/block/by-name/metadata -> /dev/block/sda32 and
 # ro.boot.boot_devices=soc/1d84000.ufshc. Use the observed by-name symlink,
 # not a guessed controller or partition number. This is STATIC-ONLY provenance;
-# Android17 ueventd/FDT must still expose the same symlink before fs_mgr mounts.
+# Android17 first-stage BlockDevInitializer/DeviceHandler must identify the R14
+# UFS parent from boot_devices or boot_part_uuid and create the global by-name
+# link before DoFirstStageMount. This must be proven on R14; later ueventd is
+# not the pre-mount symlink creator.
 #
 # The stock /version, /preload, /preas, /vendor/preavs and /patch_hw mounts are
 # nofail/auxiliary and are deferred from the first headless Android milestone.

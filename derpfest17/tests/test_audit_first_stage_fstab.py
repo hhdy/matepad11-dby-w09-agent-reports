@@ -19,10 +19,10 @@ vendor /vendor erofs ro wait,logical,first_stage_mount,avb
 vendor /vendor ext4 ro wait,logical,first_stage_mount,avb
 odm /odm erofs ro wait,logical,first_stage_mount,avb
 odm /odm ext4 ro wait,logical,first_stage_mount,avb
-cust /cust erofs ro wait,logical,first_stage_mount,avb
-cust /cust ext4 ro wait,logical,first_stage_mount,avb
-hw_product /hw_product erofs ro wait,logical,first_stage_mount,avb
-hw_product /hw_product ext4 ro wait,logical,first_stage_mount,avb
+cust /cust erofs ro wait,nofail,logical,first_stage_mount,avb
+cust /cust ext4 ro wait,nofail,logical,first_stage_mount,avb
+hw_product /hw_product erofs ro wait,nofail,logical,first_stage_mount,avb
+hw_product /hw_product ext4 ro wait,nofail,logical,first_stage_mount,avb
 """
 
 
@@ -33,14 +33,14 @@ class FirstStageFstabTests(unittest.TestCase):
             path.write_text(value, encoding="utf-8")
             return MODULE.audit(path)
 
-    def test_expected_erofs_then_ext4_fallback_passes(self) -> None:
+    def test_expected_stock_ext4_then_erofs_fallback_passes(self) -> None:
         self.assertEqual(self.audit_text(BASE), [])
 
-    def test_ext4_before_erofs_is_rejected(self) -> None:
+    def test_erofs_before_ext4_is_rejected(self) -> None:
         rows = BASE.splitlines()
         rows[0], rows[1] = rows[1], rows[0]
         errors = self.audit_text("\n".join(rows) + "\n")
-        self.assertTrue(any("EROFs first" in e or "EROFS first" in e for e in errors))
+        self.assertTrue(any("ext4 first" in e or "EROFS first" in e for e in errors))
 
     def test_alternative_rows_must_have_identical_fs_mgr_flags(self) -> None:
         bad = BASE.replace(

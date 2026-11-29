@@ -30,7 +30,7 @@ jobs:
       - name: Checkout R14 task branch
         uses: actions/checkout@v6
         with:
-          ref: derpfest17-ai2-r14-kernel
+          ref: ${{ github.sha }}
 
       - name: Prepare build workspace
         shell: bash

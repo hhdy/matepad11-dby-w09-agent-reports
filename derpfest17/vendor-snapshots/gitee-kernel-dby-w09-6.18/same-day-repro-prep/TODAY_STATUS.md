@@ -14,7 +14,7 @@
 | P0-C 设备只读映射 | **BLOCKED_NO_DEVICE_PRESENT** | `adb devices` 与 `fastboot devices` 均为空；未重启、未切模式 |
 | P0-D1 metadata no-format | **FAIL** | ramdisk fstab 与 boot FDT0/1/2 的 metadata 行都仍是 `wait,first_stage_mount,check,formattable` |
 | P0-D2 AVB/vbmeta | **BLOCKED** | v35 boot/ramdisk 未签名；stock vbmeta 的 hashtree 描述符与 v35 内容尺寸/摘要全不符 |
-| P0-D3 shim/FDT handoff | **GAP** | 公开源只有 `dtb_embed.S`，无 shim 搬运/补丁逻辑；Inner0 的 `/memory` size=0、无 `bootargs`、无 rootparam |
+| P0-D3 shim/FDT handoff | **PARTIAL / GAP** | 公开源只有 `dtb_embed.S`（源码缺口）；但 64 MiB 容器内已定位到改写 `bootargs` / `/memory reg` / `initrd-start/end` 的 fdt_setprop 调用点（12 处字符串 xref），机制有二进制证据、运行时数值未定 |
 
 ## 2. READY 定义逐条核对
 
@@ -26,7 +26,7 @@
 | 4 | super 展开尺寸与设备分区容量匹配 | **BLOCKED** | 7,516,196,864 B vs 设备容量未知 |
 | 5 | 最终 selected FDT + ramdisk fstab 双来源 no-format 且 validator PASS | **FAIL** | 4 个来源 FAIL、1 个 N/A、参考件 PASS |
 | 6 | vbmeta/AVB 描述符与写入内容匹配 | **BLOCKED** | 无候选 vbmeta；stock 描述符尺寸/摘要不符 |
-| 7 | shim/FDT handoff 对 DBY_W09_VD / 0x200e 有足够证据 | **BLOCKED** | handoff 源码缺口；base DTB 无 0x200e 字面量 |
+| 7 | shim/FDT handoff 对 DBY_W09_VD / 0x200e 有足够证据 | **PARTIAL（仍 BLOCKED）** | 机制有二进制证据（`SHIM_FDT_HANDOFF_REPORT.md`），但源码缺口 + base DTB 无 0x200e 字面量 + 运行时 RAM/bootargs/initrd 数值未定 |
 | 8 | 所有计划写入分区可备份、回读、SHA 一致 | **BLOCKED** | 无设备，未读取任何分区 |
 | 9 | 用户对这份冻结 manifest 明确批准刷写 | **未取得** | — |
 
@@ -40,8 +40,9 @@
    `wait,first_stage_mount,check,formattable`。照现状刷下去，first-stage 有权格式化 metadata。
 3. **AVB 无解** —— v35 boot/ramdisk 无签名，却被 stock 顶层 vbmeta 以 `b570ac9c…` 链住；
    stock `vbmeta_vendor/system/odm` 的 image_size 与 v35 的 LP 尺寸完全对不上。没有可用 vbmeta。
-4. **shim handoff 无源码** —— 无法证明 0x200e 板型下 post-shim FDT 的 RAM/reserved-memory/
-   bootargs/initrd 是怎样被重建的；Inner0 还是 size=0 的 `/memory`。
+4. **shim handoff 无源码** —— 虽然容器里能找到 fdt_setprop 改写 `bootargs` / `/memory reg` /
+   `linux,initrd-start/end` 的调用点，但没有源码、也没有运行时 FDT dump，
+   RAM/reserved-memory/bootargs/initrd 的**实际数值**仍然未知。
 
 ## 4. 下一步最短动作（按性价比排序）
 
@@ -60,6 +61,7 @@
 - Gitee HEAD 与本机快照的 70/70 blob 级一致性证明。
 - metadata 门禁的**精确位置**（ramdisk fstab 第 21 行、字节偏移 2,435）与 DT fstab 的精确 flags。
 - AVB 链条的完整描述符清单与不匹配的具体数字。
+- shim 容器内的 FDT 改写调用点证据（`SHIM_FDT_HANDOFF_REPORT.md` §3）。
 - 6 份 RAW 命令输出（可直接复核）。
 
 ## 6. 明确没有做的事

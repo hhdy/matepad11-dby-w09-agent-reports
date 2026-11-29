@@ -1,0 +1,1 @@
+Trigger the exact-source R14 manifest, source-delta and patch-application audit. No build or device operation is authorized by this trigger.

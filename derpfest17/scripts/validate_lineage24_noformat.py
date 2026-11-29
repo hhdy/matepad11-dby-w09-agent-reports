@@ -75,19 +75,22 @@ def parse_fdt_metadata(dts_path: Path) -> list[dict[str, str]]:
     text = dts_path.read_text(encoding="utf-8", errors="replace")
     found: list[dict[str, str]] = []
     for name, block in dts_node_blocks(text):
+        # Only the exact metadata child node is an Android fstab row. Avoid
+        # treating an enclosing node containing descendant properties as one.
+        if name.lower().split("@", 1)[0] != "metadata":
+            continue
         dev = re.search(r'\bdev\s*=\s*"([^"]+)"\s*;', block)
         mnt = re.search(r'\bmount_point\s*=\s*"([^"]+)"\s*;', block)
         fsmgr = re.search(r'\bfsmgr_flags\s*=\s*"([^"]*)"\s*;', block)
-        is_metadata = (name.lower().split("@", 1)[0] == "metadata" or
-                       (dev and "metadata" in dev.group(1).lower()) or
-                       (mnt and mnt.group(1) == "/metadata"))
-        if is_metadata:
-            found.append({
-                "node": name,
-                "dev": dev.group(1) if dev else "<missing>",
-                "mount_point": mnt.group(1) if mnt else "<node-name-derived>",
-                "fsmgr_flags": fsmgr.group(1) if fsmgr else "<missing>",
-            })
+        # Ignore unrelated metadata nodes with no fstab properties.
+        if not (dev or mnt or fsmgr):
+            continue
+        found.append({
+            "node": name,
+            "dev": dev.group(1) if dev else "<missing>",
+            "mount_point": mnt.group(1) if mnt else "<missing>",
+            "fsmgr_flags": fsmgr.group(1) if fsmgr else "<missing>",
+        })
     return found
 
 

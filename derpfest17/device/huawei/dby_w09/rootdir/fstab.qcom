@@ -42,6 +42,16 @@
 system       /system       ext4    ro           wait,logical,first_stage_mount,avb
 system       /system       erofs   ro           wait,logical,first_stage_mount,avb
 
+# First non-system first-stage mount. DerpFest system/core branch 17 mounts
+# /system explicitly first, then processes remaining fstab rows in order.
+# Keep physical metadata immediately after the /system alternatives so it is
+# available before vendor/odm/cust/hw_product mounts.
+# This is ordering for the current branch implementation, not a claim that
+# Android17 creates logical partitions only after metadata is mounted.
+# Physical metadata partition, first-stage ext4 mount (stock ROUND65 semantics).
+# Source path is backed by the existing read-only ROUND2 /dev/block/by-name capture.
+/dev/block/by-name/metadata  /metadata  ext4  rw,noatime,nosuid,nodev,discard  wait,first_stage_mount,check,formattable
+
 vendor       /vendor       ext4    ro           wait,logical,first_stage_mount,avb
 vendor       /vendor       erofs   ro           wait,logical,first_stage_mount,avb
 
@@ -54,6 +64,3 @@ cust         /cust         erofs   ro           wait,nofail,logical,first_stage_
 hw_product   /hw_product   ext4    ro           wait,nofail,logical,first_stage_mount,avb
 hw_product   /hw_product   erofs   ro           wait,nofail,logical,first_stage_mount,avb
 
-# Physical metadata partition, first-stage ext4 mount (stock ROUND65 semantics).
-# Source path is backed by the existing read-only ROUND2 /dev/block/by-name capture.
-/dev/block/by-name/metadata  /metadata  ext4  rw,noatime,nosuid,nodev,discard  wait,first_stage_mount,check,formattable

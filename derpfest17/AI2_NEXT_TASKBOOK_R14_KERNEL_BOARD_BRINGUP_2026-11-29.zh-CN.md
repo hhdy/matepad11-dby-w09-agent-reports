@@ -467,3 +467,16 @@ AI1 新增了 [Gitee DBY-W09 repository triage report](GITEE_DBW09_REPOSITORY_TR
 - Gitee 未声明 License；全景文档含疑似明文 VM 凭据。镜像前必须先做授权与 secret scan，不得原样复制包含凭据的文档/日志。
 
 AI2 后续 P0 不再是泛泛“去找 Gitee 仓库”，而是：获取 18.50 MB 原始改动包并计算 SHA256；基于其明确的 TUNA 基线重现完整 diff；与 ACK R14 commit `26c72498ee16574e937fb78bfbbdd2c4ddf3e806` 做兼容性对照，分组移植，严禁整包覆盖。仓库 2026-11-29 20:54 的提交说明声称 QEMU v99y 已使 `sys.boot_completed=1`，需索取日志、QEMU 命令和镜像哈希验证；旧全景文档的状态截止更早，不能覆盖新旧证据而不注明时间。
+
+
+## 11. P0 — 用户下载 Gitee 内核包已完成深度审查
+
+完整审查报告：[GITEE_KERNEL_DBY_W09_618_UPLOADED_ZIP_DEEP_REVIEW_2026-11-29.zh-CN.md](GITEE_KERNEL_DBY_W09_618_UPLOADED_ZIP_DEEP_REVIEW_2026-11-29.zh-CN.md)
+
+清理后源码快照已由 GitHub Actions 导入本分支：
+[内核源码快照目录](vendor-snapshots/gitee-kernel-dby-w09-6.18/)
+原始 Gitee HEAD：90cae935bbf5c5f1c8e028f11537adb214552225
+TUNA 基线：f35dd806b1f7ee47e6217510f6719a52da599ce2
+清理后 GitHub 归档 SHA256：3e4a19b44732a558d410fb130a85a4395abf6f749fd634e116975a54549abb74
+
+AI1 已检查出明确板级阻塞：DTS 的 vph_pwr 3.7V fixed regulator 没有物理输入 parent，却接作 BOB 的 vdd-bob-supply；内存节点 reg size=0 并由 ABL 填入且 dtsi 引用旧 stock DTB hash；最终 DTS 关闭 MDSS/DSI，只保留 ABL simple-framebuffer；QMP SS wiring 注释明确未验证；UFS enabled 只是静态 DTS；QEMU v99y launcher 缺 runner、镜像、磁盘和实际运行日志。具体要求见深度报告。严禁 tar 覆盖 ACK R14；必须在 TUNA 精确基线重建 diff，再逐组移植。

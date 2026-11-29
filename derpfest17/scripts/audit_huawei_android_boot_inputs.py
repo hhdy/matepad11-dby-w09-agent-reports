@@ -369,6 +369,8 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
     all_vintf: list[dict[str, Any]] = []
     all_init: list[dict[str, Any]] = []
     all_properties: dict[str, str] = {}
+    properties_by_partition: dict[str, dict[str, str]] = {}
+    sepolicy_version_files: list[dict[str, Any]] = []
     warnings: list[str] = []
 
     for name in PARTITIONS:
@@ -378,8 +380,34 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
             continue
 
         properties, property_sources = parse_properties(part)
+        properties_by_partition[name] = properties
         for key, value in properties.items():
             all_properties.setdefault(key, value)
+
+        for policy_name in ("plat_sepolicy_vers.txt", "vendor_sepolicy_vers.txt"):
+            for policy_path in sorted(part.rglob(policy_name)):
+                try:
+                    policy_text = policy_path.read_text(encoding="utf-8", errors="replace")
+                except OSError as exc:
+                    sepolicy_version_files.append({
+                        "partition": name,
+                        "path": str(policy_path.relative_to(part)),
+                        "parse": "error",
+                        "error": str(exc),
+                    })
+                    continue
+                version_values = [
+                    line.strip() for line in policy_text.splitlines()
+                    if line.strip() and not line.strip().startswith("#")
+                ]
+                sepolicy_version_files.append({
+                    "partition": name,
+                    "path": str(policy_path.relative_to(part)),
+                    "size": policy_path.stat().st_size,
+                    "sha256": sha256(policy_path),
+                    "values": version_values,
+                    "parse": "ok" if version_values else "empty",
+                })
 
         vintf_files = sorted(
             p for p in part.rglob("*.xml")
@@ -409,6 +437,10 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
             "root": str(part),
             "build_properties": properties,
             "build_prop_sources": property_sources,
+            "sepolicy_version_files": [
+                entry for entry in sepolicy_version_files
+                if entry.get("partition") == name
+            ],
             "vintf_file_count": len(vintf_records),
             "init_rc_count": len(init_records),
             "linker_and_sepolicy_inputs": [
@@ -663,6 +695,20 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
         "input_root": str(root),
         "framework_matrix_root_used": str(matrix_root) if matrix_root is not None else None,
         "properties": all_properties,
+        "properties_by_partition": properties_by_partition,
+        "vendor_vndk_properties": {
+            key: {
+                partition: properties_by_partition.get(partition, {}).get(key)
+                for partition in ("vendor", "odm")
+                if properties_by_partition.get(partition, {}).get(key) is not None
+            }
+            for key in (
+                "ro.vndk.version", "ro.product.vndk.version",
+                "ro.vendor.api_level", "ro.product.first_api_level",
+                "ro.apex.updatable", "ro.treble.enabled",
+            )
+        },
+        "sepolicy_version_files": sepolicy_version_files,
         "property_sources": [
             {"partition": name, **entry}
             for name in PARTITIONS if name in partitions
@@ -715,6 +761,29 @@ def make_markdown(data: dict[str, Any]) -> str:
         f"- FCM merge summary: {json.dumps(data.get('framework_matrix_merge_summary', {}), ensure_ascii=False)}",
         "",
         "Do not confuse device compatibility-matrix root version=2.0 (XML schema version) with the device manifest target-level.",
+        "",
+        "## Vendor / ODM runtime properties",
+        "",
+        "| Property | Vendor / ODM values |",
+        "|---|---|",
+    ])
+    for key, values in data.get("vendor_vndk_properties", {}).items():
+        value_text = ", ".join(f"{partition}={value}" for partition, value in values.items()) or "UNKNOWN"
+        lines.append(f"| {key} | {value_text} |")
+    lines.extend([
+        "",
+        "## SELinux policy version evidence",
+        "",
+    ])
+    policy_files = data.get("sepolicy_version_files", [])
+    if not policy_files:
+        lines.append("- No plat_sepolicy_vers.txt or vendor_sepolicy_vers.txt found in supplied partitions.")
+    for item in policy_files:
+        lines.append(
+            f"- {item.get('partition')}:{item.get('path')} = {', '.join(item.get('values', [])) or item.get('parse', 'UNKNOWN')} "
+            f"(sha256={item.get('sha256', 'unavailable')})"
+        )
+    lines.extend([
         "",
         "## Framework FCM HAL declarations",
         "",

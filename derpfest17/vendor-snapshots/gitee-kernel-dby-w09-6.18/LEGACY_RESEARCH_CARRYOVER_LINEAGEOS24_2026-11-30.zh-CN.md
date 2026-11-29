@@ -128,3 +128,10 @@ v35 boot cmdline 使用 earlycon=msm_geni_serial,0xa90000；固定内核基线 q
 - [WQSQW v35 ramdisk /init API36 深度审计](RAMDISK_INITBOOT_A17_V2_DEEP_REVIEW_2026-11-29.zh-CN.md)
 - [Android 17 ramdisk validator 说明](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-r14-port/derpfest17/ANDROID17_RAMDISK_VALIDATION.md)
 - [Android 17 Vendor/VINTF compatibility reassessment](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-r14-port/derpfest17/VINTF_REASSESSMENT.md)
+### A11. GSI identity与动态分区输入也必须复现
+
+群主 v35 资产说明记录了 system raw SHA256 c0f4a0552b460dec69d62cd074b644b176cf05cef6ea0cce6ca81f20987dbb0e（1,904,779,264 B），但没有把确切 LineageOS 24 GSI release、构建日期或下载 URL 固定下来；公开快照也未跟踪最终 super.img。cust/odm/vendor 的 raw hashes 已记录，但 LP metadata、容量、AVB chain 仍需重建核验。不能直接换成网上最新 GSI。详情见 [LINEAGEOS24_GSI_AND_SUPER_INPUT_PROVENANCE_2026-11-30.zh-CN.md](LINEAGEOS24_GSI_AND_SUPER_INPUT_PROVENANCE_2026-11-30.zh-CN.md)。
+
+### A12. metadata no-format 双来源门禁
+
+已新增 [fstab.qcom.noformat](lineage24-first-stage/fstab.qcom.noformat) 和 [validate_lineage24_noformat.py](../../scripts/validate_lineage24_noformat.py)，同时审查 ramdisk fstab 与 dtc 导出的最终 FDT metadata 条目；4 项 GitHub Actions 单元测试通过。此结果仅验证校验器本身，不代表尚未构建的实际 v35 FDT 已通过。

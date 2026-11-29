@@ -352,9 +352,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/V35_NOEARLYCON_DIAGNOSTIC_BUILD_REPORT.md derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/V35_NOEARLYCON_DIAGNOSTIC_BUILD_REPORT.json
-          git commit -m "Build and verify v35 no-earlycon diagnostic boot"
-          git push origin HEAD:derpfest17-r14-port
+          if ! git diff --cached --quiet; then
+            git commit -m "Build and verify v35 no-earlycon diagnostic boot"
+            git fetch origin derpfest17-r14-port
+            git rebase origin/derpfest17-r14-port
+            git push origin HEAD:derpfest17-r14-port
+          fi
       - name: Upload host-side diagnostic artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: DBY-W09-v35-noearlycon-diagnostic-host-only
@@ -363,5 +368,7 @@ jobs:
             out/boot_618_qseecom_cma_v35_noearlycon_diagnostic.img.gz
             out/diagnostic-report.json
             out/diagnostic-report.md
-          if-no-files-found: error
+            out/embedded-mainline-fdt.dtb
+            out/embedded-mainline-fdt.dts
+          if-no-files-found: warn
           retention-days: 30

@@ -95,19 +95,19 @@ AI2 working reports (current R14 branch):
 - [R14 USB ACM / UART12 debug transport audit](board/DBY_W09_R14_DEBUG_TRANSPORT_AUDIT.md) — five-level ACM evidence and same-model UART12 fallback.
 
 
-### Latest R14 build status — Pass12 complete, Pass13 active
+### Latest R14 build status — Pass12 accepted; module pipeline being corrected
 
 - Pass12 run [46257498598](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598) **SUCCESS**: exact R14 Image built; resolved Kconfig validation passed all 53 required symbols; Image SHA-256 `4118668a284d4e24b7fcbc09cdf70d0bc6d02e243e8300cc3bcde58d4631aaf7`, size 44,751,360 bytes; `.config` SHA-256 `bcff6e773aac0e5f790a9bf32f5ef6034b33669b71f1e694808ded3b77a4aa7b`.
-- Pass12 also exposed a module collection gap: 105 `.ko` files were built but not copied because the DBY-W09 Kleaf target lacked `module_outs`; no device-specific modules_install target existed. The generic GKI modules_install target is not accepted as DBY-W09 output.
-- Pass13 [46261177065](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46261177065) is now running a tested follow-up to declare all 105 `module_outs`, create `//common:dby_w09_modules_install`, collect depmod metadata and per-module hashes/vermagic/signing data, and strengthen the Kconfig dependency closure.
-- The Pass12 Image is accepted as build evidence only; no module package, production DTB/DTBO, or flashable boot image is accepted yet. No device was flashed or written.
-
+- Pass13 run [46261177065](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46261177065): the exact R14 Image build **passed** (775 Bazel actions, 1507.103 s) and exposed 105 candidate module outputs. The follow-on module staging failed because the script inserted `module_outs` into the preceding `yukawa_initramfs` rule after matching its `kernel_build =` attribute. Bazel rejected that invalid attribute; module inventory/config validation were skipped. The 105 paths are **declared candidates, not built modules**.
+- Pass17 run [46263393192](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46263393192) is running with the previous locator and is not accepted as module evidence.
+- Pass19 run [46264013396](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46264013396) is queued with the corrected locator (anchors to the actual `kernel_build(` invocation), a regression fixture containing a preceding initramfs rule, preflight tests, explicit depmod outputs, and module-vermagic/vmlinux release matching.
+- Current gates: R14 Image compilation PASS; expanded Kconfig/module inventory validation PENDING; matching modules NOT BUILT/NOT ACCEPTED; production DTB/DTBO BLOCKED by final ABL memory handoff and board-level validation. No flashable image or module package is published.
 
 ### Additional R14 source-level closures
 
 - The exact R14 regulator-core diff removes only four export annotations; it does not change `have_full_constraints()`, `regulator_resolve_supply()` or dummy-regulator initialization. A populated DT enables full constraints, so a completely absent RPMh provider parent mapping can use the dummy regulator and avoid a software-only probe defer. A dangling explicit parent phandle can still defer. This confirms the candidate's no-guessed-parent software shape, **not** the physical PMIC input rail; electrical topology remains blocked.
 - The inherited UFS platform parser treats an absent optional `vdd-hba-supply` as assumed enabled and does not read `vdd-hba-fixed-regulator`; the same-model CoWave DTS also omits it. This is separate from the UFS PHY GenPD property and does not prove the HBA physical rail.
-- Source-delta audit passes 2/3 are expanding exact baseline/R14 blob identity checks for regulator provider/dummy, UFS platform parser, RPMh/GenPD/OPP/interconnect/clock, DWC3/QMP/Femto, ConfigFS ACM and Qualcomm UART paths.
+- Source-delta audit Pass2/Pass3/Pass4 completed successfully: 39 critical paths have exact baseline/R14 blob identities, including regulator Makefile/Kconfig/dummy and OF full-constraints wiring.
 
 Build/audit automation added on the AI2 branch:
 - [Kleaf module collector](scripts/collect_r14_dby_w09_modules.py) and [unit tests](scripts/test_collect_r14_dby_w09_modules.py)
@@ -116,7 +116,7 @@ Build/audit automation added on the AI2 branch:
 - [R14 source-delta workflow](../.github/workflows/r14-source-delta-audit.yml)
 - [R14 exact source delta and blob audit](kernel/R14_RELEVANT_SOURCE_DELTA.md)
 
-- R14 exact source-delta audit Pass2/Pass3 completed successfully (34 critical source paths with baseline/R14 blob IDs). The report identifies the only board-relevant source changes: UFS core reset/MCQ handling, GDSC subdomain rollback behavior, SM8750-only QMP UFS table edit, and host-side USB core hooks; Qualcomm UFS platform, RPMh regulator, dummy regulator, DWC3, ACM, QMP Combo/Femto and Qualcomm UART paths are byte-identical. See [full source delta report](kernel/R14_RELEVANT_SOURCE_DELTA.md).
+- R14 exact source-delta audit Pass2/Pass3/Pass4 completed successfully (39 critical source paths with baseline/R14 blob IDs). The report identifies the only board-relevant source changes: UFS core reset/MCQ handling, GDSC subdomain rollback behavior, SM8750-only QMP UFS table edit, and host-side USB core hooks; Qualcomm UFS platform, RPMh regulator, dummy regulator, DWC3, ACM, QMP Combo/Femto and Qualcomm UART paths are byte-identical. See [full source delta report](kernel/R14_RELEVANT_SOURCE_DELTA.md).
 - [R14 source-delta impact review](kernel/R14_SOURCE_DELTA_IMPACT_REVIEW.md) — exact changed/unchanged paths and runtime test priorities.
 
 - R14 source-delta Pass4 succeeded: exact regulator Makefile/Kconfig/dummy and OF source blobs confirm the no-parent RPMh dummy fallback is software-compatible on the populated-DT target. Physical PMIC input topology remains unverified; details are in the [impact review](kernel/R14_SOURCE_DELTA_IMPACT_REVIEW.md).

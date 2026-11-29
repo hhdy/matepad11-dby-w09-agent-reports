@@ -25,4 +25,13 @@
 
 ## Composite rootparam subtree
 
-```dts\n```\n
+```dts
+	rootparam {
+		huawei,modem_id = <0xffffffff 0x00>;
+		hardware_version = "SH1DBSLM";
+		qcom,product_name = "DBY-W09";
+		qcom,board_name = "DBY_W09_VD";
+		qcom,boardid = <0x08 0x02 0x00 0x06>;
+		phandle = <0x201>;
+	};
+```

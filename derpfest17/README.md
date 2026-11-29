@@ -32,7 +32,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 | Same-device 6.18.32 R14 kernel source/build identified | SOURCE PINNED |
 | DBY-W09 tablet / Wi-Fi-only product inheritance | IMPLEMENTED, NOT BUILD-TESTED |
 | First-stage fstab candidate for five super logical volumes | ADDED, STATIC REVIEW PENDING |
-| Static fstab audit script | ADDED, NOT YET EXECUTED IN BUILD TREE |
+| Static fstab structural audit | PASSED; Android fs_mgr / DTB path not tested |
 | 6.18.33 → 6.18.32 patch migration | NOT STARTED / REQUIRES SOURCE CHECKOUT |
 | R14 kernel + matching modules build | AI2 WORKSTREAM / PENDING |
 | DBY-W09 DTB/DTBO build | AI2 WORKSTREAM / PENDING |
@@ -65,6 +65,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `AI1_ANDROID_BOOT_WORK_PACKAGE.zh-CN.md`: AI1 Android userspace task.
 - `PARALLEL_INTEGRATION_CONTRACT.zh-CN.md`: kernel ↔ Android handoff contract.
 - `AI1_PORT_PROGRESS.zh-CN.md`: AI1 implementation decisions, evidence levels and blockers.
+- `FIRST_STAGE_MOUNT.md`: fstab precedence, DTB integration requirements and mount validation gates.
 - AI2 kernel task lives on the separate branch `derpfest17-ai2-r14-kernel`.
 - `device/huawei/dby_w09/`: Android product/device files and first-stage fstab candidate.
 - `vendor/huawei/dby_w09/README.md`: proprietary blob and VINTF input requirements.

@@ -166,3 +166,17 @@ New AI2 reports:
 The external ACM comparison clarifies the early-console handoff: CoWave's ACM+ECM service starts from the normal rootfs at multi-user target; svesnav creates an ACM-only gadget in initramfs before SD-root mount. AI2 does not modify AI1 ramdisk; the latter is the recommended pattern for AI1 to integrate after the R14 UDC/PHY driver and VD board wiring are validated.
 
 Current acceptance remains KERNEL_READY PARTIAL, BOARD_CANDIDATE_READY BLOCKED, DEBUG_READY BLOCKED. No production DTB/DTBO or matching modules are accepted. No AI1 branch, product tree, ramdisk, bootloader or device partition has been modified.
+
+
+## UART fallback investigation — stock ttyMSM0 is a useful lead, not yet a proven console
+
+ROUND2 stock properties recorded `ro.boot.console=ttyMSM0` (STATIC-ONLY). The pinned SM8250 SoC DTSI family contains a QUPv3 UART12 node at `serial@a90000`, compatible `qcom,geni-debug-uart`, with GCC QUP wrapper clock, GPIO34/35 pinctrl, SPI357 interrupt and CX power domain; it is disabled in the generic SoC DTSI and therefore needs HOS4.3 board-level evidence before enablement. The Qualcomm GENI serial driver registers its console device name as `ttyMSM`, which explains why a GENI console can appear as `ttyMSM0` rather than proving the older `SERIAL_MSM` driver is used.
+
+References inspected:
+- [SM8250 UART12 node in the SoC DTSI](https://android.googlesource.com/kernel/common/+/refs/tags/android17-6.18-2026-09_r14/arch/arm64/boot/dts/qcom/sm8250.dtsi)
+- [Qualcomm GENI serial driver console registration](https://android.googlesource.com/kernel/common/+/refs/heads/android-mainline/drivers/tty/serial/qcom_geni_serial.c)
+- [R14 tag identity](https://android.googlesource.com/kernel/common/+/refs/tags/android17-6.18-2026-09_r14)
+
+**Fallback candidate:** retain stock `ttyMSM0` as the first UART console candidate, but only enable UART12 after the HOS4.3 VD selected DTBO / final FDT confirms the node status, pin mux, clock, power domain and actual serial alias/index. The exact R14 resolved config must show `SERIAL_QCOM_GENI=y` and `SERIAL_QCOM_GENI_CONSOLE=y` (or the precise matching driver path if the final node compatible differs). The final bootargs must preserve the stock console only if the handoff data confirms it. No UART connector/pad accessibility or host capture is currently proven.
+
+This is potentially a more reliable kernel-console fallback than relying solely on USB ACM gadget startup, but it does not replace the need for an externally accessible physical UART connection. Current level remains **STATIC-ONLY / UNKNOWN runtime**; no UART12 enablement is added to the production candidate and no console= argument is invented.

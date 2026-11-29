@@ -32,7 +32,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 | Same-device 6.18.32 R14 kernel source/build identified | SOURCE PINNED |
 | DBY-W09 tablet / Wi-Fi-only product inheritance | IMPLEMENTED, NOT BUILD-TESTED |
 | First-stage fstab candidate (five super LPs + physical metadata) | ADDED; ROUND65/ROUND139 row, order, nofail and AVB chain reconciled; final booted DT fstab/ueventd still pending |
-| Static fstab structural audit | PASS in AI1 CI run 46254390151; Android fs_mgr runtime / final DTB path not tested |
+| Static fstab / suffix-shadow audit | PASS in AI1 CI run 46254823945; 29 synthetic tests; Android fs_mgr runtime / final DTB path not tested |
 | 6.18.33 → R14 nine-patch migration | CLEAN_APPLY and included in successful exact R14 Image build |
 | R14 kernel Image build | PASS — run 46249453450; exact R14 `//common:dby_w09`; Image SHA-256 `1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e` |
 | R14 modules package / DTB / DTBO | PENDING separate AI2 Kleaf target discovery / VD board DTS |
@@ -84,7 +84,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `AI2_R14_IMAGE_PASS_AND_BOARD_OUTPUT_FOLLOWUP.md`: update the AI2 boot-interface report after Image PASS and discover exact Kleaf module/DTB outputs.
 - `R14_VD_DTS_REVIEW_AI1.zh-CN.md`: AI1 independent review of VD board DTS and UFS dual-GenPD evidence.
 - `AI2_VD_DTS_REVIEW_ACTION_REQUEST.zh-CN.md`: concrete correction request for AI2-owned VD DTS candidate.
-- `tests/test_audit_huawei_android_boot_inputs.py`: synthetic regression tests proving that stock Android12 FCM files are not used as Android17 matrices and that Vendor VNDK/sepolicy metadata is captured.
+- `tests/test_audit_huawei_android_boot_inputs.py`: synthetic regression tests proving stock Android12 FCM files are not used as Android17 matrices, Vendor VNDK/sepolicy metadata is captured, and partition fstab suffix shadowing is detected.
 - `tests/test_audit_huawei_vendor_elf_abi.py`: synthetic ELF metadata and DT_NEEDED summary tests.
 - AI2 kernel task lives on the separate branch `derpfest17-ai2-r14-kernel`.
 - `device/huawei/dby_w09/`: Android product/device files and first-stage fstab candidate.

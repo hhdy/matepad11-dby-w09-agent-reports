@@ -1,0 +1,145 @@
+name: Inspect latest Gitee DBY-W09 kernel repository
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - .github/workflows/inspect-latest-gitee-kernel.yml
+
+permissions:
+  contents: write
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+          fetch-depth: 0
+
+      - name: Shallow-clone current Gitee master
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-current
+          echo "GITEE_HEAD=$(git -C /tmp/gitee-current rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "GITEE_SUBJECT=$(git -C /tmp/gitee-current log -1 --format=%s)" >> "$GITHUB_ENV"
+
+      - name: Inventory files and perform redacted secret scan
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from collections import Counter
+          import subprocess, re, os
+
+          repo = Path("/tmp/gitee-current")
+          out = Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          out.mkdir(parents=True, exist_ok=True)
+          raw = subprocess.check_output(["git", "-C", str(repo), "ls-tree", "-rlz", "HEAD"])
+          rows = []
+          for record in raw.split(b"\0"):
+              if not record:
+                  continue
+              meta, path = record.split(b"\t", 1)
+              mode, kind, oid, size = meta.decode("ascii").split()
+              rows.append((path.decode("utf-8", "replace"), int(size), oid, mode))
+
+          total = sum(x[1] for x in rows)
+          ext = Counter()
+          classes = Counter()
+          largest = sorted(rows, key=lambda x: x[1], reverse=True)[:60]
+          for path, size, oid, mode in rows:
+              suffix = Path(path).suffix.lower() or "[no extension]"
+              ext[suffix] += 1
+              if suffix in {".c", ".h", ".cc", ".cpp", ".s", ".dts", ".dtsi", ".yaml", ".yml", ".mk", ".bp", ".rc", ".te"} or Path(path).name in {"Makefile", "Kconfig", "BUILD", "BUILD.bazel"}:
+                  classes["source/config"] += 1
+              elif suffix in {".o", ".a", ".ko", ".cmd", ".d"}:
+                  classes["build artifacts"] += 1
+              elif suffix in {".zip", ".gz", ".tgz", ".xz", ".zst", ".7z", ".tar"}:
+                  classes["archives"] += 1
+              elif suffix in {".img", ".bin", ".dtb", ".dtbo", ".elf", ".mbn"}:
+                  classes["firmware/binary images"] += 1
+              else:
+                  classes["other"] += 1
+
+          patterns = [
+              ("credential-like assignment", re.compile(rb"(?i)(password|passwd|token|api[_-]?key|secret)\s*[:=]\s*[^\s#]{6,}")),
+              ("private key marker", re.compile(rb"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----")),
+              ("credential in URL", re.compile(rb"(?i)://[^/\s:@]+:[^/\s@]+@")),
+          ]
+          findings = []
+          text_ext = {".md", ".txt", ".sh", ".py", ".yml", ".yaml", ".json", ".xml", ".conf", ".cfg", ".ini", ".rc", ".mk"}
+          for path, size, oid, mode in rows:
+              p = Path(path)
+              if size > 2_000_000 or (p.suffix.lower() not in text_ext and p.name not in {"Makefile", "Kconfig"}):
+                  continue
+              try:
+                  data = (repo / path).read_bytes()
+              except Exception:
+                  continue
+              for label, regex in patterns:
+                  if regex.search(data):
+                      findings.append((path, label))
+                      break
+
+          lines = [
+              "# Latest Gitee DBY-W09 kernel repository inventory",
+              "",
+              f"- HEAD: {os.environ.get('GITEE_HEAD','unknown')}",
+              f"- Latest commit subject: {os.environ.get('GITEE_SUBJECT','unknown')}",
+              "- Source: https://gitee.com/wqsqsqw/kernel-dby-w09-6.18",
+              f"- Tracked files: {len(rows)}",
+              f"- Total tracked blob size: {total:,} bytes ({total/1024/1024:.1f} MiB)",
+              "",
+              "## File classes",
+              "",
+              "| Class | Count |",
+              "|---|---:|"
+          ]
+          for k, v in classes.most_common():
+              lines.append(f"| {k} | {v} |")
+          lines += ["", "## Most common extensions", "", "| Extension | Files |", "|---|---:|"]
+          for k, v in ext.most_common(30):
+              lines.append(f"| {k} | {v} |")
+          lines += ["", "## 60 largest tracked files", "", "| Size (MiB) | Blob | Path |", "|---:|---|---|"]
+          for path, size, oid, mode in largest:
+              safe_path = path.replace("|", "\\|")
+              lines.append(f"| {size/1024/1024:.2f} | {oid} | {safe_path} |")
+          lines += [
+              "", "## Redacted secret-scan indicators", "",
+              f"Files with credential-like patterns: {len(findings)}",
+              "Only paths and generic pattern categories are listed; matching values are never emitted.",
+              "", "| File | Indicator |", "|---|---|"
+          ]
+          for path, label in findings:
+              lines.append(f"| {path.replace('|', '\\|')} | {label} |")
+          lines += [
+              "", "## Handling notes", "",
+              "- This inventory does not copy the 900+ MB repository into the project.",
+              "- Large binary, firmware image, archive, build-output and credential-bearing files require classification before mirroring.",
+              "- Git LFS pointers, if present, need separate review; a shallow Git clone may not contain their payloads.",
+              "- No source, firmware image or secret value is published by this inventory workflow.", ""
+          ]
+          (out / "LATEST_SOURCE_INVENTORY.md").write_text("\n".join(lines), encoding="utf-8")
+          (out / "LATEST_SOURCE_FILELIST.tsv").write_text(
+              "size_bytes\tblob_sha\tpath\n" +
+              "".join(f"{size}\t{oid}\t{path}\n" for path, size, oid, mode in rows),
+              encoding="utf-8"
+          )
+          print(f"files={len(rows)} bytes={total} redacted_indicators={len(findings)}")
+          PY
+
+      - name: Commit inventory only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/LATEST_SOURCE_INVENTORY.md derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/LATEST_SOURCE_FILELIST.tsv
+          git commit -m "Inventory latest Gitee DBY-W09 kernel repository"
+          git push origin HEAD:derpfest17-r14-port

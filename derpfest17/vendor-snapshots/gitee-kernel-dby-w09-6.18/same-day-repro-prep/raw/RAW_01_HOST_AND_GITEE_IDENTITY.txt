@@ -1,0 +1,26 @@
+# RAW_01_HOST_AND_GITEE_IDENTITY — generated 2026-11-30T00:56:42+08:00 (read-only)
+
+$ git ls-remote https://gitee.com/wqsqsqw/kernel-dby-w09-6.18
+8a9b6649eb0ef70b3fc7ee19a62a02b709929fab	HEAD
+8a9b6649eb0ef70b3fc7ee19a62a02b709929fab	refs/heads/master
+1f75bc6cabdb873dadaec26ecc96f564bd8884d3	refs/tags/super-v35
+90cae935bbf5c5f1c8e028f11537adb214552225	refs/tags/super-v35^{}
+
+$ ls -l (v35 assets + gitee snapshot zip)
+-rw-r--r-- 1 Administrator 197108  100663296 2026-11-30_00:20 /d/Downloads/boot_618_qseecom_cma_v35.img
+-rw-r--r-- 1 Administrator 197108 1005481983 2026-11-29_21:51 /d/Downloads/kernel-dby-w09-6.18-master (1).zip
+-rw-r--r-- 1 Administrator 197108    2097152 2026-11-30_00:20 /d/Downloads/ramdisk_initboot_a17_v2 (1).img
+-rw-r--r-- 1 Administrator 197108    2097152 2026-11-29_21:57 /d/Downloads/ramdisk_initboot_a17_v2.img
+-rw-r--r-- 1 Administrator 197108 3025839616 2026-11-30_00:27 /d/Downloads/super_a17_aosp_v35_qsee_cma.img
+
+$ sha256sum (v35 assets + gitee snapshot zip)
+93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb */d/Downloads/boot_618_qseecom_cma_v35.img
+73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172 */d/Downloads/ramdisk_initboot_a17_v2.img
+73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172 */d/Downloads/ramdisk_initboot_a17_v2 (1).img
+e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73 */d/Downloads/super_a17_aosp_v35_qsee_cma.img
+03c86cf8d552f2f81838f61e1b841140d9183404713d8683e2330d9051868174 */d/Downloads/kernel-dby-w09-6.18-master (1).zip
+
+$ python verify_zip_against_head_tree.py   # git-blob SHA1 of every zip member vs LATEST_SOURCE_FILELIST.tsv
+REFERENCE_TREE_HEAD=8a9b6649eb0ef70b3fc7ee19a62a02b709929fab
+TRACKED_FILES=70 MATCH=70 MISMATCH=0 EXTRA_IN_ZIP=0
+ZIP_EQUALS_HEAD_TREE=TRUE

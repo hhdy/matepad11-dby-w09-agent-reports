@@ -45,6 +45,8 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 
 同型号 Android 12L/API32 已有保留原厂 Vendor、通过目标 libvintf 对单一 GNSS 声明进行最小框架侧修正后启动完成的公开研究证据。该结果不能直接证明 Android 17 兼容，但足以支持先保留 Huawei Vendor/ODM/CUST/HW_PRODUCT，不要过早换 Vendor 或进行全面 HIDL→AIDL 改写。
 
+**最新 FCM 矩阵核实：** DerpFest `android_hardware_interfaces/17` 的构建清单不含 FCM 5，只包含 `6.android17`、7、8、202404、202504、202604。当前 device `target-level` 仍未知；若确认为 5，原厂 Vendor 直通存在官方矩阵缺口；若为 6 或更高，则继续做相应 HAL 的精确匹配。未验证前不换 Vendor，也不伪造 target-level。
+
 ## Critical remaining integration gates
 
 1. Compare every fstab row and mountpoint against the exact HOS4.3 live `/firmware/android/fstab` subtree before packaging. If the exact stock FDT row differs, the stock device evidence wins.
@@ -60,6 +62,8 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 6. Compare exact target-level with DerpFest17 FCM set. If target-level=5, build a HAL gap inventory before selecting a compatibility bridge; if target-level>=6, run exact DerpFest 17 checkvintf / target libvintf with the untouched Huawei Vendor first.
 
 ## Validation performed
+
+- 已为 Vendor 审计工具加入合成回归测试，覆盖 stock Android12 的 FCM5 矩阵不能误判为 DerpFest17 支持、DerpFest17 FCM6 对 target-level6 的匹配，以及 target-level 缺失时保持 UNKNOWN。测试文件已提交，尚未在本环境执行。
 
 - The fstab row set passed a local static structural check: five logical sources, five columns per entry, EROFS/ext4 alternatives, expected mountpoints, read-only mount flags, required fs_mgr flags and consecutive alternative groups.
 - The committed `audit-first-stage-fstab.py` provides the repeatable check. This is not an Android `fs_mgr` parse; it does not inspect the final DTB, AVB descriptors, super metadata or ABL packaging.

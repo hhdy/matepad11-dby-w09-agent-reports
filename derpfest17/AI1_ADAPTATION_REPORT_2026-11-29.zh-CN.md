@@ -1,192 +1,191 @@
 # DBY-W09 DerpFest Android 17 适配增量报告 — 2026-11-29
 
-- 项目：Huawei MatePad 11 (2021) / DBY-W09 VD / SM8250-Kona / HOS4.3
-- 目标：DerpFest Android 17，先进入真实 Android framework，不要求触摸、完整显示、音频、Wi-Fi/BT 等外围功能
+- 设备：Huawei MatePad 11 (2021) / DBY-W09 VD / SM8250-Kona / HOS4.3
+- 目标：DerpFest Android 17，第一阶段先进入真实 Android framework；触控、完整显示、GPU、音频、Wi-Fi/BT 等非核心外围功能延期
 - AI1 分支：derpfest17-r14-port
 - AI2 分支：derpfest17-ai2-r14-kernel
-- 本报告性质：源代码、静态证据、仓库文档与工作流状态的增量记录；不是 ROM build 或设备启动报告
+- 本报告是仓库源码、构建 evidence 和 GitHub Actions 的核对结果；不是实机启动报告
 
-## 1. 本轮完成的 AI1 工作
+## 1. 本轮 AI1 适配工作
 
-### 1.1 Android17 initramfs 静态检查补强
+### 1.1 Android 17 initramfs 预 FIT validator
 
-更新：
-- derpfest17/scripts/validate_android17_ramdisk.py
-- derpfest17/tests/test_validate_android17_ramdisk.py
-- derpfest17/ANDROID17_RAMDISK_VALIDATION.md
+保留 13 项 synthetic regression tests，覆盖：
+- 同一次 Android17 build 的 /init 与 PRODUCT_OUT/system/bin/init 字节级一致；
+- /init 为可执行 64-bit little-endian AArch64 ELF；
+- 根目录 /init.rc；
+- /fstab.default 与 /fstab.qcom 同时存在，字节一致并匹配 reviewed fstab.qcom；
+- raw newc / gzip(newc) cpio 和 070702 CRC；
+- 错误架构、缺文件、fstab 不一致、身份 pin 不匹配、路径 traversal 等拒绝路径。
 
-曾短暂尝试把根目录 /ueventd.rc 加入 ramdisk gate；随后对照 Android 17 R1 的 ueventd.cpp 发现，普通设备的 GetConfiguration() 实际读取 /system/etc/ueventd.rc，而不是 ramdisk 根目录 /ueventd.rc。因此已撤销这项不适用的检查和负向测试，避免制造错误的 ramdisk 要求。当前 validator 恢复为 13 项合成测试，核心仍检查同次 build /init、init.rc、fstab aliases 与 cpio CRC。
+曾短暂尝试要求 ramdisk 根目录 /ueventd.rc；随后核对 Android 17 R1 ueventd.cpp 发现普通设备的 ueventd 配置读取 /system/etc/ueventd.rc，因此撤销该错误 gate 和测试。不要把旧平台的 ramdisk 布局假设带入 Android 17。
 
-### 1.2 Android17 first-stage、ueventd 与 USB ACM 时序核对
+源码 / 脚本：
+- [validator](scripts/validate_android17_ramdisk.py)
+- [validator 说明](ANDROID17_RAMDISK_VALIDATION.md)
 
-更新：
-- derpfest17/BOOT_CHAIN_INTEGRATION.md
-- derpfest17/ANDROID17_RAMDISK_VALIDATION.md
-- derpfest17/AI1_PORT_PROGRESS.zh-CN.md
+历史 CI run 46257353844 对 earlier 13-case 版本通过；本轮后续多次文档和脚本修订的最新 commit 状态未在 GitHub status API 得到独立 PASS，因此不把历史结果扩大到最新 HEAD。
 
-对照 AOSP Android 17 R1 精确源码确认：
-- PID 1 先进入 FirstStageMain()；
-- first-stage mount 完成后，才进入 SELinux setup 和 second-stage init；
-- 普通 Android init.rc 的 early-init action 不能被当成 first-stage 之前的日志通道；
-- 同型号 svesnav Linux7.0 的 sd_root_init.sh 在其 BusyBox PID1 中、挂载 SD root 前配置 ACM，但这是 Linux 自定义 initramfs，不是可直接替换 Android17 /init 的实现；
-- 当前安全策略是保留 Android17 同次 build 的真实 /init；init.rc 中的 ConfigFS ACM/ADB 只能先作为 second-stage 后的 rescue 通道。真正 pre-first-stage ACM 需要独立、经过验证的 handoff，不得为了 ACM 替换 Android PID 1。
+### 1.2 Android17 first-stage / BlockDevInitializer 真实顺序
 
-进一步核对 Android 17 R1 first-stage 源码后，确认首阶段设备节点/链接并非依靠挂载 system 后才启动的普通 ueventd：FirstStageMain 在 DoFirstStageMount 前执行 DoCreateDevices；FirstStageMount::InitDevices 调用 BlockDevInitializer；它读取 androidboot.boot_devices / androidboot.boot_part_uuid，扫描 block uevents，并通过 DeviceHandler 创建所需分区节点与 by-name 链接。DeviceHandler 仅对匹配 boot-device 的块设备创建全局 /dev/block/by-name/<PARTNAME> 链接。普通设备的后续 ueventd 配置则在 /system/etc/ueventd.rc。HOS4.3 的 soc/1d84000.ufshc、metadata=/dev/block/sda32、super=/dev/block/sda37 仍为 STATIC-ONLY；R14 仍需实机 first-stage 证明。
+已对照精确 AOSP Android 17 R1 源码，纠正了此前只从后续 ueventd 角度解释 by-name links 的不完整描述：
 
-参考：
-- Android17 init main: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/main.cpp
-- Android17 init README: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/README.md
-- Android17 ueventd README: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/README.ueventd.md
-- Android17 ueventd implementation: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
-- Android17 first-stage init: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
-- Android17 first-stage mount: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
-- Android17 BlockDevInitializer: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
-- Android17 DeviceHandler: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
-- 同型号 Linux early-ACM 对照：https://github.com/svesnav/linux-dby-w09/blob/main/sd_root_init.sh
+1. FirstStageMain() 在 DoFirstStageMount() 前执行 DoCreateDevices()。
+2. FirstStageMount::InitDevices() 调用 BlockDevInitializer，先准备 fstab 要求的物理 block devices、super 和 vbmeta 依赖。
+3. BlockDevInitializer 读取 androidboot.boot_devices 与 androidboot.boot_part_uuid；若提供 boot_part_uuid，则扫描 block uevents 找到 kernel boot partition 所属 parent 并设置 boot-device identity。
+4. DeviceHandler 根据 block uevent 的 sysfs DEVPATH 识别 parent，创建 platform-local by-name links；只有匹配 boot device 的 parent 才创建全局 /dev/block/by-name/<PARTNAME>。
+5. 完成首阶段所需设备/链接创建后，才进入 DoFirstStageMount()。
 
-### 1.3 DerpFest 产品树文档与入口一致性
+因此当前 fstab 的 /dev/block/by-name/metadata 与 super 来源，真正的关键门禁是 R14 的 UFS sysfs parent 与 androidboot.boot_devices / androidboot.boot_part_uuid 能否匹配，让 DeviceHandler 在 DoFirstStageMount 前创建全局链接。它不是依赖挂载 system 后才开始的普通 ueventd 动作。普通 Android17 R1 ueventd 的配置文件为 /system/etc/ueventd.rc。
 
-已修正设备 README 中旧 lunch target 与过时状态说明，固定当前 lunch 项：
+历史 HOS4.3 ROUND2 证据：
+- ro.boot.boot_devices=soc/1d84000.ufshc；
+- /dev/block/by-name/metadata -> /dev/block/sda32；
+- /dev/block/by-name/super -> /dev/block/sda37。
+
+这些只作候选参考，均为 STATIC-ONLY，不能冒充 R14 运行结果。
+
+精确源码：
+- [first_stage_init.cpp](https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp)
+- [first_stage_mount.cpp](https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp)
+- [block_dev_initializer.cpp](https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp)
+- [devices.cpp](https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp)
+- [ueventd.cpp](https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp)
+
+### 1.3 USB ACM 调试时序结论
+
+- Android17 normal init.rc 的 early-init action 属于 second-stage init，不能作为 first-stage UFS/super mount 前的日志保证。
+- 同型号 svesnav Linux 7.0 的 sd_root_init.sh 在其 BusyBox PID1 中、挂载 SD root 前创建 ACM gadget；这可作 Linux early-debug 顺序参考，但不是 Android17 /init 的替代品。
+- 保留 Android17 同一次 build 的真实 /init 为 PID1。常规 init.rc ConfigFS ACM / ADB 先定位为 second-stage 后 rescue 通道。
+- pre-first-stage ACM 需要额外设计经过实证的 handoff，不应为了 ACM 替换或竞争 Android PID1。
+
+参考：[svesnav sd_root_init.sh](https://github.com/svesnav/linux-dby-w09/blob/main/sd_root_init.sh)
+
+### 1.4 DerpFest 产品树入口与静态验证
+
+当前正式 lunch 项：
 - lineage_dby_w09-cp2a-user
 - lineage_dby_w09-cp2a-userdebug
-- m derp
 
-增加回归测试，避免旧的无 cp2a lunch 项重新进入 README。根 README 增加 AI2 最新任务书入口。设备产品树、fstab 与 ramdisk validator 的实际进展和仍未完成的 ROM build 被明确分开记录。
+构建目标：m derp。
 
-### 1.4 AI2 新任务书与公开案例研究要求
+已修正设备 README 中的旧 lunch target 和过时状态摘要，增加 cp2a 文档一致性测试，并在项目 README 链接最新 AI2 Pass12 后续任务书。
 
-新增任务书：
-https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-r14-port/derpfest17/AI2_NEXT_TASKBOOK_R14_KERNEL_BOARD_BRINGUP_2026-11-29.zh-CN.md
+## 2. AI2 Pass12 最新真实结果（重大进展）
 
-任务书要求 AI2：
-- 先检查 Pass12，不重复跑相同构建；
-- 完成 R14 Image/config、真实 module/DTB target discovery 与匹配 modules；
-- 重点审查 UFS/RPMh/PMIC provider 和 consumer、VD 内存/DTBO；
-- 对 USB ACM 作明确的证据等级判定；
-- 主动搜索 GitHub 以外的 GitLab、Gitee、Linux mailing list、Qualcomm/Android 源码和同型号/SM8250 案例；
-- 只在 AI2 分支操作，不刷机、不写分区。
-
-## 2. 当前两条工作流状态
-
-### AI1 / Android 17 产品与 first-stage
-
-已具备：
-- 正确的 DerpFest tablet/Wi-Fi-only 产品继承；
-- cp2a lunch 注册；
-- first-stage fstab 候选（五个 logical super volume + physical metadata）；
-- ext4→EROFS fallback 顺序、AVB flags、nofail 范围的静态核对；
-- ramdisk cpio 静态验证工具（Android17 /init 与同次 build init 哈希绑定、init.rc、fstab aliases、newc CRC）；
-- Vendor/VINTF、VNDK/linker、fstab suffix shadow 的只读审计工具和案例研究。
-
-尚未完成：
-- 完整 DerpFest 17 source sync + lunch/product parse + ROM build；
-- 同次 ROM build 生成的真实 system/bin/init 与 ramdisk.img；
-- 对真实 ramdisk 执行 validator；
-- FIT-native Android17 initramfs 候选组装；
-- Android17 first-stage 实机运行、super/metadata mounts、second-stage、zygote、system_server。
-
-### AI2 / ACK R14 kernel 与 VD board
-
-最近复核的 AI2 HEAD：0fc41de8395d41fe47f298d317a004a725870a71（AI2 已更新 R14 kernel/board handoff 索引）。
-
-AI2 已有可复核的：
-- exact R14 tag/commit/tree/58-project manifest 固定；
-- 旧配置 R14 Image build PASS（历史 compile evidence，不是扩展配置最终交付）；
-- R14 USB driver/Kconfig 静态审计；
-- VD rootparam overlay 和 disposable DTC/fdtoverlay composite 语法/fixup 通过；
-- CoWave DBY-W09 UFS/PMIC/USB 外部案例审计；
-- VD minimal boot DTS candidate、module inventory gate 和接口报告。
-
-**Pass12 仍未完成。** 最新复核 workflow run：
+Pass12 Actions：
 https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598
 
-读取到的 job 状态：
-- steps 1–8 success（包括精确 R14 manifest sync、工具链、patch apply、static checks 和 Bazel target analysis）；
-- step 9 “Build R14 DBY-W09 Image” in progress；
-- step 10 resolved config/hash validation pending；
-- step 11 module/DTB Kleaf target discovery pending；
-- 没有 Pass12 artifact 可验收。
+AI1 下载并检查了其 sanitized evidence artifact：
+- Artifact：r14-dby-w09-build-evidence
+- Artifact ID：15310055935
+- ZIP SHA-256：d6d5ac97c86d9ab01b7ae83a51ea6d8fd899ede8474881a2f784f3d551a3ffe5
+- 内容是构建报告、哈希、Kleaf cquery 输出等 sanitized metadata，不含 Image 二进制。
 
-工作流 log 下载返回 404（BlobNotFound），所以不能推断 step 9 的编译结果，也不能声称 Pass12 成功或失败。不得基于旧 Pass4 image 冒充最终 AI1 handoff。
+**Pass12 的 15 个 job steps 已全部 completed / success**，包括：
+- exact R14 manifest 58 project sync；
+- pinned JDK/Clang/Rust/Bazel；
+- 十个 patch clean apply；
+- static checks / Bazel target analysis；
+- exact R14 DBY-W09 Image build；
+- resolved config / hash validation；
+- module / DTB Kleaf target discovery；
+- sanitized report commit 与 artifact upload。
 
-AI2 最新核心状态（以具体报告为准）：
-- KERNEL_READY = PARTIAL；
-- BOARD_CANDIDATE_READY = BLOCKED；
-- DEBUG_READY = BLOCKED。
+GitHub run summary endpoint 当时仍短暂显示 in_progress，但逐项 job steps 都是 completed / success，step 13 的 artifact upload log 也明确 finalized 成功。因此此报告按实际 step evidence 记录 Image/config build PASS，不把 run summary API 的延迟误认为构建失败。
 
-参考报告：
-- [AI2 CoWave UFS/PMIC/USB 审计](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/board/R14_COWAVE_POWER_UFS_USB_REFERENCE_AUDIT.md)
-- [AI2 VD minimal boot DTS report](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/board/DBY_W09_R14_MINIMAL_BOOT_DTS_REPORT.md)
-- [AI2 R14 module inventory](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/kernel/R14_MODULE_INVENTORY.md)
-- [AI2 R14 boot interface](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/board/DBY_W09_R14_BOOT_INTERFACE.md)
-- [AI2 Pass12 config report](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/kernel/R14_KERNEL_CONFIG_REPORT.md)
+### 2.1 R14 Image 与 .config 证据
 
-## 3. 仍然阻止首启包完成的硬门禁
+exact target：//common:dby_w09
 
-1. **R14 Image / resolved config / modules：** Pass12 未完成；旧 Pass4 Image 的 4K/EXT4/USB dual-role 闭合不足，不能交付为最终镜像。Matching modules 无清单、hash、vermagic、ABI/KMI 证据。
-2. **生产 VD DTB/DTBO：** 现有 composite 只证明语法、symbols/fixups 与 VD rootparam；没有 dt-schema/dtbs_check 或生产交付二进制。
-3. **12GB memory / ABL handoff：** stock pre-ABL base FDT 的 RAM 是 zero-size placeholder；ROUND153 12,185 MiB 三窗口只是 Grade C arithmetic。必须保留本机 HOS4.3 ABL 的真实 memory/reserved-memory 行为，不得按容量或外部 Linux DTS 硬编码。
-4. **PM8150 physical input parents：** 没有本机原理图/电源树，不能猜 vph-pwr 或 fixed regulator。CoWave 的“显式输出 rail consumer + 不虚构 provider physical parent”只是值得评估的结构思路；其 HOS4.2 Linux7.3.4 的 always-on/boot-on/HPM 和具体 rail 电压电流不能照搬到本机 VD。
-5. **UFS runtime + first-stage block links：** HOS4.3 boot-device 路径和 block mapping 只有静态历史证据；没有 R14 UFS probe、LUN、实际 sysfs parent、global metadata/super by-name links 或 fs_mgr mounts。
-6. **USB ACM：** Kconfig/driver mapping 不等于 controller/PHY probe、ConfigFS UDC bind 或 host /dev/ttyACM*。同型号外部实现可供对照，但当前项目 USB1 VD wiring 和 raw extcon/qmp init payload 未闭合；Android init.rc ACM 属于 first-stage 后的救援路径，不应伪称 kernel/first-stage console。
-7. **AVB/VINTF/vendor：** fstab 及 descriptor 有静态核对，但整套 vbmeta footer/child-chain/super metadata 未实机闭环；原厂 Vendor/ODM manifest、target-level、VNDK 和 SEPolicy 对照尚待本机 private inputs。
+- Bazel actions：775，全部成功；
+- build elapsed：1496.079 seconds；
+- Image size：44,751,360 bytes；
+- Image SHA-256：4118668a284d4e24b7fcbc09cdf70d0bc6d02e243e8300cc3bcde58d4631aaf7；
+- .config size：237,439 bytes；
+- .config SHA-256：bcff6e773aac0e5f790a9bf32f5ef6034b33669b71f1e694808ded3b77a4aa7b；
+- System.map SHA-256：167db60813cba9dfbaae3f26900861ee4d9848c89d39637a3fe193e21f552fce；
+- vmlinux SHA-256：3dd072479cf9b3330cd8911a6c331acee87c01b6a1caff5f36feb4f5318e6b0b。
+
+Resolved config validation：
+- ok=true；
+- 53/53 required symbols 全部为 y；
+- 没有 config duplicates、fragment duplicates、missing required symbols 或 fragment value mismatch。
+
+53 项覆盖 4KB page ABI、UFS/SCSI/QMP UFS PHY、SM8250 clocks/reset/RPMh/regulator/interconnect/IOMMU、device mapper、EROFS、EXT4、DM_VERITY/FEC、OF_RESERVED_MEM、USB DWC3/QCOM dual-role、USB role-switch、Type-C、QMP Combo、SNPS Femto V2、ConfigFS ACM 和 Android USB ConfigFS uevent。
+
+这是当前最明确的工程突破：扩展配置的 R14 Image 已真正编译通过，first-stage 所需主要存储链配置已经在 resolved .config 中 built-in。
+
+### 2.2 modules / DTB target discovery 的真实边界
+
+Pass12 同时说明了仍未交付的部分：
+
+- //common:dby_w09 目标 outputs 只有 Image、.config、System.map、vmlinux；
+- DBY-W09 configured module build log entries = 0，r14-built-modules.txt 为空；
+- graph 存在通用 //common:kernel_aarch64_modules_install，但它不是 DBY-W09 专属 device modules package，cquery 也没有对该 target 执行 build actions；
+- DTB / DTBO candidate search 没有发现 DBY-W09 board DTB Kleaf target。
+
+因此：
+- 不可将通用 kernel_aarch64/*.ko 冒充 DBY-W09 专属模块包；
+- 当前 first-stage UFS/PHY/clock/reset/interconnect/RPMh/regulator/DM/EROFS/EXT4 关键项均通过 53-symbol closure 作为 built-in，短期内不应让外围模块阻塞第一次 Android 启动；
+- 仍需把真实 Image binary 单独上传给 AI1；当前 Pass12 sanitized artifact 不含 44.75 MB Image；
+- DBY-W09 VD DTB/DTBO 仍要按独立板级流程解决。
+
+### 2.3 AI2 当前状态矩阵
+
+| 项目 | 最新状态 |
+|---|---|
+| exact R14 source / manifest | VERIFIED |
+| R14 expanded Image build | PASS |
+| resolved 53-symbol first-stage config | PASS |
+| 可直接下载的 Image binary | 尚未交付；artifact 里只有哈希和报告 |
+| DBY-W09 matching modules package | 未构建；first-stage 核心链已 built-in |
+| DBY-W09 VD DTB/DTBO | 未构建 |
+| final ABL 12GB RAM / reserved-memory | BLOCKED |
+| PM8150 physical input-parent evidence | BLOCKED |
+| UFS runtime enumeration / first-stage mounts | UNKNOWN |
+| USB ACM host enumeration | UNKNOWN |
+| UART12 HOS4.3 final FDT / physical host access | UNKNOWN |
+| real DerpFest Android17 ROM build | 未执行 |
+| Android17 userspace boot | 未执行 |
+
+AI2 分支最新 Pass12 报告入口：
+- [R14 kernel config report](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/kernel/R14_KERNEL_CONFIG_REPORT.md)
+- [R14 module/DTB target discovery](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/kernel/R14_MODULE_DTB_TARGET_DISCOVERY.md)
+- [R14 module inventory](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/kernel/R14_MODULE_INVENTORY.md)
+- [R14 boot interface](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/board/DBY_W09_R14_BOOT_INTERFACE.md)
+- [R14 debug transport audit](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/board/DBY_W09_R14_DEBUG_TRANSPORT_AUDIT.md)
+
+## 3. 仍阻止首启包完成的硬门禁
+
+1. **R14 Image 文件交付：** build 和 hashes 已 PASS，但 AI1 尚无可下载的 Image 二进制。已向 AI2 单独下达 Image artifact 发布请求。
+2. **生产 VD DTB/DTBO：** 现有 rootparam composite 仅证明语法、symbols/fixups 和 VD identity；没有 production DTB/DTBO、dt-schema/dtbs_check 和最终 ABL 选择闭环。
+3. **12GB memory / ABL handoff：** stock pre-ABL base FDT 的 RAM 是 zero-size placeholder；ROUND153 12,185 MiB 三窗口只有 Grade C arithmetic。必须保留本机 HOS4.3 ABL 的真实 RAM / reserved-memory 行为，不能按容量或外部 Linux DTS 硬编码。
+4. **PM8150 physical input parents：** 没有本机原理图/电源树，不猜 vph-pwr / fixed-regulator。CoWave HOS4.2/Linux7.3.4 的 regulator consumer 结构可以作参考，但 HPM/always-on/boot-on 和电压电流不能直接复制到本机 VD。
+5. **UFS runtime + first-stage links：** HOS4.3 boot-device 路径与 block mapping 是历史 STATIC-ONLY；尚无 R14 UFS probe、LUN、实际 sysfs parent、BlockDevInitializer global by-name links 或 fs_mgr mounts。AI2 需要根据 exact Android17 first-stage 代码明确 boot_devices / boot_part_uuid。
+6. **USB ACM / UART：** R14 Kconfig closure 已包含 USB dual-role / ConfigFS ACM 关键符号，但没有 controller/PHY probe、UDC bind、主机 /dev/ttyACM* 枚举。UART12 GENI 是有外部 DBY-W09 证据支持的候选，但 HOS4.3 VD base FDT status、alias、pinmux 和物理主机连接仍未知。
+7. **AVB/VINTF/vendor：** fstab 和 descriptor 有静态核对，但完整 vbmeta chain、super metadata、原厂 Vendor/ODM manifest、target-level、VNDK 和 SELinux 仍待私有输入核验。
 
 ## 4. 下一个有效里程碑
 
-按依赖关系，下一步不是继续扩写测试清单，而是：
+1. AI2 发布与 Pass12 Image hash 对应的可下载 Image artifact，并更新 config / interface / board reports，删除旧的 Pass12 pending 状态。
+2. AI2 确认 built-in first-stage dependency 足以支撑 /metadata 与 /super，无需提前加载 R14 modules；不要构造虚假的通用模块包。
+3. AI2 继续处理 VD base DTS / rootparam DTBO、UFS regulator/HBA/GenPD、ABL memory/reserved-memory、PM8150 physical rail input 证据。证据不足时保留 BLOCKED，不生成 production DTB。
+4. AI1 获得真实 DerpFest Android17 source/build environment 后，完成 lunch/product parse 和 ROM build，生成真实 system/bin/init 与 ramdisk.img，再运行 13-case validator。
+5. 获得 Image binary、Android17 ramdisk、可接受的 VD DTB/DTBO 后，使用已验证 U-Boot FIT v2 配方制作独立 Android17 FIT candidate；host-side 检查 hash、长度、load/LMB 区间和 24MiB reserved3 预算，不能覆盖 known-good BusyBox FIT。
+6. 在得到独立授权前，不启机、不写 reserved3、不刷 recovery/boot/vbmeta，也不改 bootloader。
 
-1. AI2 先得到 Pass12 明确终态，出具 R14 Image、最终 .config 和真实 Kleaf modules/DTB target 发现结果；
-2. 根据 R14 的实际编译接口，生成可供 AI1 使用的 exact Image / modules artifact；
-3. AI2 用真实 VD evidence 完成 UFS-first board candidate 与最小 DTB/DTBO gate；memory/PMIC 不满足证据时明确 BLOCKED，不伪造可刷写包；
-4. AI1 完成 DerpFest 17 source/product parse/build，生成真实 Android17 ramdisk 并用 validator 检查；
-5. 使用此前经过验证的 U-Boot FIT v2 打包格式做新的独立 Android17 FIT candidate，重新计算 R14 Image 和 Android17 ramdisk 的长度、哈希、load/LMB 区间及 24MiB reserved3 预算；
-6. 在没有新授权前，不启动设备、不写 reserved3、不刷 recovery/boot/vbmeta；首先只完成 host-side package audit。
+## 5. 本轮交付与提交
 
-## 5. 本轮证据与安全边界
+- AI2 Pass12 Actions：https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598
+- sanitized evidence artifact：https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257498598/artifacts/15310055935
+- AI2 下一阶段专项任务：[AI2 Pass12 后续任务：发布 R14 Image 并完成 VD 板级交付闭环](AI2_PASS12_IMAGE_ARTIFACT_AND_BOARD_CLOSEOUT_REQUEST.zh-CN.md)
+- AI2 总任务书：[AI2 R14 kernel / board bring-up taskbook](AI2_NEXT_TASKBOOK_R14_KERNEL_BOARD_BRINGUP_2026-11-29.zh-CN.md)
 
-- 最新 AI1 分支 HEAD（本报告写入前）：b9bd6e9515bf3feb7875237405ad23d6d7442e9c。
-- 最新 AI2 分支 HEAD（本报告写入前）：0fc41de8395d41fe47f298d317a004a725870a71。
-- Pass12 job 141330258209 的 step 1–8 success、step9 in progress、step10–11 pending；workflow log endpoint 返回 404，不能判定 build 的最终结论。
-- validator 后续追加的 /ueventd.rc 检查已根据 Android17 R1 源码撤销；当前实现为 13 项合成测试。最新修正提交的 CI 结论仍未从状态接口读回；不要将历史 CI PASS 扩大为本轮最新提交 PASS。
-- 没有完整 DerpFest Android 17 ROM build，没有真实 Android17 ramdisk.img，没有 R14/VD 实机 kernel probe 或 first-stage logs。
+## 6. 安全与证据边界
+
+- 本轮没有完整 DerpFest Android 17 ROM build，没有真实 Android17 ramdisk.img，没有 R14/VD first-stage 实机启动日志。
 - 没有设备连接、重启、刷写、分区写入、bootloader 修改或 AVB/vbmeta 修改。
-- Known-good BusyBox FIT、原厂 HOS4.3 boot/ramdisk、Recovery、vbmeta 均未触碰。
-
-## 6. AOSP Android17 first-stage 设备初始化路径的源码纠正
-
-本轮最重要的新源码发现：首阶段 /dev/block/by-name 的创建顺序应直接按 AOSP first-stage 实现来描述，不能只写“ueventd 启动后创建”。
-
-- first_stage_init.cpp：正常启动时在 DoFirstStageMount 前调用 fsm->DoCreateDevices()。
-- first_stage_mount.cpp：FirstStageMount::InitDevices() 首先初始化 boot-partition UUID / boot device，然后计算 super、extra block devices 和 vbmeta 依赖，最后调用 InitRequiredDevices()。
-- block_dev_initializer.cpp：构造器读取 fs_mgr::GetBootDevices() 和 GetBootPartUuid()；若提供 boot_part_uuid，会扫描 block uevents 找出包含该 UUID 的 boot parent，再设置 boot_devices；随后 InitDevices() 对要求的 partition 做 uevent 冷启动扫描。
-- devices.cpp：DeviceHandler 从 block uevent sysfs path 计算父设备 identity；它给平台块设备创建 platform-local by-name link，只有属于已识别 boot device 时才创建全局 /dev/block/by-name/<PARTNAME>。
-- ueventd.cpp：Android17 R1 普通设备的配置入口为 /system/etc/ueventd.rc；不要求 ramdisk 根目录有 /ueventd.rc。
-
-因此，AI1 当前 fstab 中 /dev/block/by-name/metadata 和 /dev/block/by-name/super 的关键门禁是 Android17 BlockDevInitializer 是否能根据 R14 的 androidboot.boot_devices 或 androidboot.boot_part_uuid 识别 DBY-W09 UFS parent，并在 DoFirstStageMount 前创建这些全局 links。当前 HOS4.3 的 soc/1d84000.ufshc 和 sda32/sda37 证据只用于候选映射，不是 R14 验证。
-
-相关精确源码：
-- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
-- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
-- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
-- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
-- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
-
-此项源码复核和文档修正已提交，但没有 R14 实机 uevent / first-stage logs；最终运行时状态仍 UNKNOWN。
-
-## AOSP Android17 first-stage 设备初始化路径的源码纠正
-
-FirstStageMain 在 DoFirstStageMount 前执行 DoCreateDevices；FirstStageMount::InitDevices 调用 BlockDevInitializer。它读取 GetBootDevices / GetBootPartUuid，枚举 fstab 要求的 physical block devices 和 super/vbmeta 依赖，并通过 DeviceHandler 生成 block device 与 symlink。DeviceHandler 从 UFS block uevent sysfs DEVPATH 计算 parent identity，创建 platform-local by-name link；只有被识别为 boot device 的 parent 才会创建全局 /dev/block/by-name/<PARTNAME>。
-
-如果 androidboot.boot_part_uuid 存在，BlockDevInitializer 会先扫描 partition UUID 并据此确定 kernel boot partition 所在 parent；如果没有 UUID，则使用 androidboot.boot_devices 的身份列表。因此 AI1 fstab 的 metadata/super global by-name 来源，真正的 first-stage 门禁是 R14 的 boot-device identity 和 UFS sysfs parent 能否匹配，而不是要求 root ramdisk 内有 ueventd.rc。
-
-Android17 R1 普通设备后续 ueventd 配置位于 /system/etc/ueventd.rc。ramdisk validator 已撤销根目录 /ueventd.rc 检查，保持 13 项测试，不把旧配置位置作为 Android17 门禁。
-
-源码：
-- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
-- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
-- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
-- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
-- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
-
-此项是源码闭环，不是本机 R14 first-stage 实机验证；实际 UFS sysfs parent、bootconfig selector、block links 和 fstab mounts 仍 UNKNOWN。
-
+- 不把同型号外部项目的 Linux H/Runtime 结果当成本机 HOS4.3 VD / ACK R14 证据。
+- known-good BusyBox FIT、原厂 HOS4.3 boot/ramdisk、Recovery、vbmeta 均未触碰。
+- 没有将华为固件或私有 vendor blobs 上传到公开仓库。

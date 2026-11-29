@@ -68,16 +68,16 @@ The old DBY_W09_VG draft and its board-id `0x206a` are not accepted for this VD 
 |---|---|---|
 | HOS4.3 UFS host node | `/soc/ufshc@1d84000` | STATIC-ONLY |
 | HOS4.3 UFS PHY node | `/soc/ufsphy_mem@1d87000` | STATIC-ONLY |
-| Linux physical block-device path/name | UNKNOWN | UNKNOWN |
+| Stock HOS4.3 by-name backing device | `/dev/block/by-name/super -> /dev/block/sda37`; metadata -> `/dev/block/sda32`; logical partitions appear as dm-0..dm-4 | STATIC-ONLY from ROUND2 ADB capture; not yet revalidated under R14 |
 | UFS LUN count / mapping | UNKNOWN | UNKNOWN |
-| Runtime `/dev/block/... ` names | UNKNOWN | UNKNOWN |
+| Stock `/dev/block` names | `sda` backing device; `system=dm-3`, `vendor=dm-4`, `odm=dm-2`, `cust=dm-0`, `hw_product=dm-1` | STATIC-ONLY from ROUND2 ADB capture |
 | Runtime UFS probe / link startup | Not observed | UNKNOWN |
 
 Do not infer `/dev/block/sda`, LUN numbering, or Android by-name paths from the controller node alone.
 
 ## 6. androidboot.boot_devices
 
-**UNKNOWN.** No accepted final post-ABL FDT, kernel command line, bootconfig or runtime property capture establishes the exact boot-device path. Keep the field UNKNOWN until directly captured.
+**STATIC-ONLY:** ROUND2 read-only `adb shell getprop` captured `ro.boot.boot_devices=soc/1d84000.ufshc`. This matches the HOS4.3 UFS host node address, but it is not a capture from the new R14 kernel and does not prove the R14 kernel enumerates the same block device. AI1 may use this as the stock boot-device reference; R14 runtime confirmation remains pending.
 
 ## 7. Kernel command line, bootconfig and console
 
@@ -98,7 +98,7 @@ Static HOS4.3 evidence identifies UFS consumer rails PM8150 L5/L6/L9/L17/S4 and 
 - VDDP REF_CLK supply ownership and load behavior: STATIC-ONLY candidate contract; runtime unverified.
 - QMP UFS PHY `vdda-phy-always-on` behavior: STATIC-ONLY declaration; runtime unverified.
 - GCC clocks, resets, interconnects, UFS PHY and dual GenPD mapping: candidate source/config contract only; final R14 board DTB not built.
-- USB DWC3/QCOM and HS PHY/QMP USB PHY supplies/clocks/resets: not yet audited against a final R14 board tree.
+- Stock USB gadget properties: `sys.usb.controller=a600000.dwc3`, `sys.usb.configfs=1`, `sys.usb.config=hisuite,mtp,mass_storage,adb` — STATIC-ONLY from ROUND2 ADB getprop. This proves stock ConfigFS gadget selection, not the kernel driver probe or ACM function.\n- USB DWC3/QCOM and HS PHY/QMP USB PHY supplies/clocks/resets: not yet audited against a final R14 board tree.
 
 Do not translate ARC/proxy relationships or a UFS consumer `*-supply` link into a physical PMIC input-parent declaration. Exact R14 source comparison now confirms that the OPP, GenPD and RPMhPD implementation files are unchanged from ACK 6.18.33; the prior ROUND144 finding still applies: the UFS OPP slot maps to MMCX, but the selected SM8250 MMCX descriptor has no MX/CX parent link. This remains a source-level limitation, not proof of the board's ARC runtime behavior.
 
@@ -122,7 +122,7 @@ The following prevent a PASS or a first-boot-ready handoff:
 3. HOS4.3 ARC/proxy power semantics are not proven equivalent to ACK RPMh regulator/RPMhPD behavior.
 4. R14 Image compilation passed in run `46249453450`; strengthened 4K/ext4 Kconfig resolution and rebuild are pending.
 5. No production VD board DTB/DTBO has been built or schema-validated.
-6. Physical UFS block-device path, LUNs, runtime UFS enumeration and exact `androidboot.boot_devices` remain UNKNOWN.
+6. Stock ROUND2 boot-device path and by-name mapping are known only as STATIC-ONLY (`soc/1d84000.ufshc`, `/dev/block/sda`); R14 UFS enumeration, LUNs and block-name mapping remain unverified.
 7. Actual AVB descriptors, first-stage fstab policy and dm-verity/FEC runtime requirements remain UNKNOWN.
 
 ## Handoff verdict

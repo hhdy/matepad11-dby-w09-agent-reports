@@ -24,6 +24,7 @@ class NoFormatValidatorTests(unittest.TestCase):
                 '        compatible = "android,fstab";\n'
                 "        metadata {\n"
                 '          dev = "/dev/block/by-name/metadata";\n'
+                '          mnt_point = "/metadata";\n'
                 '          fsmgr_flags = "' + fdt_flags + '";\n'
                 "        };\n"
                 "      };\n"

@@ -2,9 +2,10 @@
 /*
  * Huawei MatePad 11 (2021), DBY-W09 VD — ACK R14 board DTS candidate.
  *
- * Derived from dby-w09-ack18-board.dts.draft by adding:
- *   - ROUND37 MMCX index-0 + GCC UFS_PHY_GDSC index-1 Host power domains;
- *   - corrected HOS4.3 /memory documentation from ROUND19/20.
+ * Derived from the pinned SM8250 SoC DTSI and the DBY_W09_VD board evidence.
+ * UFS Host power domains remain inherited from the SoC DTSI: the HOS4.3 VD
+ * selected DTBO has no fragment modifying this property, so no MMCX domain
+ * is invented for the dual-GenPD path.
  *
  * CANDIDATE ONLY: not dtc/schema-validated or built into a DTB. It is kept
  * separate from the protected legacy board-DTS branch.
@@ -264,20 +265,13 @@
  */
 &ufs_mem_hc {
 	/*
-	 * ROUND33 ACK UFS OPP route:
-	 * index 0 is RPMhPD MMCX and supplies the one required-opps slot;
-	 * index 1 retains the SoC GCC UFS_PHY_GDSC domain.
-	 * Keep this order in sync with ufs_qcom_attach_sm8250_domains().
-	 * OPEN POWER GATE: pinned ACK SM8250 selects plain MMCX without an MX
-	 * GenPD parent; HOS4.3 ARC reports an MMCX->MX logical parent edge.
-	 * ACK can still register/vote plain MMCX without that parent link, so
-	 * this is not a proven UFS probe blocker. Whether the HOS parent edge
-	 * is required for UFS voltage/dropout margin remains UNKNOWN.
-	 * Exact HOS request/dropout semantics are not yet captured. This
-	 * routes the OPP but does NOT claim full HOS ARC equivalence.
+	 * Preserve the pinned R14 SM8250 DTSI's inherited Host power-domain
+	 * property. ROUND138's selected DBY_W09_VD Entry 2 has no fragment that
+	 * modifies power-domains on /soc/ufshc@1d84000; no primary evidence proves
+	 * an MMCX + GCC two-domain sequence for this board. The dual-GenPD UFS
+	 * special path and required-opps -> MMCX mapping therefore remain dormant.
+	 * The exact R14 base DTSI supplies the Host's GCC UFS_PHY_GDSC domain.
 	 */
-	power-domains = <&rpmhpd RPMHPD_MMCX>,
-			<&gcc UFS_PHY_GDSC>;
 
 	vcc-supply = <&vreg_l17a_3p0>;
 	vcc-voltage-level = <2504000 2950000>;

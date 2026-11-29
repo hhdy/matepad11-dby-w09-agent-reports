@@ -228,7 +228,8 @@ jobs:
               roundtrip = OUT / f"candidate_fdt_{idx:02d}.roundtrip.dts"
               src.write_bytes(blob)
               subprocess.run(["dtc","-q","-I","dtb","-O","dts","-o",str(src_dts),str(src)],check=True)
-              patched, rows = patch_dts(src_dts.read_text(encoding="utf-8",errors="replace"))
+              source_text = src_dts.read_text(encoding="utf-8",errors="replace")
+              patched, rows = patch_dts(source_text)
               cand_dts.write_text(patched,encoding="utf-8")
               # Never recompile a full DTS tree: dtc can reinterpret Huawei
               # string escape sequences. Patch the single property in the

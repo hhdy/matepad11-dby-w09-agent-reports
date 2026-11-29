@@ -13,16 +13,17 @@ assert SPEC is not None and SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
-BASE = """system /system erofs ro wait,logical,first_stage_mount,avb
+BASE = """\
 system /system ext4 ro wait,logical,first_stage_mount,avb
-vendor /vendor erofs ro wait,logical,first_stage_mount,avb
+system /system erofs ro wait,logical,first_stage_mount,avb
 vendor /vendor ext4 ro wait,logical,first_stage_mount,avb
-odm /odm erofs ro wait,logical,first_stage_mount,avb
+vendor /vendor erofs ro wait,logical,first_stage_mount,avb
 odm /odm ext4 ro wait,logical,first_stage_mount,avb
-cust /cust erofs ro wait,nofail,logical,first_stage_mount,avb
+odm /odm erofs ro wait,logical,first_stage_mount,avb
 cust /cust ext4 ro wait,nofail,logical,first_stage_mount,avb
-hw_product /hw_product erofs ro wait,nofail,logical,first_stage_mount,avb
+cust /cust erofs ro wait,nofail,logical,first_stage_mount,avb
 hw_product /hw_product ext4 ro wait,nofail,logical,first_stage_mount,avb
+hw_product /hw_product erofs ro wait,nofail,logical,first_stage_mount,avb
 """
 
 
@@ -40,12 +41,12 @@ class FirstStageFstabTests(unittest.TestCase):
         rows = BASE.splitlines()
         rows[0], rows[1] = rows[1], rows[0]
         errors = self.audit_text("\n".join(rows) + "\n")
-        self.assertTrue(any("ext4 first" in e or "EROFS first" in e for e in errors))
+        self.assertTrue(any("ext4 first" in e for e in errors))
 
     def test_alternative_rows_must_have_identical_fs_mgr_flags(self) -> None:
         bad = BASE.replace(
-            "system /system ext4 ro wait,logical,first_stage_mount,avb",
-            "system /system ext4 ro wait,logical,first_stage_mount",
+            "system /system erofs ro wait,logical,first_stage_mount,avb",
+            "system /system erofs ro wait,logical,first_stage_mount",
         )
         errors = self.audit_text(bad)
         self.assertTrue(any("identical mount flags" in e for e in errors))
@@ -58,11 +59,27 @@ class FirstStageFstabTests(unittest.TestCase):
 
     def test_slotselect_is_rejected(self) -> None:
         bad = BASE.replace(
-            "system /system erofs ro wait,logical,first_stage_mount,avb",
-            "system /system erofs ro wait,logical,first_stage_mount,avb,slotselect",
+            "system /system ext4 ro wait,logical,first_stage_mount,avb",
+            "system /system ext4 ro wait,logical,first_stage_mount,avb,slotselect",
         )
         errors = self.audit_text(bad)
         self.assertTrue(any("A/B slot target" in e for e in errors))
+
+    def test_nofail_is_required_only_for_cust_and_hw_product(self) -> None:
+        bad = BASE.replace(
+            "cust /cust ext4 ro wait,nofail,logical,first_stage_mount,avb",
+            "cust /cust ext4 ro wait,logical,first_stage_mount,avb",
+        )
+        errors = self.audit_text(bad)
+        self.assertTrue(any("cust must retain the stock nofail behavior" in e for e in errors))
+
+    def test_nofail_is_not_added_to_system_vendor_or_odm(self) -> None:
+        bad = BASE.replace(
+            "system /system ext4 ro wait,logical,first_stage_mount,avb",
+            "system /system ext4 ro wait,nofail,logical,first_stage_mount,avb",
+        )
+        errors = self.audit_text(bad)
+        self.assertTrue(any("system must not inherit nofail" in e for e in errors))
 
 
 if __name__ == "__main__":

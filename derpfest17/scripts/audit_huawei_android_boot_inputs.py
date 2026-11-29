@@ -132,6 +132,68 @@ def parse_vintf_file(path: Path, partition: str, partition_root: Path) -> dict[s
     record["hals"] = hals
     return record
 
+def parse_framework_matrix(path: Path) -> dict[str, Any]:
+    """Parse only the framework FCM facts needed for a static merge inventory."""
+    record: dict[str, Any] = {
+        "path": str(path),
+        "size": path.stat().st_size,
+        "sha256": sha256(path),
+        "parse": "ok",
+    }
+    try:
+        root = ET.parse(path).getroot()
+    except (ET.ParseError, OSError) as exc:
+        record.update({"parse": "error", "error": str(exc)})
+        return record
+
+    if root.tag.rsplit("}", 1)[-1] != "compatibility-matrix":
+        record.update({"parse": "ignored", "reason": "root is not compatibility-matrix"})
+        return record
+    if root.attrib.get("type") not in (None, "framework"):
+        record.update({"parse": "ignored", "reason": "matrix type is not framework"})
+        return record
+
+    level_text = root.attrib.get("level")
+    record["level"] = level_text
+    try:
+        record["level_numeric"] = int(level_text) if level_text is not None else None
+    except ValueError:
+        record["level_numeric"] = None
+
+    hals: list[dict[str, Any]] = []
+    for hal in root.findall("./hal"):
+        interface_records = []
+        for interface in hal.findall("./interface"):
+            interface_records.append({
+                "name": text_of(interface.find("name")),
+                "instances": [
+                    x.text.strip() for x in interface.findall("instance")
+                    if x.text and x.text.strip()
+                ],
+                "regex_instances": [
+                    x.text.strip() for x in interface.findall("regex-instance")
+                    if x.text and x.text.strip()
+                ],
+            })
+        version_values = [
+            x.text.strip() for x in hal.findall("version")
+            if x.text and x.text.strip()
+        ]
+        hals.append({
+            "format": hal.attrib.get("format", "hidl/default"),
+            "name": text_of(hal.find("name")),
+            "versions": version_values,
+            "optional": hal.attrib.get("optional", "false").lower() == "true",
+            "interfaces": interface_records,
+        })
+
+    record["hal_count"] = len(hals)
+    record["hals"] = hals
+    record["kernel_requirement_count"] = len(root.findall("./kernel"))
+    record["has_sepolicy_requirement"] = root.find("./sepolicy") is not None
+    record["has_avb_requirement"] = root.find("./avb") is not None
+    return record
+
 def parse_init_file(path: Path, partition: str, partition_root: Path) -> dict[str, Any]:
     rel = str(path.relative_to(partition_root))
     try:
@@ -251,6 +313,7 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
     target_levels: list[dict[str, Any]] = []
     device_matrix_schema: list[dict[str, Any]] = []
     framework_levels: set[str] = set()
+    framework_matrix_records: list[dict[str, Any]] = []
     for record in all_vintf:
         if record.get("parse") != "ok":
             continue
@@ -269,16 +332,13 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
     if matrix_root is not None:
         if not matrix_root.is_dir():
             raise ValueError(f"framework matrix root is not a directory: {matrix_root}")
-        for path in sorted(matrix_root.glob("compatibility_matrix.*.xml")):
-            try:
-                xml_root = ET.parse(path).getroot()
-            except (ET.ParseError, OSError):
+        for matrix_path in sorted(matrix_root.glob("compatibility_matrix.*.xml")):
+            matrix_record = parse_framework_matrix(matrix_path)
+            if matrix_record.get("parse") != "ok":
                 continue
-            if xml_root.tag.rsplit("}", 1)[-1] == "compatibility-matrix":
-                if xml_root.attrib.get("type") not in (None, "framework"):
-                    continue
-                if xml_root.attrib.get("level"):
-                    framework_levels.add(xml_root.attrib["level"])
+            framework_matrix_records.append(matrix_record)
+            if matrix_record.get("level") is not None:
+                framework_levels.add(str(matrix_record["level"]))
 
     service_records: list[dict[str, Any]] = []
     counts: Counter[str] = Counter()
@@ -335,6 +395,64 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
                 else:
                     level_match_status = "NO_EXACT_MATRIX_NO_OTHER_FCMS_LEVELS"
 
+    target_numeric = None
+    if len(target_level_values) == 1:
+        try:
+            target_numeric = int(next(iter(target_level_values)))
+        except ValueError:
+            target_numeric = None
+
+    effective_framework_hal_requirements: list[dict[str, Any]] = []
+    for matrix_record in framework_matrix_records:
+        matrix_level = matrix_record.get("level_numeric")
+        for hal in matrix_record.get("hals", []):
+            if target_numeric is None or matrix_level is None:
+                requirement_class = "UNCLASSIFIED_TARGET_LEVEL"
+            elif matrix_level < target_numeric:
+                requirement_class = "LOWER_FCM_KERNEL_RULES_ONLY"
+            elif matrix_level == target_numeric:
+                requirement_class = (
+                    "OPTIONAL_IN_EXACT_TARGET_FCM"
+                    if hal.get("optional") else "MANDATORY_IN_EXACT_TARGET_FCM"
+                )
+            else:
+                requirement_class = "OPTIONAL_HIGHER_FCM"
+            effective_framework_hal_requirements.append({
+                "matrix_file": matrix_record.get("path"),
+                "matrix_level": matrix_record.get("level"),
+                "requirement_class": requirement_class,
+                **hal,
+            })
+
+    mandatory_hal_count = sum(
+        1 for item in effective_framework_hal_requirements
+        if item["requirement_class"] == "MANDATORY_IN_EXACT_TARGET_FCM"
+    )
+    optional_hal_count = sum(
+        1 for item in effective_framework_hal_requirements
+        if item["requirement_class"] in {
+            "OPTIONAL_IN_EXACT_TARGET_FCM", "OPTIONAL_HIGHER_FCM"
+        }
+    )
+    exact_target_matrix_present = (
+        target_numeric is not None
+        and any(record.get("level_numeric") == target_numeric for record in framework_matrix_records)
+    )
+    framework_matrix_merge_summary = {
+        "target_level": next(iter(target_level_values)) if len(target_level_values) == 1 else None,
+        "exact_target_matrix_present": exact_target_matrix_present,
+        "mandatory_hal_requirement_count": mandatory_hal_count,
+        "optional_hal_requirement_count": optional_hal_count,
+        "fcm_levels_scanned": sorted(framework_levels),
+        "policy": (
+            "Android17 libvintf: exact target FCM HALs are mandatory; higher FCM HALs "
+            "are optional; lower FCMs contribute kernel requirements when kernel FCM is known."
+        ),
+        "note": (
+            "Static source-matrix inventory only. Does not run libvintf or prove device compatibility."
+        ),
+    }
+
     return {
         "schema": "dby-w09-android-boot-input-audit-v1",
         "scope": "static-local-metadata-only",
@@ -344,6 +462,9 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
         "device_target_level_candidates": target_levels,
         "device_compatibility_matrix_schema_versions": device_matrix_schema,
         "framework_fcm_levels_found": sorted(framework_levels),
+        "framework_matrix_records": framework_matrix_records,
+        "effective_framework_hal_requirements": effective_framework_hal_requirements,
+        "framework_matrix_merge_summary": framework_matrix_merge_summary,
         "framework_matrix_merge_policy": framework_matrix_merge_policy,
         "framework_matrix_target_level_match": level_match_status,
         "partitions": partitions,
@@ -369,6 +490,9 @@ def make_markdown(data: dict[str, Any]) -> str:
         f"- Device compatibility-matrix schema versions: {json.dumps(data.get('device_compatibility_matrix_schema_versions', []), ensure_ascii=False)}",
         f"- Framework FCM levels found: {', '.join(data.get('framework_fcm_levels_found', [])) or 'none found'}",
         f"- Static matrix-merge indicator: **{data.get('framework_matrix_target_level_match')}**",
+        f"- Matrix merge summary: {json.dumps(data.get('framework_matrix_merge_summary', {}), ensure_ascii=False)}",
+        f"- Mandatory HAL requirements at exact target FCM: {data.get('framework_matrix_merge_summary', {}).get('mandatory_hal_requirement_count', 0)}",
+        f"- Optional HAL requirements from higher FCMs: {data.get('framework_matrix_merge_summary', {}).get('optional_hal_requirement_count', 0)}",
         f"- Matrix merge policy: {data.get('framework_matrix_merge_policy')}",
         "", "The compatibility-matrix root version is an XML schema version; do not treat it as target-level.",
         "", "## Init service inventory", "", "| Category | Count |", "|---|---:|",

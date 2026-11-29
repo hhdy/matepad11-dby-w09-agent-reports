@@ -79,6 +79,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `R14_PATCH_REVIEW_AI1.zh-CN.md`: AI1 independent review of nine R14 source patches and integration blockers.
 - AI2 branch `derpfest17/kernel/R14_KERNEL_CONFIG_REPORT.md`: successful R14 Image/config build evidence (run `46249453450`).
 - `AI2_R14_BUILD_AND_BOARD_FOLLOWUP.zh-CN.md`: exact R14 Kconfig/Image build and DBY_W09_VD DTB follow-up.
+- `AI2_R14_IMAGE_PASS_AND_BOARD_OUTPUT_FOLLOWUP.md`: update the AI2 boot-interface report after Image PASS and discover exact Kleaf module/DTB outputs.
 - `tests/test_audit_huawei_android_boot_inputs.py`: synthetic regression tests proving that stock Android12 FCM files are not used as Android17 matrices and that Vendor VNDK/sepolicy metadata is captured.
 - `tests/test_audit_huawei_vendor_elf_abi.py`: synthetic ELF metadata and DT_NEEDED summary tests.
 - AI2 kernel task lives on the separate branch `derpfest17-ai2-r14-kernel`.

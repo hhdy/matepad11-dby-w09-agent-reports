@@ -23,6 +23,7 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
 # Huawei's legacy boot-v2 + separate ramdisk partition layout; this build
 # destination is not, by itself, proof of final ABL packaging.
 PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/fstab.qcom:$(TARGET_COPY_OUT_RAMDISK)/fstab.default \
     $(LOCAL_PATH)/rootdir/fstab.qcom:$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom
 
 # The board's display is 1600x2560 (static hardware reference only).

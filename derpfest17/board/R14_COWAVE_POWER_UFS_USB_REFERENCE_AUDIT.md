@@ -141,3 +141,22 @@ Additional exact HOS4.3 candidate semantics:
 The R14 regulator-core source comparison retained in `R14_POWER_OPP_SEMANTICS_REPORT.md` records no functional regulator-core change versus ACK 6.18.33 in the audited area, but this does not make CoWave's policy interchangeable. `regulator-boot-on` requests an initial enabled state; it is not the same as an enduring always-on constraint. `regulator-always-on` prevents normal disable policy and increments the provider use count. A temporary vendor proxy vote removed at late init cannot be replaced with a permanent system load or a permanent always-on declaration without changing the power policy.
 
 **Updated decision:** carry forward only the structural pattern (PMIC output provider definitions, explicit UFS consumer links, no fabricated physical input parent). Do **not** carry forward CoWave's blanket boot-on/always-on flags, HPM mode selections, current limits or voltage windows. The current R14 VD candidate's HOS4.3 mode policy remains the authoritative static input until an exact runtime measurement or authoritative board power specification supersedes it.
+
+
+## 10. RPMh provider input lookup — why the no-parent pattern is not yet accepted
+
+The PM8150 RPMh regulator driver does not treat these outputs as electrically parentless abstractions. Its per-rail descriptors carry input-supply names. The SM8250/PM8150 driver mapping inspected for this audit associates:
+
+- PM8150 L5 with `vdd-l3-l4-l5-l18`;
+- PM8150 L6 and L9 with `vdd-l6-l9`;
+- PM8150 L17 with `vdd-l13-l16-l17`;
+- PM8150 S4 with `vdd-s4`;
+- PM8150L S8 with `vdd-s8`.
+
+These names are provider input-supply lookups, not the UFS consumer names. The corresponding RPMh binding exposes the grouped `vdd-*-supply` properties as accepted PMIC-provider properties; schema acceptance of an optional property is not evidence that the electrical parent is known or that the regulator core can safely operate without a resolved parent.
+
+When a provider has an input-supply name but no resolvable parent phandle, the regulator core's result depends on its supply-resolution and full-constraints path: a dummy regulator may be used in some configurations, while an unresolved real supply can defer/fail registration. A dummy parent is a software fallback assumption, not a discovered physical rail. It must not be used to claim that the PMIC output's upstream power path is proven.
+
+**R14 integration gate:** before retaining a no-parent provider, the exact pinned R14 `qcom-rpmh-regulator.c`, RPMh binding, regulator-core `regulator_resolve_supply()` / dummy fallback path, and resolved runtime configuration must be checked together. Then the disposable candidate must pass the R14 `dt_binding_check` / `dtbs_check` subset and report whether any regulator is backed by a dummy supply or deferred provider. The existing R14-vs-6.18.33 source delta report does not list `qcom-rpmh-regulator.c` among changed paths, but that path-level inventory is not a substitute for recording the exact R14 file hash and runtime supply-resolution result.
+
+**Decision tightened:** CoWave demonstrates that its own HOS4.2 / Linux 7.3.4 setup can run with this DTS shape. It does not prove the same no-parent RPMh provider path is schema-clean or runtime-safe on ACK R14. Keep the current VD candidate marked **NOT FOR FLASH / POWER-PARENT GATE OPEN** until the exact-source supply-resolution test is complete. Do not insert guessed `vph_pwr` or other physical parents to silence warnings.

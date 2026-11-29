@@ -83,6 +83,212 @@
       "patch_sha256": "cfe099cec37704a5b98a2d830f66b00a5d6350b1ea2f6ef744bf6165c28cae28"
     }
   ],
+  "critical_path_status": [
+    {
+      "path": "arch/arm64/configs/gki_defconfig",
+      "status": "CHANGED",
+      "baseline_blob": "a3e1c0d60d5220b6be8b306157a331fc1696afb0",
+      "r14_blob": "60d1b395005f945e6c6bd3a9dd0793b21bb8b84e"
+    },
+    {
+      "path": "arch/arm64/boot/dts/qcom/sm8250.dtsi",
+      "status": "CHANGED",
+      "baseline_blob": "adf6b49b52c48ca05ed6d0c1251f97ace664ef9d",
+      "r14_blob": "50dd11432bb2e8d4e9c811b31192331c424f205c"
+    },
+    {
+      "path": "drivers/ufs/core/ufshcd.c",
+      "status": "CHANGED",
+      "baseline_blob": "2cf7aa8e0a9472f9024d4251ac2f9d7da830e219",
+      "r14_blob": "a64263f7baaae891bfabe7460a17d649a28ab134"
+    },
+    {
+      "path": "drivers/ufs/host/ufshcd-pltfrm.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "5ac7afe759346debfc2910fb219d8e491ba08b64",
+      "r14_blob": "5ac7afe759346debfc2910fb219d8e491ba08b64"
+    },
+    {
+      "path": "drivers/ufs/host/ufs-qcom.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "a80c6998406dbc88c25dbd9977699ba481207efe",
+      "r14_blob": "a80c6998406dbc88c25dbd9977699ba481207efe"
+    },
+    {
+      "path": "drivers/ufs/host/ufs-qcom.h",
+      "status": "UNCHANGED",
+      "baseline_blob": "5f979daabd5323184eeee137cc8ecc076193979e",
+      "r14_blob": "5f979daabd5323184eeee137cc8ecc076193979e"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-ufs.c",
+      "status": "CHANGED",
+      "baseline_blob": "8af777f7ddd0385a6bb9d9b9563f0e6329699cd3",
+      "r14_blob": "dda877561f8ca38c2025ad7945002445bf6ba705"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-usb.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "ed646a7e705ba3259708775ed5fedbbbada13735",
+      "r14_blob": "ed646a7e705ba3259708775ed5fedbbbada13735"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-combo.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "7b5af30f1d028c592500e723ecd27b54ed554709",
+      "r14_blob": "7b5af30f1d028c592500e723ecd27b54ed554709"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qusb2.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "eb93015be841f5b85ddb345010fb12756e225d45",
+      "r14_blob": "eb93015be841f5b85ddb345010fb12756e225d45"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-snps-femto-v2.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "eb0b0f61d98e03963bf92e5c822334f52636abe7",
+      "r14_blob": "eb0b0f61d98e03963bf92e5c822334f52636abe7"
+    },
+    {
+      "path": "drivers/usb/dwc3/Kconfig",
+      "status": "UNCHANGED",
+      "baseline_blob": "4925d15084f816d3ff92059b476ebcc799b56b51",
+      "r14_blob": "4925d15084f816d3ff92059b476ebcc799b56b51"
+    },
+    {
+      "path": "drivers/usb/dwc3/Makefile",
+      "status": "UNCHANGED",
+      "baseline_blob": "96469e48ff9d189cc8d0b65e65424eae2158bcfe",
+      "r14_blob": "96469e48ff9d189cc8d0b65e65424eae2158bcfe"
+    },
+    {
+      "path": "drivers/usb/dwc3/dwc3-qcom.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "ded2ca86670c0bd7ceadd3cba3fa5ecf9e7e02b5",
+      "r14_blob": "ded2ca86670c0bd7ceadd3cba3fa5ecf9e7e02b5"
+    },
+    {
+      "path": "drivers/usb/dwc3/core.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "6530557aef6ec0ecfd8190d716b990134c188883",
+      "r14_blob": "6530557aef6ec0ecfd8190d716b990134c188883"
+    },
+    {
+      "path": "drivers/usb/gadget/Kconfig",
+      "status": "UNCHANGED",
+      "baseline_blob": "39d93ea210e1e772b0d18807436b55f8255320f3",
+      "r14_blob": "39d93ea210e1e772b0d18807436b55f8255320f3"
+    },
+    {
+      "path": "drivers/usb/gadget/configfs.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "cbc301bffb45c45e15bb47476cd0f94067ae8699",
+      "r14_blob": "cbc301bffb45c45e15bb47476cd0f94067ae8699"
+    },
+    {
+      "path": "drivers/usb/gadget/function/f_acm.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "106046e17c4e11253e3257899042ab803f3f2657",
+      "r14_blob": "106046e17c4e11253e3257899042ab803f3f2657"
+    },
+    {
+      "path": "drivers/usb/gadget/function/u_serial.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "1cce5317181a5bcda0542cdbe1305bca9c32f2a2",
+      "r14_blob": "1cce5317181a5bcda0542cdbe1305bca9c32f2a2"
+    },
+    {
+      "path": "drivers/usb/core/driver.c",
+      "status": "CHANGED",
+      "baseline_blob": "f470c5d617fba6349e64e75d248fb2ff22af541b",
+      "r14_blob": "74b8bdc27dbf5400dcc61f5d7648d364dd93775a"
+    },
+    {
+      "path": "drivers/regulator/core.c",
+      "status": "CHANGED",
+      "baseline_blob": "39d317ad73a33c4aa27e179cc436d8bf4daf5bcc",
+      "r14_blob": "765bd1b5deb3a27b73e1c9e1bc675bc1e3600cfd"
+    },
+    {
+      "path": "drivers/regulator/dummy.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "e5197ec7234d01518b26844c555f3900a4ee5750",
+      "r14_blob": "e5197ec7234d01518b26844c555f3900a4ee5750"
+    },
+    {
+      "path": "drivers/regulator/qcom-rpmh-regulator.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "109f0aae09b1df431d2e14d45a64d115e87cdec4",
+      "r14_blob": "109f0aae09b1df431d2e14d45a64d115e87cdec4"
+    },
+    {
+      "path": "drivers/regulator/of_regulator.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "32e88cada47a254c3b184f3d1d6d8c1dccdfcc28",
+      "r14_blob": "32e88cada47a254c3b184f3d1d6d8c1dccdfcc28"
+    },
+    {
+      "path": "drivers/pmdomain/qcom/rpmhpd.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "4c3cbf3abc7504cce3b8211c339b7ada03d65e38",
+      "r14_blob": "4c3cbf3abc7504cce3b8211c339b7ada03d65e38"
+    },
+    {
+      "path": "drivers/opp/core.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "157c84b689feba9ae2c446083e42de63e94a38a6",
+      "r14_blob": "157c84b689feba9ae2c446083e42de63e94a38a6"
+    },
+    {
+      "path": "drivers/clk/qcom/gcc-sm8250.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "1c59d70e0f96c5b01282daf8f40f527fe4ee0f8a",
+      "r14_blob": "1c59d70e0f96c5b01282daf8f40f527fe4ee0f8a"
+    },
+    {
+      "path": "drivers/clk/qcom/gdsc.c",
+      "status": "CHANGED",
+      "baseline_blob": "95aa071202455421d818171d04f95d15e2b581fa",
+      "r14_blob": "7deabf8400cf664764336f2e18ce88c30241e078"
+    },
+    {
+      "path": "drivers/clk/qcom/clk-rpmh.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "63c38cb47bc4592ad8d50b11dd73e09fc3011982",
+      "r14_blob": "63c38cb47bc4592ad8d50b11dd73e09fc3011982"
+    },
+    {
+      "path": "drivers/interconnect/qcom/sm8250.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "cc1b14c1352910fd450c334fa90f2a0b390bb9bc",
+      "r14_blob": "cc1b14c1352910fd450c334fa90f2a0b390bb9bc"
+    },
+    {
+      "path": "drivers/interconnect/qcom/icc-rpmh.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "001404e91041597eab7f251606873182e52e360c",
+      "r14_blob": "001404e91041597eab7f251606873182e52e360c"
+    },
+    {
+      "path": "drivers/soc/qcom/rpmh.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "8903ed956312d0a2ac7f673d86ef504947e9b119",
+      "r14_blob": "8903ed956312d0a2ac7f673d86ef504947e9b119"
+    },
+    {
+      "path": "drivers/tty/serial/qcom_geni_serial.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "8058b839b26ce91c7f132c6710e16439a3f50414",
+      "r14_blob": "8058b839b26ce91c7f132c6710e16439a3f50414"
+    },
+    {
+      "path": "drivers/tty/serial/msm_serial.c",
+      "status": "UNCHANGED",
+      "baseline_blob": "2e999cb9c97447255c14d632ccbbbbfc65972f77",
+      "r14_blob": "2e999cb9c97447255c14d632ccbbbbfc65972f77"
+    }
+  ],
   "relevant_changed_count": 11,
   "diff_patch_sha256": "d3faea803740a9e00d573084258822e05f2690a1ed6c700d29f2380635e027a5",
   "all_source_changed_path_count": 998,

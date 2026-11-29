@@ -173,3 +173,20 @@ AI2 最新核心状态（以具体报告为准）：
 
 此项源码复核和文档修正已提交，但没有 R14 实机 uevent / first-stage logs；最终运行时状态仍 UNKNOWN。
 
+## AOSP Android17 first-stage 设备初始化路径的源码纠正
+
+FirstStageMain 在 DoFirstStageMount 前执行 DoCreateDevices；FirstStageMount::InitDevices 调用 BlockDevInitializer。它读取 GetBootDevices / GetBootPartUuid，枚举 fstab 要求的 physical block devices 和 super/vbmeta 依赖，并通过 DeviceHandler 生成 block device 与 symlink。DeviceHandler 从 UFS block uevent sysfs DEVPATH 计算 parent identity，创建 platform-local by-name link；只有被识别为 boot device 的 parent 才会创建全局 /dev/block/by-name/<PARTNAME>。
+
+如果 androidboot.boot_part_uuid 存在，BlockDevInitializer 会先扫描 partition UUID 并据此确定 kernel boot partition 所在 parent；如果没有 UUID，则使用 androidboot.boot_devices 的身份列表。因此 AI1 fstab 的 metadata/super global by-name 来源，真正的 first-stage 门禁是 R14 的 boot-device identity 和 UFS sysfs parent 能否匹配，而不是要求 root ramdisk 内有 ueventd.rc。
+
+Android17 R1 普通设备后续 ueventd 配置位于 /system/etc/ueventd.rc。ramdisk validator 已撤销根目录 /ueventd.rc 检查，保持 13 项测试，不把旧配置位置作为 Android17 门禁。
+
+源码：
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
+- https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
+
+此项是源码闭环，不是本机 R14 first-stage 实机验证；实际 UFS sysfs parent、bootconfig selector、block links 和 fstab mounts 仍 UNKNOWN。
+

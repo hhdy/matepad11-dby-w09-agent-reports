@@ -501,7 +501,31 @@ def make_markdown(data: dict[str, Any]) -> str:
         lines.append(f"| {category} | {count} |")
     lines.extend([
         "", "Service classifications are investigation hints only. This tool does not decide which services are safe to disable.",
-        "", "## Warnings", "",
+        "", "## Mandatory HAL requirements from the exact target FCM", "",
+    ])
+    mandatory_hals = [
+        item for item in data.get("effective_framework_hal_requirements", [])
+        if item.get("requirement_class") == "MANDATORY_IN_EXACT_TARGET_FCM"
+    ]
+    if not mandatory_hals:
+        lines.append("- No mandatory HAL entries were identified by the static exact-target FCM inventory.")
+    for item in mandatory_hals:
+        interface_parts = []
+        for interface in item.get("interfaces", []):
+            instances = interface.get("instances", []) + interface.get("regex_instances", [])
+            interface_parts.append(
+                f"{interface.get('name') or '?'}[{', '.join(instances) or 'instances unspecified'}]"
+            )
+        lines.append(
+            f"- {item.get('format')} {item.get('name')} versions={','.join(item.get('versions', [])) or 'unspecified'} "
+            f"interfaces={'; '.join(interface_parts) or 'unspecified'} "
+            f"(FCM {item.get('matrix_level')})"
+        )
+    lines.extend([
+        "",
+        "This list shows framework-matrix declarations only. It is not a device-manifest match, checkvintf result, runtime service check, or boot test.",
+        "",
+        "## Warnings", "",
     ])
     warnings = data.get("warnings", [])
     lines.extend([f"- {item}" for item in warnings] if warnings else ["- None from the static scan."])

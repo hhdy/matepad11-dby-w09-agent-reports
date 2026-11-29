@@ -30,10 +30,3 @@ Status: HOST_CANDIDATES_READY_NOT_FLASH_READY
 - No image has been flashed and no final release manifest/user authorization exists.
 
 These are host-side candidates only, not a flash package or permission to write the device.
-
-
-## Boot header ID audit
-
-The original WQSQW v35 boot ID field (offset 576, 32 bytes) is `bce02dc7bd9847e40b25c39544a12fb70ee00891000000000000000000000000`. Under the AOSP mkbootimg v2 section hashing rule (kernel, ramdisk, second, recovery_dtbo, DTB; each followed by its 32-bit length), the existing stored sections recompute to `233655004ba0036a75cb61a2a61a4a7b1bf9e2f0000000000000000000000000`; thus the original ID is non-canonical for its current on-disk payload. The candidate ID is recalculated after replacing the DTB pool and independently rechecked as `9273aaae6c18804ecad84d101f49cf2bc16332f3000000000000000000000000`.
-
-This is an Android boot image header section hash, not an AVB signature. It does not resolve AVB/dm-verity. Candidate boot SHA is `7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070`.

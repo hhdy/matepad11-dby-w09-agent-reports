@@ -114,3 +114,30 @@ Until final memory and reserved-memory evidence is available, the only acceptabl
 No device was flashed, no partition was written, no bootloader was modified, and no AI1 branch or Android product tree was changed. This report contains source-level analysis and externally reported reference outcomes only.
 
 **Conclusion:** CoWave establishes a credible alternative implementation pattern: explicit UFS consumer rails plus boot-preservation constraints on PMIC outputs, without fabricating a physical PMIC input parent. This is worth carrying into a disposable R14 VD candidate for exact binding/provider/schema validation. It does not close the physical PMIC topology, memory handoff, R14 UFS runtime, or USB ACM host-enumeration gates.
+
+
+## 9. HOS4.3 VD mode-policy comparison — do not transplant CoWave's always-on flags
+
+A second pass against the retained VD board DTS candidate and its ROUND13/14 mode-policy audit changes the integration decision: CoWave's rail declarations are a useful reference for the *shape* of provider and consumer nodes, but its blanket `always-on + boot-on + HPM` policy is not compatible with the currently recorded HOS4.3 VD policy without further evidence.
+
+| Rail | HOS4.3 VD evidence retained by AI2 | CoWave patch | R14 candidate disposition |
+|---|---|---|---|
+| PM8150 L5 | 0.88 V; initial HPM; LPM/HPM allowed; set-load allowed; 100 mA vendor proxy vote noted | 0.88 V; HPM; always-on + boot-on | Keep HOS4.3 mode/range evidence; do not add permanent always-on merely to imitate CoWave |
+| PM8150 L6 | 1.2 V; initial LPM; LPM/HPM allowed; set-load allowed; shared UFS VCCQ / REF_CLK consumer context | 1.2 V; HPM; always-on + boot-on | Preserve HOS4.3 LPM initial policy and exact consumers |
+| PM8150 L9 | 1.2 V; initial HPM; LPM/HPM allowed; set-load allowed; 100 mA vendor proxy vote noted | 1.2 V; HPM; always-on + boot-on | Preserve HOS4.3 policy; do not convert temporary proxy behavior into a permanent load/always-on constraint |
+| PM8150 L17 | 2.496–3.008 V; initial LPM; LPM/HPM allowed; set-load allowed | 2.496–3.010 V; HPM; always-on + boot-on | Keep the HOS4.3 window and LPM policy; do not copy the 3.010 V upper bound or HPM mode |
+| PM8150 S4 | 1.8–1.92 V; no mode metadata in the inspected HOS4.3 source | 1.8–1.92 V; HPM; always-on + boot-on | Keep voltage window; leave mode/enable policy unspecified absent target evidence |
+| PM8150L S8 | 1.2–1.4 V; RET initial, RET/AUTO supported, 200 mA threshold; no observed qcom init-enable / boot-on / always-on | Not part of CoWave's UFS consumer block | Preserve RET policy; do not invent boot-on/always-on or an enable vote |
+
+Additional exact HOS4.3 candidate semantics:
+
+- UFS host `vcc` is 2.504–2.950 V, max 800 mA, not CoWave's 2.496–3.010 V window.
+- UFS host `vccq` uses PM8150 L6, max 800 mA.
+- UFS host `vccq2` uses PM8150 S4, max 800 mA.
+- Qualcomm `qcom,vddp-ref-clk-supply` points to PM8150 L6 with 100 µA max; this is the UFS device REF_CLK pad supply, not the QMP PHY PLL rail.
+- `qcom,vccq-parent-supply` points to PM8150L S8 with a 210 mA metadata request, but the retained ACK host patch does not consume that property as an enable/load vote; its presence is not proof that S8 is enabled.
+- UFS PHY `vdda-phy-supply` points to PM8150 L5 and carries `vdda-phy-always-on` from the HOS4.3 DTBO evidence; `vdda-pll-supply` points to PM8150 L9.
+
+The R14 regulator-core source comparison retained in `R14_POWER_OPP_SEMANTICS_REPORT.md` records no functional regulator-core change versus ACK 6.18.33 in the audited area, but this does not make CoWave's policy interchangeable. `regulator-boot-on` requests an initial enabled state; it is not the same as an enduring always-on constraint. `regulator-always-on` prevents normal disable policy and increments the provider use count. A temporary vendor proxy vote removed at late init cannot be replaced with a permanent system load or a permanent always-on declaration without changing the power policy.
+
+**Updated decision:** carry forward only the structural pattern (PMIC output provider definitions, explicit UFS consumer links, no fabricated physical input parent). Do **not** carry forward CoWave's blanket boot-on/always-on flags, HPM mode selections, current limits or voltage windows. The current R14 VD candidate's HOS4.3 mode policy remains the authoritative static input until an exact runtime measurement or authoritative board power specification supersedes it.

@@ -281,6 +281,7 @@
         "defaults": []
       }
     ],
+    "PHY_QCOM_SNPS_FEMTO_V2": [],
     "PHY_QCOM_USB_HS": [
       {
         "file": "drivers/phy/qualcomm/Kconfig",

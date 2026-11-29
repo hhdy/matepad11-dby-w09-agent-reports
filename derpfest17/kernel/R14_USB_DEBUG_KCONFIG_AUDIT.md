@@ -125,6 +125,10 @@
 - depends: 'depends on OF && (ARCH_QCOM || COMPILE_TEST)'; 'depends on NVMEM || !NVMEM'
 - selects: 'select GENERIC_PHY'
 
+### CONFIG_PHY_QCOM_SNPS_FEMTO_V2
+
+- Not defined in the inspected exact R14 source.
+
 ### CONFIG_PHY_QCOM_USB_HS
 
 - Definition: drivers/phy/qualcomm/Kconfig:171

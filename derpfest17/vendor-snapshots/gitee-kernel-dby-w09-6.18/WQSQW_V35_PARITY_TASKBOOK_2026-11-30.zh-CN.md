@@ -145,3 +145,9 @@ v35 boot 当前 cmdline 含：
 - 双来源检查器：[validate_lineage24_noformat.py](../../scripts/validate_lineage24_noformat.py)；单元测试 run 46283208051 PASS。实际最终 FDT 的验证尚未执行。
 - v35 64 MiB boot kernel 段含自定义 entry/fdt/pstore hook；当前 source-only overlay 可编译 WQSQW 设备内核与 DBY FDT，但 shim/hook 的完整二进制构建链尚未公开闭环。当前编译产物只能标记为 host build baseline，不得包装成刷机 boot。
 - 群主 README 中的 `fastboot format userdata` 和 `fastboot erase metadata` 不属于本项目允许的动作，Agent taskbook 中的禁止条款优先。
+## 11. 用户补充的 super.img 与已上传 boot/ramdisk 身份核验
+
+- 群主确实另在群聊分享约 2 GB `super.img`（用户确认）；公开 Gitee 快照没有该二进制只是镜像分发位置不同，不能再表述成“群主没有 super”。本地分析仍需取得该文件本体、实际字节数和 SHA256。
+- 用户本轮上传的 `boot_618_qseecom_cma_v35.img` 已核验 SHA256 `93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb`，大小 100,663,296 B；header v2/page4096/kernel_size 14,608,889/ramdisk_size 0/dtb_size 1,664,243。
+- 用户本轮上传的 `ramdisk_initboot_a17_v2.img` 已核验 SHA256 `73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172`，大小 2,097,152 B；header v0/page2048/kernel_size 0/ramdisk_size 1,716,799；gzip cpio 含 /init 和 first_stage_ramdisk/fstab.qcom。
+- 以上只完成输入身份核验；不能当作可刷 release。群主 shim handoff、API37 PID1、FDT/ramdisk no-format、super LP metadata 与 AVB 仍需闭环。

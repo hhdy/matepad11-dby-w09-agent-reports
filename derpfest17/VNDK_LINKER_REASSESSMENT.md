@@ -24,7 +24,7 @@ The case study is documented in ANDROID17_LEGACY_VENDOR_CASE_STUDY.md. It establ
 
 1. DerpFest Android17 default.xml syncs packages/modules/vndk. Its current manifest syncs prebuilts/vndk/v31 through v34, but does not list prebuilts/vndk/v30. This is a build-input/snapshot inventory fact only; it does not prove that the legacy runtime VNDK APEX v30 module is absent.
 2. The exact AOSP Android17 R1 packages/modules/vndk/apex/Android.bp module list defines v31-v34; it does not define a v30 APEX module. The DerpFest17 manifest nevertheless syncs packages/modules/vndk. AOSP documents that system_ext is optional; when no separate system_ext partition exists, system_ext-specific modules install under the system_ext subdirectory of the system image.
-3. AOSP's Android15-release manifest includes prebuilts/vndk/v30, and that prebuilt repository remains available. The older Redmi 9A Android17 case demonstrates one approach to restoring a legacy APEX module by adding an apex_vndk stanza and syncing a matching prebuilt snapshot. This is a candidate pattern only; Huawei Vendor must first prove it needs VNDK30 and the chosen snapshot's version/source must be pinned exactly.
+3. AOSP's Android15-release manifest includes prebuilts/vndk/v30, and that prebuilt repository remains available. An official immutable snapshot inspected here is android-15.0.0_r30, commit 5f9884aa352825291757dfd6694b874ad8c1805e, tree b4003df94aa31ffc53655ff075857b3486b9ff3d. The older Redmi 9A Android17 case demonstrates one approach to restoring a legacy APEX module by adding an apex_vndk stanza and syncing a matching prebuilt snapshot. This is a candidate pattern only; Huawei Vendor must first prove it needs VNDK30.
 4. AOSP documents VNDK deprecation beginning with Android15, while preserving legacy VNDK APEX support for existing Vendor images at version 14 and lower. Deprecation does not mean every old Vendor ABI must automatically be replaced.
 5. Android11+ LinkerConfig is generated at boot based on the VNDK support state, Vendor target VNDK version, Product VNDK version and installed APEX modules. The Vendor version and installed APEX must therefore agree.
 
@@ -91,6 +91,7 @@ Capture:
 - AOSP Android17 R1 VNDK APEX module list (v31-v34): https://android.googlesource.com/platform/packages/modules/vndk/+/refs/tags/android-17.0.0_r1/apex/Android.bp
 - AOSP Android15-release manifest with VNDK v30 prebuilt: https://android.googlesource.com/platform/manifest/+/refs/heads/android15-release/default.xml
 - AOSP VNDK v30 prebuilt repository: https://android.googlesource.com/platform/prebuilts/vndk/v30/
+- Pinned AOSP VNDK v30 android-15.0.0_r30: https://android.googlesource.com/platform/prebuilts/vndk/v30/+/refs/tags/android-15.0.0_r30/
 - DerpFest Android17 source manifest: https://github.com/DerpFest-AOSP/android_manifest/blob/17/default.xml
 - AOSP Android17 branch manifest VNDK snapshot list: https://android.googlesource.com/platform/manifest/+/refs/heads/android17-release/default.xml
 

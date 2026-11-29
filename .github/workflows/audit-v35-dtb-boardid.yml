@@ -1,0 +1,144 @@
+name: Audit Gitee v35 boot DTB board identities
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - .github/workflows/audit-v35-dtb-boardid.yml
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout reports
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+      - name: Install device-tree compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y device-tree-compiler
+      - name: Fetch v35 boot image using filtered Gitee clone
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/v35
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            rm -rf /tmp/gitee-current
+            if git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:limit=25m --no-checkout --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-current; then ok=1; break; fi
+            echo "Gitee clone attempt $attempt failed"
+            sleep $((attempt * 5))
+          done
+          test "$ok" -eq 1
+          git -C /tmp/gitee-current show HEAD:boot-ramdisk/boot_618_qseecom_cma_v35.img.gz > /tmp/v35/boot.img.gz
+          git -C /tmp/gitee-current rev-parse HEAD > /tmp/v35/gitee-head
+          gzip -t /tmp/v35/boot.img.gz
+      - name: Extract concatenated FDTs and inspect board-id
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import gzip, struct, hashlib, subprocess, re
+          root=Path("/tmp/v35")
+          boot=gzip.decompress((root/"boot.img.gz").read_bytes())
+          u32=lambda b,o: struct.unpack_from("<I",b,o)[0]
+          align=lambda n,a: (n+a-1)//a*a
+          if boot[:8] != b"ANDROID!":
+              raise SystemExit("not Android boot image")
+          ks=u32(boot,8); rs=u32(boot,16); ss=u32(boot,24); page=u32(boot,36); ver=u32(boot,40)
+          if ver<2: raise SystemExit("boot header has no v2 DTB size field")
+          dtb_size=u32(boot,1648)
+          dtb_off=page+align(ks,page)+align(rs,page)+align(ss,page)
+          # If a recovery DTBO is present it precedes DTB in v1/v2.
+          rec_size=u32(boot,1632)
+          if rec_size:
+              rec_off=struct.unpack_from("<Q",boot,1636)[0]
+              dtb_off=align(rec_off+rec_size,page)
+          dtb=boot[dtb_off:dtb_off+dtb_size]
+          if len(dtb)!=dtb_size: raise SystemExit("short DTB segment")
+          (root/"dtb-segment.bin").write_bytes(dtb)
+          print("GITEE_HEAD="+(root/"gitee-head").read_text().strip())
+          print("boot_sha256="+hashlib.sha256(boot).hexdigest())
+          print("dtb_offset="+hex(dtb_off)+" dtb_size="+str(dtb_size))
+          pos=0; idx=0; entries=[]
+          magic=bytes.fromhex("d00dfeed")
+          while pos+8<=len(dtb):
+              at=dtb.find(magic,pos)
+              if at<0: break
+              total=struct.unpack_from(">I",dtb,at+4)[0]
+              if total<40 or at+total>len(dtb):
+                  pos=at+4; continue
+              idx+=1
+              blob=dtb[at:at+total]
+              name="fdt"+str(idx)+".dtb"
+              (root/name).write_bytes(blob)
+              dts=root/(name+".dts")
+              cp=subprocess.run(["dtc","-I","dtb","-O","dts","-o",str(dts),str(root/name)],capture_output=True,text=True)
+              dts_text=dts.read_text(errors="replace") if dts.exists() else ""
+              entries.append((idx,at,total,hashlib.sha256(blob).hexdigest(),dts_text,cp.stderr))
+              print("FDT",idx,"offset",hex(at),"total_size",total,"sha256",hashlib.sha256(blob).hexdigest(),"dtc_rc",cp.returncode)
+              pos=at+total
+          report=[]
+          def p(x=""): report.append(str(x))
+          p("# Gitee v35 concatenated DTB / board-id audit")
+          p("")
+          p("- Gitee HEAD: "+(root/"gitee-head").read_text().strip())
+          p("- Boot image SHA256: "+hashlib.sha256(boot).hexdigest())
+          p("- DTB container offset: "+hex(dtb_off))
+          p("- DTB container size: "+str(dtb_size))
+          p("- FDT entries extracted: "+str(len(entries)))
+          p("- Target device variant from existing project evidence: DBY_W09_VD, board-id 0x200e")
+          p("")
+          p("## Per-FDT identities and board-selection properties")
+          for idx,off,total,digest,txt,warn in entries:
+              p("")
+              p("### FDT "+str(idx))
+              p("- container offset: "+hex(off))
+              p("- total size: "+str(total))
+              p("- SHA256: "+digest)
+              if warn.strip(): p("- dtc warnings: "+warn.strip().replace("\n"," | ")[:1200])
+              lines=txt.splitlines()
+              patterns=re.compile(r'(model|compatible|qcom,msm-id|qcom,board-id|qcom,board-rev|board-id|board_id|revision|sku|qseecom|memory@|reserved-memory)',re.I)
+              selected=[]
+              for i,line in enumerate(lines):
+                  if patterns.search(line):
+                      selected.append((i,line.strip()))
+              for i,line in selected[:240]:
+                  p(str(i+1)+": "+line[:400])
+              # Collect exact 0x200e hits with nearby property context.
+              hits=[i for i,line in enumerate(lines) if "200e" in line.lower()]
+              p("- literal 0x200e textual hits: "+str(len(hits)))
+              for i in hits[:30]:
+                  p("  context: "+" ".join(x.strip() for x in lines[max(0,i-2):min(len(lines),i+3)])[:900])
+              q=[i for i,line in enumerate(lines) if "qseecom" in line.lower()]
+              p("- qseecom textual hits: "+str(len(q)))
+              for i in q[:12]:
+                  p("  qseecom: "+" ".join(x.strip() for x in lines[max(0,i-1):min(len(lines),i+2)])[:500])
+          p("")
+          p("## Interpretation constraints")
+          p("- A matching msm-id/board-id tuple is stronger than a shared DBY-W09 compatible string; check tuple semantics against the exact ABL/DTBO selection capture.")
+          p("- If 0x200e is absent, that alone does not prove incompatibility: board ids may be encoded as decimal cells, paired arrays, or selected by DTBO rather than the base DTB.")
+          p("- Multiple concatenated FDTs may represent variants or overlays; do not pick one by its position alone.")
+          p("- This report is read-only; no flash, partition edit, or device write occurred.")
+          out=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"GITEE_V35_DTB_BOARD_ID_AUDIT.md").write_text("\n".join(report)+"\n",encoding="utf-8")
+          PY
+      - name: Commit report
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_V35_DTB_BOARD_ID_AUDIT.md
+          git commit -m "Audit v35 concatenated DTBs and board IDs"
+          git fetch origin derpfest17-r14-port
+          git rebase origin/derpfest17-r14-port
+          git push origin HEAD:derpfest17-r14-port

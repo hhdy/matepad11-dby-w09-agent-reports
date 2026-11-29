@@ -1,129 +1,82 @@
-# FLASH_TEST_FAILURE_TRIAGE — 预检失败归因与恢复路径
+# FLASH_TEST_FAILURE_TRIAGE — 预检阻断归因与恢复路径（重新冻结轮）
 
 | 项 | 值 |
 |---|---|
-| 失败阶段 | **§1 候选冻结身份（P0-1）**，发生在任何设备操作之前 |
-| 失败类型 | `PREFLIGHT_BLOCKED`（不是刷写失败、不是首启失败） |
-| 设备影响 | 无。未进 Fastboot、未写分区、未重启 |
-| 严重性 | 中 —— 阻断任务，但零风险、可完全恢复（因为什么都没改） |
+| 阶段 | **§4.1 电量门禁**（P0） |
+| 类型 | `PREFLIGHT_BLOCKED`（不是刷写失败、不是首启失败） |
+| 是否触及设备写入 | **否**，0 个分区被写，0 次 fastboot |
+| 上一轮的阻断项 | 已全部解除（见 §1） |
 
 ---
 
-## 1. 直接原因
+## 1. 上一轮阻断项的处理结果
 
-任务书 §1 冻结的三个候选里，**两个在本机不存在**：
-
-| 候选 | 期望 SHA | 期望字节 | 实测 |
-|---|---|---|---|
-| boot `d342cd64…` | `d342cd643b203651ea50490c088bd333427a5fc62d376ff16592eeac9dac0840` | 100,663,296 | **NOT_FOUND** |
-| ramdisk `5c9a1d63…` | `5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118` | 2,097,152 | **NOT_FOUND** |
-| super `e2e5de8c…` | `e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73` | 3,025,839,616 | FOUND / MATCH |
-
-检索覆盖面：`D:/` + `E:/` 递归（深度 ≤ 6），按「尺寸精确命中」筛出 49 个文件后逐个哈希，`CANDIDATE_MATCHES=0`；另按 8 组文件名关键词扫描，无命中。
-
----
-
-## 2. 根因分析
-
-### 2.1 表面根因：只存在「哈希」不存在「文件」
-
-这两个候选在本项目的证据链里被反复引用（`7ecb1c4a…` 的 no-format boot、`5c9a1d63…` 的 no-format ramdisk、`d342cd64…` 的 earlycon 修正 boot），但**引用的是 SHA 字符串，而不是磁盘上的镜像**。上一轮报告写「未修改 `7ecb1c4a…` / `5c9a1d63…` / `d342cd64…` 中的任何一个」——这句话当时成立，但掩盖了一个事实：这些文件从来不在本机落盘，所以「未修改」是平凡的。
-
-### 2.2 更深根因：候选构造与刷写被授权在两个不同的执行单元
-
-- no-format 候选的构造需要解包 cpio、改 fstab、重打包并 padding 到 2,097,152 B / 100,663,296 B；
-- 本轮任务书只授权「刷写」，未授权「构造」；
-- 于是出现空档：**写的人没把产物交到这台机器，刷的人手里没有产物。**
-
-### 2.3 三级根因：构造基座也不在
-
-不仅最终候选缺失，其构建基座同样缺失：
-
-- boot：`7ecb1c4a0928668e…`（no-format boot candidate）**不在本机**；
-- ramdisk：`5c9a1d63…` **不在本机**；本机只有 `73359388…`（v35 原件，含 `formattable`）与 `5c20e478…`（HOS 4.3 payload）。
-
-→ 恢复不是「拷个文件过来」，而是**从原件重新做一遍构造**。
-
----
-
-## 3. 并发发现（即使候选补齐也必须先解决）
-
-### 3.1 现存 no-format fstab 参考文本条目不全
-
-`_v35prep/refs/fstab.qcom.noformat`（1,770 B）只保留 11 条条目：
-
-- 10 条 logical：system / vendor / odm / cust / hw_product × ext4+erofs
-- 1 条 metadata（已去 `formattable`，保留 `wait,first_stage_mount`）✓
-
-而 v35 原件 fstab 有 **21 条**，另外还包含：
-
-| 缺失条目 | 挂载点 | flags | 影响 |
-|---|---|---|---|
-| `version` ×2 | `/version` | `wait,nofail,avb=vbmeta,first_stage_mount` | 无 nofail 保护时可能 fail；此处有 nofail，风险中 |
-| `preload` ×2 | `/preload` | `wait,nofail,...` | 中 |
-| `preas` ×2 | `/preas` | `wait,nofail,...` | 中 |
-| `preavs` ×2 | `/vendor/preavs` | `wait,nofail,...` | **高**：vendor 侧依赖预置 avs 库时缺失会导致 vendor 进程起不来 |
-| `patch` ×2 | `/patch_hw` | `wait,nofail,avb_keys=/patch_avb_key,...` | **高**：`patch_hw` 缺失属厂商补丁分区 |
-
-→ 若直接用这份文本生成候选 ramdisk，会静默丢 5 个分区挂载。**这不是 no-format 的本意**（no-format 只应删 metadata 行的 `formattable`，不应删其它行）。
-
-### 3.2 「原厂备份」其实是「设备当前态备份」
-
-| 对象 | 设备 live（=我们手上的备份） | HOS 4.3 刷机包 payload |
+| 上轮阻断 | 上轮状态 | 本轮状态 |
 |---|---|---|
-| boot | `7a95c897…`，kernel_size **22,256,282** | `027f88fd…`，kernel_size **22,264,379** |
-| ramdisk | `4dd6d91a…` | `5c20e478…` |
+| boot 候选 `d342cd64…` 不存在 | BLOCKED | **解除**：改用重新冻结的 `08a756b0…`（用户提供的 v35 原始基座构建） |
+| ramdisk 候选 `5c9a1d63…` 不存在 | BLOCKED | **解除**：改用 `3318a38f…` |
+| no-format fstab 参考稿只有 11 条 | NOT_VERIFIABLE | **解除**：以原件 21 条为准，仅删 metadata 行 `,formattable` |
+| 完整 super 备份缺失 | BLOCKED | **解除**：7,692,353,536 B / `4c08967d…` |
+| 电量 49% | FAIL | **仍 FAIL**：46% |
 
-- 两者 kernel 差 **8,097 B**，属不同构建；
-- `D:/解锁bl/download/root/KernelSU_LKM/ksu_boot_lkm.img` 与 `ksu_ramdisk_lkm.img` 的 hash **分别等于设备 live boot/ramdisk**，说明这两个「KernelSU」文件实际上就是设备现有分区的副本（KernelSU 走 LKM 模式，不替换 boot）。
-
-含义：**失败后回滚到 `7a95c897…/4dd6d91a…` 只能回到「现在这个能开机的状态」，回不到「HOS 4.3 出厂态」。** 如果用户期望的是后者，需要先确认 `027f88fd…/5c20e478…` 与设备版本匹配，而这一项本轮未验证、也不在授权内。
-
-### 3.3 电量未达任务书建议值
-
-`dumpsys battery` → `level: 49`，任务书 §4.1 建议 ≥ 60%。这是**独立于候选缺失**的第二个阻断项。
+上一轮四个阻断全部关闭，本轮新增/延续的只有电量。
 
 ---
 
-## 4. 恢复路径
+## 2. 本轮唯一阻断：电量
 
-### 4.1 路径 A（推荐）：先产出候选，再重走预检
+### 2.1 事实
 
-需要一次**独立的、明确授权的构造任务**，产出：
+| 时间 | level | 备注 |
+|---|---:|---|
+| 02:52 | 49% | `USB powered: true` |
+| 03:38 | **46%** | `USB powered: true`，`AC powered: false` |
 
-1. **ramdisk no-format 候选**
-   - 基座：`73359388…`（v35 原件，2,097,152 B）
-   - 操作：解包 cpio → 仅修改 `first_stage_ramdisk/fstab.qcom` 的 metadata 行（删 `formattable`，保留 `wait,first_stage_mount`）→ **其余 20 条条目逐字保留** → 重打包 → padding 到 2,097,152 B
-   - 硬性检查：`/init` 仍为 `791508ed…`（3,753,960 B）；产物尺寸必须精确 2,097,152 B；条目数 21
-2. **boot 候选**
-   - 基座：`93925169…`（v35 原件，100,663,296 B）或经审核确认的 no-format boot
-   - 操作：按任务书所述「corrected-qcom-geni earlycon」修正 cmdline，其它字段不动
-   - 硬性检查：尺寸仍 100,663,296 B；kernel/ramdisk/dtb 段 offset 与原件一致
-3. 产出后由用户/审核者**重新指定冻结身份**（新 SHA 必然不同于 `d342cd64…/5c9a1d63…`，除非构造完全确定性复现——目前无法保证）
+- 最大充电电流 `500,000 µA`（USB SDP 500 mA）；
+- `Charge counter 3,237,384 µAh`；
+- `status: 2`、`health: 2`、`voltage: 3836 mV`、`temperature: 26.3 ℃`。
 
-→ 这两个产物是本轮乃至所有后续刷写尝试的**唯一**真前提。
+### 2.2 为什么这不是读数噪声
 
-### 4.2 路径 B：放弃首轮，改做纯诊断启动
+两次读数相隔 46 分钟，USB 供电下不升反降 3 个百分点。500 mA 的 USB SDP 电流对一台亮屏待机的平板可能只够维持甚至不够，因此「插着等一会儿就好」不成立。
 
-不做 no-format，直接刷 v35 super + 原件 boot/ramdisk，接受 metadata 被 format（会清 metadata，不清 userdata，但会让设备回到「未加密/需重新初始化」路径）。**风险高于路径 A，且任务书明确禁止**（§0「不允许修改设备上的 fstab/metadata marker」）。不推荐。
+### 2.3 处置
 
-### 4.3 路径 C：先只验 super
-
-只刷 super（GKI v35），保留 stock boot/ramdisk/dtbo/vbmeta，观察 bootloader 是否接受 LP 元数据（`fastboot flash super` 成功后能否正常进 HOS）。这属于**破坏性最小的一步验证**，但会改动 super，需要单独授权，且任务书 §5 不允许「只刷一个」。
+按任务书 §6，电量不达标时**只做主机侧工作**，不切 Fastboot、不刷写。本轮即按此执行：预检、备份、校验全部完成，写入一步未做。
 
 ---
 
-## 5. 明确未做的事（防止误读为「刷过」）
+## 3. 次生问题：两次 super 导出停滞（已解决，不是阻断）
 
-- 未进入 Fastboot；未执行 `getvar`；
-- 未写任何分区；
-- 未 reboot；
-- 未构造/修改任何候选镜像；
-- 未导出 super（因为 §1 已 STOP，且不删文件腾空间）；
-- 设备 live vbmeta 复核仍为 `e9b6e8ac…`，与备份一致 → 设备未被改动。
+| 尝试 | 现象 | 根因判断 | 处置 |
+|---|---|---|---|
+| 1 | 5,841,616,896 B 后 7 分钟零增长 | 单条 adb 长管道停滞 | 杀掉重来 |
+| 2 | 4,294,967,296 B 后第 17 段无返回 | 分段但**无看门狗**，阻塞无法自愈 | 杀掉，保留已校验前缀 |
+| 3 | 一次通过 | 64 MiB 分段 + 120 s 看门狗 + 续传 | PASS |
+
+两次停滞点都落在整 GiB / 整 4 GiB 边界，指向 adb 传输侧而非分区内容。第 3 次续传前对已落盘前缀重算 SHA，追加后再整体重算，两侧一致才判 PASS，因此续传没有引入未校验字节。
+
+**教训**：任何 >1 GiB 的 `adb exec-out` 读取都必须带单段超时看门狗，否则会静默阻塞且无法区分「慢」和「死」。
 
 ---
 
-## 6. 一句话
+## 4. 恢复路径（按顺序）
 
-**失败原因不是设备、不是 AVB、不是权限，而是「要刷的东西不存在」。** 三个候选里两个连构建基座都没有，先把它们做出来（或明确交到本机），本轮才能真正开始。
+1. **充电到 ≥60%**（建议用 PD 快充或静置；USB SDP 500 mA 不够）。
+2. 进 Bootloader，只读 `getvar` 8 项：
+   `product` / `unlocked` / `secure` / `is-userspace` / `partition-size:super` / `partition-size:boot` / `partition-size:ramdisk` / `partition-size:dtbo`。
+   必须与实测容量一致：super 7,692,353,536、boot 100,663,296、ramdisk 2,097,152、dtbo 25,165,824。
+3. 8 项一致后按 **super → ramdisk → boot** 顺序各写一次，每步先打印文件/SHA/长度/分区名。
+4. 三步成功后**一次**正常 reboot，观察 ≤180 s。
+5. 不进入 EDL/9008；任一步失败立即停止，不自动重试、不扩大范围。
+
+---
+
+## 5. 仍然存在的风险（不因本轮 PASS 而消失）
+
+| 风险 | 说明 |
+|---|---|
+| `BOOTLOADER_CHAIN_ACCEPTANCE` | live vbmeta `flags=3` 只证明当前配置被接受，**不证明** ABL 接受修改后的 boot/ramdisk。这是首刷最大的未知项 |
+| `CURRENT_VERITYMODE=UNKNOWN` | 设备无该属性；镜像内 `androidboot.veritymode=enforcing` 是镜像声明，不是设备现时值 |
+| API36 / API37 偏斜 | ramdisk init 为 API36 static，system init 为 API37 动态 PIE |
+| 备份口径 | 所有备份均为「设备当前运行态」，不是 HOS 4.3 出厂态；回滚只能回到现在这个能开机的状态 |

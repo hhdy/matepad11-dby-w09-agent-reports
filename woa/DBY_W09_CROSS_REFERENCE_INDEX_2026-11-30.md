@@ -1,0 +1,40 @@
+# DBY-W09 交叉验证与刷入闸门 —— 结果索引（2026-11-30）
+
+本文件只是索引。**正文只存放在主工作仓库**，避免两个仓库各存一套会过期的副本。
+
+- 主仓库：`hhdy/matepad11-dby-w09-woa`，分支 `main`
+- 提交：`617277ecbccffb2efc10aab6c00821ec7210c684`
+- 目录：`reports/`
+
+## 完整结果（主仓库）
+
+| 文档 | 内容 |
+|---|---|
+| [DBY_W09_CROSS_REFERENCE_AND_FLASH_GATE_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/617277ecbccffb2efc10aab6c00821ec7210c684/reports/DBY_W09_CROSS_REFERENCE_AND_FLASH_GATE_2026-11-30.md) | 总报告 + G1–G9 Gate 矩阵 |
+| [DBY_W09_EVIDENCE_REGISTER_2026-11-30.csv](https://github.com/hhdy/matepad11-dby-w09-woa/blob/617277ecbccffb2efc10aab6c00821ec7210c684/reports/DBY_W09_EVIDENCE_REGISTER_2026-11-30.csv) | 40 条跨仓库证据登记 |
+| [DBY_W09_BUILD_REPORT_RECONCILIATION_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/617277ecbccffb2efc10aab6c00821ec7210c684/reports/DBY_W09_BUILD_REPORT_RECONCILIATION_2026-11-30.md) | Target A/B/C 报告矛盾裁定 |
+| [DBY_W09_BDS_HANDOFF_AUDIT_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/617277ecbccffb2efc10aab6c00821ec7210c684/reports/DBY_W09_BDS_HANDOFF_AUDIT_2026-11-30.md) | BDS / Windows loader 交接审查 |
+| [DBY_W09_MEMORY_HANDOFF_AUDIT_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/617277ecbccffb2efc10aab6c00821ec7210c684/reports/DBY_W09_MEMORY_HANDOFF_AUDIT_2026-11-30.md) | 12GB / FDT / EFI handoff 审查 |
+| [DBY_W09_PARTITION_AVB_RECOVERY_AUDIT_2026-11-30.md](https://github.com/hhdy/matepad11-dby-w09-woa/blob/617277ecbccffb2efc10aab6c00821ec7210c684/reports/DBY_W09_PARTITION_AVB_RECOVERY_AUDIT_2026-11-30.md) | 分区 / AVB / 备份恢复审查 |
+
+## 结论摘要
+
+| Gate | 结果 |
+|---|---|
+| G1 A/B/C 构建真实可复现 | PARTIAL |
+| G2 UEFI ZIP 基线与 submodule 身份 | PARTIAL |
+| G3 BDS / Windows loader 语义 | **BLOCKED** |
+| G4 filesystem / ESP / BCD | PARTIAL |
+| G5 HOS4.3 最终 FDT / EFI memory map | **BLOCKED** |
+| G6 12GB RAM / reserved-memory | **BLOCKED** |
+| G7 分区布局与 AVB | PARTIAL |
+| G8 备份与恢复 | **BLOCKED** |
+| G9 离线验证（不冒充实机） | PASS |
+
+**整体判定：NO-GO，禁止刷入。** 设备全程未连接、未刷写、未重启。
+
+## 对既有本仓库历史报告的更正
+
+- `kernel-baseline/round42`、`round43`：结论仍有效，本轮已按固定 commit 回到源码逐行复核（`drivers/of/fdt.c`、`of_reserved_mem.c`、`drivers/firmware/efi/efi-init.c`、`fdtparams.c`、`libstub/fdt.c`）。
+- 关于 "HOS4.3 base FDT 没有 `/memory` 节点" 的旧表述**不精确**：`/memory@80000000` 存在且 `device_type = "memory"`，但 `reg = <0 0 0 0>` 是零长度占位。准确说法见内存审计 §4.1。
+- `round62`、`round71`：作为同设备打包参考仍然有效；本轮未据此推出任何 HOS4.3 AVB 结论。

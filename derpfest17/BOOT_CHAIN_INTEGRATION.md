@@ -36,7 +36,10 @@ Required categories:
 2. **First-stage mount configuration**
    - `/fstab.qcom` from `device/huawei/dby_w09/rootdir/fstab.qcom`.
    - Preserve the five super logical partition names and Huawei mountpoints.
+   - Android 17 `fs_mgr::GetFstabPath()` chooses only `fstab.<fstab_suffix>`, `fstab.<hardware>`, or `fstab.<hardware.platform>`; it searches ODM/Vendor paths and then first-stage ramdisk/system locations. The current filename is therefore valid only if one selected bootconfig suffix is exactly `qcom`.
+   - AI2 must supply the final `androidboot.fstab_suffix`, `androidboot.hardware`, and `androidboot.hardware.platform` values from the actual boot interface. Do not invent a `qcom` selector just to match the filename.
    - The final live FDT must not silently override this file with a stale `/firmware/android/fstab`.
+   - For each mountpoint the EROFS row must precede a contiguous ext4 fallback row; both alternatives must share identical AVB/fs_mgr flags. AOSP first-stage init tries the next row for that same mountpoint only after the earlier mount fails.
 3. **Init and ueventd configuration**
    - Android 17 generic first-stage and second-stage init rc files from the same build.
    - Only import Huawei-specific rc files after static review; do not blindly include the old HOS init service graph.
@@ -85,7 +88,8 @@ Display, touch, GPU acceleration and peripheral HAL completeness are not accepta
 ## Source references
 
 - Android dynamic partition fstab requirements: https://source.android.com/docs/core/ota/dynamic_partitions/implement
-- AOSP first-stage init / logical mount flow: https://android.googlesource.com/platform/system/core/+/refs/heads/main/init/first_stage_mount.cpp
+- AOSP first-stage init / logical mount and same-mountpoint fallback flow: https://android.googlesource.com/platform/system/core/+/c7ea8817ea5b832f388495ce741b3ca547e85820/init/first_stage_mount.cpp
+- AOSP `fs_mgr::GetFstabPath()` suffix and first-stage ramdisk lookup order: https://android.googlesource.com/platform/system/core/+/d741c23288096e47928e64a2a27ed764487fe694/fs_mgr/libfstab/fstab.cpp
 - Existing device-side evidence: `ANDROID_BOOT_IMAGE_AUDIT.md` and `ANDROID_PARTITION_INVENTORY.csv` in the user's preflight ZIP.
 
 ## Evidence boundary

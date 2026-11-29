@@ -8,3 +8,6 @@ R14 source delta audit pass 2: retain the same immutable baseline/R14 commits, b
 
 
 R14 source delta audit pass 3: include Qualcomm serial drivers, RPMh clock and SoC RPMh provider paths in the unified-hunk filter as well as the per-path blob inventory. Ensure any changed critical UART/clock/RPMh file is included in the patch artifact, not only reported by blob ID.
+
+
+R14 source delta audit pass 4: include `drivers/regulator/Makefile`, `drivers/regulator/Kconfig`, `drivers/of/base.c`, `include/linux/of.h` and `include/linux/regulator/driver.h` in exact blob and unified-hunk checks. This verifies the dummy regulator is actually built with CONFIG_REGULATOR and that `of_have_populated_dt()` full-constraints semantics are unchanged at the pinned R14 source. No source modifications or device tests.

@@ -207,6 +207,17 @@ jobs:
           match = re.search(r"ramoops@a3800000\s*\{(.*?)\n\s*\};", dts, re.S)
           ramoops_block = match.group(1) if match else ""
           ramoops_ok = bool(match and "ramoops" in ramoops_block and re.search(r"reg\s*=\s*<0x0\s+0xa3800000\s+0x0\s+0x200000>", ramoops_block))
+          def dts_cell_value(prop):
+              m = re.search(re.escape(prop) + r"\s*=\s*<([^>]+)>", ramoops_block)
+              if not m:
+                  return 0
+              try:
+                  vals = [int(x.strip(), 0) for x in m.group(1).split()]
+                  return vals[-1] if vals else 0
+              except Exception:
+                  return 0
+          ramoops_console_size = dts_cell_value("console-size")
+          ramoops_record_size = dts_cell_value("record-size")
           pstore_markers = {}
           image_markers = [m for m in (b"IKCFG_ST", b"IKCFG_ED") if m in shim]
           embedded_config_text = None
@@ -244,13 +255,14 @@ jobs:
               if config_text is None and defconfig_members:
                   config_text = candidate_text(defconfig_members[0])
           if config_text:
-              for key in ("CONFIG_PSTORE", "CONFIG_PSTORE_RAM", "CONFIG_RAMOOPS", "CONFIG_PSTORE_CONSOLE", "CONFIG_PSTORE_PMSG"):
+              for key in ("CONFIG_PSTORE", "CONFIG_PSTORE_RAM", "CONFIG_PSTORE_CONSOLE", "CONFIG_PSTORE_PMSG"):
                   m = re.search(r"^" + re.escape(key) + r"=(.*)$", config_text, re.M)
                   pstore_markers[key] = m.group(1).strip() if m else ("not-set" if re.search(r"^# " + re.escape(key) + r" is not set$", config_text, re.M) else "not-listed")
           else:
               pstore_markers = {"status": "not-verifiable-from-published-build-config"}
           final_config_proven = embedded_config_text is not None
-          pstore_ready = final_config_proven and all(pstore_markers.get(k) == "y" for k in ("CONFIG_PSTORE", "CONFIG_PSTORE_RAM", "CONFIG_RAMOOPS"))
+          pstore_ready = (final_config_proven and ramoops_ok and ramoops_console_size > 0 and ramoops_record_size > 0
+              and all(pstore_markers.get(k) == "y" for k in ("CONFIG_PSTORE", "CONFIG_PSTORE_RAM", "CONFIG_PSTORE_CONSOLE")))
           # If only a defconfig was found, explicitly do not treat it as final .config evidence.
           if not final_config_proven:
               pstore_ready = False
@@ -287,10 +299,12 @@ jobs:
               "embedded_fdt_totalsize": fdt_total,
               "embedded_fdt_ramoops_node_found": bool(match),
               "embedded_fdt_ramoops_reg_matches_0xa3800000_2mib": ramoops_ok,
+              "embedded_fdt_ramoops_console_size": ramoops_console_size,
+              "embedded_fdt_ramoops_record_size": ramoops_record_size,
               "pstore_config_markers": pstore_markers,
               "final_build_config_embedded_and_verified": final_config_proven,
               "pstore_ready_for_flash": pstore_ready,
-              "important_limit": "This is only a host-side diagnostic boot candidate. Do not flash until the exact final build config confirms PSTORE=y, PSTORE_RAM=y and RAMOOPS=y, and the final post-shim FDT is confirmed to preserve the ramoops reservation."
+              "important_limit": "This is only a host-side diagnostic boot candidate. Do not flash until the exact final build config confirms PSTORE=y, PSTORE_RAM=y and PSTORE_CONSOLE=y, the ramoops FDT node has non-zero record-size and console-size, and the final post-shim FDT preserves the reservation."
           }
           (OUT / "diagnostic-report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
           (OUT / "diagnostic-report.md").write_text(
@@ -302,7 +316,7 @@ jobs:
               + f"- Changed bytes: {len(changed)}; changes confined to boot cmdline slots: {not outside}\n"
               + f"- Kernel/shim payload unchanged: {sha(kernel_blob) == sha(modified[kernel_off:kernel_off + kernel_size])}\n"
               + f"- DTB payload unchanged: {sha(dtb_blob) == sha(modified[dtb_off:dtb_off + dtb_size])}\n"
-              + f"- Embedded ramoops node found: {bool(match)}; address/size correct: {ramoops_ok}\n"
+              + f"- Embedded ramoops node found: {bool(match)}; address/size correct: {ramoops_ok}; console-size: {ramoops_console_size}; record-size: {ramoops_record_size}\n"
               + f"- Final build config embedded and verified: {final_config_proven}\n"
               + f"- PSTORE config markers: `{json.dumps(pstore_markers)}`\n"
               + f"- **PSTORE ready for flash: {pstore_ready}**\n\n"

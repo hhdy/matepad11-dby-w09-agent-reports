@@ -251,8 +251,14 @@
  * and enable status are added here.
  *
  * Notes:
- *   - vdd-hba-supply: HOS maps this to UFS_PHY_GDSC, already expressed by
- *     the SoC power-domains property; it is not a regulator.
+ *   - HOS4.3 Entry2 also carries optional vdd-hba-supply plus
+ *     vdd-hba-fixed-regulator. The UFS binding defines this as a regulator
+ *     supply; it is NOT interchangeable with the SoC power-domains property.
+ *     This candidate omits that optional supply and retains the inherited
+ *     GCC UFS_PHY_GDSC domain. The ACK platform parser treats an absent
+ *     optional vdd-hba supply as assumed enabled, but the exact R14 parser
+ *     hash/line and final HOS base-FDT phandle target still require closure.
+ *     Do not invent a replacement fixed-regulator node or claim equivalence.
  *   - qcom,vccq-parent-supply and qcom,vddp-ref-clk-supply are
  *     downstream Qualcomm UFS Host extensions. HOS4.3 resolves them to
  *     PM8150A S8 and PM8150 L6 respectively. The first storage patch consumes

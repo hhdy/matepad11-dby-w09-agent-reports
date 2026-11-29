@@ -6,7 +6,7 @@
 
 ## 1. 结论
 
-**群主 v35 使用的 system 分区有原始 SHA256 和尺寸，但公开仓库快照没有标明确切 GSI 项目、release tag、构建日期或下载地址。** 用户补充说明：群主在群聊里另行分享了一个约 2 GB 的 `super.img`。因此真实 super 输入确实存在；之前“没有 super”的表述只适用于公开 Gitee 仓库快照，不适用于群聊分享。当前这份 2 GB 文件尚未上传到本次工作区，仍须取得文件本体后核对 SHA256、稀疏格式、LP metadata、分区镜像及 AVB。GSI system 的确切 release identity 仍标为 SYSTEM_GSI_IDENTITY_BLOCKED，不能拿一个“最新版 LineageOS 24 GSI”直接替换，否则内核之外的差异（init、init.rc、VNDK、APEX、SELinux、fstab/system-as-root）会混入首次启动结果。
+**群主 v35 使用的 system 分区有原始 SHA256 和尺寸，但公开仓库快照没有标明确切 GSI 项目、release tag、构建日期或下载地址。** 用户补充说明：群主在群聊里另行分享了一个约 2 GB 的动态分区镜像相关文件；用户已明确该文件的实际文件名并非 super.img，确切 basename 和扩展名仍待在原下载目录中确认。因此动态分区镜像输入确实由群聊分享，但当前工作区尚未取得原文件本体，仍须核对原文件 SHA256、容器/稀疏格式、LP metadata、分区镜像及 AVB。GSI system 的确切 release identity 仍标为 SYSTEM_GSI_IDENTITY_BLOCKED，不能拿一个“最新版 LineageOS 24 GSI”直接替换，否则内核之外的差异（init、init.rc、VNDK、APEX、SELinux、fstab/system-as-root）会混入首次启动结果。
 
 公开 v35 资产说明称 system 是未修改的公开 GSI，并提供 raw system SHA256；但是说明没有提供可复现的 release URL/build ID。最终 v35 super.img 未被跟踪在公开仓库快照中。
 
@@ -59,7 +59,7 @@
 
 - system GSI release identity：BLOCKED / NOT PINNED
 - cust/odm/vendor raw SHA：STATIC IDENTITY RECORDED
-- 群聊共享 super.img：USER_REPORTED_PRESENT (~2 GB)，尚未取得本次工作区文件本体，格式/哈希/LP metadata 未核验
+- 群聊共享动态分区镜像相关文件：USER_REPORTED_PRESENT（约 2 GB；实际文件名不是 super.img，basename 待确认），尚未取得本次工作区文件本体，格式/哈希/LP metadata 未核验
 - final super.img in public repo：NOT TRACKED
 - rebuilt super with verified LP metadata and AVB：NOT BUILT
 - actual selected FDT + ramdisk no-format gate：NOT RUN on final candidate

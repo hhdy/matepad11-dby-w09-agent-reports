@@ -122,3 +122,15 @@ Agent 已定位真实文件 super_a17_aosp_v35_qsee_cma.img，原始大小 3,025
 - [WQSQW v35 首轮原样复现输入冻结清单](WQSQW_V35_FIRST_REPRO_INPUT_MANIFEST_2026-11-30.zh-CN.md)
 
 boot 原始 hash 与 dynamic partition 4/4 分区内容 hash 已经核验；不要重新下载或重建这些输入。当前真实阻塞集中在：群主最新 ramdisk/initramfs identity、实际被选中的 FDT 与 ramdisk 双来源 no-format、外置 vbmeta/AVB、设备端 super 容量/分区映射与回滚备份。Agent 只做主机侧分析和设备只读采集，不刷写。
+
+
+## 8. AI1 latest host-only candidate identities — do not flash
+
+Latest successful host build: workflow run [46289630063](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46289630063), artifact ID `15320703831`, artifact ZIP SHA-256 `c73a04bf829436638d1a21cf499242dc285d41de006a64368b56c60d496ae2d0`.
+
+- `boot_v35_nofmt_candidate.img`: 100,663,296 B; SHA-256 `7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070`.
+- `ramdisk_v35_nofmt_candidate.img`: 2,097,152 B; SHA-256 `5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118`.
+- Candidate boot preserves kernel/shim payload SHA-256 `704fed9059446d631280ef9f42683788ebfdbb26b023a43b68044dc490a4267e`.
+- The original v35 boot header ID did not match the AOSP mkbootimg v2 formula for the current stored sections. The candidate ID is recomputed and verified as `9273aaae6c18804ecad84d101f49cf2bc16332f3000000000000000000000000`.
+- The older boot candidate from run `46288498694` (SHA-256 `727b2eee9f916f5c5ff1013de97b76fbe3408456be86d9693eaf5168a85f4fd7`) is **SUPERSEDED — DO NOT USE** because its boot header ID was not recomputed after DTB replacement.
+- These are still host-only candidates, not a flash-ready package. Do not flash until AVB/dm-verity, device map, selected DTBO, backup and user authorization gates are independently cleared. The unchanged ramdisk `/init` remains API 36, not API 37.

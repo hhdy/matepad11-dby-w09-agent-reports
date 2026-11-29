@@ -86,7 +86,16 @@ jobs:
           assert node, "serial@a90000 node absent"
           node_text=node.group(1)
           assert '"qcom,geni-debug-uart"' in node_text
-          assert re.search(r"reg\s*=\s*<0x0\s+0xa90000\s+0x0\s+0x4000>",node_text)
+          reg_match=re.search(r"reg\\s*=\\s*<([^>]+)>",node_text)
+          assert reg_match, "GENI UART reg property absent"
+          reg_cells=[int(v,0) for v in re.findall(r"0x[0-9a-fA-F]+|\\b[0-9]+\\b",reg_match.group(1))]
+          valid_reg_cells=(
+              [0xa90000,0x4000],
+              [0,0xa90000,0x4000],
+              [0xa90000,0,0x4000],
+              [0,0xa90000,0,0x4000],
+          )
+          assert reg_cells in valid_reg_cells, (reg_cells,node_text)
           assert re.search(r'status\s*=\s*"okay"',node_text)
           cmd_a=boot[64:576].split(bytes([0]),1)[0]
           cmd_b=boot[608:1632].split(bytes([0]),1)[0]

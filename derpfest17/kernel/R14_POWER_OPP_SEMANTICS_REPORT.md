@@ -56,3 +56,16 @@ The following files were unchanged between these exact source pins: `drivers/bas
 Therefore the prior ROUND144 software conclusion about UFS OPP slot 0 mapping to the first attached MMCX domain remains applicable at the source/API level. The same exact RPMhPD implementation remains in R14, including the SM8250 descriptor selection previously found to use the plain MMCX descriptor without an MX/CX parent. This does **not** establish board-level HOS4.3 ARC parent propagation or runtime RPMh votes.
 
 Source contract checks: 8/8 true. This is static source evidence only; no runtime power test, build, DT schema test or hardware operation was performed in this audit.
+
+
+## Supplementary taskbook-critical R14 source deltas
+
+A broader exact-path unified diff (R14 vs 6.18.33) was completed in run `46254149594`; report: [R14 relevant source delta audit](R14_RELEVANT_SOURCE_DELTA.md). It identifies additional changes outside the narrow eight-check power/OPP contract above:
+
+1. **`drivers/clk/qcom/gdsc.c` — subdomain error rollback changed.** R14 returns immediately when `pm_genpd_add_subdomain()` fails; the 6.18.33 code removed already-added subdomains before returning. Static implication: if a multi-parent attach partially succeeds and a later edge fails, R14 no longer rolls back the earlier edges in this helper. No DBY-W09 runtime failure or partial graph was observed; treat this as an error-path difference, not proof of a dependency cycle.
+2. **`drivers/ufs/core/ufshcd.c` — UFS reset/recovery implementation changed.** R14 no longer rejects lane counts above `UFS_MAX_LANES` in `ufshcd_get_max_pwr_mode()`; the logical-unit reset path was rewritten for MCQ and non-MCQ outstanding-request clearing. This is a real R14 baseline delta and must not be replaced with 6.18.33 assumptions. The R14 Image compile proves syntax/build integration only; no UFS runtime/reset test was performed.
+3. **`arch/arm64/boot/dts/qcom/sm8250.dtsi` — one CPU OPP removed.** The `cpu7_opp21` 3.0912 GHz entry is absent in R14. This does not change the USB1/UFS node resources inspected for this board, but confirms the SM8250 DTSI is not byte-identical.
+4. **`arch/arm64/configs/gki_defconfig` — base config delta.** R14 removes several entries including NET_APF, HID_HAPTIC, ANDROID_WRAPFD and CoreSight module defaults, and adds PID_IN_CONTEXTIDR. The DBY-W09 storage fragment is applied after defconfig and explicitly resolves its required symbols; this report does not assume the 6.18.33 defconfig is interchangeable.
+5. **USB baseline delta.** R14 changes `drivers/usb/core/driver.c` by removing Android USB suspend/resume trace hooks; `drivers/usb/gadget/function/f_midi.c` and `u_audio.c` also change. The taskbook-critical DWC3 core/QCOM glue, ConfigFS Kconfig/ACM function, QMP USB Combo/USB drivers and QUSB2 driver source files are unchanged between these exact commits. Their existence and exact Kconfig contracts are separately documented in [R14 USB debug source audit](R14_USB_DEBUG_KCONFIG_AUDIT.md).
+
+The broader unified diff SHA-256 is `d3faea803740a9e00d573084258822e05f2690a1ed6c700d29f2380635e027a5`; full selected hunks are retained in the run artifact. These findings are STATIC-SOURCE only and do not change the existing MMCX ARC-parent/runtime caveat.

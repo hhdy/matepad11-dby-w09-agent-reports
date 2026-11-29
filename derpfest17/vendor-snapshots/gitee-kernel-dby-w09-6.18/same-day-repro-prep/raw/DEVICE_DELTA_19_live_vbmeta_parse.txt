@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    r=avb2.parse('dev/vbmeta.bin')
+  File "D:\workbuddy\2026-11-23-22-29-12\_nd30\avb2.py", line 98, in parse
+    pklen, = struct.unpack_from('>Q', body, voff)
+             ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+struct.error: unpack_from requires a buffer of at least 17179869724 bytes for unpacking 8 bytes at offset 17179869716 (actual buffer size is 600)

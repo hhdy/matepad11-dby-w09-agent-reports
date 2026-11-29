@@ -1,7 +1,70 @@
-Traceback (most recent call last):
-  File "<string>", line 3, in <module>
-    r=avb2.parse('dev/vbmeta.bin')
-  File "D:\workbuddy\2026-11-23-22-29-12\_nd30\avb2.py", line 98, in parse
-    pklen, = struct.unpack_from('>Q', body, voff)
-             ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
-struct.error: unpack_from requires a buffer of at least 17179869724 bytes for unpacking 8 bytes at offset 17179869716 (actual buffer size is 600)
+LIVE_VBMETA_PARSE (root round, read-only)
+==============================================================================
+source      : /dev/block/sde12 -> adb exec-out su -c dd -> _nd30/dev/vbmeta.bin
+bytes       : 1048576
+sha256      : e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d
+collected   : 2026-11-30 02:16-02:18 (UTC+8) / 03:16-03:18 (JST)
+tool        : _nd30/avb2.py (pure python, no avbtool)
+
+[1] HEADER (AOSP AvbVBMetaImageHeader, 256 B)
+  magic                        = AVB0
+  required_libavb_version      = 1.0
+  algorithm_type               = 1 (1 = SHA256_RSA2048)
+  authentication_data_block_sz = 320
+  auxiliary_data_block_sz      = 9280
+  hash_offset / size           = 0 / 32
+  signature_offset / size      = 32 / 256
+  public_key_offset / size     = 8744 / 520   (relative to aux block)
+  descriptors_offset / size    = 0 / 8744
+  rollback_index               = 0
+  flags                        = 3  (byte 0x7b)
+  rollback_index_location      = 0
+  release_string               = 'avbtool 1.1.0'
+  AVBf footer occurrences      = 0
+
+[2] HASH BINDING  (sha256 of header||aux vs stored hash in auth block)
+  stored hash (auth[0:32])     = 0185207545e263326686e82baaf4096bf550c4973a5db03ba149e8e84aefff7f
+  flags byte = 0 -> sha256     = 0185207545e263326686e82baaf4096bf550c4973a5db03ba149e8e84aefff7f  <-- MATCH
+  flags byte = 1 -> sha256     = 4819cbc0462f01af0e109ca3d2160aa4b2a53155f436af6988b41b1386c8d05f
+  flags byte = 2 -> sha256     = f52be205d09871c4a54450b61ee9d3985e9db904b510f01c742b5ca13b65b186
+  flags byte = 3 -> sha256     = 387dcdc6be1e1148f90cce86f38d75c9393101dfe7c1e0179c25ea993ada8372
+  on-disk bytes as-is          = 387dcdc6be1e1148f90cce86f38d75c9393101dfe7c1e0179c25ea993ada8372
+
+[3] SIGNATURE (RSA-2048, public key from aux[8744:9264], exponent 65537)
+  key_num_bits                 = 2048
+  verify over stored hash      = True
+  verify over recomputed hash  = False   (False => header was edited after signing)
+
+[4] CHAIN PARTITION DESCRIPTORS  (tag 4, count = 14)
+  #  partition            rilloc   pk_bits  num_bytes_following
+  1  boot                 1        2048     600
+  2  ramdisk              4        2048     608
+  3  vbmeta_system        2        2048     616
+  4  vbmeta_vendor        3        2048     616
+  5  vbmeta_odm           5        2048     608
+  6  eng_vendor           9        2048     608
+  7  eng_system           10       2048     608
+  8  dtbo                 14       2048     600
+  9  version              6        2048     608
+  10 vbmeta_hw_product    7        2048     616
+  11 preload              11       2048     608
+  12 preas                19       2048     608
+  13 preavs               20       2048     608
+  14 vbmeta_cust          8        2048     608
+  descriptor tags in order     = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+
+[5] CROSS-FILE BYTE DIFF  (same 1,048,576 B partition size)
+  live           sha256=e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d flags=3 sig_over_stored=True hash_match=False
+  stock_payload  sha256=c797232b437c483ad2332e8754d880ce61f0d211676dfc6397d98160230bbce7 flags=0 sig_over_stored=True hash_match=True
+  toolkit_asset  sha256=af615d9fb0aebf99bb32f5328a9d90497a3ae0460dc6ffffb6e9bf077d636350 flags=2 sig_over_stored=True hash_match=False
+
+  live vs stock_payload  differing bytes = 1  offsets/flags: 0x7b:3->0
+  live vs toolkit_asset  differing bytes = 1  offsets/flags: 0x7b:3->2
+
+[6] CONCLUSION
+  * The live vbmeta differs from the stock payload vbmeta by exactly 1 byte (0x7b).
+  * Original signature covers flags=0; 3 (live) and 2 (toolkit) were written AFTER signing.
+  * Signature block itself is intact (verifies over the stored hash), so no re-sign needed.
+  * => flags=2 / flags=3 are not vendor-signed declarations; they are local single-byte edits.
+  * 14 chain descriptors; every child public key is 2048 bit.
+

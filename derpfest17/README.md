@@ -89,7 +89,7 @@ AI2 working reports (current R14 branch):
 - [R14 external case study](kernel/R14_EXTERNAL_CASE_STUDY_2026-11-29.md) now includes CoWave's actual defconfig/build script, svesnav's DTBO table packer and boot repacker AVB caveat, plus UART12 GENI fallback review.
 - [R14 module inventory gate](kernel/R14_MODULE_INVENTORY.md) now distinguishes a Kleaf `modules` make goal from `module_outs`, `kernel_modules_install`/depmod and an actual distributable first-stage module set.
 - [R14 kernel config report](kernel/R14_KERNEL_CONFIG_REPORT.md) adds the exact PM_DEVFREQ/OPP/GenPD/GDSC/SMMU, DM_VERITY/FEC, reserved-memory and UART GENI symbol acceptance matrix. All resolved values remain pending Pass12 output.
-- Latest Pass12 inspection: run `46257498598` is still in progress at step 9; no artifact is available. No duplicate build was launched.
+- Pass12 run `46257498598` completed successfully and uploaded sanitized build evidence. The accepted Image and .config hashes are recorded in the latest build-status section below.
 - The stock `ro.boot.console=ttyMSM0` property suggests UART12 GENI as a possible fallback, but HOS4.3 VD board enable, pinmux and physical host accessibility remain UNKNOWN. No UART node or bootargs were changed.
 
 - [R14 USB ACM / UART12 debug transport audit](board/DBY_W09_R14_DEBUG_TRANSPORT_AUDIT.md) — five-level ACM evidence and same-model UART12 fallback.

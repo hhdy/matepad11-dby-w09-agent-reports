@@ -1,12 +1,21 @@
 # DBY-W09 DerpFest 17 build and boot plan
 
-## Final acceptance
+## First milestone: stable Android 17 userspace
 
-The target is reached only when the DBY-W09 cold-boots into the DerpFest Android 17 setup wizard or launcher, with touch input working and no manual shell intervention required.
+Do not make touchscreen, a fully working display/GPU stack, or every vendor service a prerequisite. The first goal is to get DerpFest Android 17 past first-stage mounting and into a stable framework, preferably confirmed from the host over ADB or USB ACM.
 
-A successful Linux shell, BusyBox console, Android first-stage init, boot animation, or SurfaceFlinger process alone is not completion.
+### Minimum acceptance
 
-## Phase 0 — frozen inputs and source tree
+1. Android 17 first-stage init mounts the required logical partitions.
+2. Second-stage Android init proceeds without a fatal boot loop.
+3. Zygote starts.
+4. `system_server` starts and remains alive.
+5. `sys.boot_completed=1` is observed, or equivalent logs prove the framework reached completed boot.
+6. ADB or USB ACM gives a repeatable host-side observation/control path.
+
+A visible launcher is welcome but not mandatory for this first milestone. Boot animation alone, kernel shell, BusyBox, or first-stage init alone is not a pass. Required Android framework components must remain enabled; optional hardware HALs and nonessential vendor services may be deferred or selectively stubbed/disabled when logs prove they are not required for boot.
+
+## Phase 0 — freeze inputs and source tree
 
 1. Sync DerpFest manifest branch `17`.
 2. Lock the exact manifest commit and all local manifest overlays used in the build.
@@ -27,55 +36,53 @@ Exit criteria:
 5. Assemble a separate test FIT with R14 Image, exact DTB/DTBO handling, initramfs and diagnostic logging.
 
 Exit criteria:
-- Exact `uname -r` matches the R14 target build policy.
-- UFS enumerates reliably, all required logical devices appear, and the first-stage root path is available.
-- USB device mode/UDC probes and USB ACM console opens from the host.
-- No unresolved regulator/clock/genpd deferred probes on the required boot path.
+- Kernel release/build identity matches the locked R14 inputs.
+- UFS enumerates reliably and exposes the storage needed for Android's first-stage path.
+- The required logical partition metadata and mount path are available.
+- A host-observable debug channel works: prefer USB ACM/ADB; if unavailable, document the exact remaining blocker and use an existing safe diagnostic path.
+- No unresolved regulator/clock/genpd failure blocks UFS or the chosen debug channel.
 - Known-good FIT remains untouched.
 
 ## Phase 2 — Android 17 first-stage and dynamic partitions
 
 1. Build/use the Android 17 first-stage init and matching ramdisk.
-2. Expose the exact first-stage fstab and DBY-W09 logical partition metadata.
+2. Provide the exact first-stage fstab and DBY-W09 logical partition metadata.
 3. Map `super` logical partitions using device-mapper.
-4. Mount system/vendor/odm/product/system_ext as configured, with the correct EROFS/EXT4 types and AVB policy.
-5. Capture early init logs through USB ACM or another reliable channel.
+4. Mount the partitions required by this product with their actual filesystem types (including EROFS where applicable) and intentional AVB policy.
+5. Capture early init logs through USB ACM/ADB or another reliable host-side channel.
 
 Exit criteria:
-- Android 17 first-stage init progresses beyond first-stage mount.
-- All required logical partitions mount read-only with correct ownership/labels.
-- AVB verification behavior is intentional and documented; no blind verification bypass.
+- Android 17 first-stage init progresses into second-stage init.
+- Required logical partitions mount read-only with correct ownership/labels.
+- AVB behavior is intentional and documented; no blind verification bypass.
 
-## Phase 3 — Huawei Vendor compatibility
+## Phase 3 — minimum Huawei Vendor and framework compatibility
 
-1. Extract the exact original HOS4.3 Vendor/ODM/Cust/HW_Product inputs.
-2. Inventory all proprietary libraries, HAL services, firmware and init rc files.
-3. Decode and reconcile Vendor manifest, framework compatibility matrix, vendor matrix and device manifest.
-4. Build compatibility shims only for identified API/ABI gaps.
-5. Adapt SELinux file contexts, service domains, property contexts and init service policies.
-6. Verify linker namespaces, VNDK/VNDK-SP, HIDL/AIDL services and 32-bit/64-bit ABI availability.
-
-Exit criteria:
-- Android 17 second-stage init reaches zygote.
-- Required framework/vendor services start without fatal VINTF, linker or SELinux failures.
-- SystemServer starts and remains alive.
-
-## Phase 4 — display and interaction
-
-1. Enable and validate SM8250 MDSS/DPU, both DSI links, panel timing/PHY and backlight.
-2. Enable Adreno 650 GPU/GMU and matching firmware.
-3. Integrate gralloc/allocator, HWC/Composer and EGL/Vulkan userspace components.
-4. Start SurfaceFlinger and verify a real DSI-backed display, not an EFI/simple-framebuffer fallback.
-5. Validate touchscreen, rotation and power-key input.
+1. Extract/inventory the exact HOS4.3 Vendor/ODM/Cust/HW_Product inputs and proprietary libraries.
+2. Decode the Vendor manifest, framework compatibility matrix, vendor matrix and device manifest.
+3. Identify only the VINTF, linker namespace, VNDK/API, init RC and SELinux gaps that actually block Android 17 framework startup.
+4. Implement the smallest evidence-based compatibility changes needed for init, servicemanager, zygote and system_server.
+5. Defer optional peripheral HALs and nonessential vendor services; do not treat every missing hardware service as a phase-one blocker.
 
 Exit criteria:
-- Android SystemUI and setup wizard render on the tablet panel.
-- Touch works end-to-end.
-- Cold boot and warm reboot both reach UI.
+- Zygote starts.
+- `system_server` remains alive.
+- Framework boot completes (`sys.boot_completed=1` or equivalent captured evidence).
+- No fatal init/VINTF/linker/SELinux failure prevents the framework from staying up.
 
-## Phase 5 — complete tablet experience
+## Phase 4 — optional visible UI and hardware integration
 
-Prioritize USB/ADB or ACM recovery path, Wi-Fi, Bluetooth, audio, battery/charging, sensors, suspend/resume and tablet-specific UI behavior. Camera and other optional functions can follow after stable UI.
+After the first milestone is stable:
+1. Validate DRM/MSM, DSI panel, backlight and Adreno/GMU.
+2. Integrate allocator/gralloc, HWC/Composer, EGL/Vulkan and SurfaceFlinger as needed.
+3. Validate launcher/SystemUI rendering.
+4. Bring up touchscreen, rotation and power-key input.
+
+This phase is not required to declare the first Android-userspace milestone.
+
+## Phase 5 — full tablet experience
+
+Add Wi-Fi, Bluetooth, audio, battery/charging, sensors, suspend/resume, camera and other optional functions incrementally, using logs to isolate each service.
 
 ## No-go rules
 
@@ -83,4 +90,5 @@ Prioritize USB/ADB or ACM recovery path, Wi-Fi, Bluetooth, audio, battery/chargi
 - Do not overwrite the known-good FIT.
 - Do not mix R14 kernel modules with any 6.18.33 build.
 - Do not use Motorola SM8250 Vendor blobs or board partition settings.
+- Do not blindly disable mandatory Android framework services just to reach a boot property.
 - Do not mark a milestone complete without hashes, logs and explicit acceptance evidence.

@@ -247,7 +247,7 @@ jobs:
               if rows:
                   flags_before = rows[0]["flags_before"]
                   flags_after = rows[0]["flags_after"]
-                  pattern = r'(\\bfsmgr_flags\\s*=\\s*")' + re.escape(flags_before) + r'("\\s*;)'
+                  pattern = r'(\bfsmgr_flags\s*=\s*")' + re.escape(flags_before) + r'("\s*;)'
                   expected_text, replacements = re.subn(pattern, lambda m: m.group(1)+flags_after+m.group(2), source_text, count=1)
                   if replacements != 1:
                       raise RuntimeError(f"expected exactly one original metadata flags string in FDT {idx}, found {replacements}")

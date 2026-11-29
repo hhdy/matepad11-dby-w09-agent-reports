@@ -1,0 +1,144 @@
+name: Audit Gitee QEMU versus real-device boot evidence
+on:
+  push:
+    branches: [derpfest17-r14-port]
+    paths: [.github/workflows/audit-qemu-vs-device-gitee.yml]
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+          fetch-depth: 0
+      - name: Clone Gitee master
+        run: git clone --depth 1 --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-current
+      - name: Extract evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess,re,gzip,struct,stat,hashlib
+          root=Path("/tmp/gitee-current")
+          out=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          out.mkdir(parents=True,exist_ok=True)
+          lines=[]
+          def p(x=""): lines.append(str(x))
+          def red(s):
+              s=re.sub(r'(?i)(password|passwd|token|api[_-]?key|secret)(\s*[:=]\s*)([^\s#]+)',r'\1\2[REDACTED]',s)
+              s=re.sub(r'(?i)(://[^/:\s@]+:)[^@/\s]+@',r'\1[REDACTED]@',s)
+              return s
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def align(n,a): return ((n+a-1)//a)*a if a else n
+          def u32(b,o): return struct.unpack_from("<I",b,o)[0] if len(b)>=o+4 else 0
+          def cpio(raw):
+              pos=raw.find(b"070701")
+              if pos<0: pos=raw.find(b"070702")
+              result=[]
+              while pos>=0 and pos+110<=len(raw):
+                  if raw[pos:pos+6] not in (b"070701",b"070702"): break
+                  try:
+                      f=[int(raw[pos+6+i*8:pos+14+i*8],16) for i in range(13)]
+                      mode,size,nlen=f[1],f[6],f[11]
+                      ns=pos+110
+                      name=raw[ns:ns+nlen].split(bytes([0]),1)[0].decode("utf-8","replace")
+                      ds=align(ns+nlen,4)
+                      if name=="TRAILER!!!": break
+                      typ="dir" if stat.S_ISDIR(mode) else "symlink" if stat.S_ISLNK(mode) else "file"
+                      result.append((name,typ,size))
+                      pos=align(ds+size,4)
+                  except Exception: break
+              return result
+          p("# QEMU success versus DBY-W09 real-device failure: source evidence")
+          p("HEAD: "+subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip())
+          p("Subject: "+subprocess.check_output(["git","-C",str(root),"log","-1","--format=%s"],text=True).strip())
+          p("")
+          old="90cae935bbf5c5f1c8e028f11537adb214552225"
+          try:
+              subprocess.run(["git","-C",str(root),"cat-file","-e",old+"^{commit}"],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              p("Changes since reviewed commit:")
+              p(subprocess.check_output(["git","-C",str(root),"diff-tree","--no-commit-id","--name-status","-r",old,"HEAD"],text=True).strip())
+          except Exception as e: p("Old-commit diff unavailable in shallow clone: "+str(e))
+          p("")
+          for rel in ["DBY-W09_6.18.33_移植全景.md","boot-ramdisk/README.md","gitee-assets/README.md","kernel-port/README.txt","kernel-port/filelist.txt"]:
+              f=root/rel
+              if f.is_file():
+                  p("## "+rel)
+                  p(red(f.read_text(errors="replace"))[:22000])
+                  p("")
+          for rel in ["launch_v99w.sh","launch_v99y.sh","prep_v99w.py","prep_v99y.py","run_v31repro.sh","vm.py"]:
+              f=root/rel
+              if f.is_file():
+                  p("## "+rel)
+                  p(red(f.read_text(errors="replace"))[:16000])
+                  p("")
+          hist=root/"history_logs_extract.txt"
+          if hist.is_file():
+              p("## Targeted historical log lines with context (credentials redacted)")
+              arr=red(hist.read_text(errors="replace")).splitlines()
+              rx=re.compile(r"(?i)qemu|v99|boot_completed|boot.?complete|panic|fatal|error|failed|fail|timeout|mount|ufs|ufshc|link startup|first.stage|init|zygote|system_server|fastboot|dtb|dtbo|board.?id|ramdisk|virtio|by.name|super|avb|dm-|watchdog|reboot")
+              indexes=set()
+              for i,line in enumerate(arr):
+                  if rx.search(line):
+                      for j in range(max(0,i-1),min(len(arr),i+2)): indexes.add(j)
+              chosen=sorted(indexes)
+              p("Total lines: "+str(len(arr))+"; context lines selected: "+str(len(chosen)))
+              for i in chosen[:1600]: p(str(i+1)+": "+arr[i][:1000])
+              p("")
+          boot=root/"boot-ramdisk/boot_618_qseecom_cma_v35.img.gz"
+          if boot.is_file():
+              b=gzip.decompress(boot.read_bytes())
+              p("## v35 boot image")
+              p("gzip SHA256: "+sha(boot.read_bytes()))
+              p("inner bytes: "+str(len(b))+" magic: "+repr(b[:8]))
+              if b[:8]==b"ANDROID!":
+                  ks,rs,ss,tag,pg,hv=[u32(b,o) for o in (8,16,24,32,36,40)]
+                  p("header_version="+str(hv)+" page_size="+str(pg)+" kernel_size="+str(ks)+" ramdisk_size="+str(rs)+" second_size="+str(ss))
+                  p("cmdline="+red(b[64:576].split(bytes([0]),1)[0].decode("ascii","replace")))
+                  if pg and ks and rs:
+                      k=b[pg:pg+ks]
+                      r=b[pg+align(ks,pg):pg+align(ks,pg)+rs]
+                      p("kernel SHA256="+sha(k))
+                      p("embedded ramdisk SHA256="+sha(r)+" bytes="+str(len(r)))
+                      entries=cpio(r)
+                      p("embedded CPIO entries="+str(len(entries)))
+                      for n,t,z in entries[:250]: p(t+" "+str(z)+" "+n)
+          init=root/"boot-ramdisk/ramdisk_initboot_a17_v2.img"
+          if init.is_file():
+              raw=init.read_bytes()
+              p("## separate initboot")
+              p("size="+str(len(raw))+" SHA256="+sha(raw)+" magic="+repr(raw[:8]))
+              if raw[:8]==b"ANDROID!":
+                  ks,rs,ss,tag,pg,hv=[u32(raw,o) for o in (8,16,24,32,36,40)]
+                  payload=raw[pg+align(ks,pg):pg+align(ks,pg)+rs]
+                  p("header v"+str(hv)+" page="+str(pg)+" kernel="+str(ks)+" ramdisk="+str(rs))
+                  dec=gzip.decompress(payload)
+                  entries=cpio(dec)
+                  p("gzip payload SHA256="+sha(payload)+" expanded="+str(len(dec))+" CPIO entries="+str(len(entries)))
+                  for n,t,z in entries[:250]: p(t+" "+str(z)+" "+n)
+          names=subprocess.check_output(["git","-C",str(root),"ls-tree","-rl","--name-only","HEAD"],text=True).splitlines()
+          p("## Tracked-path presence check")
+          for term in ["run_dby_v35_qemu.py","Image","initramfs","qcow2","qemu.log","serial.log","v99y"]:
+              found=[n for n in names if term.lower() in n.lower()]
+              p(term+": "+(", ".join(found[:25]) if found else "no tracked path match"))
+          p("")
+          p("## Evidence limitations")
+          p("A launcher is not a substitute for the exact QEMU command, exact kernel/initramfs/disk input hashes, QEMU version, full serial log, and captured getprop/sys.boot_completed output.")
+          p("A QEMU virt machine cannot validate Huawei ABL board-id/DTBO selection, real SM8250 PMIC/GDSC clock domains, UFS PHY/link timing, or this tablet's VD memory/reserved-memory map.")
+          p("Static extraction only; this action does not boot QEMU and does not write to a device.")
+          report=out/"QEMU_VS_REAL_DEVICE_BOOT_FAILURE_ANALYSIS_INPUTS_2026-11-29.md"
+          report.write_text("\n".join(lines),encoding="utf-8")
+          print("report bytes",report.stat().st_size)
+          PY
+      - name: Commit evidence report
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/QEMU_VS_REAL_DEVICE_BOOT_FAILURE_ANALYSIS_INPUTS_2026-11-29.md
+          git commit -m "Audit QEMU versus DBY-W09 real-device boot evidence"
+          git push origin HEAD:derpfest17-r14-port

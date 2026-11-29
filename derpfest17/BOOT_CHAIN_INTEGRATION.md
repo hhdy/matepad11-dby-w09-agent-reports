@@ -78,7 +78,7 @@ python3 derpfest17/scripts/validate_android17_ramdisk.py \
   --json
 ```
 
-The CLI also requires an exact identity pin: pass `--init-reference <PRODUCT_OUT>/system/bin/init` from the same Android17 build (or a captured `--expected-init-sha256`). This is important because the legacy HOS4.3 `/init` is also AArch64; architecture alone does not establish Android17 provenance. A PASS then requires the ramdisk `/init` to byte-match that pinned build output, be a 64-bit little-endian AArch64 ELF, include root `/init.rc` and `/ueventd.rc`, and carry byte-identical `/fstab.default` + `/fstab.qcom` aliases matching the reviewed device fstab source. It also validates raw newc cpio and gzip(newc cpio), including CRC verification for 070702 entries. The current synthetic suite covers 14 cases, including missing `ueventd.rc`. For another compression format, validate a decompressed copy; do not change the established FIT compression convention just to satisfy this script.
+The CLI also requires an exact identity pin: pass `--init-reference <PRODUCT_OUT>/system/bin/init` from the same Android17 build (or a captured `--expected-init-sha256`). This is important because the legacy HOS4.3 `/init` is also AArch64; architecture alone does not establish Android17 provenance. A PASS then requires the ramdisk `/init` to byte-match that pinned build output, be a 64-bit little-endian AArch64 ELF, include root `/init.rc`, and carry byte-identical `/fstab.default` + `/fstab.qcom` aliases matching the reviewed device fstab source. It also validates raw newc cpio and gzip(newc cpio), including CRC verification for 070702 entries. The validator has 13 synthetic cases. Android 17's normal ueventd config belongs under `/system/etc/ueventd.rc`, outside this ramdisk-content gate. For another compression format, validate a decompressed copy; do not change the established FIT compression convention just to satisfy this script.
 
 This is a pre-FIT static-content gate only. It does not prove that U-Boot/ABL passes the ramdisk, AVB verification succeeds, the final FDT selects the intended fstab, or Android reaches second stage.
 
@@ -95,15 +95,18 @@ Consequences for this device:
 
 ### UFS boot-device / by-name dependency
 
-AOSP ueventd creates the global `/dev/block/by-name/<PARTNAME>` symlink only for a block device classified as a boot device. The matching identity is derived from its sysfs parent path. Android bootconfig can provide `androidboot.boot_devices`; the boot-partition UUID mechanism (`androidboot.boot_part_uuid`) takes precedence when both mechanisms are present.
+Android 17 creates the required block device nodes and symlinks during first-stage init before mounting the fstab. `FirstStageMain()` calls `FirstStageMount::DoCreateDevices()`; `FirstStageMount::InitDevices()` delegates to `BlockDevInitializer`, which reads `androidboot.boot_devices` / `androidboot.boot_part_uuid`, scans block uevents and uses `DeviceHandler` to create platform-local and (for the identified boot device) global `/dev/block/by-name/<PARTNAME>` symlinks. This is the path that must satisfy the physical metadata and super fstab sources before `DoFirstStageMount()`. The later ueventd daemon uses the same boot-device classification for subsequent events, but Android 17 R1's normal ueventd config file is `/system/etc/ueventd.rc`, not a root ramdisk `/ueventd.rc`.
 
-The existing HOS4.3 capture records `ro.boot.boot_devices=soc/1d84000.ufshc`, `/dev/block/by-name/metadata -> /dev/block/sda32`, and `/dev/block/by-name/super -> /dev/block/sda37`. These are **STATIC-ONLY historical HOS4.3 observations**, not R14 observations. Before treating the physical metadata row or logical super fstab as ready, first-boot logs must show the actual R14 UFS sysfs parent, the resolved boot-device identity/UUID, and both platform-local and global metadata/super symlinks. Do not infer these solely from the stock properties.
+The existing HOS4.3 capture records `ro.boot.boot_devices=soc/1d84000.ufshc`, `/dev/block/by-name/metadata -> /dev/block/sda32`, and `/dev/block/by-name/super -> /dev/block/sda37`. These are **STATIC-ONLY historical HOS4.3 observations**, not R14 observations. Before treating the physical metadata row or logical super fstab as ready, first-boot logs must show the actual R14 UFS sysfs parent, the resolved boot-device identity/UUID, and both platform-local and global metadata/super symlinks created during first-stage device initialization. Do not infer these solely from the stock properties.
 
 Primary implementation references:
 - Android 17 init entry / first-stage dispatch: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/main.cpp
 - Android 17 init sequence: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/README.md
 - Android 17 ueventd boot-device and by-name behavior: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/README.ueventd.md
 - Android 17 ueventd implementation: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
+- Android 17 first-stage block device setup: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
+- Android 17 fstab-required block device enumeration: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
+- Android 17 by-name link generation: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
 - DBY-W09 Linux initramfs ACM sequencing reference (Linux-only): https://github.com/svesnav/linux-dby-w09/blob/main/sd_root_init.sh
 - Project-specific existing boot-device evidence and acceptance checks: [UEVENTD_BOOT_DEVICE_SYMLINK.md](UEVENTD_BOOT_DEVICE_SYMLINK.md)
 

@@ -28,7 +28,7 @@ BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
 # It is a device-specific VINTF declaration/unused-HAL recognition surface,
 # not a runtime service enable/disable switch. Android 16+ libvintf ignores
 # the matrix HAL optional attribute; do not use optional=true to defer services.
-DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := device/huawei/dby_w09/vintf/device_framework_compatibility_matrix.xml
+DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += device/huawei/dby_w09/vintf/device_framework_compatibility_matrix.xml
 
 TARGET_SCREEN_WIDTH := 1600
 TARGET_SCREEN_HEIGHT := 2560

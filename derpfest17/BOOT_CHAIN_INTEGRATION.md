@@ -39,7 +39,7 @@ Required categories:
    - Android 17 `fs_mgr::GetFstabPath()` chooses only `fstab.<fstab_suffix>`, `fstab.<hardware>`, or `fstab.<hardware.platform>`; it searches ODM/Vendor paths and then first-stage ramdisk/system locations. The current filename is therefore valid only if one selected bootconfig suffix is exactly `qcom`.
    - AI2 must supply the final `androidboot.fstab_suffix`, `androidboot.hardware`, and `androidboot.hardware.platform` values from the actual boot interface. Do not invent a `qcom` selector just to match the filename.
    - The current static HOS4.3 boot properties are `ro.boot.fstab_suffix=default`, `ro.boot.hardware=qcom`; this makes `fstab.qcom` a hardware-suffix candidate after the default suffix. Ensure no earlier `fstab.default` in ODM/Vendor shadows it, and carry the same properties into the R14 boot config.
-   - Include physical `/metadata` using the directly observed `/dev/block/by-name/metadata` symlink; it is ext4, rw with noatime/nosuid/nodev/discard, first_stage_mount/check/formattable, and not AVB/logical.
+   - Include physical `/metadata` using the directly observed `/dev/block/by-name/metadata` symlink; it is ext4, rw with noatime/nosuid/nodev/discard, first_stage_mount/check/formattable, and not AVB/logical. AOSP first-stage init mounts metadata before logical partitions so it can inspect snapshot-merge state. Retain formattable only with a verified block symlink/filesystem; second-stage fs_mgr can format a wiped or encryption-interrupted formattable partition.
    - The final live FDT must not silently override this file with a stale `/firmware/android/fstab`.
    - For each mountpoint the EROFS row must precede a contiguous ext4 fallback row; both alternatives must share identical AVB/fs_mgr flags. AOSP first-stage init tries the next row for that same mountpoint only after the earlier mount fails.
 3. **Init and ueventd configuration**
@@ -92,6 +92,7 @@ Display, touch, GPU acceleration and peripheral HAL completeness are not accepta
 
 - Android dynamic partition fstab requirements: https://source.android.com/docs/core/ota/dynamic_partitions/implement
 - AOSP first-stage init / logical mount and same-mountpoint fallback flow: https://android.googlesource.com/platform/system/core/+/c7ea8817ea5b832f388495ce741b3ca547e85820/init/first_stage_mount.cpp
+- AOSP first-stage metadata-before-logical ordering: https://android.googlesource.com/platform/system/core/+/73f5b65ed439a2484f408ee426dcdff3c538706b/init/first_stage_mount.cpp
 - AOSP `fs_mgr::GetFstabPath()` suffix and first-stage ramdisk lookup order: https://android.googlesource.com/platform/system/core/+/d741c23288096e47928e64a2a27ed764487fe694/fs_mgr/libfstab/fstab.cpp
 - Existing device-side evidence: `ANDROID_BOOT_IMAGE_AUDIT.md` and `ANDROID_PARTITION_INVENTORY.csv` in the user's preflight ZIP.
 

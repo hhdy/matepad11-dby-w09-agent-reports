@@ -6,9 +6,11 @@ from pathlib import Path
 
 root = Path(sys.argv[1])
 out = Path(sys.argv[2])
-kconfig_roots = [root / "drivers", root / "arch/arm64"]
+kconfig_roots = [root / "drivers", root / "arch/arm64", root / "fs"]
 blocks = {}
 for base in kconfig_roots:
+    if not base.exists():
+        continue
     for path in base.rglob("Kconfig*"):
         try:
             lines = path.read_text(errors="replace").splitlines()
@@ -36,18 +38,18 @@ for base in kconfig_roots:
             })
 
 symbols = [
-    "USB", "USB_GADGET", "USB_DWC3", "USB_DWC3_QCOM", "USB_ROLE_SWITCH",
-    "USB_CONFIGFS", "USB_CONFIGFS_ACM", "USB_CONFIGFS_UEVENT", "TTY",
-    "EXTCON", "PHY_QCOM_QMP", "PHY_QCOM_QMP_USB", "PHY_QCOM_QMP_COMBO",
-    "PHY_QCOM_QMP_USB_LEGACY", "PHY_QCOM_QUSB2", "PHY_QCOM_SNPS_EUSB2",
+    "USB", "USB_GADGET", "USB_DWC3", "USB_DWC3_QCOM", "USB_DWC3_HOST",
+    "USB_DWC3_GADGET", "USB_DWC3_DUAL_ROLE", "USB_DWC3_ULPI", "USB_ROLE_SWITCH",
+    "USB_CONFIGFS", "USB_CONFIGFS_ACM", "USB_CONFIGFS_UEVENT", "ANDROID_USB_CONFIGFS_UEVENT",
+    "TTY", "EXTCON", "USB_ULPI_BUS", "PHY_QCOM_QMP", "PHY_QCOM_QMP_USB",
+    "PHY_QCOM_QMP_COMBO", "PHY_QCOM_QMP_USB_LEGACY", "PHY_QCOM_QUSB2",
     "PHY_QCOM_USB_HS", "CONFIGFS_FS", "USB_LIBCOMPOSITE", "USB_U_SERIAL", "USB_F_ACM"
 ]
 found = {s: blocks.get(s, []) for s in symbols}
 
-# Find implementation object mappings for the relevant controller, PHY and gadget symbols.
-makefile_hits = []
 needles = ["USB_DWC3", "USB_DWC3_QCOM", "PHY_QCOM_QMP_USB", "PHY_QCOM_QMP_COMBO",
-           "PHY_QCOM_QUSB2", "PHY_QCOM_SNPS_EUSB2", "USB_CONFIGFS_ACM", "USB_F_ACM"]
+           "PHY_QCOM_QUSB2", "PHY_QCOM_USB_HS", "USB_CONFIGFS_ACM", "USB_F_ACM"]
+makefile_hits = []
 for base in [root / "drivers/usb", root / "drivers/phy"]:
     for path in base.rglob("Makefile"):
         try:
@@ -58,26 +60,45 @@ for base in [root / "drivers/usb", root / "drivers/phy"]:
             if any("CONFIG_" + x in line for x in needles):
                 makefile_hits.append({"file": str(path.relative_to(root)), "line": n, "text": line.strip()})
 
-# Inspect SoC DTS/DTSI references relevant to the HOS4.3 DWC3 controller address and Qualcomm PHYs.
-dt_hits = []
 dt_base = root / "arch/arm64/boot/dts/qcom"
-tokens = ["a600000", "qcom,dwc3", "qcom,qusb2-phy", "qcom,usb-ssphy", "qcom,usb-hsphy",
-          "qmp", "usb_1", "usb_2"]
+soc_dtsi = dt_base / "sm8250.dtsi"
+node_labels = ["usb_1:", "usb_1_dwc3:", "usb_1_hsphy:", "usb_1_qmpphy:",
+               "usb_2:", "usb_2_dwc3:", "usb_2_hsphy:", "usb_2_qmpphy:"]
+soc_nodes = []
+if soc_dtsi.exists():
+    lines = soc_dtsi.read_text(errors="replace").splitlines()
+    for label in node_labels:
+        for i, line in enumerate(lines):
+            if label not in line or "{" not in line:
+                continue
+            depth = 0
+            block = []
+            for j in range(i, len(lines)):
+                block.append(lines[j])
+                depth += lines[j].count("{") - lines[j].count("}")
+                if depth <= 0:
+                    break
+            soc_nodes.append({"label": label[:-1], "start_line": i + 1, "source": "arch/arm64/boot/dts/qcom/sm8250.dtsi", "block": "\n".join(block)})
+            break
+
+board_ref_lines = []
 if dt_base.exists():
-    for path in list(dt_base.rglob("*.dts")) + list(dt_base.rglob("*.dtsi")):
+    for path in sorted(dt_base.glob("sm8250-*")):
+        if not path.is_file() or path.suffix not in (".dts", ".dtsi"):
+            continue
         try:
             lines = path.read_text(errors="replace").splitlines()
         except OSError:
             continue
         for n, line in enumerate(lines, 1):
-            if any(t in line.lower() for t in tokens):
-                dt_hits.append({"file": str(path.relative_to(root)), "line": n, "text": line.strip()})
+            if re.search(r"usb_[12](?:_dwc3|_hsphy|_qmpphy)?\s*\{|a600000|qcom,sm8250-dwc3", line, re.I):
+                board_ref_lines.append({"file": str(path.relative_to(root)), "line": n, "text": line.strip()})
 
-required = ["USB", "USB_GADGET", "USB_DWC3", "USB_DWC3_QCOM",
+required = ["USB_GADGET", "USB_DWC3", "USB_DWC3_QCOM",
             "USB_CONFIGFS", "USB_CONFIGFS_ACM", "TTY"]
 missing = [s for s in required if not found[s]]
 qmp_options = [s for s in ["PHY_QCOM_QMP_USB", "PHY_QCOM_QMP_COMBO", "PHY_QCOM_QMP_USB_LEGACY"] if found[s]]
-hs_options = [s for s in ["PHY_QCOM_QUSB2", "PHY_QCOM_SNPS_EUSB2", "PHY_QCOM_USB_HS"] if found[s]]
+hs_options = [s for s in ["PHY_QCOM_QUSB2", "PHY_QCOM_USB_HS"] if found[s]]
 result = {
     "source_commit": "26c72498ee16574e937fb78bfbbdd2c4ddf3e806",
     "source_tree": "d50844ca0c3ef306d8569b6524df2f8fde7607ce",
@@ -87,7 +108,8 @@ result = {
     "usb2_hs_phy_symbol_candidates": hs_options,
     "symbols": found,
     "makefile_object_mappings": makefile_hits,
-    "sm8250_usb_dts_source_matches": dt_hits,
+    "sm8250_soc_usb_nodes": soc_nodes,
+    "sm8250_board_reference_lines": board_ref_lines,
     "evidence_boundary": {
         "kconfig_source_audit": "STATIC-ONLY",
         "device_tree_source_audit": "STATIC-ONLY",
@@ -102,10 +124,10 @@ out.write_text(json.dumps(result, indent=2) + "\n")
 lines = [
     "# R14 USB DWC3/QCOM + PHY + ConfigFS ACM source audit",
     "",
-    "- Exact ACK source: `android17-6.18-2026-09_r14`",
-    "- Commit: `26c72498ee16574e937fb78bfbbdd2c4ddf3e806`",
-    "- Tree: `d50844ca0c3ef306d8569b6524df2f8fde7607ce`",
-    "- Scope: exact-source Kconfig definitions, Makefile object mappings and SM8250 DTS/DTSI references only.",
+    "- Exact ACK source: android17-6.18-2026-09_r14",
+    "- Commit: 26c72498ee16574e937fb78bfbbdd2c4ddf3e806",
+    "- Tree: d50844ca0c3ef306d8569b6524df2f8fde7607ce",
+    "- Scope: exact-source Kconfig definitions, Makefile object mappings and SM8250 SoC/board DTS references only.",
     "",
     "## Core symbol definition gate",
     "",
@@ -120,32 +142,37 @@ lines = [
 for sym in symbols:
     entries = found[sym]
     if not entries:
-        lines += [f"### `CONFIG_{sym}`", "", "- Not defined in the inspected exact R14 source.", ""]
+        lines += [f"### CONFIG_{sym}", "", "- Not defined in the inspected exact R14 source.", ""]
         continue
-    lines += [f"### `CONFIG_{sym}`", ""]
+    lines += [f"### CONFIG_{sym}", ""]
     for e in entries:
-        lines.append(f"- Definition: `{e['file']}:{e['line']}`")
+        lines.append(f"- Definition: {e['file']}:{e['line']}")
         for key in ["depends", "selects", "implies", "defaults"]:
             if e[key]:
-                lines.append(f"- {key}: " + "; ".join(f"`{x}`" for x in e[key]))
+                lines.append(f"- {key}: " + "; ".join(f"'{x}'" for x in e[key]))
     lines.append("")
 lines += ["## Makefile object mappings", ""]
-lines += [f"- `{x['file']}:{x['line']}`: `{x['text']}`" for x in makefile_hits] or ["- No matching object mappings found."]
-lines += ["", "## SM8250 USB / PHY DTS source matches", ""]
-lines += [f"- `{x['file']}:{x['line']}`: `{x['text']}`" for x in dt_hits] or ["- No matching DTS/DTSI references found."]
+lines += [f"- {x['file']}:{x['line']}: {x['text']}" for x in makefile_hits] or ["- No matching object mappings found."]
+lines += ["", "## Exact SM8250 SoC USB/PHY node blocks", ""]
+for node in soc_nodes:
+    lines += [f"### {node['label']} ({node['source']}:{node['start_line']})", "", "[DTS source block]", node["block"], ""]
+lines += ["## SM8250 board DTS reference patterns (not copied as DBY-W09 wiring)", ""]
+lines += [f"- {x['file']}:{x['line']}: {x['text']}" for x in board_ref_lines] or ["- No matching SM8250 board reference lines found."]
 lines += [
     "",
-    "## Evidence boundary",
+    "## Static conclusions and evidence boundary",
     "",
-    "- Kconfig and DTS/DTSI findings are **STATIC-ONLY**.",
-    "- This audit does not resolve a final board USB node, supply/clock/reset wiring, role-switch policy or board overlay.",
+    "- The SoC include defines usb_1_dwc3 at 0xa600000, matching the stock HOS4.3 sys.usb.controller=a600000.dwc3 name at the address level. This is a static identity correlation, not a driver-probe result.",
+    "- The exact SoC USB1 node block provides the reference PHY/controller wiring; the final DBY-W09 VD board must be populated only from HOS4.3 evidence, not copied from another SM8250 tablet/phone DTS.",
+    "- USB_CONFIGFS_ACM is a bool gated by USB_CONFIGFS and TTY; it selects USB_U_SERIAL and USB_F_ACM.",
+    "- USB_DWC3_QCOM is the Qualcomm glue driver and defaults to USB_DWC3; the DWC3 core depends on (USB || USB_GADGET) && HAS_DMA.",
+    "- The exact Kconfig name for any Android gadget uevent option must be taken from its definition above; do not assume a legacy symbol name.",
+    "- Kconfig and DTS/DTSI findings are STATIC-ONLY. This audit does not resolve final board supplies, clocks, resets, role-switch policy or board overlay.",
     "- No R14 .config was resolved with USB options; no USB object/module was built by this audit.",
     "- No controller/PHY probe, ConfigFS ACM gadget setup, or host serial enumeration was performed.",
     "- USB ACM must not be reported as working until evidence level 5 (host enumerates and receives logs) is observed.",
     "",
-    "## Machine-readable result",
-    "",
-    "See `R14_USB_DEBUG_KCONFIG_AUDIT.json` in the same report set.",
+    "See R14_USB_DEBUG_KCONFIG_AUDIT.json for machine-readable details.",
     ""
 ]
 out.with_suffix(".md").write_text("\n".join(lines))

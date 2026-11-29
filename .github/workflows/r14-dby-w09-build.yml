@@ -45,7 +45,7 @@ jobs:
           free -h | tee "$ART/runner-memory.txt"
           df -h "$RUNNER_TEMP" | tee "$ART/runner-disk.txt"
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libelf-dev libssl-dev libncurses-dev libtinfo5 libxml2-utils python3-dev python3-venv rsync unzip zip curl git
+          sudo apt-get install -y bc bison flex libelf-dev libssl-dev libncurses-dev libtinfo5 libxml2-utils python3-dev python3-venv rsync unzip zip curl git kmod
           curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$RUNNER_TEMP/repo"
           sudo install -m 0755 "$RUNNER_TEMP/repo" /usr/local/bin/repo
           repo --version | tee "$ART/repo-version.txt"
@@ -201,6 +201,39 @@ jobs:
           set -o pipefail
           tools/bazel build --allow_undeclared_modules --jobs=3 --verbose_failures //common:dby_w09 2>&1 | tee "$ART/r14-kernel-build.log"
 
+
+      - name: Declare DBY-W09 module outputs and build matching modules_install
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          python3 -m py_compile "$GITHUB_WORKSPACE/derpfest17/scripts/collect_r14_dby_w09_modules.py"
+          python3 "$GITHUB_WORKSPACE/derpfest17/scripts/test_collect_r14_dby_w09_modules.py"
+          python3 "$GITHUB_WORKSPACE/derpfest17/scripts/collect_r14_dby_w09_modules.py" stage \
+            --build-log "$ART/r14-kernel-build.log" \
+            --build-file "$WORK/common/BUILD.bazel" \
+            --module-list "$ART/dby_w09_module_outs.txt"
+          test -s "$ART/dby_w09_module_outs.txt"
+          wc -l "$ART/dby_w09_module_outs.txt" | tee "$ART/r14-module-out-count.txt"
+          git -C "$WORK/common" diff --check
+          tools/bazel query //common:dby_w09_modules_install --output=label | tee "$ART/dby_w09-modules-install-query.txt"
+          tools/bazel build --jobs=3 --verbose_failures //common:dby_w09_modules_install //common:dby_w09_kmi_symbol_list 2>&1 | tee "$ART/r14-modules-install-build.log"
+          tools/bazel cquery //common:dby_w09 --output=files 2>&1 | tee "$ART/cquery-dby-w09-with-module-outs.txt"
+          tools/bazel cquery //common:dby_w09_modules_install --output=files 2>&1 | tee "$ART/cquery-dby-w09-modules-install.txt"
+          tools/bazel cquery //common:dby_w09_kmi_symbol_list --output=files 2>&1 | tee "$ART/cquery-dby-w09-kmi-symbol-list.txt"
+          BAZEL_BIN="$(tools/bazel info bazel-bin)"
+          python3 "$GITHUB_WORKSPACE/derpfest17/scripts/collect_r14_dby_w09_modules.py" inventory \
+            --module-list "$ART/dby_w09_module_outs.txt" \
+            --build-root "$BAZEL_BIN/common/dby_w09" \
+            --staging-root "$BAZEL_BIN/common/dby_w09_modules_install" \
+            --json "$ART/r14-module-inventory.json" \
+            --tsv "$ART/r14-module-inventory.tsv" \
+            --report "$ART/R14_MODULE_INVENTORY.md"
+          printf "declared module_outs: %s\n" "$(wc -l < "$ART/dby_w09_module_outs.txt")" > "$ART/r14-module-build-summary.txt"
+          printf "inventoried modules: %s\n" "$(($(wc -l < "$ART/r14-module-inventory.tsv") - 1))" >> "$ART/r14-module-build-summary.txt"
+          sha256sum "$ART/r14-module-inventory.json" "$ART/r14-module-inventory.tsv" | tee "$ART/r14-module-inventory.sha256"
+          if [ -s "$BAZEL_BIN/common/dby_w09_kmi_symbol_list" ]; then sha256sum "$BAZEL_BIN/common/dby_w09_kmi_symbol_list" | tee "$ART/r14-kmi-symbol-list.sha256"; fi
+
       - name: Validate resolved R14 config and hash outputs
         shell: bash
         run: |
@@ -231,7 +264,7 @@ jobs:
           tools/bazel query 'kind("kernel_modules_install", //common:*)' --output=label 2>&1 | tee "$ART/kernel-modules-install-targets.txt"
           tools/bazel query 'filter("kernel_aarch64|dby_w09|dtb|dtbo", //common:*)' --output=label 2>&1 | sort -u | tee "$ART/arm64-module-dtb-target-candidates.txt"
           grep -Ei '(dtb|dtbo)' "$ART/arm64-module-dtb-target-candidates.txt" | tee "$ART/dtb-dtbo-target-candidates.txt" || true
-          for target in //common:dby_w09 //common:kernel_aarch64_modules //common:kernel_aarch64_modules_install //common:kernel_aarch64_modules_staging_archive; do
+          for target in //common:dby_w09 //common:dby_w09_modules_install //common:dby_w09_kmi_symbol_list //common:kernel_aarch64_modules //common:kernel_aarch64_modules_install //common:kernel_aarch64_modules_staging_archive; do
             if tools/bazel query "$target" >/dev/null 2>&1; then
               safe="$(printf '%s' "$target" | tr '/:@' '___')"
               tools/bazel cquery "$target" --output=files > "$ART/cquery-$safe.txt" 2>&1 || true
@@ -245,7 +278,7 @@ jobs:
           {
             echo "# R14 Kleaf module/DTB target discovery"
             echo
-            echo "The device target builds Image plus modules using --allow_undeclared_modules. Generic kernel_aarch64 module-install targets are listed separately and are not treated as DBY-W09 modules."
+            echo "The DBY-W09 kernel_build target declares its config-derived module_outs and has a dedicated dby_w09_modules_install target. Generic kernel_aarch64 module-install targets are listed separately and are not treated as DBY-W09 modules."
             echo
             echo "## Kernel build targets"
             cat "$ART/kernel-build-targets.txt"
@@ -256,6 +289,8 @@ jobs:
             echo "## DBY-W09 configured module build"
             if [ -f "$ART/r14-module-build-summary.txt" ]; then cat "$ART/r14-module-build-summary.txt"; fi
             if [ -f "$ART/r14-built-modules.txt" ]; then cat "$ART/r14-built-modules.txt"; fi
+            if [ -f "$ART/cquery-dby-w09-modules-install.txt" ]; then echo "## DBY-W09 modules_install outputs"; cat "$ART/cquery-dby-w09-modules-install.txt"; fi
+            if [ -f "$ART/cquery-dby-w09-kmi-symbol-list.txt" ]; then echo "## DBY-W09 KMI symbol-list outputs"; cat "$ART/cquery-dby-w09-kmi-symbol-list.txt"; fi
             echo
             echo "## ARM64 / DBY-W09 candidate labels"
             cat "$ART/arm64-module-dtb-target-candidates.txt"
@@ -281,7 +316,7 @@ jobs:
             echo "- R14: $R14_TAG / $R14_COMMIT"
             echo "- GKI build ID: $R14_BUILD_ID"
             echo
-            for f in patch-application.tsv toolchain-pins.txt clang-version.txt rust-version.txt bazel-version.txt final-config-validation.json r14-build-output-hashes.txt r14-build-output-sizes.txt r14-module-build-summary.txt r14-built-modules.txt; do
+            for f in patch-application.tsv toolchain-pins.txt clang-version.txt rust-version.txt bazel-version.txt final-config-validation.json r14-build-output-hashes.txt r14-build-output-sizes.txt r14-module-build-summary.txt r14-built-modules.txt r14-module-inventory.json r14-module-inventory.tsv r14-module-inventory.sha256 r14-kmi-symbol-list.sha256; do
               if [ -f "$ART/$f" ]; then echo "## $f"; cat "$ART/$f"; echo; fi
             done
             if [ -f "$ART/r14-kernel-build.log" ]; then echo "## Build log tail"; tail -n 120 "$ART/r14-kernel-build.log"; fi
@@ -295,13 +330,16 @@ jobs:
           [ ! -f "$ART/R14_BUILD_MANIFEST.json" ] || cp "$ART/R14_BUILD_MANIFEST.json" derpfest17/kernel/R14_BUILD_MANIFEST.json
           cp "$ART/R14_KERNEL_CONFIG_REPORT.md" derpfest17/kernel/R14_KERNEL_CONFIG_REPORT.md
           if [ -f "$ART/R14_MODULE_DTB_TARGET_DISCOVERY.md" ]; then cp "$ART/R14_MODULE_DTB_TARGET_DISCOVERY.md" derpfest17/kernel/R14_MODULE_DTB_TARGET_DISCOVERY.md; fi
+          if [ -f "$ART/R14_MODULE_INVENTORY.md" ]; then cp "$ART/R14_MODULE_INVENTORY.md" derpfest17/kernel/R14_MODULE_INVENTORY.md; fi
           git add derpfest17/kernel/R14_BUILD_MANIFEST.json derpfest17/kernel/R14_KERNEL_CONFIG_REPORT.md 2>/dev/null || true
           if [ -f derpfest17/kernel/R14_MODULE_DTB_TARGET_DISCOVERY.md ]; then git add derpfest17/kernel/R14_MODULE_DTB_TARGET_DISCOVERY.md; fi
+          if [ -f derpfest17/kernel/R14_MODULE_INVENTORY.md ]; then git add derpfest17/kernel/R14_MODULE_INVENTORY.md; fi
           git commit -m "R14: publish pinned build manifest and config report" || true
           git push origin HEAD:derpfest17-ai2-r14-kernel || true
           mkdir -p "$GITHUB_WORKSPACE/r14-build-evidence"
           cp "$ART"/*.sha256 "$GITHUB_WORKSPACE/r14-build-evidence/" 2>/dev/null || true
           cp "$ART"/*.txt "$GITHUB_WORKSPACE/r14-build-evidence/" 2>/dev/null || true
+          cp "$ART"/*.tsv "$GITHUB_WORKSPACE/r14-build-evidence/" 2>/dev/null || true
           cp "$ART"/*.json "$GITHUB_WORKSPACE/r14-build-evidence/" 2>/dev/null || true
           cp "$ART"/*.md "$GITHUB_WORKSPACE/r14-build-evidence/" 2>/dev/null || true
           cp "$ART"/*.log "$GITHUB_WORKSPACE/r14-build-evidence/" 2>/dev/null || true

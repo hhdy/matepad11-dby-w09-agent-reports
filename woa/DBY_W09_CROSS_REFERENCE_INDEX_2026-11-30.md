@@ -46,3 +46,19 @@
 - `kernel-baseline/round42`、`round43`：结论仍有效，本轮已按固定 commit 回到源码逐行复核（`drivers/of/fdt.c`、`of_reserved_mem.c`、`drivers/firmware/efi/efi-init.c`、`fdtparams.c`、`libstub/fdt.c`）。
 - 关于 "HOS4.3 base FDT 没有 `/memory` 节点" 的旧表述**不精确**：`/memory@80000000` 存在且 `device_type = "memory"`，但 `reg = <0 0 0 0>` 是零长度占位。准确说法见内存审计 §4.1。
 - `round62`、`round71`：作为同设备打包参考仍然有效；本轮未据此推出任何 HOS4.3 AVB 结论。
+
+## Issue #2 / 12GB 内存适配（2026-11-30 03:00 CST，独立分支）
+
+分支：`hhdy/matepad11-dby-w09-woa@issue2/12gb-memory-adaptation`，commit `49cfe7adf13ded55d140cc848ec935093a601f58`。
+
+| 项 | 结果 |
+|---|---|
+| `MemoryMapLib.c` | HLOS7 收窄 51 MiB；RAM Partition 收窄 2,048 MiB；新增 `RAM Partition High 0x200000000+0x200000000`（8 GiB） |
+| 候选 DTB | reserved-memory 18→24，只补 6 条与 live FDT 逐字节一致的新增节点 |
+| 静态测试 | 1 正例 + 6 负例，7/7 PASS |
+| AARCH64 RELEASE 构建 | **PASS**，exit=0，2,231 行日志，0053 images verified，无 GitHub Actions |
+| 产物 | `SILICIUM_UEFI.fd` sha256 `9bb38de0…7905df`；`Mu-dby_w09.img` sha256 `880713fc…6080b6851` |
+| G6 状态 | 静态层面闭合（源码+DTB+测试+构建），标 PARTIAL-PASS；真机 handoff 复核仍缺 |
+| Gate 总判定 | **NO-GO 不变**（G3/G8 仍 BLOCKED，G7 PARTIAL；本轮未刷入、未重启、未写设备） |
+
+完整报告：`reports/DBY_W09_ISSUE2_12GB_MEMORY_ADAPTATION_2026-11-30.md`（woa 仓独立分支）。

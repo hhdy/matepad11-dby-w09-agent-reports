@@ -103,3 +103,8 @@ The candidate preserves the HOS4.3 VD consumer-side property `vcc-voltage-level 
 Similarly, `qcom,vccq-parent-supply` points to PM8150L S8 as observed topology metadata, but the current ACK host patch does not consume it as an enable/load vote. Its presence does not prove S8 is enabled. This is why the UFS host and PHY consumer links are retained explicitly while the actual PMIC input-parent network and S8 enable state remain separate unresolved gates.
 
 Kconfig closure must also verify `PM_DEVFREQ`, `PM_OPP`, `PM_GENERIC_DOMAINS`, `PM_GENERIC_DOMAINS_OF`, `QCOM_GDSC`, and `ARM_SMMU_QCOM`; generic `ARM_SMMU` and `QCOM_RPMHPD` alone do not prove these integration dependencies are resolved.
+
+
+## UFS HBA supply omission gate
+
+The HOS4.3 Entry2 UFS fragment contains optional `vdd-hba-supply` and `vdd-hba-fixed-regulator`. The UFS binding defines this as a regulator supply; it must not be conflated with the SoC UFS host `power-domains = <&gcc UFS_PHY_GDSC>` property. The current R14 candidate omits the optional HBA supply and preserves the inherited GCC GDSC domain. The ACK platform-parser lineage treats an absent optional `vdd-hba` supply as assumed enabled, but exact R14 `ufshcd-pltfrm.c` hash/line plus the HOS4.3 base-FDT phandle target must be checked before production promotion. No fake fixed regulator is added. This is now an explicit validation gate.

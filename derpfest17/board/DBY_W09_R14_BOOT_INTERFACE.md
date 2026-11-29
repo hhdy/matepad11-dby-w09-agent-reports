@@ -127,10 +127,11 @@ The following prevent a PASS or a first-boot-ready handoff:
 1. Final ABL-to-Linux memory handoff is unavailable. The only `/sys/firmware/fdt` attempt failed with permission denied; the stock pre-ABL FDT contains only an all-zero memory placeholder.
 2. PM8150 physical input-parent topology is unavailable; do not invent input rails or fixed regulators.
 3. HOS4.3 ARC/proxy power semantics are not proven equivalent to ACK RPMh regulator/RPMhPD behavior.
-4. R14 Image compilation passed in run `46249453450`; strengthened 4K/ext4 Kconfig resolution and rebuild are pending.
+4. Pass 4 Image compilation passed in run `46249453450`; the explicit 4K/ext4 closure rebuild is queued as Pass 6 (`46252758015`). Pass 5 (`46252056842`) is still building its repeated Image and has not yet published module/DTB target discovery.
 5. No production VD board DTB/DTBO has been built or schema-validated.
 6. Stock ROUND2 boot-device path and by-name mapping are known only as STATIC-ONLY (`soc/1d84000.ufshc`, `/dev/block/sda`); R14 UFS enumeration, LUNs and block-name mapping remain unverified.
 7. Actual AVB descriptors, first-stage fstab policy and dm-verity/FEC runtime requirements remain UNKNOWN.
+8. Exact R14 `drivers/ufs/core/ufshcd.c` differs from 6.18.33 in lane-count validation and LU reset/MCQ request clearing. The R14 source compiles, but no device UFS reset/recovery test exists; do not assume the older baseline's runtime behavior. The R14 `gdsc_add_subdomain_list()` error path also no longer rolls back previously added subdomains on a later failure; no DBY-W09 runtime failure is known.
 
 ## Handoff verdict
 
@@ -144,4 +145,4 @@ Pass 4 run `46249453450` completed successfully, including exact 58-project mani
 
 The interface was then tightened after comparing against AI1's current first-stage fstab contract: `CONFIG_EXT4_FS=y` is required for the stock `/metadata` ext4 first-stage mount and retained ext4→EROFS alternatives; `CONFIG_ARM64_4K_PAGES=y` is now explicitly pinned and validated. A new build must pass this expanded closure before the Image is promoted to AI1.
 
-The current Pass 5 target-discovery run is `46252056842`; its results must be published and checked before any module/DTB target is selected. No modules or production DBY-W09 VD DTB/DTBO are currently accepted.
+Pass 5 target-discovery run `46252056842` remains in progress; its results must be checked before selecting any module/DTB target. Pass 6 expanded 4K/ext4 rebuild is queued as `46252758015`. Exact R14 USB Kconfig/SoC DTSI audit passed static source checks in `46254199377` (latest refined audit); it confirms the USB1 DWC3/PHY nodes are disabled in generic `sm8250.dtsi`, and board-level supplies/status/role wiring remains unknown. Broader R14-vs-6.18.33 source delta audit passed in `46254149594`. No USB config has yet been added to the Image, no matching modules have been built, and no R14 production VD DTB/DTBO has been accepted.

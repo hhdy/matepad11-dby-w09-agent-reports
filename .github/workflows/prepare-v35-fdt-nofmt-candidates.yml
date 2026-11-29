@@ -134,7 +134,7 @@ jobs:
               for start, end in reversed(ranges):
                   block = result[start:end]
                   dev = re.search(r'\bdev\s*=\s*"([^"]+)"\s*;', block)
-                  mount = re.search(r'\bmount_point\s*=\s*"([^"]+)"\s*;', block)
+                  mount = re.search(r'\b(?:mnt_point|mount_point)\s*=\s*"([^"]+)"\s*;', block)
                   flags_m = re.search(r'\bfsmgr_flags\s*=\s*"([^"]*)"\s*;', block)
                   if not (dev or mount or flags_m):
                       continue

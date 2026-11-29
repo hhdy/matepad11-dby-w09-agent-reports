@@ -208,3 +208,8 @@ The expanded exact blob audit confirms `drivers/ufs/host/ufshcd-pltfrm.c`, `ufs-
 - `drivers/usb/core/driver.c`: removes Android host-side trace/bypass hooks; it does not change the DWC3 UDC or ConfigFS ACM implementation.
 
 These source deltas do not block Image compilation, but they keep UFS runtime and USB debug readiness UNKNOWN until tested. Full blob IDs and the impact matrix are in [R14 relevant source delta](../kernel/R14_RELEVANT_SOURCE_DELTA.md).
+
+
+## UFS OPP request remains active; second GenPD attachment is not assumed
+
+The inherited SM8250 UFS `operating-points-v2` table and its `required-opps` references to RPMhPD low-SVS/nominal are still present. The UFS core applies selected OPPs through `dev_pm_opp_set_opp()`. This is independent of the host's `power-domains` property: the candidate keeps the SoC's GCC `UFS_PHY_GDSC` entry and does not invent a second MMCX GenPD phandle. The HOS4.3 VD ARC/proxy propagation of the required RPMhPD/MMCX request is not proven at runtime. See [R14 power/OPP semantics](../kernel/R14_POWER_OPP_SEMANTICS_REPORT.md).

@@ -112,7 +112,7 @@ Do not claim USB ACM support works. No device connection or USB test was perform
 
 ## 8. VD-specific rootparam overlay candidate
 
-A separate raw overlay candidate now exists at `dts/dby-w09-ack18-rootparam-vd.dtso.candidate`. It uses only the current HOS4.3 Entry 2 identity evidence:
+A separate VD base board source candidate now exists at `dts/dby-w09-ack-r14-vd-board.dts.candidate`, paired with the raw overlay candidate `dts/dby-w09-ack18-rootparam-vd.dtso.candidate`. It uses only the current HOS4.3 Entry 2 identity evidence:
 
 - root `qcom,board-id = <0x200e 0x0>`;
 - `qcom,boardid = <0x08 0x02 0x00 0x06>`;
@@ -121,4 +121,4 @@ A separate raw overlay candidate now exists at `dts/dby-w09-ack18-rootparam-vd.d
 - `hardware_version = "SH1DBSLM"`;
 - `huawei,modem_id = <0xffffffff 0x00>`.
 
-This explicitly avoids the older VG/0x206a draft. The new file is a source candidate only: it has not been compiled or composite-applied against the R14 base DTB. No Android DTBO table id/rev is assigned; HOS4.3 ABL table-selection behavior remains UNKNOWN. The existing base board DTS candidate still contains unresolved final memory and PMIC physical-parent gates, so neither candidate is promoted to production.
+This explicitly avoids the older VG/0x206a draft. Both files are source candidates only: neither has been compiled or composite-applied against the exact R14 base DTB yet. No Android DTBO table id/rev is assigned; HOS4.3 ABL table-selection behavior remains UNKNOWN. The existing base board DTS candidate still contains unresolved final memory and PMIC physical-parent gates, so neither candidate is promoted to production.

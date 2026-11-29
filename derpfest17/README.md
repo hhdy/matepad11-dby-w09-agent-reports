@@ -31,7 +31,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 | DerpFest Android 17 manifest identified | SOURCE PINNED |
 | Same-device 6.18.32 R14 kernel source/build identified | SOURCE PINNED |
 | DBY-W09 tablet / Wi-Fi-only product inheritance | IMPLEMENTED, NOT BUILD-TESTED |
-| First-stage fstab candidate for five super logical volumes | ADDED, STATIC REVIEW PENDING |
+| First-stage fstab candidate for five super logical volumes | ADDED, STATIC STRUCTURAL CHECK PASSED; LIVE FDT / AVB PENDING |
 | Static fstab structural audit | PASSED; Android fs_mgr / DTB path not tested |
 | 6.18.33 → 6.18.32 patch migration | NOT STARTED / REQUIRES SOURCE CHECKOUT |
 | R14 kernel + matching modules build | AI2 WORKSTREAM / PENDING |

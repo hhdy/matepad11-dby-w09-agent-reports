@@ -49,6 +49,10 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 
 **新增 VNDK / linker 兼容工作：** 已提交只读 ELF 审计器 `scripts/audit_huawei_vendor_elf_abi.py`，用于提取 Vendor/ODM ELF 的 class/machine、SONAME、DT_NEEDED 和 Build ID，并可与候选 Android17 system/system_ext 目录做库名比较。预检只确认 Vendor Android11、first API30，没有 byte-exact 的 `ro.vndk.version`；不能把它从 first API30 推断出来。DerpFest17 manifest 同步 `packages/modules/vndk`，但当前同步的 VNDK snapshot 是 v31-v34；AOSP upstream main 的 VNDK module tree 仍有 com.android.vndk.v30 定义，尚未证明 DerpFest17 release branch 会构建并安装它。v30 APEX 为 system_ext-specific；但 AOSP 明确 system_ext 分区可选，没有独立 system_ext 分区时可安装在 system 镜像的 system_ext/ 子目录，因此不必仅为此新增 super LP。仍需确认 DerpFest17 的实际 package/install 路径。详见 `VNDK_LINKER_REASSESSMENT.md`。
 
+**R14 最新交叉审查（AI2 run 46247620672）：** exact R14 source/tag/manifest/tree identity 已核验；九项 Stage-A patch 在 disposable worktree 全部 CLEAN_APPLY，tracked diff SHA-256 `3201446261de77bf0ce5cf94464fbe439215e5aa44d3b62da0c38c4690ffd245`。这不是编译结果。独立审查报告见 `R14_PATCH_REVIEW_AI1.zh-CN.md`，后续构建/VD DTS 任务见 `AI2_R14_BUILD_AND_BOARD_FOLLOWUP.zh-CN.md`。
+
+关键边界：UFS dual-GenPD helper 在最终 Host 节点仍为单域时不会执行；当前九补丁没有 DBY_W09_VD board DTS。VDDP L6 会被驱动 get/load/enable；VCCQ-parent S8 当前只是 DT binding metadata，driver 不消费。MMCX→MX ARC 等价和 PM8150 物理 rail parent 仍未解决。
+
 ## Critical remaining integration gates
 
 1. Compare every fstab row and mountpoint against the exact HOS4.3 live `/firmware/android/fstab` subtree before packaging. If the exact stock FDT row differs, the stock device evidence wins.
@@ -63,6 +67,7 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 5. Run `scripts/audit_huawei_android_boot_inputs.py` on a local read-only extraction; recover exact device manifest `target-level`, merged Vendor+ODM manifests, init rc and linker namespace inputs. Supply a **separate exact DerpFest 17 framework matrix directory** using `--framework-matrix-root`; the script no longer reuses the stock Android 12 system's FCM files as Android 17 evidence. Do not publish proprietary blobs.
 6. Use Android17 `libvintf` merge semantics rather than treating a missing exact FCM5 file as a blocker: higher FCMs are optional for a lower target-level. If target-level=6, check the FCM6 HIDL Radio/RadioConfig declarations against the merged Vendor manifest; validate runtime service startup separately. Then run exact DerpFest 17 `checkvintf` / target `libvintf` with untouched Huawei Vendor first.
 7. Recover exact `ro.vndk.version` / `ro.product.vndk.version`, confirm matching legacy VNDK APEX availability and system_ext placement, and run the private ELF DT_NEEDED audit before claiming linker compatibility.
+8. Follow AI2 R14 build workflow for exact Kconfig/Image compile; only after a real Image build PASS proceed to DBY_W09_VD board DTS + DTB/schema integration.
 
 ## Validation performed
 

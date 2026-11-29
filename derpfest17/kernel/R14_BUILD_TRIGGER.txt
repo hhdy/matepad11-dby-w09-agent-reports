@@ -24,3 +24,6 @@ Pass 10: rerun the exact R14 DBY-W09 expanded build after Pass 9 stopped before 
 
 
 Pass 11: rerun Pass 10 after removing the duplicate CONFIG_PHY_QCOM_QMP=y line from the draft fragment. The storage-first UFS section remains the single owner of CONFIG_PHY_QCOM_QMP; the USB1 section enables only CONFIG_PHY_QCOM_QMP_COMBO. Confirm zero duplicate fragment assignments, exact resolved 4K/EXT4/UFS/USB1 dual-role config, Image and module build, and narrowed target discovery. Publish only sanitized hashes/reports/module inventory; no binary publication, DTBO packaging, device access or writes.
+
+
+Pass 12: correct the remaining Pass 10 patch-context failure. Pass 9's malformed hunk count is fixed, but Pass 10 proved the patch still targeted a single-line make_goals declaration; the preceding ROUND58 patch actually adds a multiline make_goals = [ "Image", ] block. The modules patch now inserts "modules" as a second list item in that exact multiline block (hunk at line 1365). Re-run exact manifest sync, apply all ten patches, assert zero duplicate fragment assignments, resolve/validate 4K/EXT4/USB1 dual-role config, build Image + configured modules, and publish hashes/module inventory/declared outputs only. No binary publication, production DTB promotion, device access or writes.

@@ -1,0 +1,136 @@
+name: Audit v35 device-tree and ramdisk fstab interaction
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - .github/workflows/audit-v35-dt-fstab-interaction.yml
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout reports
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+      - name: Install device-tree tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y device-tree-compiler
+      - name: Fetch v35 inputs from filtered Gitee clone
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            rm -rf /tmp/gitee-current
+            if git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:limit=25m --no-checkout --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-current; then ok=1; break; fi
+            echo "attempt $attempt failed"
+            sleep $((attempt * 5))
+          done
+          test "$ok" -eq 1
+          git -C /tmp/gitee-current show HEAD:boot-ramdisk/boot_618_qseecom_cma_v35.img.gz > /tmp/boot.img.gz
+          git -C /tmp/gitee-current show HEAD:boot-ramdisk/ramdisk_initboot_a17_v2.img > /tmp/ramdisk.img
+          git -C /tmp/gitee-current rev-parse HEAD > /tmp/gitee-head
+      - name: Inspect FDT fstab and ramdisk fstab
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import gzip, struct, subprocess, hashlib
+
+          def u32(b,o): return struct.unpack_from("<I",b,o)[0]
+          def al(n,a): return (n+a-1)//a*a
+          boot=gzip.decompress(Path("/tmp/boot.img.gz").read_bytes())
+          if boot[:8] != b"ANDROID!": raise SystemExit("invalid boot image")
+          pg,ks,rs,ss,ver = u32(boot,36),u32(boot,8),u32(boot,16),u32(boot,24),u32(boot,40)
+          dtb_size=u32(boot,1648)
+          dtb_off=pg+al(ks,pg)+al(rs,pg)+al(ss,pg)
+          if ver>=1 and u32(boot,1632):
+              ro=struct.unpack_from("<Q",boot,1636)[0]
+              dtb_off=al(ro+u32(boot,1632),pg)
+          dtb=boot[dtb_off:dtb_off+dtb_size]
+          magic=bytes.fromhex("d00dfeed")
+          at=dtb.find(magic)
+          if at<0: raise SystemExit("FDT1 not found")
+          total=struct.unpack_from(">I",dtb,at+4)[0]
+          fdt=Path("/tmp/fdt1.dtb"); fdt.write_bytes(dtb[at:at+total])
+          subprocess.run(["dtc","-I","dtb","-O","dts","-o","/tmp/fdt1.dts",str(fdt)],check=True,capture_output=True)
+          def prop(node,name):
+              r=subprocess.run(["fdtget","-t","s",str(fdt),node,name],capture_output=True,text=True)
+              return r.stdout.strip() if r.returncode==0 else None
+          base="/firmware/android/fstab"
+          comp=prop(base,"compatible")
+          stat=prop(base,"status")
+          childres=subprocess.run(["fdtget","-l",str(fdt),base],capture_output=True,text=True)
+          children=[x.strip() for x in childres.stdout.splitlines() if x.strip()] if childres.returncode==0 else []
+          rows=[]
+          for c in children:
+              vals={k:prop(base+"/"+c,k) for k in ("dev","mnt_point","type","mnt_flags","fsmgr_flags","status")}
+              rows.append((c,vals))
+          ram=Path("/tmp/ramdisk.img").read_bytes()
+          page=u32(ram,36); rsize=u32(ram,16)
+          cpio=gzip.decompress(ram[page:page+rsize])
+          pos=cpio.find(b"070701")
+          if pos<0: pos=cpio.find(b"070702")
+          fstab=[]
+          while pos>=0 and pos+110<=len(cpio):
+              if cpio[pos:pos+6] not in (b"070701",b"070702"): break
+              fields=[int(cpio[pos+6+i*8:pos+14+i*8],16) for i in range(13)]
+              namesize,filesize=fields[11],fields[6]
+              ns=pos+110
+              name=cpio[ns:ns+namesize].split(bytes([0]),1)[0].decode("utf-8","replace")
+              ds=al(ns+namesize,4)
+              payload=cpio[ds:ds+filesize]
+              if name=="first_stage_ramdisk/fstab.qcom":
+                  fstab=payload.decode("utf-8","replace").splitlines(); break
+              pos=al(ds+filesize,4)
+          report=[]
+          def p(s=""): report.append(str(s))
+          p("# Gitee v35 DT fstab / ramdisk fstab interaction audit")
+          p("")
+          p("- Gitee HEAD: "+Path("/tmp/gitee-head").read_text().strip())
+          p("- FDT1 SHA256: "+hashlib.sha256(fdt.read_bytes()).hexdigest())
+          p("- Device-tree fstab compatible: "+str(comp))
+          p("- Device-tree fstab status: "+str(stat))
+          p("- Device-tree fstab child entries: "+str(len(children)))
+          p("")
+          p("## Device-tree fstab rows")
+          if rows:
+              for name,v in rows:
+                  p("- "+name+": dev="+str(v["dev"])+" mount="+str(v["mnt_point"])+" type="+str(v["type"])+" mnt_flags="+str(v["mnt_flags"])+" fsmgr_flags="+str(v["fsmgr_flags"])+" status="+str(v["status"]))
+          else:
+              p("- No enumerable child entries under /firmware/android/fstab.")
+          p("")
+          p("## Ramdisk fstab.qcom")
+          for line in fstab: p(line)
+          p("")
+          p("## Android 17 fstab selection / merge")
+          p("- GetFstabPath tries boot suffixes in order: fstab_suffix, hardware, hardware.platform. For each suffix it checks /odm/etc/fstab.*, /vendor/etc/fstab.*, /system/etc/fstab.*, /first_stage_ramdisk/system/etc/fstab.*, /fstab.*, then /first_stage_ramdisk/fstab.*.")
+          p("- ReadDefaultFstab first reads compatible device-tree fstab rows, then appends the selected file fstab when found.")
+          p("- The HOS4.3 capture records fstab_suffix=default and hardware=qcom. This image only contains /first_stage_ramdisk/fstab.qcom; it is therefore selected only after trying the default suffix and then qcom fallback locations.")
+          p("- Device-tree fstab rows are enabled only when firmware/android/fstab/compatible is android,fstab and fstab/status is absent, ok or okay.")
+          p("- The rows above determine whether the Gitee ramdisk copy is appended to a compatible DT fstab and whether an earlier ODM/Vendor/System fstab shadows it.")
+          p("- Read-only analysis only; no device or partition operation.")
+          out=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"GITEE_V35_DT_FSTAB_INTERACTION_AUDIT.md").write_text("\n".join(report)+"\n",encoding="utf-8")
+          PY
+      - name: Commit audit report
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_V35_DT_FSTAB_INTERACTION_AUDIT.md
+          git commit -m "Audit v35 device-tree and ramdisk fstab interaction"
+          git fetch origin derpfest17-r14-port
+          git rebase origin/derpfest17-r14-port
+          git push origin HEAD:derpfest17-r14-port

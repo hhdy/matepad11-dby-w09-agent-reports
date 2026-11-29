@@ -105,3 +105,22 @@
 - 未重打包 ramdisk、未替换 boot header/DTB pool、未生成 vbmeta，也未刷写。
 
 当前候选状态：`HOST_NOFORMAT_CANDIDATES_READY`；总体 package 仍为 `NOT READY`。
+
+
+## 7. AI1 补充：完整 boot / ramdisk host candidates 已生成
+
+此节覆盖第 3 节中“本轮未生成”状态；原始输入保持不变，候选是独立文件。
+
+| Candidate | Bytes | SHA-256 | Scope |
+|---|---:|---|---|
+| `boot_v35_nofmt_candidate.img` | 100,663,296 | `727b2eee9f916f5c5ff1013de97b76fbe3408456be86d9693eaf5168a85f4fd7` | Boot header dtb_size + FDT0/1/2 metadata fsmgr_flags; kernel/shim unchanged |
+| `ramdisk_v35_nofmt_candidate.img` | 2,097,152 | `5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118` | Only metadata fstab CPIO payload + newc filesize updated; other 11 entries identical |
+
+Build report: `fdt-nofmt-candidates/NOFORMAT_IMAGE_BUILD_REPORT.md` / `.json`.
+
+Build artifact:
+- Workflow run: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46288498694
+- Artifact ID: `15321471269`
+- Artifact SHA-256: `275c23dd163b004a6151a5e28deee931187f33dc434a7d954ee4ae677ccf1fb2`
+
+Not a complete flash package: no vbmeta; no confirmed physical super capacity/current slot; no read-back backups; runtime VD DTBO selection not proven; API36 /init remains; no user authorization.

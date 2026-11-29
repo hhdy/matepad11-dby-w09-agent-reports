@@ -1,0 +1,118 @@
+name: R14 DBY-W09 rootparam overlay compile audit
+
+on:
+  push:
+    branches: [derpfest17-ai2-r14-kernel]
+    paths: ["derpfest17/kernel/R14_ROOTPARAM_OVERLAY_TRIGGER.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: r14-dby-w09-rootparam-overlay-audit
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      R14_COMMIT: 26c72498ee16574e937fb78bfbbdd2c4ddf3e806
+      R14_TREE: d50844ca0c3ef306d8569b6524df2f8fde7607ce
+    steps:
+      - name: Checkout R14 task branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Fetch exact R14 kernel common source and build host DTC
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="$RUNNER_TEMP/r14-dtc-source"
+          ART="$RUNNER_TEMP/r14-rootparam-overlay-artifacts"
+          mkdir -p "$SRC" "$ART"
+          printf 'SRC=%s\nART=%s\n' "$SRC" "$ART" >> "$GITHUB_ENV"
+          git -C "$SRC" init
+          git -C "$SRC" remote add origin https://android.googlesource.com/kernel/common
+          git -C "$SRC" fetch --depth=1 origin "$R14_COMMIT"
+          git -C "$SRC" checkout --detach "$R14_COMMIT"
+          test "$(git -C "$SRC" rev-parse HEAD)" = "$R14_COMMIT"
+          test "$(git -C "$SRC" rev-parse HEAD^{tree})" = "$R14_TREE"
+          git -C "$SRC" show -s --format=fuller HEAD > "$ART/r14-source-commit.txt"
+          make -C "$SRC" scripts_dtc 2>&1 | tee "$ART/dtc-build.log"
+          "$SRC/scripts/dtc/dtc" --version | tee "$ART/dtc-version.txt"
+
+      - name: Compile and inspect raw VD rootparam overlay only
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE="$GITHUB_WORKSPACE/dts/dby-w09-ack18-rootparam-vd.dtso.candidate"
+          OVERLAY="$ART/dby-w09-ack18-rootparam-vd.dtbo"
+          DTC="$SRC/scripts/dtc/dtc"
+          sha256sum "$SOURCE" | tee "$ART/overlay-source.sha256"
+          "$DTC" -@ -I dts -O dtb -o "$OVERLAY" "$SOURCE" 2>&1 | tee "$ART/overlay-compile.log"
+          "$DTC" -I dtb -O dts "$OVERLAY" > "$ART/overlay-decompiled.dts"
+          sha256sum "$OVERLAY" | tee "$ART/overlay-binary.sha256"
+          stat -c '%s' "$OVERLAY" > "$ART/overlay-binary.size"
+          grep -q '__fixups__' "$ART/overlay-decompiled.dts"
+          grep -q 'rootparam' "$ART/overlay-decompiled.dts"
+          for prop in qcom,boardid qcom,board_name qcom,product_name hardware_version huawei,modem_id; do
+            grep -q "$prop" "$ART/overlay-decompiled.dts"
+          done
+          {
+            echo "# R14 DBY-W09 VD rootparam overlay compile audit"
+            echo
+            echo "- Source: dts/dby-w09-ack18-rootparam-vd.dtso.candidate"
+            echo "- R14 kernel common commit: $R14_COMMIT"
+            echo "- R14 source tree: $R14_TREE"
+            echo "- DTC: $(cat "$ART/dtc-version.txt")"
+            echo "- Overlay source SHA-256: $(awk '{print $1}' "$ART/overlay-source.sha256")"
+            echo "- Compiled raw DTBO SHA-256: $(awk '{print $1}' "$ART/overlay-binary.sha256")"
+            echo "- Compiled raw DTBO size: $(cat "$ART/overlay-binary.size") bytes"
+            echo "- DTC -@ compile: PASS"
+            echo "- __fixups__/rootparam: PASS"
+            echo "- Five Entry2 identity payload properties: PASS"
+            echo
+            echo "## Acceptance boundary"
+            echo
+            echo "- This is a raw overlay-component compile only. The binary DTBO is deleted after hashing and is not uploaded or committed."
+            echo "- The eventual base board DTB must be compiled with -@ to export the rootparam symbol."
+            echo "- No fdtoverlay composite was attempted because the final stock HOS4.3 base FDT, complete 37-child reserved-memory handoff, and PMIC input-parent contract remain unresolved."
+            echo "- No dtbo.img table id/rev was assigned; no packaging, flashing or device access occurred."
+            echo
+            echo "## Decompiled overlay (source-derived)"
+            echo
+            echo "```dts"
+            cat "$ART/overlay-decompiled.dts"
+            echo "```"
+          } > "$ART/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md"
+          rm -f "$OVERLAY"
+
+      - name: Publish sanitized rootparam overlay report
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin derpfest17-ai2-r14-kernel
+          git checkout derpfest17-ai2-r14-kernel
+          git reset --hard FETCH_HEAD
+          if [ -f "$ART/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md" ]; then cp "$ART/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md" derpfest17/kernel/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md; fi
+          git add derpfest17/kernel/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md 2>/dev/null || true
+          git commit -m "R14: publish raw VD rootparam overlay compile audit" || true
+          git push origin HEAD:derpfest17-ai2-r14-kernel || true
+          mkdir -p "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence"
+          cp "$ART"/dtc-version.txt "$ART"/overlay-source.sha256 "$ART"/overlay-binary.sha256 "$ART"/overlay-binary.size "$ART"/overlay-decompiled.dts "$ART"/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence/" 2>/dev/null || true
+
+      - name: Upload sanitized overlay compile evidence (no DTBO binary)
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: r14-rootparam-overlay-compile-evidence
+          path: r14-rootparam-overlay-evidence/
+          if-no-files-found: warn
+          retention-days: 30

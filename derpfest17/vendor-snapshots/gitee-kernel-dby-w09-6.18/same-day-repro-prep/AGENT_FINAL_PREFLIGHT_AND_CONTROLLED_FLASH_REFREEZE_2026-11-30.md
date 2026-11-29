@@ -12,15 +12,15 @@
 
 | 分区 | 冻结文件 | SHA-256 | 精确字节 |
 |---|---|---|---:|
-| boot | `boot_qcom_geni_earlycon_a17_v35.img` | `08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446` | 100,663,296 |
-| ramdisk | `ramdisk_noformat_a17_v35.img` | `3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9` | 2,097,152 |
+- `D:\workbuddy\2026-11-23-22-29-12\_build\out\boot_qcom_geni_earlycon_a17_v35.img`
+- `D:\workbuddy\2026-11-23-22-29-12\_build\out\ramdisk_noformat_a17_v35.img`
 | super | `super_a17_aosp_v35_qsee_cma.img` | `e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73` | 3,025,839,616（sparse）；7,516,196,864（expanded） |
 
 构建报告：`BUILD_REPORT_NOFORMAT_RAMDISK_QCOM_GENI_BOOT_2026-11-30.zh-CN.md`。
 
 候选本机路径（来自构建报告，执行时必须重新确认文件存在及 hash）：
-- `D:\\workbuddy\\2026-11-23-22-29-12\\_build\\out\\boot_qcom_geni_earlycon_a17_v35.img`
-- `D:\\workbuddy\\2026-11-23-22-29-12\\_build\\out\\ramdisk_noformat_a17_v35.img`
+- `D:\workbuddy\2026-11-23-22-29-12\_build\out\boot_qcom_geni_earlycon_a17_v35.img`
+- `D:\workbuddy\2026-11-23-22-29-12\_build\out\ramdisk_noformat_a17_v35.img`
 
 ## 1. 候选身份验证修订（P0，必须先做）
 

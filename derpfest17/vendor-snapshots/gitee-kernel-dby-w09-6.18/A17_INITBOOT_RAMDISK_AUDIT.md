@@ -44,6 +44,38 @@
 - first_stage_ramdisk/fstab.qcom [file, 2836 bytes]
 - init [file, 3753960 bytes]
 
+## first_stage_ramdisk/fstab.qcom
+# DBY-W09 first-stage fstab. Entries ported verbatim from the stock dtb
+# /firmware/android/fstab (ext4/erofs pairs kept, same order, same flags).
+system                        /system        ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+system                        /system        erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+vendor                        /vendor        ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+vendor                        /vendor        erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+odm                           /odm           ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+odm                           /odm           erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+cust                          /cust          ext4   ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+cust                          /cust          erofs  ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+hw_product                    /hw_product    ext4   ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+hw_product                    /hw_product    erofs  ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+/dev/block/by-name/version    /version       ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/version    /version       erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preload    /preload       ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preload    /preload       erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preas      /preas         ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preas      /preas         erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preavs     /vendor/preavs ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preavs     /vendor/preavs erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/metadata   /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check,formattable
+/dev/block/by-name/patch      /patch_hw      ext4   ro                              wait,nofail,avb_keys=/patch_avb_key,first_stage_mount
+/dev/block/by-name/patch      /patch_hw      erofs  ro                              wait,nofail,avb_keys=/patch_avb_key,first_stage_mount
+
+## /init ELF metadata
+- ELF class: ELF64
+- ELF byte order: little-endian
+- ELF type: 2 (3=PIE/shared object)
+- e_machine: 183 (183=AArch64)
+- Entry point: 0x30c000
+
 ## Init script markers (content only, no secrets)
 
 ## Initial interpretation

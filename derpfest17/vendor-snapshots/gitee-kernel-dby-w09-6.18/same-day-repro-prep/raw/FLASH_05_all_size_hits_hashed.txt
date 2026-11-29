@@ -1,0 +1,53 @@
+size hits parsed: 49
+2097152    5c20e4781f701e075ab30d3f8389172435e5591579bb5971f1b29331862fddc0  D:/DBY-W09_FirmwareAnalysis_round2\payloads\ramdisk.img 
+SKIP_NON_IMAGE  2097152    D:/Documents\xwechat_files\wxid_lxodjqnbgax422_6226\db_storage\general\general.db
+2097152    73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172  D:/Downloads\ramdisk_initboot_a17_v2 (1).img 
+2097152    73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172  D:/Downloads\ramdisk_initboot_a17_v2.img 
+2097152    5c20e4781f701e075ab30d3f8389172435e5591579bb5971f1b29331862fddc0  D:/workbuddy\2026-11-23-22-29-12\DBY-W09_FirmwareAnalysis\payloads\ramdisk.img 
+2097152    5c20e4781f701e075ab30d3f8389172435e5591579bb5971f1b29331862fddc0  D:/workbuddy\2026-11-23-22-29-12\MatePad11_HOS43_LocalCheck_20261123_230849\selected_files\ramdisk.img 
+2097152    4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb  D:/workbuddy\2026-11-23-22-29-12\_nd30\dev\ramdisk.bin 
+2097152    5c20e4781f701e075ab30d3f8389172435e5591579bb5971f1b29331862fddc0  D:/workbuddy\2026-11-23-22-29-12\_r155\ramdisk.raw 
+2097152    73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172  D:/workbuddy\2026-11-23-22-29-12\_v35prep\gitee\ramdisk_from_zip.img 
+2097152    4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb  D:/workbuddy\2026-11-25-22-04-11\prep03\windowA\stage\stock-live-ramdisk.img 
+2097152    4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb  D:/workbuddy\2026-11-25-22-04-11\prep04\work\stock-live-ramdisk.img 
+2097152    8c712148fdf3a771f4e19e2876a86b9428ee57df00dd540db54f2f81031402d4  D:/workbuddy\2026-11-25-22-04-11\prep12\stage\misc-boot-recovery.img 
+2097152    4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb  D:/workbuddy\2026-11-25-22-04-11\r155\copies-primary\ramdisk.img 
+2097152    4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb  D:/解锁bl\download\root\KernelSU_LKM\ksu_ramdisk_lkm.img 
+2097152    1aa24bb3a52cdff0d00d1a04518768743dd83a87fb2e3a8421e564a8bc010b32  D:/鸿蒙4.3\images\misc.img 
+2097152    5c20e4781f701e075ab30d3f8389172435e5591579bb5971f1b29331862fddc0  D:/鸿蒙4.3\images\ramdisk.img 
+2097152    2f66fe31103167f927b7221150fb2244b36d491538d63b890c1eaaf8aad68334  D:/鸿蒙4.3\images\uefisecapp.img 
+SKIP_NON_IMAGE  2097152    E:/Naraka\program\NarakaBladepoint_Data\StreamingAssets\0\d\0df9003bdb82cc7a
+SKIP_NON_IMAGE  2097152    E:/Naraka\program\NarakaBladepoint_Data\StreamingAssets\2\5\25a89de781cddc70
+SKIP_NON_IMAGE  2097152    E:/Naraka\program\NarakaBladepoint_Data\StreamingAssets\2\f\2f1e804eabd9da18
+SKIP_NON_IMAGE  2097152    E:/Naraka\program\NarakaBladepoint_Data\StreamingAssets\3\0\302b89e001a719c8
+SKIP_NON_IMAGE  2097152    E:/Naraka\program\NarakaBladepoint_Data\StreamingAssets\3\e\3e333016b96cb000
+SKIP_NON_IMAGE  2097152    E:/Naraka\program\NarakaBladepoint_Data\StreamingAssets\5\4\5463e5da756e1bbd
+SKIP_NON_IMAGE  2097152    E:/Naraka\program\NarakaBladepoint_Data\StreamingAssets\c\0\c0694b939abc3b3e
+SKIP_NON_IMAGE  2097152    E:/微信\聊天记录\xwechat_files\cjx851_1388\business\xweb\e333f3b85967a3ad148976a6462050f1
+SKIP_NON_IMAGE  2097152    E:/微信\聊天记录\xwechat_files\cjx851_1388\business\xweb\mmkv\e333f3b85967a3ad148976a6462050f1
+SKIP_NON_IMAGE  2097152    E:/微信\聊天记录\xwechat_files\wxid_lxodjqnbgax422_6226\business\xweb\1c724e015755fa8b9f28b1f83f4d4f1e
+SKIP_NON_IMAGE  2097152    E:/微信\聊天记录\xwechat_files\wxid_lxodjqnbgax422_6226\business\xweb\mmkv\1c724e015755fa8b9f28b1f83f4d4f1e
+100663296  027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8  D:/DBY-W09_FirmwareAnalysis_round2\payloads\boot.img 
+100663296  956417584d2deb409761316f262732859e356a15cb5fe85436df3d5f141c5548  D:/DBY-W09_FirmwareAnalysis_round2\payloads\erecovery.img 
+100663296  956417584d2deb409761316f262732859e356a15cb5fe85436df3d5f141c5548  D:/DBY-W09_FirmwareAnalysis_round2\payloads\recovery.img 
+100663296  93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb  D:/Downloads\boot_618_qseecom_cma_v35.img 
+100663296  027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8  D:/workbuddy\2026-11-23-22-29-12\DBY-W09_FirmwareAnalysis\payloads\boot.img 
+100663296  956417584d2deb409761316f262732859e356a15cb5fe85436df3d5f141c5548  D:/workbuddy\2026-11-23-22-29-12\DBY-W09_FirmwareAnalysis\payloads\erecovery.img 
+100663296  956417584d2deb409761316f262732859e356a15cb5fe85436df3d5f141c5548  D:/workbuddy\2026-11-23-22-29-12\DBY-W09_FirmwareAnalysis\payloads\recovery.img 
+100663296  027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8  D:/workbuddy\2026-11-23-22-29-12\MatePad11_HOS43_LocalCheck_20261123_230849\selected_files\boot.img 
+100663296  956417584d2deb409761316f262732859e356a15cb5fe85436df3d5f141c5548  D:/workbuddy\2026-11-23-22-29-12\MatePad11_HOS43_LocalCheck_20261123_230849\selected_files\recovery.img 
+100663296  7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8  D:/workbuddy\2026-11-23-22-29-12\_nd30\dev\boot.bin 
+100663296  7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8  D:/workbuddy\2026-11-25-22-04-11\prep03\windowA\stage\stock-live-boot.img 
+100663296  027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8  D:/workbuddy\2026-11-25-22-04-11\prep03\windowA\stage\stock-package-boot.img 
+100663296  7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8  D:/workbuddy\2026-11-25-22-04-11\prep04\work\stock-live-boot.img 
+100663296  027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8  D:/workbuddy\2026-11-25-22-04-11\prep04\work\stock-package-boot.img 
+100663296  7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8  D:/workbuddy\2026-11-25-22-04-11\r155\copies-primary\boot.img 
+100663296  956417584d2deb409761316f262732859e356a15cb5fe85436df3d5f141c5548  D:/workbuddy\2026-11-25-22-04-11\r155\copies-primary\erecovery.img 
+100663296  956417584d2deb409761316f262732859e356a15cb5fe85436df3d5f141c5548  D:/workbuddy\2026-11-25-22-04-11\r155\copies-primary\recovery.img 
+100663296  7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8  D:/解锁bl\download\root\KernelSU_LKM\ksu_boot_lkm.img 
+100663296  027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8  D:/鸿蒙4.3\images\boot.img 
+100663296  956417584d2deb409761316f262732859e356a15cb5fe85436df3d5f141c5548  D:/鸿蒙4.3\images\erecovery.img 
+100663296  956417584d2deb409761316f262732859e356a15cb5fe85436df3d5f141c5548  D:/鸿蒙4.3\images\recovery.img 
+
+CANDIDATE_MATCHES=0
+SEARCH_SCOPE=D:/ and E:/ recursive, depth<=6, files whose size is exactly 100663296 or 2097152

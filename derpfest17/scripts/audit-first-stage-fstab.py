@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Static structural audit for the DBY-W09 Android 17 first-stage fstab.
+
+This checks syntax shape and project invariants only. It does NOT run fs_mgr,
+verify AVB descriptors, inspect a super image, or prove ABL ramdisk packaging.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+EXPECTED = {
+    "system": "/system",
+    "vendor": "/vendor",
+    "odm": "/odm",
+    "cust": "/cust",
+    "hw_product": "/hw_product",
+}
+REQUIRED_FS = {"erofs", "ext4"}
+REQUIRED_FLAGS = {"wait", "logical", "first_stage_mount", "avb"}
+
+
+def audit(path: Path) -> list[str]:
+    errors: list[str] = []
+    rows: dict[str, dict[str, tuple[str, set[str]]]] = {}
+
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        return [f"cannot read {path}: {exc}"]
+
+    for line_no, raw in enumerate(lines, start=1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        fields = line.split()
+        if len(fields) != 5:
+            errors.append(f"line {line_no}: expected 5 fstab columns, got {len(fields)}")
+            continue
+
+        source, mount_point, fs_type, mount_flags, fs_mgr_flags = fields
+        if source not in EXPECTED:
+            errors.append(f"line {line_no}: unexpected source {source!r}")
+            continue
+        if mount_point != EXPECTED[source]:
+            errors.append(
+                f"line {line_no}: {source} must mount at {EXPECTED[source]}, got {mount_point}"
+            )
+        if fs_type not in REQUIRED_FS:
+            errors.append(f"line {line_no}: unsupported candidate fs type {fs_type!r}")
+        if mount_flags != "ro":
+            errors.append(f"line {line_no}: logical OS partition must be read-only, got {mount_flags!r}")
+
+        flags = set(fs_mgr_flags.split(","))
+        missing = REQUIRED_FLAGS - flags
+        if missing:
+            errors.append(f"line {line_no}: missing fs_mgr flags {sorted(missing)}")
+        if any(flag.startswith("slotselect") for flag in flags):
+            errors.append(f"line {line_no}: DBY-W09 is not configured as an A/B slot target")
+        if source.startswith("/dev/"):
+            errors.append(f"line {line_no}: logical fstab source must be the LP name, not a block path")
+
+        by_fs = rows.setdefault(source, {})
+        if fs_type in by_fs:
+            errors.append(f"line {line_no}: duplicate {source}/{fs_type} row")
+        else:
+            by_fs[fs_type] = (mount_point, flags)
+
+    for source, expected_mount in EXPECTED.items():
+        actual = rows.get(source, {})
+        if set(actual) != REQUIRED_FS:
+            errors.append(
+                f"{source}: expected exactly ext4+erofs alternatives, found {sorted(actual)}"
+            )
+        for fs_type, (mount_point, _flags) in actual.items():
+            if mount_point != expected_mount:
+                errors.append(f"{source}/{fs_type}: inconsistent mount point {mount_point}")
+
+    unexpected = set(rows) - set(EXPECTED)
+    if unexpected:
+        errors.append(f"unexpected logical sources: {sorted(unexpected)}")
+
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "fstab",
+        nargs="?",
+        type=Path,
+        default=Path(__file__).resolve().parents[1]
+        / "device/huawei/dby_w09/rootdir/fstab.qcom",
+    )
+    args = parser.parse_args()
+
+    errors = audit(args.fstab)
+    if errors:
+        for error in errors:
+            print(f"FAIL: {error}", file=sys.stderr)
+        return 1
+
+    print("PASS: fstab structure and DBY-W09 first-stage invariants are consistent.")
+    print("STATIC-ONLY: fs_mgr parsing, AVB descriptors, LP metadata and ABL packaging remain unverified.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

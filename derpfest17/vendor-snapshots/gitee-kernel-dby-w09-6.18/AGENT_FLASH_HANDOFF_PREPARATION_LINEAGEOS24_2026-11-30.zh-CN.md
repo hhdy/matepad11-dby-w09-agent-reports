@@ -113,3 +113,12 @@ Agent 每次执行只需把完整原始日志、命令清单、SHA256、错误�
 ## 6. 群主动态分区镜像已完成主机侧身份核验（2026-11-30）
 
 Agent 已定位真实文件 super_a17_aosp_v35_qsee_cma.img，原始大小 3,025,839,616 B，SHA-256 e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73。Sparse 结构完整；LP metadata 经自写只读解析器校验；cust/odm/system/vendor raw hashes 与 WQSQW v35 记录 4/4 匹配。此结果解除 super/GSI 输入身份阻塞，但不代表 super 可直接刷写；Agent 仍需只读取得目标设备真实 super 容量、分区映射、slot 和备份证据。该镜像没有独立 vbmeta，AVB 必须另行审计。详见 DYNAMIC_IMAGE_AUDIT_AI1_REVIEW_2026-11-30.zh-CN.md。
+
+
+## 7. 2026-11-30 同日冲刺任务入口
+
+当前优先不是独立编译内核，而是先按群主原始二进制准备原样复现候选。请先执行：
+- [今日优先：WQSQW v35 原样复现包准备任务书](SAME_DAY_V35_REPRO_PACKAGE_PREP_TASKBOOK_2026-11-30.zh-CN.md)
+- [WQSQW v35 首轮原样复现输入冻结清单](WQSQW_V35_FIRST_REPRO_INPUT_MANIFEST_2026-11-30.zh-CN.md)
+
+boot 原始 hash 与 dynamic partition 4/4 分区内容 hash 已经核验；不要重新下载或重建这些输入。当前真实阻塞集中在：群主最新 ramdisk/initramfs identity、实际被选中的 FDT 与 ramdisk 双来源 no-format、外置 vbmeta/AVB、设备端 super 容量/分区映射与回滚备份。Agent 只做主机侧分析和设备只读采集，不刷写。

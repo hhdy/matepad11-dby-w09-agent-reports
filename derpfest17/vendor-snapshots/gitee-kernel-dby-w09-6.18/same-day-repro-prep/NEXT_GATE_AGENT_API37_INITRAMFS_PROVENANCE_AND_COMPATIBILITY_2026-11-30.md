@@ -101,3 +101,18 @@ API36 note 不一定单独构成启动硬阻断；它是兼容性风险，需要
 - BLOCKED_SUPER_NOT_AVAILABLE
 
 此任务只帮助推进 Android userspace first-stage，不代表屏幕/GPU/触控要求，也不授权设备写入。
+
+
+## 7. AI1 已完成的当前 /init ELF 直接审计
+
+报告：RAMDISK_INIT_ELF_API36_AUDIT.md
+
+当前 no-format ramdisk candidate 中 /init：
+- SHA-256：791508ed71b84ee8869417ee751966d3bf337ec6a2b99cd34f1d34cc3ec6119b
+- 大小：3,753,960 B
+- ELF64 / AArch64 / ET_EXEC
+- Build ID：611ea1904a96019098ce0c44375b61ed
+- Android ident note：API36
+- 没有 PT_INTERP、PT_DYNAMIC 或 DT_NEEDED，属于静态 ELF。
+
+因此 API36 note 不是“动态库不满足”的证据，也不能单独当作 API37 系统不能启动的证明。请优先按本任务 §1 对 system partition 的 /system/bin/init 进行同口径提取；若与 ramdisk /init SHA 相同，则 API36 init 来源已被确认与 GSI system 同步；若不同，再按 §2 逐项对照 first-stage 行为，不要直接替换。

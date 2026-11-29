@@ -315,6 +315,22 @@ jobs:
           print(json.dumps(report,indent=2,ensure_ascii=False))
           PY
 
+
+
+      - name: Build and verify full boot and ramdisk host candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          gzip -dc /tmp/boot_618_qseecom_cma_v35.img.gz > /tmp/boot_618_qseecom_cma_v35.img
+          python3 derpfest17/scripts/build_v35_nofmt_image_candidates.py \
+            --boot /tmp/boot_618_qseecom_cma_v35.img \
+            --ramdisk /tmp/ramdisk_initboot_a17_v2.img \
+            --outdir out/fdt-nofmt
+
+      - name: Stage no-format reports under same-day delivery directory
+        shell: bash
+        run: |
+          set -euo pipefail
           DEST="derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/same-day-repro-prep/fdt-nofmt-candidates"
           mkdir -p "$DEST"
           cp out/fdt-nofmt/FDT_NOFORMAT_CANDIDATE_REPORT.md "$DEST/"
@@ -333,16 +349,6 @@ jobs:
             printf '%s\n' '- Text audit, original/candidate ramdisk fstab and image build reports are committed in this directory.'
             printf '%s\n' '- This is a host-only candidate set; AVB, device map, selected DTBO, backup and authorization gates remain open.'
           } > "$DEST/DELIVERY_INDEX.md"
-
-      - name: Build and verify full boot and ramdisk host candidates
-        shell: bash
-        run: |
-          set -euo pipefail
-          gzip -dc /tmp/boot_618_qseecom_cma_v35.img.gz > /tmp/boot_618_qseecom_cma_v35.img
-          python3 derpfest17/scripts/build_v35_nofmt_image_candidates.py \
-            --boot /tmp/boot_618_qseecom_cma_v35.img \
-            --ramdisk /tmp/ramdisk_initboot_a17_v2.img \
-            --outdir out/fdt-nofmt
 
       - name: Upload host-only FDT candidate evidence
         uses: actions/upload-artifact@v4

@@ -47,7 +47,7 @@ That matters on DBY-W09:
 
 **AI2 / final-DTB requirement:** inspect the final booted DTB/FDT. Ensure either:
 1. `/firmware/android/fstab` is absent so first-stage init falls back to the ramdisk fstab; or
-2. the DT fstab contains the exact same five logical-partition entries and all required Android 17 flags.
+2. the final DT fstab contains the exact five logical-partition entries, physical metadata row, and all required Android 17 flags.
 
 Do not remove the stock FDT subtree blindly. Establish whether ABL uses it for other purposes and whether it is synthesized at boot. If it is required, update it coherently instead of deleting it.
 

@@ -153,6 +153,12 @@ AI1 负责 Android 17 产品树、ramdisk、first-stage init、Vendor/VINTF/SELi
 3. 重新审查之前的 `Fixed dependency cycle(s)` 和 UFS timeout：必须用 driver probe/dependency 证据定位，不能把 USB/PHY cycle 自动认定为 UFS 根因。
 4. 产出一个最小 UFS-first board candidate；不要搬入 touch/display/audio/WLAN 等非必要树。
 5. 给出 UFS node path、预期 sysfs/platform path、已知 LUN 和 GPT 证据；`androidboot.boot_devices` 只有在证据明确时才填写，否则标 UNKNOWN。
+
+6. **按 Android17 first-stage 源码追踪 by-name 创建，不要只检查后续 ueventd：** AOSP Android17 R1 在 DoFirstStageMount 前执行 FirstStageMount::DoCreateDevices / InitDevices；BlockDevInitializer 使用 GetBootDevices / GetBootPartUuid 扫描 block uevents；DeviceHandler 对匹配的 boot device 创建 global /dev/block/by-name/<PARTNAME>。如果 androidboot.boot_part_uuid 存在，它会先定位 kernel boot partition 的父设备并决定 boot_devices。请对照实际 R14 UFS DEVPATH 判断 boot_devices 应是什么、是否需要 UUID，以及 metadata/super symlink 是否能在 first-stage mount 前出现。
+   - first_stage_mount.cpp: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
+   - block_dev_initializer.cpp: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
+   - devices.cpp: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
+   - Android17 普通设备 ueventd 配置路径为 /system/etc/ueventd.rc；不要在 ramdisk 根目录强制加入 /ueventd.rc 作为首启条件。
 6. 静态检查和构建不能写成“UFS 实机已枚举”。必须区分 STATIC-ONLY 与设备运行证据。
 
 ### Phase D — 解决 PMIC / UFS 电源问题：必须研究新的外部案例

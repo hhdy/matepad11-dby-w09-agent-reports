@@ -34,9 +34,13 @@ class DeviceProductWiringTests(unittest.TestCase):
 
     def test_first_stage_fstab_is_copied_to_ramdisk_output(self) -> None:
         device = (DEVICE / "device.mk").read_text(encoding="utf-8")
-        self.assertRegex(
+        self.assertIn(
+            "$(LOCAL_PATH)/rootdir/fstab.qcom:$(TARGET_COPY_OUT_RAMDISK)/fstab.default",
             device,
-            r"rootdir/fstab\.qcom:\$\(TARGET_COPY_OUT_RAMDISK\)/fstab\.qcom",
+        )
+        self.assertIn(
+            "$(LOCAL_PATH)/rootdir/fstab.qcom:$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom",
+            device,
         )
         self.assertTrue((DEVICE / "rootdir" / "fstab.qcom").is_file())
 

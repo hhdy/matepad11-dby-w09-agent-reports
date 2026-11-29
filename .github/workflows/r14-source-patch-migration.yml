@@ -115,7 +115,9 @@ jobs:
               while IFS= read -r name; do
                 case "$name" in MANIFEST_CANDIDATE*) name="${name#MANIFEST_CANDIDATE }" ;; *) continue ;; esac
                 name="${name# }"
-                if curl --retry 1 --retry-delay 1 -fsSL "$base/kernel_aarch64/latest/$name" -o "$ART/manifest_$R14_BUILD_ID.xml"; then
+                download_base="https://android-build.googleplex.com/builds/submitted/$R14_BUILD_ID/kernel_aarch64/latest"
+                echo "TRY_ARTIFACT_DOWNLOAD=$download_base/$name" | tee -a "$ART/manifest-fetch-attempts.txt"
+                if curl --retry 2 --retry-delay 1 -fsSL "$download_base/$name" -o "$ART/manifest_$R14_BUILD_ID.xml"; then
                   if python3 - "$ART/manifest_$R14_BUILD_ID.xml" <<'PY'
           import sys, xml.etree.ElementTree as ET
           try:

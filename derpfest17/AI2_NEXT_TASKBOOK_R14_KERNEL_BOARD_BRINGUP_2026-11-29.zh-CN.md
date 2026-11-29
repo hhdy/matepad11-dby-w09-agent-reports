@@ -441,3 +441,15 @@ AI1 新增了 [Gitee DBY-W09 repository triage report](GITEE_DBW09_REPOSITORY_TR
 ## 9. 发给 AI2 的启动提示词
 
 请读取并执行 `AI2_NEXT_TASKBOOK_R14_KERNEL_BOARD_BRINGUP_2026-11-29.zh-CN.md`，再优先执行 [AI2_PASS12_IMAGE_ARTIFACT_AND_BOARD_CLOSEOUT_REQUEST.zh-CN.md](AI2_PASS12_IMAGE_ARTIFACT_AND_BOARD_CLOSEOUT_REQUEST.zh-CN.md)。Pass12 已完成：exact R14 Image build PASS，resolved config 53/53 symbols all y；但 sanitized artifact 不含 Image binary，DBY-W09 matching module output 为零，Kleaf graph 无 DBY-W09 DTB/DTBO target。不要重跑 Pass12。先发布 exact Image binary artifact，然后修正所有 stale reports，明确 built-in first-stage 存储链与缺失模块包的影响。重点研究 CoWave-Fall 的 DBY-W09 实际 DTS / UFS / RPMh regulator / USB ACM 案例，尤其评估不虚构 PMIC physical parent 的可行方案；遇到问题主动搜索同型号、SM8250 和上游案例，不局限 GitHub。所有结论区分当前 VD/HOS4.3/12GB 与外部案例。只在 derpfest17-ai2-r14-kernel 分支工作，禁止刷机和写分区。完成后把报告、代码、哈希、Actions 与 AI1 handoff 更新到 GitHub。
+
+
+## 10. 新增 P0：审查群主刚开源的 DBY-W09 6.18 内核仓库
+
+用户已提供并确认该仓库由群主开源：
+
+- Gitee：https://gitee.com/wqsqsqw/kernel-dby-w09-6.18
+- 专项任务书：[GITEE_KERNEL_DBY_W09_618_REVIEW_TASKBOOK_2026-11-29.zh-CN.md](GITEE_KERNEL_DBY_W09_618_REVIEW_TASKBOOK_2026-11-29.zh-CN.md)
+
+**请立即将该项作为 P0 独立审计，不要等到原有板级任务全部结束。** 在可访问 Gitee 的工作环境中克隆并锁定 HEAD SHA，完成专项任务书 §2–§8 的源码、DTS/DTBO、Kconfig、Android ACK/GKI 兼容性、QEMU 证据和 license 检查。尤其必须判断它到底是基于 ACK/GKI 的 Android 6.18、通用 Linux 6.18，还是厂商下游树；只有版本号都是 6.18 并不意味着可与 R14 直接合并。
+
+此仓库可能包含当前 R14 bring-up 缺失的 DBY-W09 设备树和板级驱动，应先审计再决定 cherry-pick/移植顺序。不要覆盖 R14 基线，不要照搬未证明属于 VD / board-id 0x200e / HOS4.3 / 12GB 的 DTS 值。最终将审计报告提交到 AI2 分支并回填本任务书链接。

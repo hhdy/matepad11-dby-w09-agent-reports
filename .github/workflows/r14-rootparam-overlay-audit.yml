@@ -133,7 +133,7 @@ jobs:
           git commit -m "R14: publish raw VD rootparam overlay compile audit" || true
           git push origin HEAD:derpfest17-ai2-r14-kernel || true
           mkdir -p "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence"
-          cp "$ART"/cpp-version.txt "$ART"/base-preprocessed.sha256 "$ART"/base-preprocessed.dts "$ART"/dtc-version.txt "$ART"/dtc-configure.log "$ART"/dtc-overlay-configure.log "$ART"/dtc-build.log "$ART"/base-dtb-compile.log "$ART"/overlay-compile.log "$ART"/fdtoverlay-composite.log "$ART"/dts-source-hashes.txt "$ART"/compiled-dtb-hashes.txt "$ART"/compiled-dtb-sizes.txt "$ART"/base-dtb-decompiled.dts "$ART"/overlay-decompiled.dts "$ART"/composite-decompiled.dts "$ART"/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence/" 2>/dev/null || true
+          cp "$ART"/cpp-version.txt "$ART"/base-preprocessed.sha256 "$ART"/dtc-version.txt "$ART"/dtc-configure.log "$ART"/dtc-overlay-configure.log "$ART"/dtc-build.log "$ART"/base-dtb-compile.log "$ART"/overlay-compile.log "$ART"/fdtoverlay-composite.log "$ART"/dts-source-hashes.txt "$ART"/compiled-dtb-hashes.txt "$ART"/compiled-dtb-sizes.txt "$ART"/base-dtb-decompiled.dts "$ART"/overlay-decompiled.dts "$ART"/composite-decompiled.dts "$ART"/R14_ROOTPARAM_OVERLAY_COMPILE_REPORT.md "$GITHUB_WORKSPACE/r14-rootparam-overlay-evidence/" 2>/dev/null || true
 
       - name: Upload sanitized overlay compile evidence (no DTBO binary)
         if: always()

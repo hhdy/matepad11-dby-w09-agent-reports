@@ -165,27 +165,40 @@ jobs:
           echo "remote=aosp" >> "$GITHUB_OUTPUT"
           echo "ok=true" >> "$GITHUB_OUTPUT"
 
-      - name: Fetch and verify exact R14 tag from trusted Linaro LKFT mirror
+      - name: Fetch and verify exact R14 tag from official Gitiles or trusted mirror
         id: mirror
         if: steps.manifest.outputs.ok != 'true'
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$WORK"
-          git init "$WORK/common"
-          git -C "$WORK/common" remote add linaro https://gitlab.com/Linaro/lkft/mirrors/android/android-common.git
+          selected=""
+          for spec in "aosp|https://android.googlesource.com/kernel/common" "linaro|https://gitlab.com/Linaro/lkft/mirrors/android/android-common.git"; do
+            name="${spec%%|*}"
+            url="${spec#*|}"
+            echo "TRY_REMOTE=$name $url" | tee -a "$ART/r14-source-remotes-attempted.txt"
+            if ! git clone --depth=1 --branch "$R14_TAG" "$url" "$WORK/common"; then
+              echo "CLONE_FAILED=$name" | tee -a "$ART/r14-source-remotes-attempted.txt"
+              rm -rf "$WORK/common"
+              continue
+            fi
+            actual="$(git -C "$WORK/common" rev-parse HEAD)"
+            tree="$(git -C "$WORK/common" rev-parse 'HEAD^{tree}')"
+            refs="$(git ls-remote "$url" "refs/tags/$R14_TAG" "refs/tags/$R14_TAG^{}")"
+            printf 'R14_HEAD=%s\nR14_TREE=%s\nREMOTE_TAG_REFS:\n%s\n' "$actual" "$tree" "$refs" | tee "$ART/r14-tag-identity.txt"
+            tag_object="$(printf '%s\n' "$refs" | awk -v ref="refs/tags/$R14_TAG" '$2==ref {print $1}')"
+            peeled="$(printf '%s\n' "$refs" | awk -v ref="refs/tags/$R14_TAG^{}" '$2==ref {print $1}')"
+            if [ "$tag_object" = "$R14_TAG_OBJECT" ] && [ "$actual" = "$R14_COMMIT" ] && [ "$peeled" = "$R14_COMMIT" ] && [ "$tree" = "d50844ca0c3ef306d8569b6524df2f8fde7607ce" ]; then
+              printf 'R14_TAG_OBJECT=%s\nR14_PEELED_COMMIT=%s\nR14_TREE=%s\nSOURCE_REMOTE=%s\n' "$tag_object" "$peeled" "$tree" "$name" | tee -a "$ART/r14-tag-identity.txt"
+              selected="$name"
+              break
+            fi
+            echo "IDENTITY_MISMATCH=$name" | tee -a "$ART/r14-source-remotes-attempted.txt"
+            rm -rf "$WORK/common"
+          done
+          test -n "$selected"
           git -C "$WORK/common" remote -v | tee "$ART/common-remotes.txt"
-          git -C "$WORK/common" fetch --depth=1 linaro "refs/tags/$R14_TAG:refs/tags/$R14_TAG"
-          tag_object="$(git -C "$WORK/common" rev-parse "refs/tags/$R14_TAG")"
-          peeled="$(git -C "$WORK/common" rev-parse "refs/tags/$R14_TAG^{}")"
-          tree="$(git -C "$WORK/common" rev-parse "$peeled^{tree}")"
-          printf 'R14_TAG_OBJECT=%s\nR14_PEELED_COMMIT=%s\nR14_TREE=%s\n' "$tag_object" "$peeled" "$tree" | tee "$ART/r14-tag-identity.txt"
-          test "$tag_object" = "$R14_TAG_OBJECT"
-          test "$peeled" = "$R14_COMMIT"
-          test "$tree" = "d50844ca0c3ef306d8569b6524df2f8fde7607ce"
-          git -C "$WORK/common" checkout --detach "$R14_COMMIT"
           test -z "$(git -C "$WORK/common" status --porcelain)"
-          echo "remote=linaro" >> "$GITHUB_OUTPUT"
+          echo "remote=origin" >> "$GITHUB_OUTPUT"
           echo "ok=true" >> "$GITHUB_OUTPUT"
 
       - name: Compare exact R14 source with prior pinned 6.18.33 ACK

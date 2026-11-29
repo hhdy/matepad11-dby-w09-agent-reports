@@ -1,0 +1,62 @@
+### su -c 'blockdev --getsize64 /dev/block/sda37'
+7692353536
+### exit=0
+### su -c 'blockdev --getsize64 /dev/block/sde9'
+100663296
+### exit=0
+### su -c 'blockdev --getsize64 /dev/block/sda22'
+2097152
+### exit=0
+### su -c 'blockdev --getsize64 /dev/block/sde12'
+1048576
+### exit=0
+### su -c 'blockdev --getsize64 /dev/block/sde13'
+25165824
+### exit=0
+### su -c 'blockdev --getsize64 /dev/block/sda25'
+1048576
+### exit=0
+### su -c 'blockdev --getsize64 /dev/block/sda26'
+1048576
+### exit=0
+### su -c 'blockdev --getsize64 /dev/block/sda27'
+1048576
+### exit=0
+### su -c 'blockdev --getsize64 /dev/block/sda32'
+16777216
+### exit=0
+### su -c 'dmesg | tail -5'
+[11123.054722] [2026:11:30 02:13:06](3)[21598:blockdev]KernelSU: ksu fd released
+[11123.174995] [2026:11:30 02:13:06](3)[21600:sh]KernelSU: su_compat: sys_newfstatat su->sh!
+[11123.175021] [2026:11:30 02:13:06](3)[21600:sh]KernelSU: su_compat: sys_faccessat su->sh!
+[11123.176113] [2026:11:30 02:13:06](2)[21602:sh]KernelSU: ksu fd installed: 3 for pid 21602
+[11123.176138] [2026:11:30 02:13:06](2)[21602:sh]KernelSU: su_compat: sys_execve su->ksud!
+### exit=0
+### su -c 'dmesg | wc -l'
+7616
+### exit=0
+### su -c 'ls -la /metadata'
+total 96
+drwxr-xr-x 11 root   root    4096 2026-11-21 22:03 .
+drwxr-xr-x 42 root   root    1356 2026-09-17 23:39 ..
+drwx------  3 root   system  4096 2026-11-21 22:03 apex
+drwxr-x---  2 system log     4096 2026-11-29 17:01 bootstat
+drwx------  2 root   root   16384 2026-11-21 22:03 lost+found
+drwx------  3 root   system  4096 2026-11-21 22:03 ota
+drwxrwx--x  2 root   system  4096 2026-11-21 22:03 password_slots
+drwxrwx---  2 root   system  4096 2026-11-21 22:03 staged-install
+drwxrwx---  2 root   system  4096 2026-11-21 22:03 userspacereboot
+drwx------  2 root   root    4096 2026-11-21 22:03 vold
+drwxrwx---  3 root   system  4096 2026-11-21 23:15 watchdog
+### exit=0
+### su -c 'ls -la /metadata/gsi 2>&1; ls -la /metadata/aconfig 2>&1'
+ls: /metadata/gsi: No such file or directory
+ls: /metadata/aconfig: No such file or directory
+### exit=1
+### su -c 'ls -la /metadata/gsi/dsu 2>&1; cat /metadata/gsi/avb_enforce 2>&1'
+ls: /metadata/gsi/dsu: No such file or directory
+cat: /metadata/gsi/avb_enforce: No such file or directory
+### exit=1
+### su -c 'cat /proc/bootconfig 2>&1 | head -20'
+cat: /proc/bootconfig: No such file or directory
+### exit=0

@@ -10,7 +10,7 @@ This report reconciles the current Android17 first-stage fstab candidate with th
 - Stock ext4/EROFS alternatives are ordered ext4 first, EROFS second, not EROFS first.
 - Stock nofail applies to cust and hw_product, but not system, vendor, or odm.
 
-It also records the stock first-stage mount entry still absent from the candidate: physical /metadata. Its exact absolute by-name device path remains unverified.
+It now includes the stock physical /metadata entry. ROUND65 defines its mount flags; the absolute symlink was recovered from the existing ROUND2 read-only ADB by-name listing.
 
 ## Stock FDT fstab — ROUND65
 
@@ -72,15 +72,14 @@ File: device/huawei/dby_w09/rootdir/fstab.qcom
 
 Stock HOS4.3 FDT includes a physical /metadata ext4 entry marked first_stage_mount, with check,formattable, and no AVB flag. It is not part of super.
 
-The sanitized ROUND65 record identifies its source as a by-name path but intentionally does not expose the complete absolute device path. We do not invent /dev/block/bootdevice/by-name/metadata or a UFS controller address here.
+The existing ROUND2 ADB capture round2-adb/partition_names_redacted.txt is headed by `adb shell ls -l /dev/block/by-name` and records `/dev/block/by-name/metadata -> /dev/block/sda32`. The same ROUND2 `adb_getprop_redacted.txt` records `ro.boot.boot_devices=soc/1d84000.ufshc`, `ro.boot.fstab_suffix=default`, and `ro.boot.hardware=qcom`. This is static device-capture evidence, not a fresh R14 boot observation.
 
-AI2's boot-interface handoff must include:
-- exact androidboot.boot_devices;
-- exact /dev/block/platform/<boot_devices>/by-name/metadata path if that symlink exists;
-- exact metadata partition filesystem and size from an existing inventory/read-only report;
-- effective first-stage fstab suffix properties.
-
-Once that absolute path is evidence-backed, add the metadata row to the Android17 candidate, preserving rw,noatime,nosuid,nodev,discard and wait,first_stage_mount,check,formattable.
+Current static evidence:
+- `ro.boot.boot_devices=soc/1d84000.ufshc`;
+- `ro.boot.fstab_suffix=default`;
+- `ro.boot.hardware=qcom`;
+- `/dev/block/by-name/metadata -> /dev/block/sda32`.
+The candidate now uses `/dev/block/by-name/metadata`, preserving `rw,noatime,nosuid,nodev,discard` and `wait,first_stage_mount,check,formattable`, without AVB/logical flags. Remaining confirmation: R14 UFS/uEventd must expose the same `/dev/block/by-name/metadata` symlink before first-stage fs_mgr processes the row; partition size is not recorded in the current sanitized capture.
 
 The stock /version, /preload, /preas, /vendor/preavs, and /patch_hw mounts are auxiliary/nofail and remain deferred from the first headless boot milestone until their exact block paths and framework dependencies are demonstrated.
 
@@ -96,6 +95,6 @@ The stock /version, /preload, /preas, /vendor/preavs, and /patch_hw mounts are a
 
 - ROUND65 and ROUND139 are static HOS4.3 source-image audits. They do not prove ABL's final live FDT or that any ABL boot path accepts a modified FIT.
 - The five EROFS signatures are static checks, not a successful filesystem mount.
-- The exact metadata absolute path, exact fstab.qcom suffix selection, AVB runtime verification, and ABL handling remain unverified.
+- The metadata path is statically observed in ROUND2; revalidation under R14 ueventd remains pending. Existing boot properties identify `fstab_suffix=default` and `hardware=qcom`, but the R14 FIT must preserve these values and ensure no earlier fstab.default shadows fstab.qcom. AVB runtime verification and ABL handling remain unverified.
 - The candidate was not built into a FIT and no device image/partition was written.
 - The known-good BusyBox FIT and all stock firmware inputs remain untouched.

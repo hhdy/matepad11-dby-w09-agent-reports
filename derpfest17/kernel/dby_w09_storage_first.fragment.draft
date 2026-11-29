@@ -10,6 +10,8 @@
 #
 # This is an ACK-derived custom device-kernel fragment, not a certified GKI
 # config. Built-in composition can differ from the published GKI module ABI.
+# The USB debug options below add the exact SM8250 USB1 DWC3/QMP/Femto V2
+# driver prerequisites; they do not enable the disabled SoC DTS nodes.
 
 CONFIG_ARM64=y
 CONFIG_ARM64_4K_PAGES=y
@@ -80,15 +82,35 @@ CONFIG_EXT4_FS=y
 # composition and matching /lib/modules metadata have not been proven.
 
 # ---------------------------------------------------------------------------
+# USB1 host-debug gadget driver prerequisites (R14 source-audited)
+#
+# HOS4.3 stock sys.usb.controller=a600000.dwc3 maps to SM8250 usb_1_dwc3.
+# That node uses usb_1_qmpphy (QMP Combo) and usb_1_hsphy (SNPS Femto V2).
+# GKI already provides USB_GADGET, USB_DWC3, ConfigFS ACM and Android uevent;
+# set the Qualcomm glue and exact USB1 PHY implementations built-in.
+# This fragment does NOT enable usb_1/PHY DTS nodes: board rails, supplies,
+# status overrides and dr_mode remain gated on exact HOS4.3 final FDT evidence.
+CONFIG_USB_GADGET=y
+CONFIG_USB_DWC3=y
+CONFIG_USB_DWC3_QCOM=y
+CONFIG_USB_DWC3_GADGET=y
+CONFIG_USB_CONFIGFS=y
+CONFIG_USB_CONFIGFS_ACM=y
+CONFIG_ANDROID_USB_CONFIGFS_UEVENT=y
+CONFIG_PHY_QCOM_QMP=y
+CONFIG_PHY_QCOM_QMP_COMBO=y
+CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2=y
+
+# ---------------------------------------------------------------------------
 # Deferred board / feature drivers:
 # - HOS4.3 ARC parent/proxy graph is vendor-specific; do not translate
 #   *-parent-supply or proxy-supply properties into PM8150 VRM input rails.
 # - Do not invent PM8150 physical input parents or fixed regulators.
 # - SPMI PMIC MFD/arbiter/pinctrl are deferred until corresponding consumers
 #   are present in an evidence-backed VD board DTS.
-# - USB DWC3/QCOM + QMP USB PHY + ConfigFS ACM is a separate host-debug
-#   enablement gate; symbols and dependencies must be audited against R14
-#   Kconfig before adding them to this storage-first fragment.
+# - USB1 board DT enablement remains deferred: do not invent regulator/PHY
+#   supplies, role-switch policy or status overrides. Driver config alone
+#   does not prove USB ACM probe or host enumeration.
 # - UART, display, touch, WLAN, BT, audio, camera and DP remain deferred.
 
 # Provenance: adapted from the prior Stage-A storage-first draft.

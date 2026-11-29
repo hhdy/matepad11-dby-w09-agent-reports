@@ -1,0 +1,6 @@
+orig_gz_bytes 1716799 sha 11714871fdb602b2645ee28a1ec78730
+cpio_bytes 3758592
+zlib9_os3        len 1716470  match False  head 1f8b0800000000000203
+zlib9_os255      len 1716470  match False  head 1f8b08000000000002ff
+zlib6_os255      len 1719706  match False  head 1f8b08000000000000ff
+gzipmodule9      len 1716470  match False  head 1f8b08000000000002ff

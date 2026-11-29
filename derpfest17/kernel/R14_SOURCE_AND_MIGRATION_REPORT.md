@@ -91,9 +91,10 @@ The prior ROUND144 review of ACK 6.18.33 found that `required_dev_index=0` maps 
 - R14 exact manifest full-project sync: VERIFIED in run `46248680208`; 58 pinned projects synced, `common` and `build/kernel` commit pins matched.
 - R14 toolchain discovery: VERIFIED — JDK 11 from the official manifest, Clang `r584948c` (Android Clang 22.0.1), Rust `1.91.1.p3`, Bazel `8.7.0`.
 - R14 Kleaf target query and `//common:dby_w09` Image build: PASS in run `46249453450` (Pass 4); this is an earlier fragment revision only.
-- Pass 5 (`46252056842`) repeated exact manifest sync, toolchain discovery, nine patch applications and Bazel analysis successfully; its Image rebuild is still running, so no output hashes or target discovery from this run are accepted yet.
-- Pass 6 (`46252758015`) is queued behind Pass 5 and will rebuild with the strengthened explicit `CONFIG_ARM64_4K_PAGES=y` and `CONFIG_EXT4_FS=y` closure.
-- Exact R14 USB source audit (`46253776792`): PASS for required Kconfig definitions; it found the Qualcomm DWC3 glue, ConfigFS ACM, QMP USB PHY and QUSB2 HS PHY symbols and their Makefile object mappings. The audit is STATIC-ONLY; resolved USB `.config`, board-specific USB wiring, driver probe, ConfigFS ACM setup and host enumeration remain pending. See [R14 USB debug source audit](R14_USB_DEBUG_KCONFIG_AUDIT.md).
+- Pass 5 (`46252056842`) completed the repeated exact manifest sync, toolchain discovery, nine patch applications, Bazel analysis, Image build and 35-symbol Kconfig validation successfully; its broad all-label cquery was cancelled before target discovery completed. Its Image is not accepted as final because it predates explicit 4K/ext4 and USB1 requirements.
+- Pass 6 (`46252758015`) was cancelled as redundant.
+- Pass 7 (`46255029728`) is now rebuilding the exact R14 Image with explicit `CONFIG_ARM64_4K_PAGES=y`, `CONFIG_EXT4_FS=y`, USB1 DWC3/QCOM + QMP Combo + SNPS Femto V2 built-in options, and the Kleaf `modules` goal with `--allow_undeclared_modules`; it also uses narrowed ARM64/DBY-W09/DTB target discovery.
+- Exact R14 USB source audit (`46254704051`): PASS for required Kconfig definitions and driver mappings. The SM8250 USB1 QMP compatible maps to `PHY_QCOM_QMP_COMBO`; the USB2 HS compatible maps to `PHY_QCOM_USB_SNPS_FEMTO_V2` (not generic QUSB2); GKI already supplies gadget/DWC3/ConfigFS ACM, DRM and Type-C defaults. The audit is STATIC-ONLY; resolved USB `.config`, board-specific USB wiring, driver probe, ConfigFS ACM setup and host enumeration remain pending. See [R14 USB debug source audit](R14_USB_DEBUG_KCONFIG_AUDIT.md).
 - Narrow regulator/GenPD/RPMhPD/OPP API contract audit: 8/8 checks PASS; DRMS, RPMhPD and OPP implementations are unchanged. See [R14 power/OPP semantics report](R14_POWER_OPP_SEMANTICS_REPORT.md).
 - Broader immutable R14-vs-6.18.33 taskbook source delta audit: 11 relevant changed paths. Important changes include `drivers/ufs/core/ufshcd.c` (MCQ/non-MCQ LU reset handling and lane-count validation), `drivers/clk/qcom/gdsc.c` (subdomain failure rollback removed), SM8250 DTSI CPU OPP removal, GKI defconfig changes, and USB core/gadget non-DWC3 changes. DWC3/QCOM, QMP USB, QUSB2 and ConfigFS ACM source files are unchanged. See [R14 relevant source delta report](R14_RELEVANT_SOURCE_DELTA.md) and the expanded power/OPP review.
 - VD-specific base board DTS candidate: `dts/dby-w09-ack-r14-vd-board.dts.candidate`; separate rootparam overlay: `dts/dby-w09-ack18-rootparam-vd.dtso.candidate`. Both remain source-only and are not compiled/composed against R14.
@@ -103,11 +104,13 @@ The prior ROUND144 review of ACK 6.18.33 found that `required_dev_index=0` maps 
 
 Build workflow (Pass 4 Image PASS): https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46249453450
 
-Pass 5 rebuild + module/DTB target discovery: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46252056842
+Pass 5 Image + 35-symbol config validation (target discovery cancelled): https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46252056842
 
-Pass 6 expanded 4K/ext4 rebuild: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46252758015
+Pass 7 expanded 4K/ext4/USB1 + module build + targeted discovery: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46255029728
 
-Exact R14 USB source audit: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46253776792
+Exact R14 USB source audit: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46254704051
+
+R14 vs ACK 6.18.33 relevant source delta: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46254149594
 
 ## Safety boundary
 

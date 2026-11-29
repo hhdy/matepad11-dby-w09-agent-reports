@@ -47,3 +47,16 @@ Do not remove the stock FDT subtree blindly. Establish whether ABL uses it for o
 `scripts/audit-first-stage-fstab.py` verifies the expected sources, five columns, EROFS/ext4 alternatives, mountpoints, read-only flags and required fs_mgr flags.
 
 It does not parse a DTB, inspect super metadata, validate AVB descriptors, run Android `fs_mgr`, or prove ABL packaging.
+
+## Source references used
+
+- DerpFest Android 17 tablet/Wi-Fi-only product base:
+  https://raw.githubusercontent.com/DerpFest-AOSP/android_vendor_derpfest/17/config/common_full_tablet_wifionly.mk
+- DerpFest tablet configuration:
+  https://raw.githubusercontent.com/DerpFest-AOSP/android_vendor_derpfest/17/config/tablet.mk
+- AOSP first-stage mount implementation (DT fstab lookup and ramdisk fallback):
+  https://android.googlesource.com/platform/system/core/+/c7359b5ddc64dba0aa1afcb2fd88bf7caf4c848c/init/first_stage_mount.cpp
+- AOSP dynamic partition fstab requirements:
+  https://source.android.google.cn/docs/core/ota/dynamic_partitions/implement?hl=en
+- DBY-W09 / HarmonyOS 4.x public device-side reference showing files under `/hw_product`:
+  https://github.com/fanyantao4110/HuaweiOneKeyOptimizer

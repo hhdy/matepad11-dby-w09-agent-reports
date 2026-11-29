@@ -1,0 +1,60 @@
+### SEARCH ROOT: /d/Downloads
+### SEARCH ROOT: /d/workbuddy
+/d/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/vbmeta.img
+/d/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/vbmeta_cust.img
+/d/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/vbmeta_hw_product.img
+/d/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/vbmeta_odm.img
+/d/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/vbmeta_system.img
+/d/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/vbmeta_vendor.img
+/d/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/vbmeta.img
+/d/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/vbmeta_cust.img
+/d/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/vbmeta_hw_product.img
+/d/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/vbmeta_odm.img
+/d/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/vbmeta_system.img
+/d/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/vbmeta_vendor.img
+/d/workbuddy/2026-11-23-22-29-12/_v35prep/vbmeta_audit.py
+/d/workbuddy/2026-11-23-22-29-12/_v35prep/work/vbmeta-stock.txt
+/d/workbuddy/2026-11-25-22-04-11/r155/copies-primary/vbmeta.img
+/d/workbuddy/2026-11-25-22-04-11/r155/copies-primary/vbmeta_cust.img
+/d/workbuddy/2026-11-25-22-04-11/r155/copies-primary/vbmeta_system.img
+/d/workbuddy/2026-11-25-22-04-11/r155/copies-primary/vbmeta_vendor.img
+/d/workbuddy/2026-11-25-22-04-11/r155/vbmeta_hex.py
+/d/workbuddy/2026-11-25-22-04-11/r155/vbmeta_strings.py
+### SEARCH ROOT: /d/tools
+### SEARCH ROOT: /c/Users/Administrator/Downloads
+### SEARCH ROOT: /c/Users/Administrator/Desktop
+### SEARCH ROOT: /c/Users/Administrator/Documents
+### SEARCH ROOT: /d/
+/d/DBY-W09_FirmwareAnalysis_round2/payloads/vbmeta.img
+/d/DBY-W09_FirmwareAnalysis_round2/payloads/vbmeta_cust.img
+/d/DBY-W09_FirmwareAnalysis_round2/payloads/vbmeta_hw_product.img
+/d/DBY-W09_FirmwareAnalysis_round2/payloads/vbmeta_odm.img
+/d/DBY-W09_FirmwareAnalysis_round2/payloads/vbmeta_system.img
+/d/DBY-W09_FirmwareAnalysis_round2/payloads/vbmeta_vendor.img
+/d/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/vbmeta.img
+/d/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/vbmeta_cust.img
+/d/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/vbmeta_hw_product.img
+/d/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/vbmeta_odm.img
+/d/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/vbmeta_system.img
+/d/workbuddy/2026-11-23-22-29-12/DBY-W09_FirmwareAnalysis/payloads/vbmeta_vendor.img
+/d/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/vbmeta.img
+/d/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/vbmeta_cust.img
+/d/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/vbmeta_hw_product.img
+/d/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/vbmeta_odm.img
+/d/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/vbmeta_system.img
+/d/workbuddy/2026-11-23-22-29-12/MatePad11_HOS43_LocalCheck_20261123_230849/selected_files/vbmeta_vendor.img
+/d/workbuddy/2026-11-23-22-29-12/_v35prep/vbmeta_audit.py
+/d/workbuddy/2026-11-23-22-29-12/_v35prep/work/vbmeta-stock.txt
+/d/workbuddy/2026-11-25-22-04-11/r155/copies-primary/vbmeta.img
+/d/workbuddy/2026-11-25-22-04-11/r155/copies-primary/vbmeta_cust.img
+/d/workbuddy/2026-11-25-22-04-11/r155/copies-primary/vbmeta_system.img
+/d/workbuddy/2026-11-25-22-04-11/r155/copies-primary/vbmeta_vendor.img
+/d/workbuddy/2026-11-25-22-04-11/r155/vbmeta_hex.py
+/d/workbuddy/2026-11-25-22-04-11/r155/vbmeta_strings.py
+/d/解锁bl/assets/img/vbmeta.img
+/d/鸿蒙4.3/images/vbmeta.img
+/d/鸿蒙4.3/images/vbmeta_cust.img
+/d/鸿蒙4.3/images/vbmeta_hw_product.img
+/d/鸿蒙4.3/images/vbmeta_odm.img
+/d/鸿蒙4.3/images/vbmeta_system.img
+/d/鸿蒙4.3/images/vbmeta_vendor.img

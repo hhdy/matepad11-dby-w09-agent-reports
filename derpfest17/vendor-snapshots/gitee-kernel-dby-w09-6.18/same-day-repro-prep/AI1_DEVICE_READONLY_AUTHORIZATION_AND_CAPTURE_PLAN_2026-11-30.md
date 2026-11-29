@@ -71,7 +71,7 @@ done
 
 依次检查，不要改动设备：
 - `ls -l /sys/firmware/fdt`
-- 若文件可读，使用 `adb exec-out cat /sys/firmware/fdt > "$dir\live-post-shim-fdt.dtb"` 导出到主机并算 SHA-256。
+- 若文件可读，使用 Windows `cmd.exe` 做二进制重定向：`cmd.exe /d /c "adb exec-out cat /sys/firmware/fdt > %CD%\live-post-shim-fdt.dtb"`，导出到主机并算 SHA-256。不要使用 Windows PowerShell 5.1 的普通 `>` 将二进制流写文件，以免文本编码损坏 FDT。
 - 若不可读/不存在，保存 `/sys/firmware/devicetree/base` 的 model、compatible、chosen/bootargs、memory reg 与 reserved-memory/ramoops 节点可读属性；说明无法得到完整二进制 FDT。
 - 不得因一个路径缺失而宣称 selected FDT 已确认。区分 boot 内 DTB pool、ABL/DTBO 选中输入、shim 修改后的 live FDT。
 
@@ -131,7 +131,7 @@ fastboot fetch dtbo "$dir\stock-dtbo.img"
 先执行 `adb shell id -u`。只有输出 `0`（当前 shell 已经 root）时才可执行只读 dd；不得运行 `adb root`、不得触发 su 授权弹窗，也不得修改权限或 remount。
 
 - 按 §2 块映射中的精确路径读取 boot、ramdisk、vbmeta、dtbo。
-- 使用 `adb exec-out dd if=<确认过的块设备路径> bs=4M` 将字节流重定向到 Agent 主机文件。
+- 使用 `cmd.exe /d /c "adb exec-out dd if=<确认过的块设备路径> bs=4M > <主机备份文件>"` 将原始字节流重定向到 Agent 主机文件；不要用 Windows PowerShell 5.1 普通 `>` 写二进制流。
 - 导出后计算文件大小与 SHA-256，并与设备块大小交叉核验。
 - super 只有在主机可用空间至少达到目标 super 容量的 1.5 倍、且明确物理分区名和容量后才读取；否则只记录容量，不做超大导出。
 - 任何原始分区都不能完整读取并回读哈希，就标记该分区 backup 为 BLOCKED；不得据此声称 READY。

@@ -73,7 +73,7 @@ class VendorInputAuditTests(unittest.TestCase):
         )
         (self.root / "vendor" / "build.prop").write_text(
             "ro.vendor.build.version.release=11\nro.product.first_api_level=30\n"
-            "ro.vndk.version=30\nro.board.platform=kona\n",
+            "ro.vndk.version=30\nro.product.vndk.version=30\nro.apex.updatable=true\nro.treble.enabled=true\nro.board.platform=kona\n",
             encoding="utf-8",
         )
 
@@ -108,6 +108,13 @@ class VendorInputAuditTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.temp.cleanup()
+
+    def test_vndk_and_treble_runtime_properties_are_captured(self) -> None:
+        result = MODULE.audit(self.root, None)
+        self.assertEqual(result["properties"]["ro.vndk.version"], "30")
+        self.assertEqual(result["properties"]["ro.product.vndk.version"], "30")
+        self.assertEqual(result["properties"]["ro.apex.updatable"], "true")
+        self.assertEqual(result["properties"]["ro.treble.enabled"], "true")
 
     def test_original_system_matrices_are_not_mixed_with_android17(self) -> None:
         result = MODULE.audit(self.root, None)

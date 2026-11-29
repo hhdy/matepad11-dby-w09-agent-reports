@@ -85,3 +85,25 @@
 - FDT3 与 3 个 shim FDT 没有 Android metadata fstab 节点，标记 N/A，不人为添加节点。
 
 因此 READY #5 当前状态更新为：**HOST_CANDIDATE_STATIC_PASS / RUNTIME_SELECTED_FDT_UNRESOLVED / FINAL_REPACK_NOT_DONE**。仍不能判刷写 READY，因为设备不在线、AVB 无可用候选、设备容量与分区映射未知、备份不可执行、VD 运行时 FDT 选择未闭环。
+
+
+## 8. AI1 补充：boot + ramdisk 完整镜像候选已生成（2026-11-30）
+
+在前述 FDT/ramdisk fstab 独立候选之后，已继续生成两份完整镜像副本，且通过 GitHub Actions 构建与回读校验：
+
+- Workflow: [46288498694](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46288498694)
+- Artifact ID: `15321471269`
+- Artifact SHA-256: `275c23dd163b004a6151a5e28deee931187f33dc434a7d954ee4ae677ccf1fb2`
+- Boot candidate: `boot_v35_nofmt_candidate.img`, 100,663,296 B, SHA-256 `727b2eee9f916f5c5ff1013de97b76fbe3408456be86d9693eaf5168a85f4fd7`.
+- Ramdisk candidate: `ramdisk_v35_nofmt_candidate.img`, 2,097,152 B, SHA-256 `5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118`.
+- Boot candidate仍保留原始 shim/kernel payload SHA-256 `704fed9059446d631280ef9f42683788ebfdbb26b023a43b68044dc490a4267e`；只更新 header 的 `dtb_size` 与 boot 中 4 个 vendor FDT pool。
+- Ramdisk candidate只替换 CPIO 内 metadata fstab entry 和 newc filesize；其他 11 项 byte-identical，`/init` SHA256 未变化。
+- Candidate fstab SHA256：`257113718c34072cbdad9fb20fa82037fbc6d1f218b429c23c8c04e362b8805b`，flags 为 `wait,first_stage_mount`。
+
+当前更新后的状态：
+- no-format FDT + ramdisk fstab：`HOST_STATIC_PASS`
+- 完整 boot/ramdisk host copies：`BUILT_AND_ROUNDTRIP_VERIFIED`
+- dynamic image：原样沿用已核验 v35 容器，不重新构建
+- 完整刷写包 / Release READY：`NOT READY`
+
+未解除的硬门槛仍包括：设备离线（无法核实 super 容量、slot、vbmeta device state 和回滚备份）、没有与 v35 匹配且可验证的 vbmeta/AVB 路径、runtime VD 0x200e FDT/DTBO 选择与 shim 实际 RAM handoff 数值未确认、ramdisk 的 `/init` 仍是 API36 而非 API37。当前候选不得刷写。

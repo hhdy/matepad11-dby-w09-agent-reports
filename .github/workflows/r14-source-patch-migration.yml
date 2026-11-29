@@ -94,6 +94,29 @@ jobs:
             curl -sS -L -D "$ART/r14-artifact-headers.txt" -o "$ART/r14-artifact-index.bin" "$base/kernel_aarch64/latest" || true
             file "$ART/r14-artifact-index.bin" 2>&1 | tee -a "$ART/manifest-fetch.txt" || true
             head -c 4000 "$ART/r14-artifact-index.bin" 2>/dev/null | strings | tee -a "$ART/manifest-fetch.txt" || true
+            page="$base/kernel_aarch64/latest"
+            script_path="$(grep -oE '<script[^>]+src="[^"]+"' "$ART/r14-artifact-index.bin" | sed -E 's/.*src="([^"]+)"/\1/' | grep 'artifact_page_bin_mashed.js' | head -n 1 || true)"
+            if [ -n "$script_path" ]; then
+              case "$script_path" in http*) script_url="$script_path" ;; /*) script_url="https://ci.android.com$script_path" ;; *) script_url="https://ci.android.com/$script_path" ;; esac
+              echo "ARTIFACT_UI_SCRIPT=$script_url" | tee "$ART/r14-artifact-script-url.txt"
+              curl -fsSL "$script_url" -o "$ART/r14-artifact-ui.js" || true
+              if [ -s "$ART/r14-artifact-ui.js" ]; then
+                python3 - "$ART/r14-artifact-ui.js" <<'PY' | tee "$ART/r14-artifact-ui-routes.txt"
+          import re, sys
+          s = open(sys.argv[1], "r", errors="replace").read()
+          for word in ("manifest", "artifact", "download", "builds", "api", "file"):
+              print(f"## {word}")
+              starts = [m.start() for m in re.finditer(word, s, re.I)]
+              for i in starts[:12]:
+                  print(s[max(0, i-180):min(len(s), i+260)].replace("\\n", " ")[:460])
+          print("## URL-like strings")
+          vals = sorted(set(re.findall(r'["\\']([^"\\']{1,240})["\\']', s)))
+          for v in vals:
+              if any(k in v.lower() for k in ("api", "artifact", "manifest", "download", "file", "build")):
+                  print(v)
+          PY
+              fi
+            fi
             echo "MANIFEST_FETCH=BLOCKED" | tee -a "$ART/manifest-fetch.txt"
             cat "$ART/manifest-fetch-attempts.txt" >> "$ART/manifest-fetch.txt"
             echo "ok=false" >> "$GITHUB_OUTPUT"

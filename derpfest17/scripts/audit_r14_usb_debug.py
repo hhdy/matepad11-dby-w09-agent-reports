@@ -42,13 +42,13 @@ symbols = [
     "USB_DWC3_GADGET", "USB_DWC3_DUAL_ROLE", "USB_DWC3_ULPI", "USB_ROLE_SWITCH",
     "USB_CONFIGFS", "USB_CONFIGFS_ACM", "USB_CONFIGFS_UEVENT", "ANDROID_USB_CONFIGFS_UEVENT",
     "TTY", "EXTCON", "USB_ULPI_BUS", "PHY_QCOM_QMP", "PHY_QCOM_QMP_USB",
-    "PHY_QCOM_QMP_COMBO", "PHY_QCOM_QMP_USB_LEGACY", "PHY_QCOM_QUSB2",
+    "PHY_QCOM_QMP_COMBO", "PHY_QCOM_QMP_USB_LEGACY", "PHY_QCOM_QUSB2", "PHY_QCOM_SNPS_FEMTO_V2",
     "PHY_QCOM_USB_HS", "CONFIGFS_FS", "USB_LIBCOMPOSITE", "USB_U_SERIAL", "USB_F_ACM", "TYPEC", "DRM", "DRM_BRIDGE"
 ]
 found = {s: blocks.get(s, []) for s in symbols}
 
 needles = ["USB_DWC3", "USB_DWC3_QCOM", "PHY_QCOM_QMP_USB", "PHY_QCOM_QMP_COMBO",
-           "PHY_QCOM_QUSB2", "PHY_QCOM_USB_HS", "USB_CONFIGFS_ACM", "USB_F_ACM"]
+           "PHY_QCOM_QUSB2", "PHY_QCOM_USB_HS", "PHY_QCOM_SNPS_FEMTO_V2", "USB_CONFIGFS_ACM", "USB_F_ACM"]
 makefile_hits = []
 for base in [root / "drivers/usb", root / "drivers/phy"]:
     for path in base.rglob("Makefile"):

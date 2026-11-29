@@ -213,7 +213,7 @@ jobs:
           case "$image" in /*) ;; *) image="$WORK/$image" ;; esac
           case "$system_map" in /*) ;; *) system_map="$WORK/$system_map" ;; esac
           case "$vmlinux" in /*) ;; *) vmlinux="$WORK/$vmlinux" ;; esac
-          python3 "$GITHUB_WORKSPACE/derpfest17/scripts/check_r14_dby_w09_config.py" "$config" | tee "$ART/final-config-validation.txt"
+          python3 "$GITHUB_WORKSPACE/derpfest17/scripts/check_r14_dby_w09_config.py" "$config" --fragment "$GITHUB_WORKSPACE/derpfest17/kernel/dby_w09_storage_first.fragment.draft" --json | tee "$ART/final-config-validation.json"
           sha256sum "$image" "$system_map" "$vmlinux" "$config" | tee "$ART/r14-build-output-hashes.txt"
           stat -c '%n %s bytes' "$image" "$system_map" "$vmlinux" "$config" | tee "$ART/r14-build-output-sizes.txt"
 
@@ -231,7 +231,7 @@ jobs:
             echo "- R14: $R14_TAG / $R14_COMMIT"
             echo "- GKI build ID: $R14_BUILD_ID"
             echo
-            for f in patch-application.tsv toolchain-pins.txt clang-version.txt rust-version.txt bazel-version.txt final-config-validation.txt r14-build-output-hashes.txt r14-build-output-sizes.txt; do
+            for f in patch-application.tsv toolchain-pins.txt clang-version.txt rust-version.txt bazel-version.txt final-config-validation.json r14-build-output-hashes.txt r14-build-output-sizes.txt; do
               if [ -f "$ART/$f" ]; then echo "## $f"; cat "$ART/$f"; echo; fi
             done
             if [ -f "$ART/r14-kernel-build.log" ]; then echo "## Build log tail"; tail -n 120 "$ART/r14-kernel-build.log"; fi

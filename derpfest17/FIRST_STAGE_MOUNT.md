@@ -43,7 +43,7 @@ Do not remove the stock FDT subtree blindly. Establish whether ABL uses it for o
 
 ## AVB and boot-device selectors are intentionally not guessed
 
-The preflight inventory lists root/chained vbmeta partition names including `vbmeta_system`, `vbmeta_vendor`, `vbmeta_odm`, `vbmeta_cust` and `vbmeta_hw_product`. It does not, in this ZIP, establish the exact descriptor-to-logical-partition chain. Therefore the current candidate uses the generic `avb` flag only as a conservative placeholder, not as a descriptor-level final selection. After the AVB descriptors are parsed, use the appropriate explicit `avb=vbmeta_<name>` selector where the chain requires it. Do not guess the mapping.
+ROUND139 has now closed the stock chain at the descriptor level: root `vbmeta.img` chains to `vbmeta_system`, `vbmeta_vendor`, `vbmeta_odm`, `vbmeta_hw_product`, and `vbmeta_cust`; the corresponding child vbmeta images contain hashtree descriptors for `system`, `vendor`, `odm`, `hw_product`, and `cust`. The stock FDT uses the generic `avb` flag on all five logical mount groups. The Android17 candidate therefore retains generic `avb` exactly as stock; it does not invent per-partition `avb=vbmeta_<name>` selectors. `vbmeta_cust` still has a footer/original-size anomaly, so `cust` remains `nofail` as in the stock fstab.
 
 The fstab `dev` column correctly uses the logical partition names rather than /dev paths; AOSP's dynamic-partition implementation expects the partition name here. The exact UFS controller path and `androidboot.boot_devices` still come from AI2. AOSP documentation notes that Android 12+ devices should pass the boot-device path through bootconfig.
 
@@ -57,7 +57,7 @@ The Android first-stage `MountPartition()` implementation:
 4. iterates only immediately following entries that share the same mountpoint, trying the next filesystem type only when the prior mount failed; and
 5. skips the remaining rows for that mountpoint once one mounts successfully.
 
-This means the EROFS/ext4 alternatives in this fstab are structurally appropriate **only if** they stay consecutive, share exactly the same AVB/fs_mgr flags, and put the intended primary filesystem first. The checker has therefore been strengthened to require EROFS first, ext4 second, consecutive rows, and identical mount/fs_mgr flags between each pair. This is still not an actual fs_mgr or dm-verity execution test.
+This means the EROFS/ext4 alternatives in this fstab are structurally appropriate **only if** they stay consecutive, share exactly the same AVB/fs_mgr flags, and put the intended primary filesystem first. The checker has therefore been strengthened to require ext4 first, EROFS second, consecutive rows, identical mount/fs_mgr flags between each pair, and stock nofail only on cust/hw_product. This is still not an actual fs_mgr or dm-verity execution test.
 
 Source reference for the same mountpoint fallback loop:
 https://android.googlesource.com/platform/system/core/+/c7ea8817ea5b832f388495ce741b3ca547e85820/init/first_stage_mount.cpp

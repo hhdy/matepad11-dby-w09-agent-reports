@@ -225,7 +225,7 @@ jobs:
             --module-list "$ART/dby_w09_module_outs.txt"
           test -s "$ART/dby_w09_module_outs.txt"
           wc -l "$ART/dby_w09_module_outs.txt" | tee "$ART/r14-module-out-count.txt"
-          cp "$ART/dby_w09_module_outs.txt" "$ART/r14-built-modules.txt"
+          cp "$ART/dby_w09_module_outs.txt" "$ART/r14-declared-modules.txt"
           printf "module outputs discovered: %s\n" "$(wc -l < "$ART/dby_w09_module_outs.txt")" > "$ART/r14-module-build-summary.txt"
           git -C "$WORK/common" diff --check
           tools/bazel query //common:dby_w09_modules_install --output=label | tee "$ART/dby_w09-modules-install-query.txt"
@@ -264,8 +264,8 @@ jobs:
           python3 "$GITHUB_WORKSPACE/derpfest17/scripts/check_r14_dby_w09_config.py" "$config" --fragment "$GITHUB_WORKSPACE/derpfest17/kernel/dby_w09_storage_first.fragment.draft" --json | tee "$ART/final-config-validation.json"
           sha256sum "$image" "$system_map" "$vmlinux" "$config" | tee "$ART/r14-build-output-hashes.txt"
           grep -E "LD \\[M\\].*\\.ko|CC \\[M\\].*\\.o" "$ART/r14-kernel-build.log" > "$ART/r14-module-build-lines.txt" || true
-          grep -E "LD \\[M\\].*\\.ko" "$ART/r14-kernel-build.log" | sed -E "s/.*LD \\[M\\] //" > "$ART/r14-built-modules.txt" || true
-          printf "module build log entries: %s\\n" "$(wc -l < "$ART/r14-built-modules.txt")" > "$ART/r14-module-build-summary.txt"
+          grep -E "LD \\[M\\].*\\.ko" "$ART/r14-kernel-build.log" | sed -E "s/.*LD \\[M\\] //" > "$ART/r14-declared-modules.txt" || true
+          printf "module build log entries: %s\\n" "$(wc -l < "$ART/r14-declared-modules.txt")" > "$ART/r14-module-build-summary.txt"
           stat -c '%n %s bytes' "$image" "$system_map" "$vmlinux" "$config" | tee "$ART/r14-build-output-sizes.txt"
 
       - name: Discover module and DTB Kleaf targets
@@ -301,7 +301,7 @@ jobs:
             echo
             echo "## DBY-W09 configured module build"
             if [ -f "$ART/r14-module-build-summary.txt" ]; then cat "$ART/r14-module-build-summary.txt"; fi
-            if [ -f "$ART/r14-built-modules.txt" ]; then cat "$ART/r14-built-modules.txt"; fi
+            if [ -f "$ART/r14-declared-modules.txt" ]; then cat "$ART/r14-declared-modules.txt"; fi
             if [ -f "$ART/cquery-dby-w09-modules-install.txt" ]; then echo "## DBY-W09 modules_install outputs"; cat "$ART/cquery-dby-w09-modules-install.txt"; fi
             if [ -f "$ART/cquery-dby-w09-kmi-symbol-list.txt" ]; then echo "## DBY-W09 KMI symbol-list outputs"; cat "$ART/cquery-dby-w09-kmi-symbol-list.txt"; fi
             echo
@@ -329,7 +329,7 @@ jobs:
             echo "- R14: $R14_TAG / $R14_COMMIT"
             echo "- GKI build ID: $R14_BUILD_ID"
             echo
-            for f in patch-application.tsv toolchain-pins.txt clang-version.txt rust-version.txt bazel-version.txt final-config-validation.json r14-build-output-hashes.txt r14-build-output-sizes.txt r14-module-build-summary.txt r14-built-modules.txt r14-module-inventory.json r14-module-inventory.tsv r14-module-inventory.sha256 r14-kmi-symbol-list.sha256; do
+            for f in patch-application.tsv toolchain-pins.txt clang-version.txt rust-version.txt bazel-version.txt final-config-validation.json r14-build-output-hashes.txt r14-build-output-sizes.txt r14-module-build-summary.txt r14-declared-modules.txt r14-module-inventory.json r14-module-inventory.tsv r14-module-inventory.sha256 r14-kmi-symbol-list.sha256; do
               if [ -f "$ART/$f" ]; then echo "## $f"; cat "$ART/$f"; echo; fi
             done
             if [ -f "$ART/r14-kernel-build.log" ]; then echo "## Build log tail"; tail -n 120 "$ART/r14-kernel-build.log"; fi

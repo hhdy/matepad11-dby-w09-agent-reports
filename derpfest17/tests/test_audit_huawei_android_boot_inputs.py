@@ -76,6 +76,9 @@ class VendorInputAuditTests(unittest.TestCase):
             "ro.vndk.version=30\nro.product.vndk.version=30\nro.apex.updatable=true\nro.treble.enabled=true\nro.board.platform=kona\n",
             encoding="utf-8",
         )
+        vendor_selinux = self.root / "vendor" / "etc" / "selinux"
+        vendor_selinux.mkdir(parents=True)
+        (vendor_selinux / "plat_sepolicy_vers.txt").write_text("30.0\n", encoding="utf-8")
 
         init_dir = self.root / "vendor" / "etc" / "init"
         init_dir.mkdir(parents=True)
@@ -115,6 +118,18 @@ class VendorInputAuditTests(unittest.TestCase):
         self.assertEqual(result["properties"]["ro.product.vndk.version"], "30")
         self.assertEqual(result["properties"]["ro.apex.updatable"], "true")
         self.assertEqual(result["properties"]["ro.treble.enabled"], "true")
+        self.assertEqual(result["properties_by_partition"]["vendor"]["ro.vndk.version"], "30")
+        self.assertEqual(result["vendor_vndk_properties"]["ro.vndk.version"]["vendor"], "30")
+
+    def test_selinux_policy_version_file_is_captured_with_hash(self) -> None:
+        result = MODULE.audit(self.root, None)
+        match = next(
+            item for item in result["sepolicy_version_files"]
+            if item["partition"] == "vendor" and item["path"].endswith("plat_sepolicy_vers.txt")
+        )
+        self.assertEqual(match["values"], ["30.0"])
+        self.assertEqual(match["parse"], "ok")
+        self.assertEqual(len(match["sha256"]), 64)
 
     def test_original_system_matrices_are_not_mixed_with_android17(self) -> None:
         result = MODULE.audit(self.root, None)

@@ -45,7 +45,7 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 
 同型号 Android 12L/API32 已有保留原厂 Vendor、通过目标 libvintf 对单一 GNSS 声明进行最小框架侧修正后启动完成的公开研究证据。该结果不能直接证明 Android 17 兼容，但足以支持先保留 Huawei Vendor/ODM/CUST/HW_PRODUCT，不要过早换 Vendor 或进行全面 HIDL→AIDL 改写。
 
-**最新 FCM 矩阵核实：** DerpFest `android_hardware_interfaces/17` 的构建清单不含 FCM 5，只包含 `6.android17`、7、8、202404、202504、202604。当前 device `target-level` 仍未知；若确认为 5，原厂 Vendor 直通存在官方矩阵缺口；若为 6 或更高，则继续做相应 HAL 的精确匹配。未验证前不换 Vendor，也不伪造 target-level。
+**最新 FCM 矩阵核实：** DerpFest `android_hardware_interfaces/17` 的构建清单不含 FCM 5，只包含 `6.android17`、7、8、202404、202504、202604；但 Android17 `libvintf` 对高于 target-level 的矩阵采用 optional 合并，所以缺少精确 FCM5 文件并非硬阻塞。若真实 target-level=6，则 FCM6 的 HIDL Radio/RadioConfig 是必需项。当前 target-level 仍未知。未验证前不换 Vendor，也不伪造 target-level。
 
 ## Critical remaining integration gates
 
@@ -59,11 +59,11 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
    - Image/modules/DTB/DTBO hashes, vermagic and module inventory.
 4. Establish how Huawei ABL combines/loads the separate `ramdisk` partition for Android 17 first-stage init. `TARGET_COPY_OUT_RAMDISK` only states the Android build destination; it does not prove final partition packing.
 5. Run `scripts/audit_huawei_android_boot_inputs.py` on a local read-only extraction; recover exact device manifest `target-level`, merged Vendor+ODM manifests, init rc and linker namespace inputs. Supply a **separate exact DerpFest 17 framework matrix directory** using `--framework-matrix-root`; the script no longer reuses the stock Android 12 system's FCM files as Android 17 evidence. Do not publish proprietary blobs.
-6. Compare exact target-level with DerpFest17 FCM set. If target-level=5, build a HAL gap inventory before selecting a compatibility bridge; if target-level>=6, run exact DerpFest 17 checkvintf / target libvintf with the untouched Huawei Vendor first.
+6. Use Android17 `libvintf` merge semantics rather than treating a missing exact FCM5 file as a blocker: higher FCMs are optional for a lower target-level. If target-level=6, specifically check mandatory FCM6 HIDL Radio/RadioConfig HALs. Then run exact DerpFest 17 `checkvintf` / target `libvintf` with untouched Huawei Vendor first.
 
 ## Validation performed
 
-- 已为 Vendor 审计工具加入合成回归测试，覆盖 stock Android12 的 FCM5 矩阵不能误判为 DerpFest17 支持、DerpFest17 FCM6 对 target-level6 的匹配，以及 target-level 缺失时保持 UNKNOWN。测试文件已提交，尚未在本环境执行。
+- 已为 Vendor 审计工具加入合成回归测试，覆盖 stock Android12 矩阵不被误作 Android17 矩阵、FCM5 目标将 FCM6 作为 optional、FCM6 exact match，以及 target-level 缺失时保持 UNKNOWN。测试文件已提交，尚未在本环境执行。
 
 - The fstab row set passed a local static structural check: five logical sources, five columns per entry, EROFS/ext4 alternatives, expected mountpoints, read-only mount flags, required fs_mgr flags and consecutive alternative groups.
 - The committed `audit-first-stage-fstab.py` provides the repeatable check. This is not an Android `fs_mgr` parse; it does not inspect the final DTB, AVB descriptors, super metadata or ABL packaging.

@@ -111,3 +111,16 @@ Inner0 FDT 含：
 - 两个 earlycon 诊断 boot：HOST_CANDIDATE_READY / DEVICE_NOT_TESTED。
 
 在用户授权具体 diagnostic manifest 前，不得刷写上述任何变体。若最终 post-shim ramoops 无法证明，corrected GENI earlycon 变体理论上保留 UART 输出路径，但也未进行真实设备验证；不能将其描述为修复已证实。
+
+
+## 6. Inner0 ramoops reserved-memory 静态区间复核
+
+对已下载的 Inner0 源 DTB（SHA-256 3b597c...）反编译结果逐项解析了 /reserved-memory 中全部带 reg 的 immediate child：
+
+- ramoops 区间：[0xa3800000, 0xa3a00000) = 2,097,152 B；
+- 其余 reserved-memory reg 子项：21 个；
+- ramoops 与其余 21 个 reserved-memory reg 区间：静态 overlap count = 0；
+- /memory 的第一个静态 bank 为 [0x80000000, 0xbbb00000)，ramoops 完全位于该 bank；
+- ramoops 节点有 no-map，console-size、record-size、pmsg-size 非零。
+
+这提高了 Inner0 原始静态 FDT 的内部一致性，但仍不证明 shim/ABL 最终 post-handoff FDT 保留该地址和属性，也不证明运行时最终 RAM map 相同。因此 PStore runtime readiness 仍为 UNRESOLVED。

@@ -87,7 +87,7 @@
 因此 READY #5 当前状态更新为：**HOST_CANDIDATE_STATIC_PASS / RUNTIME_SELECTED_FDT_UNRESOLVED / FINAL_REPACK_NOT_DONE**。仍不能判刷写 READY，因为设备不在线、AVB 无可用候选、设备容量与分区映射未知、备份不可执行、VD 运行时 FDT 选择未闭环。
 
 
-## 8. AI1 补充：boot + ramdisk 完整镜像候选已生成（2026-11-30）
+## 8. AI1 补充：旧版 boot + ramdisk 候选已生成（2026-11-30；旧 boot 已作废）
 
 在前述 FDT/ramdisk fstab 独立候选之后，已继续生成两份完整镜像副本，且通过 GitHub Actions 构建与回读校验：
 
@@ -138,3 +138,6 @@
 - Ramdisk 非目标 CPIO entries 与 `/init` payload 不变；API36 标记仍在。
 
 Artifact 独立回读确认 candidate boot/ramdisk 文件 SHA 与报告一致。此工作仅修正 header ID/DTB pool 和 metadata fstab；没有 AVB signature，不代表刷写 READY。设备不在线、AVB/dm-verity、运行时 VD DTBO 选择、物理 super 容量、分区备份和用户刷写授权仍未通过。
+
+
+**重要更正：** §8 中 boot SHA `727b2eee…` 的候选 ID 未更新，已废弃。当前唯一有效的主机侧 boot 候选是 §10 中 SHA `7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070` 的文件；ramdisk 候选 SHA 仍为 `5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118`。只使用 workflow `46289630063` / artifact `15320703831`。

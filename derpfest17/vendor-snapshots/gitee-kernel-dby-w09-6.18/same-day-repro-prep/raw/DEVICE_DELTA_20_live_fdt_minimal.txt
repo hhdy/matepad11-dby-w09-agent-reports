@@ -1,0 +1,107 @@
+FDT bytes 800316 nodes 4566 version 17
+model      = b'Huawei Technologies, Inc. DBY-W09'
+compatible = b'qcom,kona-qrd\x00qcom,kona\x00qcom,qrd'
+qcom,msm-id= 0000016400020001
+qcom,board-id= 0000200e
+bootargs   = rcupdate.rcu_expedited=1 rcu_nocbs=0-7 kpti=off earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.console=ttyMSM0 androidboot.memcg=1 lpm_levels.sleep_disabled=1 video=vfb:640x400,bpp=32,memsize=3072000 msm_rtb.filter=0x237 service_locator.enable=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 cgroup.memory=nokmem,nosocket reboot=panic_warm androidboot.selinux=enforce unmovable_isolate1=2:256M,3:312M,4:348M buildvariant=user nokaslr androidboot.verifiedbootstate=orange androidboot.keymaster=1  androidboot.bootdevice=1d84000.ufshc androidboot.fstab_suffix=default androidboot.boot_devices=soc/1d84000.ufshc androidboot.serialno=<REDACTED> androidboot.swtype=normal fg_cali=0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0 direct_charger=0,0,0,0 androidboot.hwsim=single normal_reset_type=NORMALBOOT reboot_reason=NORMALBOOT sreason=D_PS_HOLD reset_type=COLD oba_version=20230714121121_OBA_VERSION HIMNTN=0x401C85F2FE console=NULL loglevel=0 androidboot.baseband=mdm msm_drm.dsi_display0=lcd_kit_debussy_290_20d_10p9_qcom: hw_backlight=hw_rt8555 TP_COLOR=210  panel_sn=<REDACTED>  enter_recovery=0 devmodel=DBY-W09 marketingName="HUAWEI MatePad 11" androidboot.product.hardware.sku=DBY-W09 check_vc=1 androidboot.dtbo_idx=2 usb_macbt=normal androidboot.odm.conn.chiptype=Q userlock=locked androidboot.oemmode=rd  boot_detector_enable=1  boot_recovery_enable=1 bopd_mem_sp=on bopd.mode=0x bootfailno=0x  userdata_2mb_align=true ro.boot.powerkey_restart_type=1
+linux,initrd-start = 0x0
+linux,initrd-end = 0xf015749a
+/memory entries 3 [('0x80000000', '0x39900000'), ('0x200000000', '0x200000000'), ('0xc0000000', '0xc0000000')] total_bytes 12776898560
+/memory children []
+/reserved-memory nodes 38
+   /reserved-memory
+   /reserved-memory/hyp_region@80000000
+   /reserved-memory/xbl_aop_region@80700000
+   /reserved-memory/reserved-memory@80860000
+   /reserved-memory/res_xbl_uefi_log_region@80880000
+   /reserved-memory/smem_region@80900000
+   /reserved-memory/removed_region@80b00000
+   /reserved-memory/pil_camera_region@86200000
+   /reserved-memory/pil_wlan_fw_region@86700000
+   /reserved-memory/pil_ipa_fw_region@86800000
+   /reserved-memory/pil_ipa_gsi_region@86810000
+   /reserved-memory/pil_gpu_region@8681a000
+   /reserved-memory/pil_npu_region@86900000
+   /reserved-memory/pil_video_region@86e00000
+   /reserved-memory/pil_cvp_region@87300000
+   /reserved-memory/pil_cdsp_region@87800000
+   /reserved-memory/pil_slpi_region@88c00000
+   /reserved-memory/pil_adsp_region@8a100000
+   /reserved-memory/pil_spss_region@8be00000
+   /reserved-memory/cdsp_secure_heap@8bf00000
+   /reserved-memory/adsp_region
+   /reserved-memory/sdsp_region
+   /reserved-memory/cdsp_region
+   /reserved-memory/cont_splash_region@9c000000
+   /reserved-memory/disp_rdump_region@9c000000
+   /reserved-memory/dfps_data_region@9e300000
+   /reserved-memory/mem_dump_region
+   /reserved-memory/sp_region
+   /reserved-memory/user_contig_region
+   /reserved-memory/rainbow_mem@b0000000
+   /reserved-memory/bootfail_mem@b0400000
+   /reserved-memory/kerneldump
+   /reserved-memory/qseecom_region
+   /reserved-memory/qseecom_ta_region
+   /reserved-memory/secure_display_region
+   /reserved-memory/cnss_wlan_region
+   /reserved-memory/linux,cma
+   /reserved-memory/mailbox_region
+fstab/firmware nodes ['/soc/qcom,cam_smmu/msm_cam_smmu_icp/iova-mem-map/iova-mem-region-firmware', '/firmware', '/firmware/android', '/firmware/android/vbmeta', '/firmware/android/fstab', '/firmware/android/fstab/system_ext4', '/firmware/android/fstab/system_erofs', '/firmware/android/fstab/vendor_ext4', '/firmware/android/fstab/vendor_erofs', '/firmware/android/fstab/odm_ext4', '/firmware/android/fstab/odm_erofs', '/firmware/android/fstab/cust_ext4', '/firmware/android/fstab/cust_erofs', '/firmware/android/fstab/hw_product_ext4', '/firmware/android/fstab/hw_product_erofs', '/firmware/android/fstab/version_ext4', '/firmware/android/fstab/version_erofs', '/firmware/android/fstab/preload_ext4', '/firmware/android/fstab/preload_erofs', '/firmware/android/fstab/preas_ext4']
+ -- /soc/qcom,cam_smmu/msm_cam_smmu_icp/iova-mem-map/iova-mem-region-firmware ['iova-region-name', 'iova-region-start', 'iova-region-len', 'iova-region-id', 'status']
+ -- /firmware ['phandle']
+ -- /firmware/android ['compatible']
+ -- /firmware/android/vbmeta ['compatible', 'parts', 'ta_parts']
+ -- /firmware/android/fstab ['compatible']
+ -- /firmware/android/fstab/system_ext4 ['mnt_point', 'dev', 'type', 'mnt_flags', 'fsmgr_flags', 'status']
+== /firmware/android/vbmeta
+   compatible     = android,vbmeta
+   parts          = vbmeta,boot,ramdisk,eng_system,eng_vendor,vbmeta_system,vbmeta_vendor,vbmeta_odm,vbmeta_hw_product,vbmeta_cust,version,preload,dtbo
+   ta_parts       = boot,ramdisk,vbmeta_system,vbmeta_vendor,vbmeta_odm,vbmeta_hw_product,preas,preavs,vbmeta_cust,dtbo
+== /firmware/android
+   compatible     = android,firmware
+== /firmware/about
+== fstab entries
+  system_ext4                                    dev=system                 type=ext4   flags=ro                                     fsmgr=wait,logical,avb
+  system_erofs                                   dev=system                 type=erofs  flags=ro                                     fsmgr=wait,logical,avb
+  vendor_ext4                                    dev=vendor                 type=ext4   flags=ro                                     fsmgr=wait,logical,avb
+  vendor_erofs                                   dev=vendor                 type=erofs  flags=ro                                     fsmgr=wait,logical,avb
+  odm_ext4                                       dev=odm                    type=ext4   flags=ro                                     fsmgr=wait,logical,avb
+  odm_erofs                                      dev=odm                    type=erofs  flags=ro                                     fsmgr=wait,logical,avb
+  cust_ext4                                      dev=cust                   type=ext4   flags=ro                                     fsmgr=wait,nofail,logical,avb
+  cust_erofs                                     dev=cust                   type=erofs  flags=ro                                     fsmgr=wait,nofail,logical,avb
+  hw_product_ext4                                dev=hw_product             type=ext4   flags=ro                                     fsmgr=wait,nofail,logical,avb
+  hw_product_erofs                               dev=hw_product             type=erofs  flags=ro                                     fsmgr=wait,nofail,logical,avb
+  version_ext4                                   dev=/dev/block/by-name/version type=ext4   flags=ro                                     fsmgr=wait,nofail,avb
+  version_erofs                                  dev=/dev/block/by-name/version type=erofs  flags=ro                                     fsmgr=wait,nofail,avb
+  preload_ext4                                   dev=/dev/block/by-name/preload type=ext4   flags=ro                                     fsmgr=wait,nofail,avb
+  preload_erofs                                  dev=/dev/block/by-name/preload type=erofs  flags=ro                                     fsmgr=wait,nofail,avb
+  preas_ext4                                     dev=/dev/block/by-name/preas type=ext4   flags=ro                                     fsmgr=wait,nofail,avb
+  preas_erofs                                    dev=/dev/block/by-name/preas type=erofs  flags=ro                                     fsmgr=wait,nofail,avb
+  preavs_ext4                                    dev=/dev/block/by-name/preavs type=ext4   flags=ro                                     fsmgr=wait,nofail,avb
+  preavs_erofs                                   dev=/dev/block/by-name/preavs type=erofs  flags=ro                                     fsmgr=wait,nofail,avb
+  metadata                                       dev=/dev/block/by-name/metadata type=ext4   flags=rw,noatime,nosuid,nodev,discard        fsmgr=wait,first_stage_mount,check,formattable
+  patch_ext4                                     dev=/dev/block/by-name/patch type=ext4   flags=ro                                     fsmgr=wait,nofail,avb_keys=/patch_avb_key
+  patch_erofs                                    dev=/dev/block/by-name/patch type=erofs  flags=ro                                     fsmgr=wait,nofail,avb_keys=/patch_avb_key
+== status of fstab nodes
+   system_ext4 -> okay
+   system_erofs -> okay
+   vendor_ext4 -> okay
+   vendor_erofs -> okay
+   odm_ext4 -> okay
+   odm_erofs -> okay
+   cust_ext4 -> okay
+   cust_erofs -> okay
+   hw_product_ext4 -> okay
+   hw_product_erofs -> okay
+   version_ext4 -> okay
+   version_erofs -> okay
+   preload_ext4 -> okay
+   preload_erofs -> okay
+   preas_ext4 -> okay
+   preas_erofs -> okay
+   preavs_ext4 -> okay
+   preavs_erofs -> okay
+   metadata -> okay
+   patch_ext4 -> okay
+   patch_erofs -> okay

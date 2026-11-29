@@ -601,3 +601,10 @@ The SM8250 USB1 node's actual compatibles map to these exact R14 drivers and Kco
 - GKI defconfig already enables `USB_GADGET`, `USB_DWC3`, `USB_CONFIGFS`, `USB_CONFIGFS_ACM`, `ANDROID_USB_CONFIGFS_UEVENT`, `DRM` and `TYPEC`; these satisfy the core gadget and QMP Combo dependency path.
 
 These are source/config prerequisites only. The generic SoC USB1 wrapper and both PHY nodes remain disabled until exact HOS4.3 board-level status/supply/role wiring is established. No USB1 probe or ACM host enumeration is proven.
+
+
+## HOS4.3 stock DTBO correlation — USB3 PHY remains partially unresolved
+
+The frozen ROUND138 HOS4.3 Entry2/Entry8 comparison identifies stock DTBO fragments `fragment@10` and `fragment@113` targeting `/soc/ssphy@88e8000`, adding the properties `extcon` and `qmp-phy-init-seq`. The address `0x88e8000` matches the R14 SM8250 USB1 QMP Combo PHY node. This is additional static evidence that the stock USB3 PHY needs board-level extcon and QMP initialization data.
+
+The ROUND138 report does not contain the raw property payload bytes, resolved extcon phandle, or the final post-ABL base FDT. It also does not prove the DWC3 wrapper/child and USB2 HS PHY board-level status/supply values. Therefore the R14 board DTS candidate intentionally does not invent `extcon`, `qmp-phy-init-seq`, supplies, or status overrides. These exact values remain a blocker to USB1 PHY probe and USB3 operation. See the frozen [ROUND138 DTBO comparison report](https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/493df45b209f72f36e61087ad9566c35f9965f72/firmware-analysis/round138/round138-dtbo-variant-and-live-fdt-delta-audit.md).

@@ -164,3 +164,8 @@ The Pass12 sanitized evidence artifact is attached to Actions run `46257498598` 
 ## Pass3 exact source delta audit complete
 
 The R14 source delta audit now covers 34 critical paths with exact baseline/R14 blob IDs. Qualcomm UFS platform parser/host glue, PM8150 RPMh regulator, regulator dummy, SM8250 GCC, RPMhPD, interconnect, QMP Combo/Femto V2, DWC3 UDC/gadget, ConfigFS ACM, Qualcomm GENI/MSM UART and RPMh clock/provider files are byte-identical to the comparison baseline. The changed board-relevant paths are UFS core, GDSC and the SM8750-only UFS PHY table hunk; USB core change is host-side only. Full matrix: [R14_RELEVANT_SOURCE_DELTA.md](R14_RELEVANT_SOURCE_DELTA.md). Pass3 workflow run `46262239062` succeeded; unified patch SHA-256 `9b54b656704dd0f9569167f82b718570618aa80a36136f92d13bed5689515df7`.
+
+
+## Pass4 regulator/OF exact-source audit complete
+
+Pass4 run `46263536475` confirms the R14 regulator dummy build wiring and OF full-constraints implementation are byte-identical to the comparison baseline: `drivers/regulator/Makefile`, `drivers/regulator/Kconfig`, `drivers/regulator/dummy.c`, `drivers/of/base.c`, `include/linux/of.h` and `include/linux/regulator/driver.h`. This closes the software no-parent RPMh provider fallback question; the physical PMIC input rail remains unproven. Detailed hashes and implications: [R14 source-delta impact review](R14_SOURCE_DELTA_IMPACT_REVIEW.md).

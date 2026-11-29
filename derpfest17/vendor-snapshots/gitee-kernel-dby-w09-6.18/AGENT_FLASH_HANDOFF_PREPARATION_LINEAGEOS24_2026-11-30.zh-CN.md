@@ -109,3 +109,7 @@ Agent 每次执行只需把完整原始日志、命令清单、SHA256、错误�
 - Agent 首先输出实际文件长度（精确 byte）、SHA256、头部 magic、是否 Android sparse image；若 sparse，使用 `lpdump`/等价只读工具导出 LP metadata 和分区列表，再分别计算提取后 cust/odm/system/vendor 原始镜像 SHA256。
 - 只读取并输出必要的 LP metadata / 分区 SHA，不公开原始 vendor 或 proprietary image 内容。
 - super 与设备实际 super 容量、group metadata、分区大小和 AVB descriptors 对照完成前，状态保持 STOPPED_BLOCKED；不得写入设备。
+
+## 6. 群主动态分区镜像已完成主机侧身份核验（2026-11-30）
+
+Agent 已定位真实文件 super_a17_aosp_v35_qsee_cma.img，原始大小 3,025,839,616 B，SHA-256 e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73。Sparse 结构完整；LP metadata 经自写只读解析器校验；cust/odm/system/vendor raw hashes 与 WQSQW v35 记录 4/4 匹配。此结果解除 super/GSI 输入身份阻塞，但不代表 super 可直接刷写；Agent 仍需只读取得目标设备真实 super 容量、分区映射、slot 和备份证据。该镜像没有独立 vbmeta，AVB 必须另行审计。详见 DYNAMIC_IMAGE_AUDIT_AI1_REVIEW_2026-11-30.zh-CN.md。

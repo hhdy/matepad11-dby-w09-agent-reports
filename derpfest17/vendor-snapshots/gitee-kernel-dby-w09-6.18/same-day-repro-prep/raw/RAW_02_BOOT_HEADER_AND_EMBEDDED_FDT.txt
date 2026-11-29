@@ -1,0 +1,105 @@
+# RAW_02_BOOT_HEADER_AND_EMBEDDED_FDT — generated 2026-11-30T00:56:51+08:00 (read-only)
+
+$ python boot_audit.py boot_618_qseecom_cma_v35.img work/boot
+FILE=boot_618_qseecom_cma_v35.img
+SIZE=100663296
+SHA256=93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb
+MAGIC=b'ANDROID!'
+KERNEL_SIZE=14608889 KERNEL_ADDR=0x8000
+RAMDISK_SIZE=0 RAMDISK_ADDR=0x5000000
+SECOND_SIZE=0 TAGS_ADDR=0x100
+PAGE_SIZE=4096 HEADER_VERSION=2 OS_VERSION=0x1600014b
+NAME=''
+CMDLINE=earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 reboot=panic_warm ignore_loglevel panic=0 androidboot.selinux=permissive androidboot.force_normal_boot=1 console=tty0 regulator_ignore_unused pd_ignore_unused clk_ignore_unused nokaslr androidboot.boot_devices=soc/1d84000.ufshc androidboot.vbmeta.device_state=unlocked
+EXTRA_CMDLINE=' androidboot.veritymode=enforcing'
+RECOVERY_DTBO_SIZE=0 RECOVERY_DTBO_OFFSET=0 HEADER_SIZE=1660
+DTB_SIZE=1664243 DTB_ADDR=0x1f00000
+EXPECTED_DTB_OFFSET=14614528
+FDT_MAGIC_HITS=4
+  FDT0 offset=14614528 totalsize=556524 end=15171052 in_bounds=True sha256=df2730f3d2e9bdabad874c3ef7399534c5c6070b046c4524224aa461ba2c70f7
+  FDT1 offset=15171052 totalsize=556520 end=15727572 in_bounds=True sha256=f3dcba83e73f4d868e8e069369eb499ecde399a9034010be8bb34af4786e9817
+  FDT2 offset=15727572 totalsize=551026 end=16278598 in_bounds=True sha256=6cda673986bf814c9f118aa129e3e85f235def6ce6f607f6a724b6fa135a0835
+  FDT3 offset=16278598 totalsize=173 end=16278771 in_bounds=True sha256=c09a56af62d9897e87d64b71f4fd750ace969f2f167ec82839bb8abeb96f4f57
+DTB_REGION_FIRST=14614528 DTB_REGION_LAST=16278771 SPAN=1664243
+DTB_REGION_EQUALS_DTB_SIZE=True
+DTB_OFFSET_MATCHES_HEADER=True
+
+$ python - <<'PY'  # per-FDT root selection properties + fstab presence
+=== boot-image FDT0 (ABL candidate) (work/boot/fdt0.dtb)
+    totalsize=556524 nodes=3471
+    compatible     = str:qcom,kona
+    model          = str:Qualcomm Technologies, Inc. kona v2.1 SoC
+    qcom,board-id  = u32[0, 0]
+    qcom,msm-id    = u32[356, 131073]
+    android-fstab-node=True
+    fstab compatible=str:android,fstab status=present(len=0)
+    metadata flags=str:wait,first_stage_mount,check,formattable
+    /memory reg=u32[0, 0, 0, 0]
+    /chosen keys=['bootargs']
+    /chosen/bootargs=str:rcupdate.rcu_expedited=1 rcu_nocbs=0-7 kpti=off
+    __symbols__=True __fixups__=False __local_fixups__=False
+    /rootparam=True
+=== boot-image FDT1 (ABL candidate) (work/boot/fdt1.dtb)
+    totalsize=556520 nodes=3471
+    compatible     = str:qcom,kona
+    model          = str:Qualcomm Technologies, Inc. kona v2 SoC
+    qcom,board-id  = u32[0, 0]
+    qcom,msm-id    = u32[356, 131072]
+    android-fstab-node=True
+    fstab compatible=str:android,fstab status=present(len=0)
+    metadata flags=str:wait,first_stage_mount,check,formattable
+    /memory reg=u32[0, 0, 0, 0]
+    /chosen keys=['bootargs']
+    /chosen/bootargs=str:rcupdate.rcu_expedited=1 rcu_nocbs=0-7 kpti=off
+    __symbols__=True __fixups__=False __local_fixups__=False
+    /rootparam=True
+=== boot-image FDT2 (ABL candidate) (work/boot/fdt2.dtb)
+    totalsize=551026 nodes=3433
+    compatible     = str:qcom,kona
+    model          = str:Qualcomm Technologies, Inc. kona v1 SoC
+    qcom,board-id  = u32[0, 0]
+    qcom,msm-id    = u32[356, 65536]
+    android-fstab-node=True
+    fstab compatible=str:android,fstab status=present(len=0)
+    metadata flags=str:wait,first_stage_mount,check,formattable
+    /memory reg=u32[0, 0, 0, 0]
+    /chosen keys=['bootargs']
+    /chosen/bootargs=str:rcupdate.rcu_expedited=1 rcu_nocbs=0-7 kpti=off
+    __symbols__=True __fixups__=False __local_fixups__=False
+    /rootparam=True
+=== boot-image FDT3 (payload, no board props) (work/boot/fdt3.dtb)
+    totalsize=173 nodes=1
+    android-fstab-node=False
+    /chosen keys=[]
+    __symbols__=False __fixups__=False __local_fixups__=False
+    /rootparam=False
+=== inner 64MiB container FDT0 (dby-w09 mainline) (work/inner/inner_fdt0.dtb)
+    totalsize=131825 nodes=1099
+    compatible     = str:qcom,kona
+    model          = str:Qualcomm Technologies, Inc. kona v2.1 SoC
+    qcom,board-id  = present(len=0)
+    qcom,msm-id    = u32[356, 131073]
+    chassis-type   = str:tablet
+    android-fstab-node=False
+    /memory reg=hex:0000000080000000000000003bb0000000000000c000000000000000c000000000000001800000000000000100000000
+    /chosen keys=['#address-cells', '#size-cells', 'ranges', 'stdout-path']
+    __symbols__=True __fixups__=False __local_fixups__=False
+    /rootparam=False
+=== inner 64MiB container FDT1 (SM8250 MTP) (work/inner/inner_fdt1.dtb)
+    totalsize=125283 nodes=1058
+    compatible     = u32[1902341997, 745762104, 842346541, 1836347392, 1902341997, 745762104, 842346496]
+    model          = str:Qualcomm Technologies, Inc. SM8250 MTP
+    qcom,board-id  = u32[0, 0]
+    qcom,msm-id    = u32[356, 131073]
+    chassis-type   = str:handset
+    android-fstab-node=False
+    /chosen keys=['bootargs', 'stdout-path']
+    /chosen/bootargs=str:ignore_loglevel panic=0
+    __symbols__=False __fixups__=False __local_fixups__=False
+    /rootparam=False
+=== inner 64MiB container FDT2 (stub) (work/inner/inner_fdt2.dtb)
+    totalsize=131 nodes=1
+    android-fstab-node=False
+    /chosen keys=[]
+    __symbols__=False __fixups__=False __local_fixups__=False
+    /rootparam=False

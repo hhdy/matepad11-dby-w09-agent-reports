@@ -68,8 +68,9 @@ Required categories:
 - AOSP requires `logical` and `first_stage_mount` for logical partitions. Non-A/B devices must not use `slotselect`.
 - The UFS `super` block-device symlink depends on the real boot-device path exposed to first-stage init. AI2 must verify `androidboot.boot_devices`.
 - The super backing block device may need the `super_block_device` SELinux label in the matching file_contexts.
-- Preserve AVB. The exact HOS4.3 vbmeta root/chained vbmeta descriptor relationships for system/vendor/odm/cust/hw_product must determine whether each fstab row uses unqualified `avb` or a specific `avb=vbmeta_<name>` value.
-- Do not change the fstab AVB selector, rebuild authenticated partition images, or produce a flash candidate until descriptor mapping is verified.
+- Preserve AVB. ROUND139 confirms the root `vbmeta` chain to `vbmeta_system`, `vbmeta_vendor`, `vbmeta_odm`, `vbmeta_hw_product` and `vbmeta_cust`, with matching hashtree descriptors. The stock FDT uses the generic `avb` flag for all five LP mount groups, so retain that exact flag rather than guessing per-partition `avb=vbmeta_<name>` overrides.
+- `vbmeta_cust` has a remaining footer/original-size anomaly; do not repair or repack it. Keep `cust` with stock `nofail` so a failed optional cust mount does not block the Android core mount.
+- Do not change the fstab AVB selector, rebuild authenticated partition images, or produce a flash candidate until the entire root/child vbmeta package chain and real partition sizes have been reconciled.
 
 ## First-stage success evidence
 

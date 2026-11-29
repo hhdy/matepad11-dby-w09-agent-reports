@@ -1,0 +1,175 @@
+name: R14 regulator and UFS power-domain source semantics audit
+
+on:
+  push:
+    branches: [derpfest17-ai2-r14-kernel]
+    paths: ["derpfest17/kernel/R14_POWER_AUDIT_TRIGGER.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: r14-power-semantics-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      R14_TAG: android17-6.18-2026-09_r14
+      R14_COMMIT: 26c72498ee16574e937fb78bfbbdd2c4ddf3e806
+      R14_TAG_OBJECT: 4ddd8e8c3e672665c51b034b713211c287dcdbaf
+      R14_TREE: d50844ca0c3ef306d8569b6524df2f8fde7607ce
+      ACK_TAG: android17-6.18.33_r00
+      ACK_COMMIT: 8ad08f75ddf056e1ee600e1339e0463c5fcbdc9a
+      ACK_TAG_OBJECT: 369fecee1ecf4c78af4889640c618cc9a19f3921
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: derpfest17-ai2-r14-kernel
+
+      - name: Fetch immutable R14 and comparison ACK sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/power-audit"
+          ART="$RUNNER_TEMP/power-audit-artifacts"
+          mkdir -p "$WORK" "$ART"
+          echo "WORK=$WORK" >> "$GITHUB_ENV"
+          echo "ART=$ART" >> "$GITHUB_ENV"
+          git init "$WORK/common"
+          git -C "$WORK/common" remote add origin https://android.googlesource.com/kernel/common
+          git -C "$WORK/common" fetch --depth=1 origin "refs/tags/$R14_TAG:refs/tags/$R14_TAG"
+          test "$(git -C "$WORK/common" rev-parse "refs/tags/$R14_TAG")" = "$R14_TAG_OBJECT"
+          test "$(git -C "$WORK/common" rev-parse "refs/tags/$R14_TAG^{}")" = "$R14_COMMIT"
+          git -C "$WORK/common" checkout --detach "$R14_COMMIT"
+          test "$(git -C "$WORK/common" rev-parse 'HEAD^{tree}')" = "$R14_TREE"
+          git -C "$WORK/common" fetch --depth=1 origin "refs/tags/$ACK_TAG:refs/tags/$ACK_TAG"
+          test "$(git -C "$WORK/common" rev-parse "refs/tags/$ACK_TAG")" = "$ACK_TAG_OBJECT"
+          test "$(git -C "$WORK/common" rev-parse "refs/tags/$ACK_TAG^{}")" = "$ACK_COMMIT"
+          git -C "$WORK/common" status --porcelain | tee "$ART/r14-worktree-status.txt"
+          test -z "$(git -C "$WORK/common" status --porcelain)"
+          printf 'R14_TAG=%s\nR14_TAG_OBJECT=%s\nR14_COMMIT=%s\nR14_TREE=%s\nACK_TAG=%s\nACK_COMMIT=%s\n' "$R14_TAG" "$R14_TAG_OBJECT" "$R14_COMMIT" "$R14_TREE" "$ACK_TAG" "$ACK_COMMIT" | tee "$ART/source-pins.txt"
+
+      - name: Compare exact regulator, RPMhPD, OPP and GenPD implementations
+        shell: bash
+        run: |
+          set -euo pipefail
+          C="$WORK/common"
+          git -C "$C" diff --no-ext-diff --no-color --unified=12 "$R14_COMMIT" "$ACK_COMMIT" -- \
+            drivers/regulator/core.c drivers/regulator/of_regulator.c \
+            drivers/pmdomain/qcom/rpmhpd.c drivers/base/power/common.c \
+            drivers/opp/core.c include/linux/pm_opp.h \
+            drivers/ufs/host/ufs-qcom.c drivers/phy/qualcomm/phy-qcom-qmp-ufs.c \
+            > "$ART/r14-vs-633-power-opp-source.diff"
+          git -C "$C" diff --stat "$R14_COMMIT" "$ACK_COMMIT" -- \
+            drivers/regulator/core.c drivers/regulator/of_regulator.c \
+            drivers/pmdomain/qcom/rpmhpd.c drivers/base/power/common.c \
+            drivers/opp/core.c include/linux/pm_opp.h \
+            drivers/ufs/host/ufs-qcom.c drivers/phy/qualcomm/phy-qcom-qmp-ufs.c \
+            | tee "$ART/r14-vs-633-power-opp-diff-stat.txt"
+          sha256sum "$ART/r14-vs-633-power-opp-source.diff" | tee "$ART/source-diff.sha256"
+          python3 - "$C" "$ART/semantic-checks.json" <<'PY'
+          import sys,re,json,hashlib
+          from pathlib import Path
+          root=Path(sys.argv[1]); out=Path(sys.argv[2])
+          def read(p): return (root/p).read_text(errors="replace")
+          def body(src, signature):
+              m=re.search(signature,src)
+              if not m: return None
+              start=src.find("{",m.end())
+              if start<0: return None
+              depth=0
+              for i in range(start,len(src)):
+                  if src[i]=="{": depth+=1
+                  elif src[i]=="}":
+                      depth-=1
+                      if depth==0: return src[start:i+1]
+              return None
+          reg=read("drivers/regulator/core.c")
+          funcs={}
+          for name,pat in [
+            ("regulator_set_load",r"\\bint\\s+regulator_set_load\\s*\\("),
+            ("consumer_enable",r"\\bstatic\\s+int\\s+_regulator_handle_consumer_enable\\s*\\("),
+            ("consumer_disable",r"\\bstatic\\s+int\\s+_regulator_handle_consumer_disable\\s*\\("),
+            ("drms_update",r"\\bstatic\\s+int\\s+drms_uA_update\\s*\\(")]:
+              b=body(reg,pat); funcs[name]=b
+          checks={}
+          b=funcs["regulator_set_load"]
+          checks["regulator_set_load_enable_count_gated_drms"]=bool(b and "regulator->enable_count" in b and "drms_uA_update" in b)
+          b=funcs["consumer_enable"]
+          checks["first_consumer_enable_updates_drms"]=bool(b and "enable_count++" in b and "drms_uA_update" in b)
+          b=funcs["consumer_disable"]
+          checks["last_consumer_disable_updates_drms"]=bool(b and "enable_count--" in b and "drms_uA_update" in b)
+          pd=read("drivers/base/power/common.c")
+          b=body(pd,r"\\bint\\s+devm_pm_domain_attach_list\\s*\\(")
+          checks["devm_pm_domain_attach_list_returns_attached_count"]=bool(b and "return num_pds" in b)
+          opp=read("include/linux/pm_opp.h")
+          checks["opp_config_has_required_dev_index"]="required_dev_index" in opp
+          oppc=read("drivers/opp/core.c")
+          checks["devm_pm_opp_set_config_present"]="devm_pm_opp_set_config" in oppc
+          rpm=read("drivers/pmdomain/qcom/rpmhpd.c")
+          checks["rpmhpd_source_has_mmcx_descriptors"]="mmcx" in rpm and "mmcx_w_cx_parent" in rpm
+          checks["rpmhpd_source_has_sm8250_table"]="sm8250" in rpm.lower()
+          paths=["drivers/regulator/core.c","drivers/base/power/common.c","drivers/pmdomain/qcom/rpmhpd.c","drivers/opp/core.c","include/linux/pm_opp.h"]
+          hashes={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in paths}
+          result={"checks":checks,"all_core_contract_checks_pass":all(checks[k] for k in [
+            "regulator_set_load_enable_count_gated_drms",
+            "first_consumer_enable_updates_drms",
+            "last_consumer_disable_updates_drms",
+            "devm_pm_domain_attach_list_returns_attached_count",
+            "opp_config_has_required_dev_index",
+            "devm_pm_opp_set_config_present"]),
+            "r14_source_file_sha256":hashes}
+          out.write_text(json.dumps(result,indent=2,sort_keys=True)+"\\n")
+          print(json.dumps(result,indent=2,sort_keys=True))
+          if not result["all_core_contract_checks_pass"]: raise SystemExit("one or more R14 core API contract checks require manual review")
+          PY
+
+      - name: Publish R14 power and OPP semantics report
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          mkdir -p "$ART"
+          {
+            echo "# R14 regulator / RPMhPD / OPP source semantics audit"
+            echo
+            echo "- Run: $GITHUB_RUN_ID"
+            echo "- R14: $R14_TAG / $R14_COMMIT"
+            echo "- ACK comparison: $ACK_TAG / $ACK_COMMIT"
+            echo "- Scope: exact public source comparison only; no build or device operation."
+            echo
+            if [ -f "$ART/source-pins.txt" ]; then cat "$ART/source-pins.txt"; fi
+            if [ -f "$ART/r14-vs-633-power-opp-diff-stat.txt" ]; then echo; cat "$ART/r14-vs-633-power-opp-diff-stat.txt"; fi
+            if [ -f "$ART/semantic-checks.json" ]; then echo; cat "$ART/semantic-checks.json"; fi
+            echo
+            echo "## Interpretation limits"
+            echo "- A source-level API check does not validate the candidate patch, DT schema, board rail topology, runtime votes, or hardware behavior."
+            echo "- Any changed R14 implementation must be reviewed before carrying forward 6.18.33 assumptions."
+          } > "$ART/R14_POWER_OPP_SEMANTICS_REPORT.md"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin derpfest17-ai2-r14-kernel
+          git checkout derpfest17-ai2-r14-kernel
+          git reset --hard FETCH_HEAD
+          if [ -f "$ART/R14_POWER_OPP_SEMANTICS_REPORT.md" ]; then
+            cp "$ART/R14_POWER_OPP_SEMANTICS_REPORT.md" derpfest17/kernel/R14_POWER_OPP_SEMANTICS_REPORT.md
+            git add derpfest17/kernel/R14_POWER_OPP_SEMANTICS_REPORT.md
+            git commit -m "R14: publish regulator and OPP source semantics audit" || true
+            git push origin HEAD:derpfest17-ai2-r14-kernel || true
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/power-audit-evidence"
+          cp "$ART"/*.txt "$ART"/*.json "$ART"/*.sha256 "$ART"/*.md "$GITHUB_WORKSPACE/power-audit-evidence/" 2>/dev/null || true
+
+      - name: Upload sanitized source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r14-power-opp-source-evidence
+          path: power-audit-evidence/
+          if-no-files-found: warn
+          retention-days: 30

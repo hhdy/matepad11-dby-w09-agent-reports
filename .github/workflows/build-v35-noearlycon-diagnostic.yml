@@ -19,11 +19,33 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y device-tree-compiler
-      - name: Fetch and build deterministic diagnostic copy
+      - name: Fetch binary objects through filtered Gitee Git clone
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p out
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            rm -rf /tmp/gitee-v35
+            if git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:limit=25m --no-checkout --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-v35; then
+              ok=1
+              break
+            fi
+            echo "Gitee filtered clone attempt $attempt failed"
+            sleep $((attempt * 5))
+          done
+          test "$ok" -eq 1
+          git -C /tmp/gitee-v35 rev-parse HEAD > out/GITEE_HEAD
+          git -C /tmp/gitee-v35 show HEAD:boot-ramdisk/boot_618_qseecom_cma_v35.img.gz > out/source-boot.img.gz
+          git -C /tmp/gitee-v35 show HEAD:boot-ramdisk/ramdisk_initboot_a17_v2.img > out/ramdisk_initboot_a17_v2.img
+          git -C /tmp/gitee-v35 show HEAD:kernel-port/kernel-changes.tar.gz > out/kernel-changes.tar.gz
+          gzip -t out/source-boot.img.gz
+          gzip -t out/kernel-changes.tar.gz
+
+      - name: Fetch and build deterministic diagnostic copy
+        shell: bash
+        run: |
+          set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
           from urllib.request import Request, urlopen
@@ -36,6 +58,8 @@ jobs:
           EXPECTED_GZIP_SHA = "6617fcbcff807ecc8189bf737d180c951287158a5f5ca4da6f475639a7d36d87"
           EXPECTED_BOOT_SHA = "93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb"
           EXPECTED_RAMDISK_SHA = "73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172"
+          EXPECTED_OVERLAY_SHA = "88422bfc27b1057e0dbfcede11d2817933b7a28d93585ede3d5830e52a5d506d"
+          EXPECTED_GITEE_HEAD = "8a9b6649eb0ef70b3fc7ee19a62a02b709929fab"
           TOKEN = "earlycon=msm_geni_serial,0xa90000"
           OUT = Path("out")
           OUT.mkdir(exist_ok=True)
@@ -61,7 +85,10 @@ jobs:
                       time.sleep(3 * (attempt + 1))
               raise RuntimeError(f"failed to fetch {rel}: {last}")
 
-          boot_gz = fetch(BOOT_PATH, OUT / "source-boot.img.gz")
+          gitee_head = (OUT / "GITEE_HEAD").read_text().strip()
+          if gitee_head != EXPECTED_GITEE_HEAD:
+              raise SystemExit(f"STOP: unexpected Gitee HEAD {gitee_head}; expected {EXPECTED_GITEE_HEAD}")
+          boot_gz = (OUT / "source-boot.img.gz").read_bytes()
           if sha(boot_gz) != EXPECTED_GZIP_SHA:
               raise SystemExit("STOP: Gitee boot gzip SHA256 differs from audited v35 source")
           boot = gzip.decompress(boot_gz)
@@ -161,7 +188,7 @@ jobs:
               with gzip.GzipFile(filename="", mode="wb", fileobj=f, compresslevel=1, mtime=0) as gz:
                   gz.write(modified)
 
-          ramdisk = fetch(RAMDISK_PATH, OUT / "ramdisk_initboot_a17_v2.img")
+          ramdisk = (OUT / "ramdisk_initboot_a17_v2.img").read_bytes()
           if sha(ramdisk) != EXPECTED_RAMDISK_SHA or len(ramdisk) != 2097152:
               raise SystemExit("STOP: ramdisk differs from already-audited v35 input")
 
@@ -192,7 +219,9 @@ jobs:
                   config_text = None
 
           overlay_file = OUT / "kernel-changes.tar.gz"
-          overlay = fetch(OVERLAY_PATH, overlay_file)
+          overlay = overlay_file.read_bytes()
+          if sha(overlay) != EXPECTED_OVERLAY_SHA:
+              raise SystemExit("STOP: kernel overlay SHA256 differs from audited v35 source")
           with tarfile.open(overlay_file, "r:gz") as tf:
               members = [m for m in tf.getmembers() if m.isfile()]
               exact_candidates = [m for m in members if
@@ -224,7 +253,7 @@ jobs:
               pstore_ready = False
 
           report = {
-              "source_gitee_master_expected_commit": "8a9b6649eb0ef70b3fc7ee19a62a02b709929fab",
+              "source_gitee_master_commit": gitee_head,
               "source_boot_gzip_sha256": sha(boot_gz),
               "source_boot_sha256": sha(boot),
               "diagnostic_boot_sha256": sha(modified),

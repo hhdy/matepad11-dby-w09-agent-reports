@@ -95,9 +95,18 @@ The prior ROUND144 review of ACK 6.18.33 found that `required_dev_index=0` maps 
 - Pass 6 (`46252758015`) is queued behind Pass 5 and will rebuild with the strengthened explicit `CONFIG_ARM64_4K_PAGES=y` and `CONFIG_EXT4_FS=y` closure.
 - The current USB source audit (`46253776792`) is separately inspecting exact R14 Kconfig, Makefile mappings and SM8250 DTS/DTSI; no USB option is yet merged into the storage-first fragment.
 - Exact R14-vs-6.18.33 regulator/GenPD/RPMhPD/OPP source semantics: VERIFIED STATIC-SOURCE; 8/8 API contract checks passed. The exact diff shows only four regulator-core export additions and one SM8750 UFS PHY init-table addition; the relevant DRMS, GenPD, RPMhPD, OPP and UFS host implementations are unchanged. See [R14 power/OPP semantics report](R14_POWER_OPP_SEMANTICS_REPORT.md).
-- VD-specific raw rootparam overlay candidate: added as `dts/dby-w09-ack18-rootparam-vd.dtso.candidate`, sourced from HOS4.3 Entry 2 identity (`0x200e`, `DBY_W09_VD`, boardid `[8,2,0,6]`). It is not compiled or packaged; dt_table_entry id/rev remains UNKNOWN.\n- DTB/DTBO build/schema validation, modules, ABI/vermagic and device boot: NOT RUN.
+- VD-specific base board DTS candidate: `dts/dby-w09-ack-r14-vd-board.dts.candidate`; separate rootparam overlay: `dts/dby-w09-ack18-rootparam-vd.dtso.candidate`. Both remain source-only and are not compiled/composed against R14.
+- ROUND159 independently reviewed a frozen HOS4.3 Entry 2 component and found a one-entry DTBO table with page size 4096 and table id/rev `0/0` is accepted by the examined ABL selector as index 0 (bounded static Grade B evidence). Its raw overlay SHA-256 is `5d596c2e38d18d71ebe6cee3a77617a9185ab13a941b995e57e75d8fc6ae7ea3`; its table image SHA-256 is `f185c13de5f9d2ca8dc2610c4cef33d12db601bfa29bae079fb5827951c1a6cc`. This is not an R14 base/composite or end-to-end boot proof; userspace consumers of `ro.boot.dtbo_idx` remain unaudited.
+- R14 board DTB / DTBO composite and schema validation: NOT RUN. Final memory handoff and PM8150 physical input-parent topology remain BLOCKED; no integrated boot candidate is promoted.
+- Matching modules, module hashes/vermagic, ABI/symbol dependency checks: NOT RUN.
 
-Build workflow (Pass 4 Image PASS): https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46249453450\n\nModule/DTB target discovery (Pass 5 in progress): https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46252056842
+Build workflow (Pass 4 Image PASS): https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46249453450
+
+Pass 5 rebuild + module/DTB target discovery: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46252056842
+
+Pass 6 expanded 4K/ext4 rebuild: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46252758015
+
+Exact R14 USB source audit: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46253776792
 
 ## Safety boundary
 

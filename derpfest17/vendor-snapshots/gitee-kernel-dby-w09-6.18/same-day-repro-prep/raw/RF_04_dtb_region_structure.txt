@@ -1,0 +1,8 @@
+dtb_region_off 14614528 dtb_size 1664243 region_len 1664243
+first FDT magic d00dfeed fdt_totalsize 556524
+magics found: 4
+    FDT at 0 size 556524 end 556524
+    FDT at 556524 size 556520 end 1113044
+    FDT at 1113044 size 551026 end 1664070
+    FDT at 1664070 size 173 end 1664243
+bytes after last FDT end are all zero: False

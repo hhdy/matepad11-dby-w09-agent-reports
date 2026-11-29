@@ -11,8 +11,9 @@ The previous preflight's blanket "Android 17 VINTF NO-GO because the Vendor is A
 The user-provided preflight records:
 - HOS4.3 system: Android 12 / SDK 31.
 - Vendor: Android 11, ro.product.first_api_level=30.
-- Device compatibility matrix root: version="2.0" type="device".
-- Main Vendor device manifest could not be byte-exactly decoded from EROFS compact-compression; only partial VINTF evidence is available.
+- Vendor device compatibility-matrix root: `version="2.0" type="device"`.
+- Main Vendor device manifest (34,874 bytes) could not be byte-exactly decoded from EROFS compact-compression; only partial VINTF evidence is available.
+- The recovered `compatibility_matrix.4.xml`, `.5.xml` and `.6.xml` are from the **original HOS4.3 Android 12 system**, not the DerpFest Android 17 source tree.
 
 **Important correction:** compatibility-matrix version="2.0" is the XML schema version of the device compatibility matrix. It is not the device's Target FCM Version. The device Target FCM Version is declared by target-level in the merged device manifest. The previous report inferred a very low FCM level from the matrix schema version; that inference is invalid.
 
@@ -22,7 +23,7 @@ AOSP defines:
 - Matching uses the device manifest target-level to select the framework compatibility matrix with the same FCM level.
 - Framework releases can retain older FCM versions for upgrade compatibility; HAL requirements must be checked for the actual target level, not assumed from the Android release number.
 
-Android 17 release sources map Android 17 to FCM level C / 202604. The current AOSP framework-matrix build source lists old FCM targets 5, 6, 7, 8, 202404 and 202504; it also includes 202604 under an unfrozen-AIDL development product variable. This is evidence against assuming that every Android 11/HIDL Vendor must be replaced. The exact DerpFest 17 synced source tree and its packaged matrices must still be checked before declaring a match.
+Android 17 release sources map Android 17 to FCM level C / 202604. Separately, a current AOSP framework-matrix build file lists older FCM targets 5, 6, 7, 8, 202404 and 202504, with 202604 under an unfrozen-AIDL development variable. These are useful indicators that older FCM targets may be retained, but they do **not** prove what the exact DerpFest 17 release tree packages. The original HOS4.3 system matrices at levels 4/5/6 are not Android 17 matrices and must not be used for that comparison.
 
 ## Same-device evidence that changes the strategy
 
@@ -107,6 +108,12 @@ Because the user's first milestone is headless-capable, display/touch/GPU are no
 - Android 17 hardware interfaces release tag: https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-17.0.0_r1
 - Same-device DBY-W09 API32 research: https://github.com/glasses666/dby-w09-boot-research
 - Same-device exact-target API32 GNSS/VINTF result: https://github.com/glasses666/dby-w09-boot-research/blob/main/docs/API32_GNSS_1_1_SUCCESS.md
+
+## Explicit correction to the original preflight
+
+The preflight's `Vendor Target FCM Level` section treated the device compatibility-matrix XML `version="2.0"` as if it meant FCM Level 2, then combined the original Android 12 system's FCM 4/5/6 files into an inferred Vendor `FCM ≤5` range. That conclusion is withdrawn. `version="2.0"` is a schema version, and the HOS4.3 system matrices describe the HOS4.3 framework. Neither establishes the Vendor device manifest's `target-level` or the Android 17 framework's supported matrices. The only defensible status today is **device target-level UNKNOWN; exact Android 17 VINTF compatibility NOT TESTED**.
+
+The new inventory script has therefore been corrected so it reads framework FCM levels **only** from an explicitly supplied `--framework-matrix-root`. It will not silently combine the stock Android 12 system matrices with the Android 17 target set.
 
 ## Evidence boundary
 

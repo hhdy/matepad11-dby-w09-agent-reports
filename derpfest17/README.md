@@ -31,8 +31,8 @@ Some core Android framework services are still necessary for a stable boot. The 
 | DerpFest Android 17 manifest identified | SOURCE PINNED |
 | Same-device 6.18.32 R14 kernel source/build identified | SOURCE PINNED |
 | DBY-W09 tablet / Wi-Fi-only product inheritance | IMPLEMENTED, NOT BUILD-TESTED |
-| First-stage fstab candidate for five super logical volumes | ADDED, STATIC STRUCTURAL CHECK PASSED; LIVE FDT / AVB PENDING |
-| Static fstab structural audit | PASSED; Android fs_mgr / DTB path not tested |
+| First-stage fstab candidate (five super LPs + physical metadata) | ADDED; ROUND65/ROUND139 row, order, nofail and AVB chain reconciled; final booted DT fstab/ueventd still pending |
+| Static fstab structural audit | PASS in AI1 CI run 46254390151; Android fs_mgr runtime / final DTB path not tested |
 | 6.18.33 → R14 nine-patch migration | CLEAN_APPLY and included in successful exact R14 Image build |
 | R14 kernel Image build | PASS — run 46249453450; exact R14 `//common:dby_w09`; Image SHA-256 `1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e` |
 | R14 modules package / DTB / DTBO | PENDING separate AI2 Kleaf target discovery / VD board DTS |
@@ -66,7 +66,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `AI1_ANDROID_BOOT_WORK_PACKAGE.zh-CN.md`: AI1 Android userspace task.
 - `PARALLEL_INTEGRATION_CONTRACT.zh-CN.md`: kernel ↔ Android handoff contract.
 - `AI1_PORT_PROGRESS.zh-CN.md`: AI1 implementation decisions, evidence levels and blockers.
-- `FIRST_STAGE_MOUNT.md`: fstab precedence, DTB integration requirements and mount validation gates.
+- `FIRST_STAGE_MOUNT.md`: fstab precedence, dual suffix aliases, metadata-before-logical mount, DTB integration requirements and mount validation gates.
 - `HOS43_FSTAB_AVB_INTEGRATION_REASSESSMENT.md`: exact ROUND65/139 fstab order, nofail, metadata and AVB chain reconciliation.
 - `DBY_W09_BOOTCONFIG_METADATA_EVIDENCE.md`: existing ROUND2 `ro.boot.boot_devices`, fstab selector properties and physical metadata by-name symlink.
 - `UEVENTD_BOOT_DEVICE_SYMLINK.md`: AOSP ueventd boot-device matching requirements for recreating global `/dev/block/by-name/*` links on R14.

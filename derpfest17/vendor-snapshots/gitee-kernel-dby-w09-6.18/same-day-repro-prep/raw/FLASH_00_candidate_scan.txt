@@ -1,0 +1,34 @@
+### SIZE 100663296 count 14
+    D:/workbuddy\2026-11-23-22-29-12\DBY-W09_FirmwareAnalysis\payloads\boot.img
+    D:/workbuddy\2026-11-23-22-29-12\DBY-W09_FirmwareAnalysis\payloads\erecovery.img
+    D:/workbuddy\2026-11-23-22-29-12\DBY-W09_FirmwareAnalysis\payloads\recovery.img
+    D:/workbuddy\2026-11-23-22-29-12\MatePad11_HOS43_LocalCheck_20261123_230849\selected_files\boot.img
+    D:/workbuddy\2026-11-23-22-29-12\MatePad11_HOS43_LocalCheck_20261123_230849\selected_files\recovery.img
+    D:/workbuddy\2026-11-23-22-29-12\_nd30\dev\boot.bin
+    D:/workbuddy\2026-11-25-22-04-11\prep03\windowA\stage\stock-live-boot.img
+    D:/workbuddy\2026-11-25-22-04-11\prep03\windowA\stage\stock-package-boot.img
+    D:/workbuddy\2026-11-25-22-04-11\prep04\work\stock-live-boot.img
+    D:/workbuddy\2026-11-25-22-04-11\prep04\work\stock-package-boot.img
+    D:/workbuddy\2026-11-25-22-04-11\r155\copies-primary\boot.img
+    D:/workbuddy\2026-11-25-22-04-11\r155\copies-primary\erecovery.img
+    D:/workbuddy\2026-11-25-22-04-11\r155\copies-primary\recovery.img
+    D:/Downloads\boot_618_qseecom_cma_v35.img
+### SIZE 2097152 count 11
+    D:/workbuddy\2026-11-23-22-29-12\DBY-W09_FirmwareAnalysis\payloads\ramdisk.img
+    D:/workbuddy\2026-11-23-22-29-12\MatePad11_HOS43_LocalCheck_20261123_230849\selected_files\ramdisk.img
+    D:/workbuddy\2026-11-23-22-29-12\_nd30\dev\ramdisk.bin
+    D:/workbuddy\2026-11-23-22-29-12\_r155\ramdisk.raw
+    D:/workbuddy\2026-11-23-22-29-12\_v35prep\gitee\ramdisk_from_zip.img
+    D:/workbuddy\2026-11-25-22-04-11\prep03\windowA\stage\stock-live-ramdisk.img
+    D:/workbuddy\2026-11-25-22-04-11\prep04\work\stock-live-ramdisk.img
+    D:/workbuddy\2026-11-25-22-04-11\prep12\stage\misc-boot-recovery.img
+    D:/workbuddy\2026-11-25-22-04-11\r155\copies-primary\ramdisk.img
+    D:/Downloads\ramdisk_initboot_a17_v2 (1).img
+    D:/Downloads\ramdisk_initboot_a17_v2.img
+### SIZE 25165824 count 6
+    D:/workbuddy\2026-11-23-22-29-12\DBY-W09_FirmwareAnalysis\payloads\dtbo.img
+    D:/workbuddy\2026-11-23-22-29-12\MatePad11_HOS43_LocalCheck_20261123_230849\selected_files\dtbo.img
+    D:/workbuddy\2026-11-23-22-29-12\_nd30\dev\dtbo.bin
+    D:/workbuddy\2026-11-25-22-04-11\r155\copies-primary\dtbo.img
+    D:/workbuddy\2026-11-25-22-04-11\r155\copies-primary\erecovery_vendor.img
+    D:/workbuddy\2026-11-25-22-04-11\r155\copies-primary\recovery_vendor.img

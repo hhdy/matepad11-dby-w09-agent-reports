@@ -3,7 +3,9 @@
 ## Current Android-side implementation
 
 - Candidate file: `device/huawei/dby_w09/rootdir/fstab.qcom`
-- Product copy destination: `$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom`
+- Product copy destination: `$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom` (Android build staging directory name is `ramdisk`; when assembled as the FIT initramfs this becomes `/fstab.qcom` at the ramdisk root).
+- `fs_mgr::GetFstabPath()` selects `fstab.<fstab_suffix>`, `fstab.<hardware>`, then `fstab.<hardware.platform>`; for each it checks `/odm/etc`, `/vendor/etc`, `/system/etc`, `/first_stage_ramdisk/system/etc`, `/`, and `/first_stage_ramdisk` locations.
+- The current filename `fstab.qcom` is discoverable only if one of those boot-config suffix values resolves to `qcom`; the exact R14 bootconfig/cmdline value remains unverified and must come from AI2 or a captured boot artifact. Do not assume the filename alone guarantees it is selected.
 - Logical sources: `system`, `vendor`, `odm`, `cust`, `hw_product`
 - Each source has EROFS and ext4 alternatives, reflecting the stock live FDT's reported filesystem variants.
 - Required flags: `wait,logical,first_stage_mount,avb`
@@ -15,6 +17,12 @@ This is a static Android-side candidate. The separate Huawei `ramdisk` partition
 ## Board identity gate before final DT integration
 
 AI2's current R14 migration inventory identifies the user's board evidence as **DBY_W09_VD** and lists stock DTBO Entry2 board-id `0x200e`. An older local candidate was built for **DBY_W09_VG** / `0x206a`; it must not be reused for this VD target. AI1 does not set board-id, rootparam or DTBO selection values. Those are owned by AI2 and must be derived from the current HOS4.3 VD live FDT/DTBO.
+
+## Ramdisk fstab filename selection must match Android boot config
+
+Android 17 `fs_mgr::GetFstabPath()` does not scan arbitrary filenames in the ramdisk. It checks configured suffixes in this order: `fstab_suffix`, `hardware`, and `hardware.platform`. For each selected suffix it searches the ODM/vendor fstab directories and then early-boot locations including `/system/etc`, `/first_stage_ramdisk/system/etc`, `/`, and `/first_stage_ramdisk`.
+
+Therefore the staging output `$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom` is a plausible root-ramdisk location, but it is only selected when the effective first-stage boot configuration has suffix `qcom`. The final R14 U-Boot/FIT cmdline/bootconfig has not been received, so this filename selection is **not yet verified**. AI2 must deliver the real `androidboot.hardware`, `androidboot.hardware.platform`, or `androidboot.fstab_suffix` evidence; AI1 will then make the file name match that exact value. Do not invent an additional alias file or boot argument.
 
 ## Critical: DT fstab can take precedence over ramdisk fstab
 
@@ -68,6 +76,8 @@ See also `BOOT_CHAIN_INTEGRATION.md` for the complete FIT handoff boundary.
   https://raw.githubusercontent.com/DerpFest-AOSP/android_vendor_derpfest/17/config/tablet.mk
 - AOSP first-stage mount implementation (DT fstab lookup and ramdisk fallback):
   https://android.googlesource.com/platform/system/core/+/c7359b5ddc64dba0aa1afcb2fd88bf7caf4c848c/init/first_stage_mount.cpp
+- AOSP `fs_mgr::GetFstabPath()` suffix and ramdisk search order:
+  https://android.googlesource.com/platform/system/core/+/9cef8ea99ac10404bcad5363ea881e4398666927/fs_mgr/fs_mgr_fstab.cpp
 - AOSP dynamic partition fstab requirements:
   https://source.android.google.cn/docs/core/ota/dynamic_partitions/implement?hl=en
 - DBY-W09 / HarmonyOS 4.x public device-side reference showing files under `/hw_product`:

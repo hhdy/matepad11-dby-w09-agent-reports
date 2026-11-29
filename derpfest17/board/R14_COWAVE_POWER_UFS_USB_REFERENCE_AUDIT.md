@@ -179,3 +179,12 @@ Required evidence ladder for the R14/VD implementation remains:
 5. host enumerates the serial interface and receives kernel/initramfs output.
 
 Current project status is still UNKNOWN at levels 2–5; Pass12's final .config and output validation is still pending. No USB ACM success is claimed for this project.
+
+
+## 12. CoWave defconfig/build script and alternative console implications
+
+The follow-up fetched CoWave `kernel/defconfig` (blob `4d3bb3765d4581a38939d53b61b7c7dbb9e9e580`) and `scripts/build-kernel.sh` (blob `0fff1a6e7320c8affc904ad00da115a9963871ee`). Its defconfig includes both `SERIAL_MSM_CONSOLE` and `SERIAL_QCOM_GENI_CONSOLE`, plus UFS and ACM. However, it has `BLK_DEV_DM=m` and no EROFS entry, so it is not a valid first-stage super baseline for this project. Its build script compiles only `Image dtbs`; it does not run a modules_install/depmod distribution step. Do not infer a matching module package from the reported device success.
+
+The stock HOS4.3 `ro.boot.console=ttyMSM0` value is consistent with the QCOM GENI driver's registered console name `ttyMSM`. The SM8250 UART12 node (`qcom,geni-debug-uart`, base `0x00a90000`) is therefore a useful UART fallback candidate, but the generic SoC node is disabled and the target VD DTBO/board status, pinmux and connector accessibility remain unverified. The R14 candidate should verify GENI console built-in symbols but must not enable the node or add `console=ttyMSM0` until the HOS4.3 handoff evidence confirms it.
+
+The detailed source/identity/hash records and the svesnav DTBO/boot-repack audit are in [R14_EXTERNAL_CASE_STUDY_2026-11-29.md](../kernel/R14_EXTERNAL_CASE_STUDY_2026-11-29.md).

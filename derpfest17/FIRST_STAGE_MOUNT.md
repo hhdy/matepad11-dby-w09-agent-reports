@@ -47,6 +47,12 @@ ROUND139 has now closed the stock chain at the descriptor level: root `vbmeta.im
 
 The fstab `dev` column correctly uses the logical partition names rather than /dev paths; AOSP's dynamic-partition implementation expects the partition name here. The exact UFS controller path and `androidboot.boot_devices` still come from AI2. AOSP documentation notes that Android 12+ devices should pass the boot-device path through bootconfig.
 
+## Metadata mount ordering — first-stage prerequisite
+
+Android17 AOSP FirstStageMount searches the loaded fstab for `/metadata` and mounts it **before** creating logical partitions. The source comment states this is required to know whether a snapshot merge is in progress. Keep the physical metadata row in the first-stage fstab; it is not an optional late mount. Source: https://android.googlesource.com/platform/system/core/+/73f5b65ed439a2484f408ee426dcdff3c538706b/init/first_stage_mount.cpp
+
+The stock `formattable` flag is retained. Initial first-stage mount failure of a formattable entry is treated differently from an ordinary required mount; later fs_mgr may format a wiped or encryption-interrupted formattable partition. Therefore verify the by-name symlink and ext4 signature before any real device boot. No metadata formatting or device write has been performed.
+
 ## Filesystem fallback semantics — confirmed against AOSP first-stage init
 
 The Android first-stage `MountPartition()` implementation:

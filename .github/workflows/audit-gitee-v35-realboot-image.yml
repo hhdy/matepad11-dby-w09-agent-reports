@@ -213,7 +213,7 @@ jobs:
           else:
               p("- prior source-only file list not present; cross-version path delta unavailable")
           p("")
-          (out/"GITEE_V35_KERNEL_OVERLAY_AUDIT.md").write_text("\\n".join(lines)+"\\n",encoding="utf-8")
+          (out/"GITEE_V35_KERNEL_OVERLAY_AUDIT.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
           p("")
           p("## Assessment boundaries")
           p("- Header and payload hashes establish file identity, not successful hardware boot.")

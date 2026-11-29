@@ -100,6 +100,7 @@ def stage_build_file(build_file: Path, modules: list[str]) -> None:
             "\n\nkernel_modules_install(\n"
             '    name = "dby_w09_modules_install",\n'
             '    kernel_build = ":dby_w09",\n'
+            '    outs = ["modules.dep", "modules.alias", "modules.builtin", "modules.symbols", "modules.softdep"],\n'
             '    visibility = ["//visibility:private"],\n'
             ")\n"
         )
@@ -146,7 +147,7 @@ def inventory(modules_file: Path, build_root: Path, staging_root: Path,
     if not vermagics:
         raise ValueError("no module vermagic could be read")
 
-    metadata_names = ["modules.dep", "modules.alias", "modules.softdep", "modules.builtin",
+    metadata_names = ["modules.dep", "modules.alias", "modules.softdep", "modules.builtin", "modules.symbols",
                       "modules.builtin.modinfo", "modules.order", "modules.load"]
     metadata = []
     if staging_root.exists():
@@ -154,14 +155,19 @@ def inventory(modules_file: Path, build_root: Path, staging_root: Path,
             for path in staging_root.rglob(name):
                 metadata.append({"name": name, "path": str(path.relative_to(staging_root)),
                                  "size_bytes": path.stat().st_size, "sha256": sha256(path)})
-    if not any(x["name"] == "modules.dep" for x in metadata):
+    dep_meta = next((x for x in metadata if x["name"] == "modules.dep"), None)
+    if dep_meta is None:
         raise ValueError("kernel_modules_install output did not contain modules.dep")
+    dep_path = staging_root / dep_meta["path"]
+    dep_entries = [line for line in dep_path.read_text(encoding="utf-8", errors="replace").splitlines() if line.strip()]
+    if len(dep_entries) != len(records):
+        raise ValueError(f"modules.dep entry count {len(dep_entries)} does not match module count {len(records)}")
 
     result = {
         "status": "BUILT_AND_INVENTORIED",
         "build_target": "//common:dby_w09",
         "modules_install_target": "//common:dby_w09_modules_install",
-        "kernel_release": vermagics[0].split()[0],
+        "kernel_release": vermagics[0].split()[0],\n        "modules_dep_entries": len(dep_entries),
         "module_count": len(records),
         "unique_vermagic": vermagics,
         "modules": records,
@@ -184,7 +190,7 @@ def inventory(modules_file: Path, build_root: Path, staging_root: Path,
         f"- Kernel release: {result['kernel_release']}",
         f"- Matching module count: {len(records)}",
         f"- Unique vermagic: {'; '.join(vermagics)}",
-        f"- Depmod metadata files: {len(metadata)}",
+        f"- Depmod metadata files: {len(metadata)}",\n        f"- modules.dep entries: {len(dep_entries)} (must equal module count)",
         "- Module signer state is recorded per module in r14-module-inventory.tsv; unsigned modules are not assumed loadable under the target signing policy.",
         "- KMI/Module.symvers ABI comparison: NOT RUN; vermagic equality alone is not full ABI proof.",
         "- First-stage critical UFS/storage/USB chain remains built-in; these modules are not required before /metadata or /super.",

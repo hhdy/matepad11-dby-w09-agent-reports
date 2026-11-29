@@ -78,7 +78,7 @@ The R14 source migration workflow proves only that nine candidate patches apply 
 
 ## 6. USB debug channel
 
-Exact R14 Kconfig and SoC DTSI source audit is complete (STATIC-ONLY). The Kconfig definitions and object mappings exist for DWC3/QCOM, gadget-only mode, ConfigFS ACM, QMP Combo PHY and QUSB2 HS PHY. The generic SM8250 DTSI defines USB1 wrapper `usb_1` at `0xa6f8800`, child DWC3 at `0xa600000`, HS PHY at `0x88e3000`, and QMP USB3-DP PHY at `0x88e8000`; the wrapper and both PHYs are disabled in the generic SoC DTSI. The stock HOS4.3 controller property `a600000.dwc3` matches the DWC3 child address, but does not establish the missing board-specific supplies, status overrides, role policy or runtime probe. No USB options are yet included in the built Image.
+Exact R14 Kconfig and SoC DTSI source audit is complete (STATIC-ONLY). GKI already enables USB gadget, DWC3 core, ConfigFS ACM, Android ConfigFS uevent, DRM and Type-C. Driver compatible mapping identifies the USB1 QMP node with the QMP Combo driver and the USB1 HS node with the Qualcomm SNPS Femto V2 driver; the generic QUSB2 driver is not the matching HS PHY for this node. The exact Femto V2 Kconfig/Makefile mapping is in the follow-up audit. The generic SM8250 DTSI defines USB1 wrapper `usb_1` at `0xa6f8800`, child DWC3 at `0xa600000`, HS PHY at `0x88e3000`, and QMP USB3-DP PHY at `0x88e8000`; the wrapper and both PHYs are disabled in the generic SoC DTSI. The stock HOS4.3 controller property `a600000.dwc3` matches the DWC3 child address, but does not establish the missing board-specific supplies, status overrides, role policy or runtime probe. No USB options are yet included in the built Image.
 
 | Evidence level | Status |
 |---|---|

@@ -1,0 +1,35 @@
+SUPER EXPORT — STALL EVENT LOG (operator observation, 2026-11-30 UTC+8)
+======================================================================
+This file records what was observed live. It is NOT a captured stdout log
+for attempt 1, because attempt 1's stdout was block-buffered behind a pipe
+and the log file was still empty when the run was killed.
+
+ATTEMPT 1 — single adb exec-out pipe
+  command shape : adb exec-out su -c "dd if=/dev/block/by-name/super bs=4194304"
+  output file   : _backup_super/super_current_state_2026-11-30.img
+  observed size : 5,841,616,896 bytes  (mtime frozen at 03:08:46)
+  stall check   : two stat calls 20 s apart returned identical size and mtime
+  stall duration: ~7 minutes with zero growth
+  action        : run killed, file discarded
+  note          : 5,841,616,896 = 1,426,176 x 4096, i.e. a block-aligned
+                  truncation point, not a random partial 1 MiB chunk
+
+ATTEMPT 2 — 256 MiB segments, no watchdog
+  raw log       : raw/RF_06a_super_export_stall_attempt2.txt
+  segments 01-16 completed (18.8-22.9 MB/s), 4,294,967,296 bytes written
+  segment 17 (skip=4096 MiB) never returned; no watchdog existed, so the
+  reader blocked ~17 minutes until the run was killed manually
+  action        : run killed, 4,294,967,296 bytes were verified and KEPT
+  note          : 4 GiB is exactly 64 x 64 MiB, so the prefix was
+                  segment-aligned and safe to resume from
+
+ATTEMPT 3 — 64 MiB segments + 120 s watchdog + resume from 4 GiB
+  raw log       : raw/RF_06_super_export.txt
+  segments 65-120 completed, every one with att=1 (no retry, no watchdog fire)
+  final gates   : length 7,692,353,536 PASS
+                  capacity pre/post 7,692,353,536 PASS
+                  stream sha256 == disk sha256 PASS
+  result        : PASS, exit 0, 188.3 s for the resumed portion
+
+Device writes performed during any of the three attempts: NONE.
+Only `dd if=/dev/block/by-name/super` reads and `blockdev --getsize64` queries.

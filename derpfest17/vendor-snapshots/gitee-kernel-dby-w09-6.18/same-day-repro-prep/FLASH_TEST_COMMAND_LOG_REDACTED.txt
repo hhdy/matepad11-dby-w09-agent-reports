@@ -1,151 +1,147 @@
-FLASH_TEST_COMMAND_LOG_REDACTED
-===============================
-session   : 2026-11-30 02:38-02:52 (UTC+8) / 03:38-03:52 (JST)
-device    : DBY-W09 (serial <REDACTED_SERIAL>)
-host      : Windows, Git Bash, adb/fastboot at D:/tools/platform-tools/
-result    : PREFLIGHT_BLOCKED — no fastboot, no flash, no partition written
-note      : 本文件为命令与输出摘要；完整原始输出见 raw/FLASH_00..07 各文件。
-            序列号、transport_id 已脱敏。
+FLASH_TEST_COMMAND_LOG_REDACTED — 重新冻结候选轮
+==================================================
+session   : 2026-11-30 03:00-03:40 (UTC+8)
+device    : DBY-W09  (serial <REDACTED_SERIAL>)
+host      : Windows, Git Bash, adb at D:/tools/platform-tools/
+result    : PREFLIGHT_BLOCKED (battery 46% < 60%)
+fastboot  : 0 invocations. No partition written. No reboot. No mode switch.
+note      : 序列号与 transport_id 已脱敏。完整原始输出见 raw/RF_01..RF_09。
 
 --------------------------------------------------------------------------
-[L0] TASKBOOK INGEST
+[L0] CANDIDATE IDENTITY RECOMPUTE  (§1.1)
 --------------------------------------------------------------------------
-$ curl -sS --proxy http://127.0.0.1:7897 -o _taskbook_flash.md \
-    https://raw.githubusercontent.com/hhdy/matepad11-dby-w09-agent-reports/derpfest17-wqsqw-v35-parity/\
-derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/same-day-repro-prep/\
-AGENT_CONTROLLED_FIRST_BOOT_FLASH_TEST_2026-11-30.md
--> 200 10391
--> 任务书 167 行；§1 冻结三个候选身份；§5 允许写入 super/ramdisk/boot
+$ sha256sum _build/out/boot_qcom_geni_earlycon_a17_v35.img
+08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446
+$ stat -c %s  -> 100663296
 
---------------------------------------------------------------------------
-[L1] HOST STORAGE BASELINE
---------------------------------------------------------------------------
-$ df -h /d /c
-D:  732G total  710G used   22G avail  98%
-C:  200G total  151G used   49G avail  76%
+$ sha256sum _build/out/ramdisk_noformat_a17_v35.img
+3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9
+$ stat -c %s  -> 2097152
 
-$ df -B1 /d /c
-D:  785,120,935,936 total  762,347,327,488 used  22,773,608,448 avail
-C:  213,757,476,864 total  162,071,515,136 used  51,685,961,728 avail
-
--> 1.5 x super(7,692,353,536) = 11,538,530,304 B  ->  D: satisfies
--> (未执行 super 导出；见 triage)
-
---------------------------------------------------------------------------
-[L2] §1 CANDIDATE IDENTITY FREEZE
---------------------------------------------------------------------------
-$ grep -rl "d342cd643b203651" .
--> ./_taskbook_flash.md
--> ./_taskbook_next.md            (仅任务书记录，无镜像文件)
-
-$ grep -rl "5c9a1d63f3714332" .
--> ./_taskbook_flash.md
--> ./_taskbook_next.md            (同上)
-
-$ find . -maxdepth 5 -type f \( -iname "*noformat*" -o -iname "*no-format*" \
-      -o -iname "*earlycon*" -o -iname "*boot*can*.img" -o -iname "*boot*.img" \)
--> 仅 *_NOFORMAT_* 报告 / fstab 文本 / validate_noformat.py；无可刷写 boot 镜像
-
-$ python  # 递归 D:/workbuddy + D:/Downloads，筛 size == 100663296 / 2097152 / 25165824
--> SIZE 100663296 count 14
--> SIZE  2097152 count 11
--> SIZE 25165824 count  6
--> (逐个算 sha，见 raw/FLASH_01)
-
-$ python  # 文件名关键词扫描 D:/ E:/ (noformat|no-format|cand|corrected|earlycon|5c9a|7ecb|d342)
--> entry2-candidate.dtbo.img                         442 B      (无关)
--> PREP06_K1_EARLYCON_PREVIEW.zip              18,589,990 B      (压缩包)
--> dby-w09-ack61833-stage1-k1-earlycon-preview-boot.img  46,563,215 B  (尺寸不符)
--> TOTAL 10 条，无 d342 / 5c9a 实体
-
-$ python  # 全盘 D:/ E:/ 递归（深度<=6）筛 size == 100663296 / 2097152
--> TOTAL 49 个文件命中（含微信 db、游戏资源等非镜像）
-$ python  # 对 49 个逐个 sha256（非镜像文件标注 SKIP 原因）
--> CANDIDATE_MATCHES=0
--> 未出现 d342cd64… 或 5c9a1d63…
-
-判定：boot 候选 MISSING，ramdisk 候选 MISSING -> §1 不通过 -> STOP
-
---------------------------------------------------------------------------
-[L3] §2.1 EXISTING STOCK BACKUP RE-HASH (_nd30/dev)
---------------------------------------------------------------------------
-$ python  # sha256 + size，逐项与任务书 §2.1 对比
-boot.bin           100,663,296  7a95c897c14a6f91…  PASS
-ramdisk.bin          2,097,152  4dd6d91a2d456e1c…  PASS
-vbmeta.bin           1,048,576  e9b6e8ac9dbcc31c…  PASS
-vbmeta_system.bin    1,048,576  8cf59433d16973ad…  PASS
-vbmeta_vendor.bin    1,048,576  375ec9c09cc82973…  PASS
-vbmeta_odm.bin       1,048,576  c99184823142b935…  PASS
-dtbo.bin            25,165,824  51a5d7b81bc14976…  PASS
-fdt.bin                800,316  fefeaa049f64a9cc…  PASS
--> BACKUP_GATE=PASS
-
-附加（新观察，不改变 Gate）：
-HOS4.3 payload boot          100,663,296  027f88fd6f318523…  kernel_size 22,264,379
-device live boot (=backup)   100,663,296  7a95c897c14a6f91…  kernel_size 22,256,282
-KernelSU_LKM/ksu_boot_lkm.img 100,663,296 7a95c897c14a6f91…  (= live)
-HOS4.3 payload ramdisk         2,097,152  5c20e4781f701e075…
-device live ramdisk (=backup)  2,097,152  4dd6d91a2d456e1c…
-KernelSU_LKM/ksu_ramdisk_lkm.img 2,097,152 4dd6d91a2d456e1c… (= live)
--> 备份是「设备当前态」，不等于「HOS4.3 刷机包原厂态」；kernel 差 8,097 B
-
---------------------------------------------------------------------------
-[L4] §1.3 SUPER IMAGE
---------------------------------------------------------------------------
 $ sha256sum /d/Downloads/super_a17_aosp_v35_qsee_cma.img
-e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73  (MATCH)
-$ stat -c '%s' ...
-3,025,839,616  (MATCH, sparse)
+e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73
+$ stat -c %s  -> 3025839616
+
+taskbook_expected: boot 08a756b0...  ramdisk 3318a38f...  super e2e5de8c...
+verdict          : 3/3 MATCH
 
 --------------------------------------------------------------------------
-[L5] §3.1 NO-FORMAT BASELINE (candidate absent -> compare original vs reference text)
+[L1] VERIFIER CONSTANTS UPDATE  (§1.2)   -- file edit, no device
 --------------------------------------------------------------------------
-$ grep -n -i "metadata\|formattable" _v35prep/work/ramdisk/first_stage_ramdisk_fstab.qcom
-21:/dev/block/by-name/metadata /metadata ext4 rw,noatime,nosuid,nodev,discard \
-   wait,first_stage_mount,check,formattable          <- 原件含 formattable
-
-$ grep -n -i "metadata\|formattable" _v35prep/refs/fstab.qcom.noformat
-20:/dev/block/by-name/metadata /metadata ext4 rw,noatime,nosuid,nodev,discard \
-   wait,first_stage_mount                            <- 已去 formattable
-
-$ diff original noformat
--> 1,23c1,25  (全量替换)
--> 原件 21 条条目；参考文本仅 11 条
--> 缺 version x2 / preload x2 / preas x2 / preavs x2 / patch x2(patch_hw, avb_keys)
+_build/verify_candidates.py
+  FROZEN_BOOT d342cd64... -> 08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446
+  FROZEN_RD   5c9a1d63... -> 3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9
+  check names : *_d342(EXPECTED_DIFF) -> boot_sha_equals_frozen_08a756b0
+                *_5c9a(EXPECTED_DIFF) -> ramdisk_sha_equals_frozen_3318a38f
 
 --------------------------------------------------------------------------
-[L6] §4 DEVICE INTERFACE (read-only only)
+[L2] MAIN VERIFIER  (§1.3)
 --------------------------------------------------------------------------
-$ adb devices -l
-List of devices attached
-<REDACTED_SERIAL>   device product:DBY-W09 model:DBY_W09 device:HWDBY transport_id:<n>
-
-$ fastboot devices -l
-(empty)
-
-$ adb shell 'dumpsys battery'
-  USB powered: true
-  status: 2 (charging)
-  level: 49
-  scale: 100
--> 49% < taskbook suggested 60%  -> SECONDARY_BLOCKING_GATE
-
-$ adb shell getprop ro.boot.verifiedbootstate   -> orange
-$ adb shell getprop ro.boot.flash.locked        -> 0
-$ adb shell 'su -c "sha256sum /dev/block/sde12"'
-e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d
--> live vbmeta unchanged since backup -> device state not modified
+$ python _build/verify_candidates.py
+... (40 check lines) ...
+== SUMMARY ==
+checks 40  pass 40  fail 0
+NEW_BOOT_SHA256  08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446
+NEW_BOOT_BYTES   100663296
+NEW_RD_SHA256    3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9
+NEW_RD_BYTES     2097152
+EXIT=0
 
 --------------------------------------------------------------------------
-[NEGATIVE] COMMANDS DELIBERATELY NOT RUN
+[L3] DEEP CHECK  (§1.4 / §1.5)
 --------------------------------------------------------------------------
-adb reboot bootloader          NOT RUN  (blocked at §1)
-fastboot getvar *              NOT RUN  (not in fastboot)
-fastboot flash super|boot|ramdisk  NOT RUN
-fastboot erase / format / -w / set_active  NOT RUN
-fastboot oem unlock / flashing unlock      NOT RUN
-adb shell dd if=/dev/block/sda37 (super export)  NOT RUN  (blocked at §1)
-任何 mkfs / metadata 操作        NOT RUN
+$ python _refreeze/deep_check.py
+== §1.4 RAMDISK gzip stream integrity ==
+gzip_stream_reached_eof                     PASS  eof=True
+gzip_crc32_matches_payload                  PASS  stored=85676ad3 calc=85676ad3
+gzip_isize_matches_payload                  PASS  stored=3758592 calc=3758592
+gzip_no_trailing_compressed_stream          PASS  bytes_after_isize=0
+gzip_single_member_flags_no_extras          PASS  FLG=0x00
+gzip_mtime_zero_deterministic               PASS  mtime=0
+gzip_payload_equals_declared_ramdisk_size   PASS  compressed_gz=1716471 header_ramdisk_size=1716471
+gzip_isize_equals_uncompressed_cpio_len     PASS  isize=3758592 cpio_len=3758592
+cpio_entry_count_12                         PASS  12
+cpio_entry_names_identical_to_base          PASS  12 names
+cpio_exactly_one_entry_changed              PASS  changed=['first_stage_ramdisk/fstab.qcom']
+cpio_other_11_entries_byte_identical        PASS  11 entries compared
+cpio_init_sha_791508ed                      PASS  791508ed71b84ee8...
+fstab_valid_lines_21                        PASS  21
+fstab_only_metadata_line_differs            PASS  differing line idx=[18]
+fstab_diff_is_exactly_suffix_removal        PASS
+fstab_bytes_shrank_by_exactly_12            PASS  12
+== §1.5 BOOT independent recheck ==
+cmdline_contains_exactly_one_earlycon       PASS  count=1
+cmdline_token_delta_is_only_earlycon        PASS  removed=['earlycon=msm_geni_serial,0xa90000']
+cmdline_added_tokens_only_qcom_geni         PASS  added=['earlycon=qcom_geni,0xa90000']
+extra_cmdline_byte_identical_to_base        PASS
+extra_cmdline_keeps_veritymode_enforcing    PASS  ['androidboot.veritymode=enforcing']
+embedded_dtb_range_holds_4_concatenated_fdts PASS count=4 sizes=[556524,556520,551026,173]
+embedded_dtb_4th_fdt_ends_exactly_at_dtb_size PASS last_end=1664243 dtb_size=1664243
+embedded_dtb_all_4_fdts_byte_identical      PASS
+header_id_equals_sha1_kernel                PASS
+partition_tail_padding_all_zero             PASS  84384525 bytes
+== SUMMARY ==
+deep_checks 54  pass 54  fail 0
+EXIT=0
 
 --------------------------------------------------------------------------
-END OF LOG
+[L4] SUPER BACKUP — mapping / capacity / space  (§3.1-§3.3)
+--------------------------------------------------------------------------
+$ adb shell su -c "readlink -f /dev/block/by-name/super"
+/dev/block/sda37
+$ adb shell su -c "blockdev --getsize64 /dev/block/by-name/super"
+7692353536
+$ (host) free space on D:  -> 18123169792   threshold 11538530304  PASS
+
+--------------------------------------------------------------------------
+[L5] SUPER BACKUP — three attempts  (§3.2)
+--------------------------------------------------------------------------
+attempt 1  single adb exec-out dd pipe
+  stalled at 5,841,616,896 B (7 min, zero growth) -> killed, discarded
+
+attempt 2  256 MiB segments, no watchdog
+  segments 01-16 OK (4,294,967,296 B); segment 17 (skip=4096 MiB) hung ~17 min
+  -> killed; 4 GiB prefix kept (segment-aligned and verified)
+
+attempt 3  64 MiB segments + 120 s watchdog + resume
+$ python _refreeze/export_super_resume.py
+  seg skip=4096 MiB ... seg skip=7296 MiB  bytes=41943040  17.4 MB/s att=1
+== gates ==
+  length 7692353536 == 7692353536 : PASS
+  capacity post 7692353536 == pre 7692353536 : PASS
+  stream_sha256 = 4c08967dd6664c7018f5f9d018d31f8a506e6e0f07963da677fbab061cb043bb
+  disk_sha256   = 4c08967dd6664c7018f5f9d018d31f8a506e6e0f07963da677fbab061cb043bb
+  stream==disk  = True
+SUPER_BACKUP_GATE       PASS
+EXIT=0
+note: `dd if=` only. No device write at any point.
+
+--------------------------------------------------------------------------
+[L6] DEVICE IDENTITY / BATTERY  (§4.1 / §4.4)
+--------------------------------------------------------------------------
+$ adb shell dumpsys battery
+  USB powered: true   AC powered: false
+  Max charging current: 500000   status: 2   health: 2
+  level: 46   scale: 100   voltage: 3836   temperature: 263
+  Charge counter: 3237384
+$ adb shell getprop ro.product.device          -> HWDBY
+$ adb shell getprop ro.boot.verifiedbootstate  -> orange
+$ adb shell getprop ro.boot.flash.locked       -> 0
+$ adb shell getprop ro.boot.dtbo_idx           -> 2
+$ adb shell getprop sys.boot_completed         -> 1
+$ adb shell su -c "sha256sum /dev/block/sde12"
+e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d  /dev/block/sde12
+  -> live vbmeta unchanged vs backup
+
+--------------------------------------------------------------------------
+[L7] STOP
+--------------------------------------------------------------------------
+battery 46% < 60%  =>  taskbook §6 immediate stop condition
+fastboot: NOT entered (no `adb reboot bootloader`, no `fastboot` command issued)
+partitions written: 0
+reboot performed: NO
+EDL/9008: NOT entered
+
+--------------------------------------------------------------------------
+DEVICE WRITE OPERATIONS IN THIS ROUND: NONE
+--------------------------------------------------------------------------

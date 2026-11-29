@@ -1,0 +1,24 @@
+{"path": "/system/bin/bootstrap/linker64", "status": "PRESENT", "resolved": "/system/bin/bootstrap/linker64", "inode": 260, "bytes": 2420544, "sha256": "28a4f1f55aa26e308f9333aad1f3ef44af57afd54d1ed9d847cc02aad80fd090", "mode": "0o100755"}
+{"path": "/system/bin/linker64", "status": "ABSENT", "detail": "ENOENT com.android.runtime under /apex"}
+{"path": "/system/bin/init", "status": "PRESENT", "resolved": "/system/bin/init", "inode": 392, "bytes": 2606296, "sha256": "016f6f222a7760671655788133bb933e0afe6af769d4c8be7690b66c86b8c654", "mode": "0o100755"}
+{"path": "/system/bin/init_second_stage", "status": "ABSENT", "detail": "ENOENT init_second_stage under /system/bin"}
+{"path": "/system/etc/init/hw/init.rc", "status": "PRESENT", "resolved": "/system/etc/init/hw/init.rc", "inode": 752, "bytes": 56559, "sha256": "8b8d9d9c2c17fcb1f907b0a369aae03632976dff8f4cf603b1d5ef83cad78225", "mode": "0o100644"}
+{"path": "/init", "status": "PRESENT", "resolved": "/system/bin/init", "inode": 392, "bytes": 2606296, "sha256": "016f6f222a7760671655788133bb933e0afe6af769d4c8be7690b66c86b8c654", "mode": "0o100755"}
+{"path": "/system/lib64/libbase.so", "status": "PRESENT", "resolved": "/system/lib64/libbase.so", "inode": 2715, "bytes": 218520, "sha256": "0e6dda3d0f8df2a653bbb549e32b19f6c857ff9c1289ff39a0b9f4302782ed65", "mode": "0o100644"}
+{"path": "/system/lib64/libcutils.so", "status": "PRESENT", "resolved": "/system/lib64/libcutils.so", "inode": 2788, "bytes": 118336, "sha256": "63302b4c41a189dd4b55fbbddf4c20e83e9dec6c91183bf261564e85402f5484", "mode": "0o100644"}
+{"path": "/system/lib64/libext4_utils.so", "status": "PRESENT", "resolved": "/system/lib64/libext4_utils.so", "inode": 2826, "bytes": 51376, "sha256": "fe32b7d0b19729272d90010e96a7139ed8aa1fad9f85e3db72f1af3d0548350e", "mode": "0o100644"}
+{"path": "/system/lib64/libfs_mgr.so", "status": "PRESENT", "resolved": "/system/lib64/libfs_mgr.so", "inode": 2837, "bytes": 614392, "sha256": "1ff10f08d029fafe45f9bb7ac84b09de2484fe5b74999fe2704c32897d7bb47b", "mode": "0o100644"}
+{"path": "/system/lib64/libgsi.so", "status": "PRESENT", "resolved": "/system/lib64/libgsi.so", "inode": 2848, "bytes": 35824, "sha256": "6a634e51cfb6d849208e41426ef9c6c3a3cdb46c9aca17fad374cb60d1e48a59", "mode": "0o100644"}
+{"path": "/system/lib64/liblog.so", "status": "PRESENT", "resolved": "/system/lib64/liblog.so", "inode": 2916, "bytes": 102624, "sha256": "28cf34df0995ed9880dce6940680247ed85b650281b1f0d7d77621f405a7df55", "mode": "0o100644"}
+{"path": "/system/lib64/liblogwrap.so", "status": "PRESENT", "resolved": "/system/lib64/liblogwrap.so", "inode": 2919, "bytes": 51512, "sha256": "09b53bf7341f8072b2192bb084d6f37868f11b37088c18aff908c04d8af74535", "mode": "0o100644"}
+{"path": "/system/lib64/liblp.so", "status": "PRESENT", "resolved": "/system/lib64/liblp.so", "inode": 2920, "bytes": 201216, "sha256": "ba4e958fc72d9b96eab6be93935c8fc0349d761c182c66b9ff156982a53932ea", "mode": "0o100644"}
+{"path": "/system/lib64/libprocessgroup.so", "status": "PRESENT", "resolved": "/system/lib64/libprocessgroup.so", "inode": 3006, "bytes": 383624, "sha256": "f1873479e3c14c1588c816feca80aa803cdad2ae82a283d49c1ddae288c0bac5", "mode": "0o100644"}
+{"path": "/system/lib64/libprocessgroup_setup.so", "status": "PRESENT", "resolved": "/system/lib64/libprocessgroup_setup.so", "inode": 3010, "bytes": 53208, "sha256": "252349a4d413d21cc6b0f7838a122b09673a442b759900b80ea8ef25bdda020f", "mode": "0o100644"}
+{"path": "/system/lib64/libselinux.so", "status": "PRESENT", "resolved": "/system/lib64/libselinux.so", "inode": 3036, "bytes": 135440, "sha256": "9fe2832914907726b58d3a6ea89d5e8bb9e796b6cea8e3641b4f8cbcf5fa0b95", "mode": "0o100644"}
+{"path": "/system/lib64/libunwindstack.so", "status": "PRESENT", "resolved": "/system/lib64/libunwindstack.so", "inode": 3122, "bytes": 738840, "sha256": "2889b75e0862175ee106be9b6cfddb40254466548ea0b03310f60e499b0df1bd", "mode": "0o100644"}
+{"path": "/system/lib64/libutils.so", "status": "PRESENT", "resolved": "/system/lib64/libutils.so", "inode": 3128, "bytes": 168784, "sha256": "9d56a4d04c5ea8975ddd5cc994706dd0c73411a7ffd3d75aa9b7a903446edcf9", "mode": "0o100644"}
+{"path": "/system/lib64/libvendorsupport.so", "status": "PRESENT", "resolved": "/system/lib64/libvendorsupport.so", "inode": 3131, "bytes": 35376, "sha256": "7fce44262bfbfefaf8ec7937ef6989d79021de678ff12e18774c151c5fd9484a", "mode": "0o100644"}
+{"path": "/system/lib64/libc++.so", "status": "PRESENT", "resolved": "/system/lib64/libc++.so", "inode": 2746, "bytes": 1152760, "sha256": "cb118e98c74d3454858921123b9b51ba13df9cad7dfa141dd892c453661a4d78", "mode": "0o100644"}
+{"path": "/system/lib64/libc.so", "status": "ABSENT", "detail": "ENOENT com.android.runtime under /apex"}
+{"path": "/system/lib64/libm.so", "status": "ABSENT", "detail": "ENOENT com.android.runtime under /apex"}
+{"path": "/system/lib64/libdl.so", "status": "ABSENT", "detail": "ENOENT com.android.runtime under /apex"}

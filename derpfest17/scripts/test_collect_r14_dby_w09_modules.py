@@ -49,10 +49,18 @@ class ModuleCollectionTests(unittest.TestCase):
             self.assertIn('"drivers/foo/foo.ko"', first)
             self.assertIn('"net/bar/bar.ko"', first)
             self.assertIn('name = "dby_w09_modules_install"', first)
+            self.assertIn('"modules.dep"', first)
+            self.assertIn('"modules.alias"', first)
             MODULE.stage_build_file(build, modules)
             second = build.read_text(encoding="utf-8")
             self.assertEqual(second.count('name = "dby_w09_modules_install"'), 1)
             self.assertEqual(second.count("module_outs = ["), 1)
+
+    def test_extract_vmlinux_release(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "vmlinux"
+            path.write_text("prefix Linux version 6.18.32-android17-test (builder) suffix", encoding="utf-8")
+            self.assertEqual(MODULE.extract_vmlinux_release(path), "6.18.32-android17-test")
 
     def test_rejects_missing_warning(self):
         with tempfile.TemporaryDirectory() as td:

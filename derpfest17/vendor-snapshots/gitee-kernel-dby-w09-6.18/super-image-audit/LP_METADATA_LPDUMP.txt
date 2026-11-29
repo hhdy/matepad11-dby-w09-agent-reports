@@ -1,0 +1,166 @@
+LP METADATA READOUT
+TOOL STATUS
+  lpdump    : NOT PRESENT in WSL Ubuntu-24.04 (command -v lpdump -> empty; exit 127)
+  simg2img  : NOT PRESENT (command -v simg2img -> empty)
+  sudo -n apt-get install android-sdk-libsparse-utils -> "sudo: a password is required"
+              (no unattended package install possible in this environment)
+  => The taskbook's lpdump path is BLOCKED at the tool level. No package was installed.
+
+FALLBACK USED (disclosed, not implied to be lpdump)
+  A custom read-only liblp reader was used, operating directly on the sparse container
+  (no 7.5 GiB raw conversion, no temp file). It implements the documented liblp layout:
+    reserved 0..4096, geometry @4096 & @8192, primary slot n @12288 + 65536*n,
+    backup slot n @143360 + 65536*n, metadata_max_size = 65536, slots = 2.
+  It validates all three SHA-256 checksums exactly as liblp does:
+    geometry  = SHA256 over struct with checksum field zeroed
+    header    = SHA256 over header_size bytes with header_checksum zeroed
+    tables    = SHA256 over tables_size bytes
+  Result: GEOMETRY_CHECKSUM PASS, HEADER_CHECKSUM PASS, TABLES_CHECKSUM PASS on all
+  four metadata copies. Values are therefore checksum-anchored, not guessed.
+
+[1] RAW READER OUTPUT (verbatim)
+TOOL=custom liblp reader (lpdump/simg2img absent in environment)
+INPUT=D:/Downloads/super_a17_aosp_v35_qsee_cma.img
+INPUT_SIZE=3025839616
+SPARSE_BLOCK_SIZE=4096 EXPANDED_BYTES=7516192768
+
+GEOMETRY_OFFSET=4096
+GEOMETRY_MAGIC=0x616c4467 (OK)
+GEOMETRY_STRUCT_SIZE=52
+GEOMETRY_SHA256_CALC=4e31cf64275442f40e25c772a18d1fccd8b1291232e593f65e522fc7ac07df03
+GEOMETRY_SHA256_FIELD=4e31cf64275442f40e25c772a18d1fccd8b1291232e593f65e522fc7ac07df03
+GEOMETRY_CHECKSUM=PASS
+METADATA_MAX_SIZE=65536
+METADATA_SLOT_COUNT=2
+LOGICAL_BLOCK_SIZE=4096
+
+=== SLOT 0 PRIMARY METADATA @ 12288 ===
+HEADER_MAGIC=0x414c5030 (OK)
+MAJOR_VERSION=10 MINOR_VERSION=0 HEADER_SIZE=128 TABLES_SIZE=464
+HEADER_CHECKSUM=PASS
+TABLES_CHECKSUM=PASS
+HEADER_SHA256=cfe6306e9c187dc18fd7d8af1561e140dd3a1f0da650a20b4f8cf2bd2d75f34f
+TABLES_SHA256=9127d37a3d13021b44ec850278af217c1891410fbd22d8811f0b0351da2698f0
+TABLE_DESC partitions(off=0 num=4 sz=52) extents(off=208 num=4 sz=24) groups(off=304 num=2 sz=48) block_devices(off=400 num=1 sz=64)
+TABLE_BOUNDS=PASS
+
+BLOCK_DEVICES=1
+  bdev name=super first_logical_sector=2048 alignment=1048576 align_offset=0 size=7516192768
+GROUPS=2
+  group name=default flags=0x0 maximum_size=0
+  group name=qti_dynamic_partitions flags=0x0 maximum_size=7516192768
+PARTITIONS=4
+  part name=cust group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=8024064 sectors=15672
+    extent sectors=15672 type=LINEAR(0) target_data=2048 target_source=0 bytes=8024064
+  part name=odm group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=51593216 sectors=100768
+    extent sectors=100768 type=LINEAR(0) target_data=18432 target_source=0 bytes=51593216
+  part name=system group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=1904779264 sectors=3720272
+    extent sectors=3720272 type=LINEAR(0) target_data=120832 target_source=0 bytes=1904779264
+  part name=vendor group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=1129033728 sectors=2205144
+    extent sectors=2205144 type=LINEAR(0) target_data=3842048 target_source=0 bytes=1129033728
+TOTAL_DECLARED_BYTES=3093430272
+
+=== SLOT 0 BACKUP METADATA @ 143360 ===
+HEADER_MAGIC=0x414c5030 (OK)
+MAJOR_VERSION=10 MINOR_VERSION=0 HEADER_SIZE=128 TABLES_SIZE=464
+HEADER_CHECKSUM=PASS
+TABLES_CHECKSUM=PASS
+HEADER_SHA256=cfe6306e9c187dc18fd7d8af1561e140dd3a1f0da650a20b4f8cf2bd2d75f34f
+TABLES_SHA256=9127d37a3d13021b44ec850278af217c1891410fbd22d8811f0b0351da2698f0
+TABLE_DESC partitions(off=0 num=4 sz=52) extents(off=208 num=4 sz=24) groups(off=304 num=2 sz=48) block_devices(off=400 num=1 sz=64)
+TABLE_BOUNDS=PASS
+
+BLOCK_DEVICES=1
+  bdev name=super first_logical_sector=2048 alignment=1048576 align_offset=0 size=7516192768
+GROUPS=2
+  group name=default flags=0x0 maximum_size=0
+  group name=qti_dynamic_partitions flags=0x0 maximum_size=7516192768
+PARTITIONS=4
+  part name=cust group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=8024064 sectors=15672
+    extent sectors=15672 type=LINEAR(0) target_data=2048 target_source=0 bytes=8024064
+  part name=odm group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=51593216 sectors=100768
+    extent sectors=100768 type=LINEAR(0) target_data=18432 target_source=0 bytes=51593216
+  part name=system group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=1904779264 sectors=3720272
+    extent sectors=3720272 type=LINEAR(0) target_data=120832 target_source=0 bytes=1904779264
+  part name=vendor group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=1129033728 sectors=2205144
+    extent sectors=2205144 type=LINEAR(0) target_data=3842048 target_source=0 bytes=1129033728
+TOTAL_DECLARED_BYTES=3093430272
+
+=== SLOT 1 PRIMARY METADATA @ 77824 ===
+HEADER_MAGIC=0x414c5030 (OK)
+MAJOR_VERSION=10 MINOR_VERSION=0 HEADER_SIZE=128 TABLES_SIZE=464
+HEADER_CHECKSUM=PASS
+TABLES_CHECKSUM=PASS
+HEADER_SHA256=cfe6306e9c187dc18fd7d8af1561e140dd3a1f0da650a20b4f8cf2bd2d75f34f
+TABLES_SHA256=9127d37a3d13021b44ec850278af217c1891410fbd22d8811f0b0351da2698f0
+TABLE_DESC partitions(off=0 num=4 sz=52) extents(off=208 num=4 sz=24) groups(off=304 num=2 sz=48) block_devices(off=400 num=1 sz=64)
+TABLE_BOUNDS=PASS
+
+BLOCK_DEVICES=1
+  bdev name=super first_logical_sector=2048 alignment=1048576 align_offset=0 size=7516192768
+GROUPS=2
+  group name=default flags=0x0 maximum_size=0
+  group name=qti_dynamic_partitions flags=0x0 maximum_size=7516192768
+PARTITIONS=4
+  part name=cust group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=8024064 sectors=15672
+    extent sectors=15672 type=LINEAR(0) target_data=2048 target_source=0 bytes=8024064
+  part name=odm group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=51593216 sectors=100768
+    extent sectors=100768 type=LINEAR(0) target_data=18432 target_source=0 bytes=51593216
+  part name=system group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=1904779264 sectors=3720272
+    extent sectors=3720272 type=LINEAR(0) target_data=120832 target_source=0 bytes=1904779264
+  part name=vendor group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=1129033728 sectors=2205144
+    extent sectors=2205144 type=LINEAR(0) target_data=3842048 target_source=0 bytes=1129033728
+TOTAL_DECLARED_BYTES=3093430272
+
+=== SLOT 1 BACKUP METADATA @ 208896 ===
+HEADER_MAGIC=0x414c5030 (OK)
+MAJOR_VERSION=10 MINOR_VERSION=0 HEADER_SIZE=128 TABLES_SIZE=464
+HEADER_CHECKSUM=PASS
+TABLES_CHECKSUM=PASS
+HEADER_SHA256=cfe6306e9c187dc18fd7d8af1561e140dd3a1f0da650a20b4f8cf2bd2d75f34f
+TABLES_SHA256=9127d37a3d13021b44ec850278af217c1891410fbd22d8811f0b0351da2698f0
+TABLE_DESC partitions(off=0 num=4 sz=52) extents(off=208 num=4 sz=24) groups(off=304 num=2 sz=48) block_devices(off=400 num=1 sz=64)
+TABLE_BOUNDS=PASS
+
+BLOCK_DEVICES=1
+  bdev name=super first_logical_sector=2048 alignment=1048576 align_offset=0 size=7516192768
+GROUPS=2
+  group name=default flags=0x0 maximum_size=0
+  group name=qti_dynamic_partitions flags=0x0 maximum_size=7516192768
+PARTITIONS=4
+  part name=cust group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=8024064 sectors=15672
+    extent sectors=15672 type=LINEAR(0) target_data=2048 target_source=0 bytes=8024064
+  part name=odm group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=51593216 sectors=100768
+    extent sectors=100768 type=LINEAR(0) target_data=18432 target_source=0 bytes=51593216
+  part name=system group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=1904779264 sectors=3720272
+    extent sectors=3720272 type=LINEAR(0) target_data=120832 target_source=0 bytes=1904779264
+  part name=vendor group=qti_dynamic_partitions attrs=READONLY(0x1) extents=1 size=1129033728 sectors=2205144
+    extent sectors=2205144 type=LINEAR(0) target_data=3842048 target_source=0 bytes=1129033728
+TOTAL_DECLARED_BYTES=3093430272
+
+=== PRIMARY/BACKUP COMPARISON ===
+SLOT 0: primary/backup metadata content IDENTICAL
+SLOT 1: primary/backup metadata content IDENTICAL
+
+[2] KEY VALUES
+  metadata major/minor      = 10.0 (LP_METADATA_MAJOR_VERSION 10)
+  metadata_max_size         = 65,536 B per copy
+  metadata_slot_count       = 2
+  logical_block_size        = 4,096 B
+  block device              = "super", first_logical_sector 2048 (1,048,576 B),
+                              alignment 1,048,576 B, align_offset 0,
+                              size 7,516,196,864 B
+  groups                    = default (max 0), qti_dynamic_partitions (max 7,516,196,864)
+  partitions                = 4, all READONLY, all in qti_dynamic_partitions,
+                              all single LINEAR extent, no _a/_b suffix
+  primary vs backup         = IDENTICAL on slot 0 and slot 1
+  metadata area end         = 274,432 B < first logical sector 1,048,576 B (no overlap)
+
+[3] SLOT SEMANTICS
+Both metadata slots carry byte-identical tables, and the partition names carry no
+_a/_b suffix. This is a single (non-A/B) logical layout stored in the standard
+two-slot metadata area. No dynamic "virtual A/B" snapshot metadata (v1.2 flags) exists;
+the header reports minor version 0.
+
+[4] NOT PERFORMED
+lpunpack, partition extraction, super rebuild, write-back, AVB patch: none executed.

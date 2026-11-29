@@ -169,3 +169,10 @@ No production memory reg tuple is added by this decision. The R14 base candidate
 ## 11. USB ACM timing reference
 
 The [CoWave reference audit](R14_COWAVE_POWER_UFS_USB_REFERENCE_AUDIT.md) now distinguishes two public designs: CoWave's `dby-console.service` creates ACM+ECM after configfs is mounted in the normal rootfs at multi-user target; svesnav's Linux 7.0 `sd_root_init.sh` creates ACM in initramfs before mounting its SD root and relies on `serial-getty@ttyGS0` after switch_root. The latter is the better early-debug pattern, but its board wiring is HOS4.2/VG and is not transplanted. AI2 supplies the built-in R14 drivers and board nodes; AI1 owns initramfs gadget creation/getty. The R14/VD controller probe and host enumeration remain UNKNOWN.
+
+
+## 12. UART12 fallback review
+
+The stock property capture records `ro.boot.console=ttyMSM0`. The SM8250 SoC DTSI defines UART12 as a GENI debug UART at `0x00a90000`, and the QCOM GENI serial driver registers its console as `ttyMSM`. The same-model CoWave DBY-W09 Linux 7.3.4 patch explicitly sets `serial0 = &uart12` and enables `&uart12`.
+
+However, the HOS4.3 ROUND138 Entry2/Entry8 comparison reports no UART/serial/console property in the variant overlay delta. The CoWave UART12 enablement is a base-board DTS choice, not an Entry2 variant setting. Since the final post-ABL HOS4.3 FDT and the external physical UART connector/pad access are unavailable, UART12 remains a **leading fallback candidate / STATIC-ONLY**, not a confirmed R14 debug route. Do not add `status = "okay"`, `serial0` alias or `console=ttyMSM0` to the R14 candidate until HOS4.3 base-FDT evidence confirms them.

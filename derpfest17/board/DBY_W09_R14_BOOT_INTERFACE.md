@@ -101,7 +101,11 @@ Static HOS4.3 evidence identifies UFS consumer rails PM8150 L5/L6/L9/L17/S4 and 
 - QMP UFS PHY `vdda-phy-always-on` behavior: STATIC-ONLY declaration; runtime unverified.
 - GCC clocks, resets, interconnects, UFS PHY and dual GenPD mapping: candidate source/config contract only; final R14 board DTB not built.
 - Stock USB gadget properties: `sys.usb.controller=a600000.dwc3`, `sys.usb.configfs=1`, `sys.usb.config=hisuite,mtp,mass_storage,adb` — STATIC-ONLY from ROUND2 ADB getprop. This proves stock ConfigFS gadget selection, not the kernel driver probe or ACM function.
-- USB DWC3/QCOM and HS PHY/QMP USB PHY supplies/clocks/resets: not yet audited against a final R14 board tree.
+- Exact R14 SM8250 SoC DTSI USB1 wrapper `usb_1` (`usb@a6f8800`) is `status = "disabled"`; it declares six GCC/RPMh clocks, `USB30_PRIM_GDSC`, `GCC_USB30_PRIM_BCR`, and `usb-ddr` / `apps-usb` interconnects — STATIC-ONLY.
+- Its child `usb_1_dwc3` is `snps,dwc3` at `0xa600000`, with `phys = <&usb_1_hsphy>, <&usb_1_qmpphy QMP_USB43DP_USB3_PHY>` — STATIC-ONLY. This address matches the ROUND2 stock `sys.usb.controller=a600000.dwc3` property.
+- `usb_1_hsphy` is `qcom,sm8250-usb-hs-phy` at `0x88e3000`, `status = "disabled"`; `usb_1_qmpphy` is `qcom,sm8250-qmp-usb3-dp-phy` at `0x88e8000`, `status = "disabled"` — STATIC-ONLY.
+- Exact R14 Kconfig source contains `USB_DWC3`, `USB_DWC3_QCOM`, `USB_DWC3_GADGET`, `USB_CONFIGFS_ACM`, `PHY_QCOM_QMP_COMBO` and `PHY_QCOM_QUSB2`; Makefile object mappings were verified. No USB options are yet enabled in the storage-first fragment or resolved .config.
+- Board-specific enable/status, regulator supplies, PHY supplies, connector/role-switch policy and final clock/reset wiring are not yet established from HOS4.3 final FDT; do not enable these disabled SoC nodes or guess rail values.
 
 Do not translate ARC/proxy relationships or a UFS consumer `*-supply` link into a physical PMIC input-parent declaration. Exact R14 source comparison now confirms that the OPP, GenPD and RPMhPD implementation files are unchanged from ACK 6.18.33; the prior ROUND144 finding still applies: the UFS OPP slot maps to MMCX, but the selected SM8250 MMCX descriptor has no MX/CX parent link. This remains a source-level limitation, not proof of the board's ARC runtime behavior.
 
@@ -111,7 +115,7 @@ Do not translate ARC/proxy relationships or a UFS consumer `*-supply` link into 
 1. R14 Kconfig symbol present — UNKNOWN.
 2. R14 driver built-in or matching module — UNKNOWN.
 3. R14 controller/PHY probe in kernel log — UNKNOWN.
-4. Stock ConfigFS gadget is selected (`sys.usb.configfs=1`, `sys.usb.controller=a600000.dwc3`), but captured functions are `hisuite,mtp,mass_storage,adb`, not ACM — STATIC-ONLY; ACM not evidenced.
+4. Stock ConfigFS gadget is selected (`sys.usb.configfs=1`, `sys.usb.controller=a600000.dwc3`), but captured functions are `hisuite,mtp,mass_storage,adb`, not ACM — STATIC-ONLY; ACM not evidenced. The matching R14 SoC DWC3/PHY nodes are present but disabled in the generic SoC DTSI; board enable and supply contract are still unknown.
 5. Host enumeration of a serial/ACM device and receipt of logs — UNKNOWN.
 
 No R14 hardware USB test has been performed. Do not tell AI1 that USB ACM is functional.

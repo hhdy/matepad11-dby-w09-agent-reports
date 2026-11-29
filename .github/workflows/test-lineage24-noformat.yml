@@ -1,0 +1,19 @@
+name: Test LineageOS 24 metadata no-format gate
+on:
+  push:
+    branches: [derpfest17-wqsqw-v35-parity]
+    paths:
+      - derpfest17/scripts/validate_lineage24_noformat.py
+      - derpfest17/tests/test_validate_lineage24_noformat.py
+      - derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/lineage24-first-stage/fstab.qcom.noformat
+      - .github/workflows/test-lineage24-noformat.yml
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: derpfest17-wqsqw-v35-parity
+      - name: Run no-format policy unit tests
+        run: PYTHONPATH=. python3 -m unittest derpfest17.tests.test_validate_lineage24_noformat -v

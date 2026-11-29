@@ -24,8 +24,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/v35
-          curl -fL --retry 5 --connect-timeout 20 https://gitee.com/wqsqsqw/kernel-dby-w09-6.18/raw/master/boot-ramdisk/boot_618_qseecom_cma_v35.img.gz -o /tmp/v35/boot.img.gz
-          curl -fL --retry 5 --connect-timeout 20 https://gitee.com/wqsqsqw/kernel-dby-w09-6.18/raw/master/DBY-W09_6.18.33_移植全景.md -o /tmp/v35/overview.md
+          git clone --depth 1 --filter=blob:limit=25m --no-checkout --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-current
+          git -C /tmp/gitee-current show HEAD:boot-ramdisk/boot_618_qseecom_cma_v35.img.gz > /tmp/v35/boot.img.gz
+          git -C /tmp/gitee-current show HEAD:DBY-W09_6.18.33_移植全景.md > /tmp/v35/overview.md
+          git -C /tmp/gitee-current config --get remote.origin.promisor || true
+          du -h /tmp/v35/boot.img.gz /tmp/v35/overview.md
           gzip -t /tmp/v35/boot.img.gz
       - name: Parse boot header, kernel, DTB and test log notes
         shell: bash

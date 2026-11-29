@@ -1,0 +1,69 @@
+== pre-flight (read-only) ==
+  super -> /dev/block/sda37   blockdev=7692353536
+  available_bytes=18123169792 threshold=11538530304 PASS
+== resume from 4294967296 bytes (64 segments of 64 MiB) ==
+  seg skip=4096  MiB bytes=67108864  17.8 MB/s att=1  total=4362076160 (56.71%)
+  seg skip=4160  MiB bytes=67108864  21.5 MB/s att=1  total=4429185024 (57.58%)
+  seg skip=4224  MiB bytes=67108864  18.2 MB/s att=1  total=4496293888 (58.45%)
+  seg skip=4288  MiB bytes=67108864  18.1 MB/s att=1  total=4563402752 (59.32%)
+  seg skip=4352  MiB bytes=67108864  18.8 MB/s att=1  total=4630511616 (60.20%)
+  seg skip=4416  MiB bytes=67108864  18.3 MB/s att=1  total=4697620480 (61.07%)
+  seg skip=4480  MiB bytes=67108864  18.9 MB/s att=1  total=4764729344 (61.94%)
+  seg skip=4544  MiB bytes=67108864  17.4 MB/s att=1  total=4831838208 (62.81%)
+  seg skip=4608  MiB bytes=67108864  17.8 MB/s att=1  total=4898947072 (63.69%)
+  seg skip=4672  MiB bytes=67108864  18.7 MB/s att=1  total=4966055936 (64.56%)
+  seg skip=4736  MiB bytes=67108864  17.9 MB/s att=1  total=5033164800 (65.43%)
+  seg skip=4800  MiB bytes=67108864  17.8 MB/s att=1  total=5100273664 (66.30%)
+  seg skip=4864  MiB bytes=67108864  18.2 MB/s att=1  total=5167382528 (67.18%)
+  seg skip=4928  MiB bytes=67108864  18.8 MB/s att=1  total=5234491392 (68.05%)
+  seg skip=4992  MiB bytes=67108864  18.8 MB/s att=1  total=5301600256 (68.92%)
+  seg skip=5056  MiB bytes=67108864  18.0 MB/s att=1  total=5368709120 (69.79%)
+  seg skip=5120  MiB bytes=67108864  18.0 MB/s att=1  total=5435817984 (70.67%)
+  seg skip=5184  MiB bytes=67108864  18.3 MB/s att=1  total=5502926848 (71.54%)
+  seg skip=5248  MiB bytes=67108864  18.5 MB/s att=1  total=5570035712 (72.41%)
+  seg skip=5312  MiB bytes=67108864  21.2 MB/s att=1  total=5637144576 (73.28%)
+  seg skip=5376  MiB bytes=67108864  21.8 MB/s att=1  total=5704253440 (74.15%)
+  seg skip=5440  MiB bytes=67108864  20.8 MB/s att=1  total=5771362304 (75.03%)
+  seg skip=5504  MiB bytes=67108864  17.9 MB/s att=1  total=5838471168 (75.90%)
+  seg skip=5568  MiB bytes=67108864  18.7 MB/s att=1  total=5905580032 (76.77%)
+  seg skip=5632  MiB bytes=67108864  17.3 MB/s att=1  total=5972688896 (77.64%)
+  seg skip=5696  MiB bytes=67108864  17.9 MB/s att=1  total=6039797760 (78.52%)
+  seg skip=5760  MiB bytes=67108864  18.6 MB/s att=1  total=6106906624 (79.39%)
+  seg skip=5824  MiB bytes=67108864  17.3 MB/s att=1  total=6174015488 (80.26%)
+  seg skip=5888  MiB bytes=67108864  20.9 MB/s att=1  total=6241124352 (81.13%)
+  seg skip=5952  MiB bytes=67108864  19.5 MB/s att=1  total=6308233216 (82.01%)
+  seg skip=6016  MiB bytes=67108864  18.2 MB/s att=1  total=6375342080 (82.88%)
+  seg skip=6080  MiB bytes=67108864  19.2 MB/s att=1  total=6442450944 (83.75%)
+  seg skip=6144  MiB bytes=67108864  17.6 MB/s att=1  total=6509559808 (84.62%)
+  seg skip=6208  MiB bytes=67108864  17.6 MB/s att=1  total=6576668672 (85.50%)
+  seg skip=6272  MiB bytes=67108864  17.9 MB/s att=1  total=6643777536 (86.37%)
+  seg skip=6336  MiB bytes=67108864  18.9 MB/s att=1  total=6710886400 (87.24%)
+  seg skip=6400  MiB bytes=67108864  18.1 MB/s att=1  total=6777995264 (88.11%)
+  seg skip=6464  MiB bytes=67108864  18.5 MB/s att=1  total=6845104128 (88.99%)
+  seg skip=6528  MiB bytes=67108864  17.8 MB/s att=1  total=6912212992 (89.86%)
+  seg skip=6592  MiB bytes=67108864  17.4 MB/s att=1  total=6979321856 (90.73%)
+  seg skip=6656  MiB bytes=67108864  17.2 MB/s att=1  total=7046430720 (91.60%)
+  seg skip=6720  MiB bytes=67108864  17.5 MB/s att=1  total=7113539584 (92.48%)
+  seg skip=6784  MiB bytes=67108864  18.3 MB/s att=1  total=7180648448 (93.35%)
+  seg skip=6848  MiB bytes=67108864  17.8 MB/s att=1  total=7247757312 (94.22%)
+  seg skip=6912  MiB bytes=67108864  17.6 MB/s att=1  total=7314866176 (95.09%)
+  seg skip=6976  MiB bytes=67108864  18.4 MB/s att=1  total=7381975040 (95.97%)
+  seg skip=7040  MiB bytes=67108864  17.8 MB/s att=1  total=7449083904 (96.84%)
+  seg skip=7104  MiB bytes=67108864  17.9 MB/s att=1  total=7516192768 (97.71%)
+  seg skip=7168  MiB bytes=67108864  19.0 MB/s att=1  total=7583301632 (98.58%)
+  seg skip=7232  MiB bytes=67108864  17.2 MB/s att=1  total=7650410496 (99.45%)
+  seg skip=7296  MiB bytes=41943040  17.4 MB/s att=1  total=7692353536 (100.00%)
+== gates ==
+  length 7692353536 == 7692353536 : PASS
+  capacity post 7692353536 == pre 7692353536 : PASS
+  stream_sha256 = 4c08967dd6664c7018f5f9d018d31f8a506e6e0f07963da677fbab061cb043bb
+  disk_sha256   = 4c08967dd6664c7018f5f9d018d31f8a506e6e0f07963da677fbab061cb043bb
+  stream==disk  = True
+
+SUPER_BACKUP_SIZE_BYTES  7692353536
+SUPER_BACKUP_SHA256     4c08967dd6664c7018f5f9d018d31f8a506e6e0f07963da677fbab061cb043bb
+SUPER_BACKUP_PATH       D:/workbuddy/2026-11-23-22-29-12/_backup_super/super_current_state_2026-11-30.img
+SUPER_BACKUP_SEGMENT_MIB 64
+SUPER_BACKUP_ELAPSED_S  188.3
+SUPER_BACKUP_GATE       PASS
+EXIT=0

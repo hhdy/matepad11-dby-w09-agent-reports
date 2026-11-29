@@ -370,6 +370,61 @@ def build_noearlycon_candidate(boot_img: bytes) -> tuple[bytes, dict]:
     }
 
 
+def build_corrected_earlycon_candidate(boot_img: bytes) -> tuple[bytes, dict]:
+    """Replace only the mismatched earlycon handler name using the audited GENI driver name."""
+    EXPECTED_BASE_SHA = "7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070"
+    old_token = b"earlycon=msm_geni_serial,0xa90000"
+    new_token = b"earlycon=qcom_geni,0xa90000"
+    if sha(boot_img) != EXPECTED_BASE_SHA:
+        raise ValueError("corrected-earlycon variant must start from the current frozen no-format boot candidate")
+    if len(boot_img) != 100_663_296 or boot_img[:8] != b"ANDROID!":
+        raise ValueError("corrected-earlycon source boot identity/size mismatch")
+
+    cmd = boot_img[64:576].split(b"\0", 1)[0]
+    if cmd.count(old_token) != 1 or new_token in cmd:
+        raise ValueError("expected exactly one old earlycon token and no corrected token")
+    new_cmd = cmd.replace(old_token, new_token, 1)
+    if len(new_cmd) >= 512:
+        raise ValueError("corrected cmdline does not fit the primary boot v2 cmdline field")
+    new_field = new_cmd + b"\0" * (512 - len(new_cmd))
+
+    candidate = bytearray(boot_img)
+    candidate[64:576] = new_field
+    if candidate[:64] != boot_img[:64] or candidate[576:] != boot_img[576:]:
+        raise ValueError("corrected-earlycon variant changed bytes outside cmdline field")
+    decoded = bytes(candidate[64:576]).split(b"\0", 1)[0]
+    old_tokens = cmd.decode("ascii", "strict").split()
+    new_tokens = decoded.decode("ascii", "strict").split()
+    expected = old_tokens[:]
+    expected[expected.index(old_token.decode())] = new_token.decode()
+    if new_tokens != expected:
+        raise ValueError("cmdline changed beyond one earlycon handler-name substitution")
+
+    page = struct.unpack_from("<I", candidate, 36)[0]
+    kernel_size = struct.unpack_from("<I", candidate, 8)[0]
+    dtb_size = struct.unpack_from("<I", candidate, 1648)[0]
+    dtb_off = align(page + kernel_size, page)
+    boot_id = bytes(candidate[576:608])
+    return bytes(candidate), {
+        "base_candidate_sha256": sha(boot_img),
+        "candidate_sha256": sha(candidate),
+        "image_bytes": len(candidate),
+        "old_token": old_token.decode(),
+        "new_token": new_token.decode(),
+        "cmdline_before": cmd.decode("ascii"),
+        "cmdline_after": decoded.decode("ascii"),
+        "header_id_unchanged": boot_id == bytes(boot_img[576:608]),
+        "header_id_sha1": boot_id.hex(),
+        "kernel_shim_sha256_unchanged": sha(candidate[page:page + kernel_size]),
+        "dtb_pool_sha256_unchanged": sha(candidate[dtb_off:dtb_off + dtb_size]),
+        "all_bytes_outside_cmdline_unchanged": candidate[:64] == boot_img[:64] and candidate[576:] == boot_img[576:],
+        "driver_registration_evidence": "Pinned android17-6.18 qcom_geni_serial.c declares OF_EARLYCON_DECLARE(qcom_geni, qcom,geni-debug-uart); source report says msm_geni_serial is not declared there.",
+        "fdt_uart_evidence": "Inner mainline FDT serial@a90000 is compatible qcom,geni-debug-uart, status okay; stdout-path serial0:115200n8.",
+        "device_tested": False,
+        "status": "HOST_DIAGNOSTIC_ONLY_NOT_DEVICE_TESTED",
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--boot", type=Path, required=True)
@@ -384,12 +439,17 @@ def main() -> int:
     boot_candidate, boot_report = build_boot_candidate(boot, args.outdir)
     ramdisk_candidate, ramdisk_report = build_ramdisk_candidate(ramdisk, candidate_fstab)
     noearlycon_candidate, noearlycon_report = build_noearlycon_candidate(boot_candidate)
+    corrected_earlycon_candidate, corrected_earlycon_report = build_corrected_earlycon_candidate(boot_candidate)
 
     (args.outdir / "boot_v35_nofmt_candidate.img").write_bytes(boot_candidate)
     (args.outdir / "boot_v35_nofmt_noearlycon_candidate.img").write_bytes(noearlycon_candidate)
+    (args.outdir / "boot_v35_nofmt_qcom_geni_earlycon_candidate.img").write_bytes(corrected_earlycon_candidate)
     (args.outdir / "ramdisk_v35_nofmt_candidate.img").write_bytes(ramdisk_candidate)
     (args.outdir / "EARLYCON_DIAGNOSTIC_REPORT.json").write_text(
         json.dumps(noearlycon_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    (args.outdir / "CORRECTED_EARLYCON_DIAGNOSTIC_REPORT.json").write_text(
+        json.dumps(corrected_earlycon_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     earlycon_md = [
         "# WQSQW v35 no-earlycon diagnostic candidate",
@@ -409,6 +469,24 @@ def main() -> int:
         "- No device test has been performed; no user flashing approval exists."
     ]
     (args.outdir / "EARLYCON_DIAGNOSTIC_REPORT.md").write_text("\n".join(earlycon_md) + "\n", encoding="utf-8")
+    corrected_md = [
+        "# WQSQW v35 corrected qcom_geni earlycon diagnostic candidate",
+        "",
+        "Status: HOST_DIAGNOSTIC_ONLY_NOT_DEVICE_TESTED",
+        "",
+        f"- Base no-format boot SHA-256: {corrected_earlycon_report['base_candidate_sha256']}",
+        f"- Variant SHA-256: {corrected_earlycon_report['candidate_sha256']}",
+        f"- Size: {corrected_earlycon_report['image_bytes']} bytes (96 MiB)",
+        f"- Replaced exactly one token: {corrected_earlycon_report['old_token']} -> {corrected_earlycon_report['new_token']}",
+        f"- Header ID preserved: {corrected_earlycon_report['header_id_unchanged']} ({corrected_earlycon_report['header_id_sha1']})",
+        f"- Kernel/shim SHA-256 unchanged: {corrected_earlycon_report['kernel_shim_sha256_unchanged']}",
+        f"- DTB pool SHA-256 unchanged: {corrected_earlycon_report['dtb_pool_sha256_unchanged']}",
+        f"- All bytes outside cmdline field unchanged: {corrected_earlycon_report['all_bytes_outside_cmdline_unchanged']}",
+        "- Rationale: pinned qcom_geni_serial.c declares qcom_geni for qcom,geni-debug-uart; old handler string msm_geni_serial is not declared in this driver.",
+        "- Inner mainline FDT serial@a90000 is qcom,geni-debug-uart and stdout-path serial0:115200n8.",
+        "- This is a host-only diagnostic candidate. No physical-device test has been performed."
+    ]
+    (args.outdir / "CORRECTED_EARLYCON_DIAGNOSTIC_REPORT.md").write_text("\n".join(corrected_md) + "\n", encoding="utf-8")
 
     report = {
         "status": "HOST_CANDIDATES_READY_NOT_FLASH_READY",

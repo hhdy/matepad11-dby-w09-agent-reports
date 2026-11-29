@@ -124,3 +124,15 @@ Build artifact:
 - Artifact SHA-256: `275c23dd163b004a6151a5e28deee931187f33dc434a7d954ee4ae677ccf1fb2`
 
 Not a complete flash package: no vbmeta; no confirmed physical super capacity/current slot; no read-back backups; runtime VD DTBO selection not proven; API36 /init remains; no user authorization.
+
+
+## 8. Final candidate identities — supersedes earlier boot candidate
+
+| File | Bytes | SHA-256 | Status |
+|---|---:|---|---|
+| `boot_v35_nofmt_candidate.img` | 100,663,296 | `7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070` | Host-only candidate; canonical boot v2 ID recalculated and independently verified |
+| `ramdisk_v35_nofmt_candidate.img` | 2,097,152 | `5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118` | Host-only candidate; CPIO entry-level preservation verified |
+
+Latest artifact: workflow run `46289630063`, artifact ID `15320703831`, ZIP SHA-256 `c73a04bf829436638d1a21cf499242dc285d41de006a64368b56c60d496ae2d0`.
+
+The earlier boot candidate hash `727b2eee9f916f5c5ff1013de97b76fbe3408456be86d9693eaf5168a85f4fd7` from run `46288498694` is superseded because its ID field was not recalculated after DTB replacement. Do not use it.

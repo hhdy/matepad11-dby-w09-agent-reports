@@ -5,7 +5,7 @@ This is the initial product/device bootstrap for Huawei MatePad 11 (2021), DBY-W
 ## Build identity
 
 - Product: `lineage_dby_w09`
-- Lunch: `lineage_dby_w09-cp2a-user`
+- Lunch: `lineage_dby_w09-userdebug`
 - ROM: DerpFest Android 17 branch `17`
 - Kernel: Android Common Kernel 6.18.32 R14, exact same-device version string target
 - Form factor: tablet
@@ -20,7 +20,7 @@ The first acceptance target is a stable DerpFest Android 17 framework boot, pref
 - zygote and system_server remain alive;
 - `sys.boot_completed=1` or equivalent boot-complete evidence is captured.
 
-Touchscreen, full display/GPU acceleration, launcher visibility, Wi-Fi/BT, audio, battery, sensors and other peripheral services are deferred. Mandatory framework services are not optional; only nonessential hardware/vendor services can be deferred based on logs.
+Touchscreen, full display/GPU acceleration, launcher visibility, Wi-Fi/BT, audio, battery, sensors and other peripheral services are deferred. Android17 libvintf does not use the matrix HAL optional attribute as a service-presence switch; actual HAL obligations come from VTS/VSR and runtime dependencies.
 
 ## Known gaps
 

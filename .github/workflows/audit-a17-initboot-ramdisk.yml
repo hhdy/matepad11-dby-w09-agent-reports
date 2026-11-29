@@ -76,7 +76,7 @@ jobs:
                           kind = "symlink"
                       else:
                           kind = "file"
-                      found.append((name, kind, size, sha(payload), payload if size <= 131072 else b""))
+                      found.append((name, kind, size, sha(payload), payload if size <= 131072 or name == "init" else b""))
                       pos = align(payload_start + size)
                   except Exception:
                       break
@@ -176,6 +176,45 @@ jobs:
               keys = [x for x in entries if x[0] in ("init", "init.rc", "system/etc/ramdisk/build.prop") or "fstab" in x[0].lower() or "first_stage_ramdisk" in x[0] or "ueventd" in x[0] or x[0].endswith("/init")]
               for name, kind, size, digest, _ in keys:
                   emit("- " + name + " [" + kind + ", " + str(size) + " bytes]")
+              emit("")
+              emit("## first_stage_ramdisk/fstab.qcom")
+              fstab_entry = next((x for x in entries if x[0] == "first_stage_ramdisk/fstab.qcom"), None)
+              if fstab_entry and fstab_entry[4]:
+                  fstab_text = fstab_entry[4].decode("utf-8", "replace")
+                  for line in fstab_text.splitlines():
+                      emit(line)
+              else:
+                  emit("- fstab.qcom content not found in extracted CPIO data")
+              emit("")
+              emit("## /init ELF metadata")
+              init_entry = next((x for x in entries if x[0] == "init"), None)
+              if init_entry and init_entry[4]:
+                  init_data = init_entry[4]
+                  if init_data[:4] == bytes.fromhex("7f454c46"):
+                      cls = init_data[4]
+                      endian = init_data[5]
+                      fmt = "<" if endian == 1 else ">" if endian == 2 else None
+                      emit("- ELF class: " + ("ELF64" if cls == 2 else "ELF32" if cls == 1 else str(cls)))
+                      emit("- ELF byte order: " + ("little-endian" if endian == 1 else "big-endian" if endian == 2 else str(endian)))
+                      if fmt and cls == 2 and len(init_data) >= 64:
+                          etype, machine = struct.unpack_from(fmt+"HH", init_data, 16)
+                          entry_point, phoff = struct.unpack_from(fmt+"QQ", init_data, 24)
+                          phentsize, phnum = struct.unpack_from(fmt+"HH", init_data, 54)
+                          emit("- ELF type: " + str(etype) + " (3=PIE/shared object)")
+                          emit("- e_machine: " + str(machine) + " (183=AArch64)")
+                          emit("- Entry point: " + hex(entry_point))
+                          for idx in range(phnum):
+                              off = phoff + idx * phentsize
+                              if off + 56 > len(init_data):
+                                  break
+                              p_type, p_flags, p_off, p_vaddr, p_paddr, p_filesz, p_memsz, p_align = struct.unpack_from(fmt+"IIQQQQQQ", init_data, off)
+                              if p_type == 3:
+                                  interp = init_data[p_off:p_off+p_filesz].split(bytes([0]),1)[0].decode("utf-8","replace")
+                                  emit("- PT_INTERP: " + interp)
+                  else:
+                      emit("- /init is not ELF; leading bytes: " + init_data[:16].hex())
+              else:
+                  emit("- /init payload unavailable")
               emit("")
               emit("## Init script markers (content only, no secrets)")
               for name, kind, size, digest, sample in entries:

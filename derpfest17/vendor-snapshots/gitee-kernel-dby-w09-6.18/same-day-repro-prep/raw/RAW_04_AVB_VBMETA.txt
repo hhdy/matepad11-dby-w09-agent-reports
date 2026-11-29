@@ -1,0 +1,145 @@
+# RAW_04_AVB_VBMETA — generated 2026-11-30T00:56:52+08:00 (read-only)
+
+$ python avbtool.py info_image --image <stock vbmeta.img>
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     320 bytes
+Auxiliary Block:          9280 bytes
+Public key (sha1):        5295a515cc2d6ea7f55d2d263e767b5a41228d12
+Algorithm:                SHA256_RSA2048
+Rollback Index:           0
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.1.0'
+Descriptors:
+    Chain Partition descriptor:
+      Partition Name:          boot
+      Rollback Index Location: 1
+      Public key (sha1):       b570ac9c8645e6d74bd9c50d325fba4c29d6417e
+      Flags:                   0
+    Chain Partition descriptor:
+      Partition Name:          ramdisk
+      Rollback Index Location: 4
+      Public key (sha1):       b570ac9c8645e6d74bd9c50d325fba4c29d6417e
+      Flags:                   0
+    Chain Partition descriptor:
+      Partition Name:          vbmeta_system
+      Rollback Index Location: 2
+      Public key (sha1):       10a82975e11632fcc3c310747bdf1119bfff0e77
+      Flags:                   0
+    Chain Partition descriptor:
+      Partition Name:          vbmeta_vendor
+      Rollback Index Location: 3
+      Public key (sha1):       0ae75cdbcaed4289f33a1b682e1e411ebb0eb858
+      Flags:                   0
+    Chain Partition descriptor:
+      Partition Name:          vbmeta_odm
+      Rollback Index Location: 5
+      Public key (sha1):       38d22f00cfdc2f6272810b8d97f666bff65b6119
+      Flags:                   0
+    Chain Partition descriptor:
+      Partition Name:          eng_vendor
+      Rollback Index Location: 9
+      Public key (sha1):       265089c4900deae92f6a115ede7d2fd2f1421ad8
+      Flags:                   0
+    Chain Partition descriptor:
+      Partition Name:          eng_system
+      Rollback Index Location: 10
+      Public key (sha1):       b680e5c9af946bc87635aa766433532297b4bea4
+      Flags:                   0
+    Chain Partition descriptor:
+      Partition Name:          dtbo
+      Rollback Index Location: 14
+      Public key (sha1):       b570ac9c8645e6d74bd9c50d325fba4c29d6417e
+      Flags:                   0
+    Chain Partition descriptor:
+      Partition Name:          version
+      Rollback Index Location: 6
+      Public key (sha1):       75b3cace9250553f8e5ef837f5c72a19f09cbe5f
+      Flags:                   0
+    Chain Partition descriptor:
+      Partition Name:          vbmeta_hw_product
+      Rollback Index Location: 7
+      Public key (sha1):       75b3cace9250553f8e5ef837f5c72a19f09cbe5f
+      Flags:                   0
+    Chain Partition descriptor:
+      Partition Name:          preload
+      Rollback Index Location: 11
+      Public key (sha1):       6a866e884c8da628af8dfe740535d16416783a23
+      Flags:                   0
+    Chain Partition descriptor:
+      Partition Name:          preas
+      Rollback Index Location: 19
+      Public key (sha1):       1bb1c299c1b8f55d41a57b0c4f760be340a9bba8
+      Flags:                   0
+    Chain Partition descriptor:
+      Partition Name:          preavs
+      Rollback Index Location: 20
+      Public key (sha1):       1bb1c299c1b8f55d41a57b0c4f760be340a9bba8
+      Flags:                   0
+    Chain Partition descriptor:
+      Partition Name:          vbmeta_cust
+      Rollback Index Location: 8
+      Public key (sha1):       75b3cace9250553f8e5ef837f5c72a19f09cbe5f
+      Flags:                   0
+
+$ python avbtool.py info_image --image <vbmeta_system.img> | grep -E 'Algorithm|Flags|Partition Name|Image Size|Root Digest'
+Algorithm:                SHA256_RSA2048
+Flags:                    0
+      Image Size:            3525328896 bytes
+      Hash Algorithm:        sha1
+      Partition Name:        system
+      Salt:                  9f3a79b7f2bad5adb086bcb8cf37f991733f2696
+      Root Digest:           c2a62d1dce4c9a6c3d3de62367db2d8daf527fb2
+      Flags:                 0
+
+$ python avbtool.py info_image --image <vbmeta_vendor.img> | grep -E 'Algorithm|Flags|Partition Name|Image Size|Root Digest'
+Algorithm:                SHA256_RSA2048
+Flags:                    0
+      Image Size:            947318784 bytes
+      Hash Algorithm:        sha1
+      Partition Name:        vendor
+      Salt:                  9f3a79b7f2bad5adb086bcb8cf37f991733f2696
+      Root Digest:           45c810ccd93441b819d72b22b803627e17396656
+      Flags:                 0
+
+$ python avbtool.py info_image --image <vbmeta_odm.img> | grep -E 'Algorithm|Flags|Partition Name|Image Size|Root Digest'
+Algorithm:                SHA256_RSA2048
+Flags:                    0
+      Image Size:            635641856 bytes
+      Hash Algorithm:        sha1
+      Partition Name:        odm
+      Salt:                  9f3a79b7f2bad5adb086bcb8cf37f991733f2696
+      Root Digest:           0c9fcf72e73da5b8e86671da91c966dd00bbc594
+      Flags:                 0
+
+$ python avbtool.py info_image --image <vbmeta_cust.img> | grep -E 'Algorithm|Flags|Partition Name|Image Size|Root Digest'
+Algorithm:                NONE
+Flags:                    0
+
+$ python avbtool.py info_image --image <vbmeta_hw_product.img> | grep -E 'Algorithm|Flags|Partition Name|Image Size|Root Digest'
+Algorithm:                SHA256_RSA2048
+Flags:                    0
+      Image Size:            2369454080 bytes
+      Hash Algorithm:        sha1
+      Partition Name:        hw_product
+      Salt:                  9f3a79b7f2bad5adb086bcb8cf37f991733f2696
+      Root Digest:           72d6ca515f22f47a9853d528d2c6c218a72184b3
+      Flags:                 0
+
+$ python - <<'PY'  # AVB footer/descriptor scan of v35 boot + ramdisk + super
+=== v35 boot  D:/Downloads/boot_618_qseecom_cma_v35.img
+    size=100663296
+    head_magic=b'ANDROID!' android_boot=True avb0=False
+    trailing64_magic=b'\x00\x00\x00\x00' avbfooter=False
+    AVB0_occurrence_in_head=0 AVBf_occurrence_in_tail=0
+=== v35 ramdisk  D:/Downloads/ramdisk_initboot_a17_v2.img
+    size=2097152
+    head_magic=b'ANDROID!' android_boot=True avb0=False
+    trailing64_magic=b'\x00\x00\x00\x00' avbfooter=False
+    AVB0_occurrence_in_head=0 AVBf_occurrence_in_tail=0
+=== v35 super (sparse)  D:/Downloads/super_a17_aosp_v35_qsee_cma.img
+    size=3025839616
+    head_magic=b':\xff&\xed\x01\x00\x00\x00' android_boot=False avb0=False
+    trailing64_magic=b'\x00\x00\x00\x00' avbfooter=False
+    AVB0_occurrence_in_head=0 AVBf_occurrence_in_tail=0

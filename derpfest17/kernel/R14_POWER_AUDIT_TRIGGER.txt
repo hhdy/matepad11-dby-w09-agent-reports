@@ -1,1 +1,2 @@
 R14 power/OPP source semantics pass: compare the exact official R14 source against the pinned ACK 6.18.33 baseline for regulator core DRMS/load semantics, PM domain attach-list return behavior, OPP required-device configuration, and SM8250 RPMhPD MMCX descriptors. Publish source hashes and exact-diff evidence only. Do not build or access hardware in this audit.
+Pass 2: retain the exact unified diff for the changed regulator core and QMP UFS PHY files in the sanitized source evidence artifact so the four-line and one-line R14 deltas can be reviewed directly.

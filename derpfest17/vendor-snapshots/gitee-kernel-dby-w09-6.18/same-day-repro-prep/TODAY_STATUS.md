@@ -107,3 +107,16 @@
 - 完整刷写包 / Release READY：`NOT READY`
 
 未解除的硬门槛仍包括：设备离线（无法核实 super 容量、slot、vbmeta device state 和回滚备份）、没有与 v35 匹配且可验证的 vbmeta/AVB 路径、runtime VD 0x200e FDT/DTBO 选择与 shim 实际 RAM handoff 数值未确认、ramdisk 的 `/init` 仍是 API36 而非 API37。当前候选不得刷写。
+
+
+## 9. AI1 补充：AVB gate 的准确解释
+
+已补充 AOSP 源码复核（详见 `AVB_UNLOCKED_MODE_ANDROID17_REASSESSMENT.md`）：
+
+- Android AVB 对 unlocked 状态允许某些 verification errors non-fatal；stock vbmeta descriptor mismatch 不一定意味着 bootloader 入口就拒绝启动。
+- 但 unlocked ≠ dm-verity disabled。AOSP fs_mgr 仍可能使用 stock hashtree descriptor 建 verity table；metadata DSU 路径若有 `avb_enforce`，也会强制 verification。
+- 现有 stock system/vendor/odm hashtree descriptors 与 v35 partitions 的 size/root digest 不匹配，dm-verity setup/mount 风险仍然高。
+- 设备当前不在线，无法确认 unlocked state、`avb_enforce` marker、实际 veritymode 和 mapper/dmesg。
+- 因此 AVB 从“确定性早期签名阻断”细化为 `BLOCKED_PENDING_DEVICE_EVIDENCE_AND_DM_VERITY_COMPATIBILITY`，总体 Package 依旧 NOT READY。
+
+后续最小动作：用户接入设备并保持当前模式，Agent 只读采集属性、marker 和日志；不得创建/删除 metadata marker，不得移除 fstab AVB flags，不得刷写 flags=1/2 vbmeta。

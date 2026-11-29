@@ -40,16 +40,29 @@ class VendorInputAuditTests(unittest.TestCase):
             '<compatibility-matrix version="2.0" type="device"/>',
             encoding="utf-8",
         )
+        # A fragment repeats the same HAL package. The scanner must aggregate
+        # it by format+package rather than reporting duplicate unmatched HALs.
         (vendor_vintf / "manifest" / "manifest.health.xml").write_text(
             '<manifest version="1.0"><hal format="hidl">'
             '<name>android.hardware.health</name><version>2.1</version>'
+            '<interface><name>IHealth</name><instance>default</instance></interface>'
+            '</hal></manifest>',
+            encoding="utf-8",
+        )
+
+        odm_vintf = self.root / "odm" / "etc" / "vintf"
+        odm_vintf.mkdir(parents=True)
+        (odm_vintf / "manifest.xml").write_text(
+            '<manifest version="1.0"><hal format="hidl">'
+            '<name>vendor.huawei.example</name><version>1.0</version>'
+            '<interface><name>IExample</name><instance>default</instance></interface>'
             '</hal></manifest>',
             encoding="utf-8",
         )
 
         (self.root / "system" / "etc" / "vintf").mkdir(parents=True)
-        # These are deliberately the stock HOS4.3 system's old framework
-        # matrices. They must NOT be treated as Android 17 target matrices.
+        # This is the stock HOS4.3 Android12 framework matrix. It must not be
+        # treated as one of the Android17 target matrices.
         (self.root / "system" / "etc" / "vintf" / "compatibility_matrix.5.xml").write_text(
             '<compatibility-matrix version="4.0" type="framework" level="5"/>',
             encoding="utf-8",
@@ -71,10 +84,11 @@ class VendorInputAuditTests(unittest.TestCase):
             "    class hal\n    user system\n    group system\n    disabled\n",
             encoding="utf-8",
         )
+
         self.android17_matrices = Path(self.temp.name) / "android17" / "compatibility_matrices"
         self.android17_matrices.mkdir(parents=True)
-        # The DerpFest Android 17 branch uses FCM 6.android17 and above.
-        # It does not include an FCM 5 framework matrix.
+        # DerpFest Android17 branch has the special FCM6 Android17 matrix and
+        # newer FCMs; the FCM6 declaration must be optional for target-level 5.
         (self.android17_matrices / "compatibility_matrix.6.android17.xml").write_text(
             '<compatibility-matrix version="1.0" type="framework" level="6">'
             '<hal format="hidl"><name>android.hardware.radio</name>'
@@ -83,15 +97,23 @@ class VendorInputAuditTests(unittest.TestCase):
             '</compatibility-matrix>',
             encoding="utf-8",
         )
+        (self.android17_matrices / "compatibility_matrix.device.xml").write_text(
+            '<compatibility-matrix version="1.0" type="framework">'
+            '<hal format="hidl"><name>android.hardware.health</name>'
+            '<version>2.1</version><interface><name>IHealth</name>'
+            '<instance>default</instance></interface></hal>'
+            '</compatibility-matrix>',
+            encoding="utf-8",
+        )
 
     def tearDown(self) -> None:
         self.temp.cleanup()
 
-    def test_original_system_matrices_are_not_mixed_with_target_matrices(self) -> None:
+    def test_original_system_matrices_are_not_mixed_with_android17(self) -> None:
         result = MODULE.audit(self.root, None)
         self.assertEqual(result["framework_fcm_levels_found"], [])
         self.assertEqual(
-            result["framework_matrix_target_level_match"],
+            result["framework_matrix_target_level_status"],
             "NOT_EVALUATED_NO_ANDROID17_MATRIX_ROOT",
         )
         self.assertEqual(result["device_target_level_candidates"][0]["target_level"], "5")
@@ -99,30 +121,28 @@ class VendorInputAuditTests(unittest.TestCase):
             result["device_compatibility_matrix_schema_versions"][0]["schema_version"],
             "2.0",
         )
+        self.assertEqual(result["global_fcm_comparison_status"], "NOT_EVALUATED_NO_ANDROID17_MATRIX_ROOT")
+        self.assertEqual(result["vendor_hals_missing_from_global_fcm"], [])
 
-    def test_original_hos12_fcm5_is_not_counted_as_android17_exact_matrix(self) -> None:
+    def test_fcm5_target_merges_fcm6_declarations_as_optional(self) -> None:
         result = MODULE.audit(self.root, self.android17_matrices)
-        self.assertEqual(result["framework_fcm_levels_found"], ["6"])
+        self.assertIn("6", result["framework_fcm_levels_found"])
         self.assertEqual(
-            result["framework_matrix_target_level_match"],
-            "NO_EXACT_MATRIX_HIGHER_FCMS_OPTIONAL",
+            result["framework_matrix_target_level_status"],
+            "NO_EXACT_MATRIX_HIGHER_FCMS_MERGED_OPTIONALLY",
         )
-        self.assertEqual(result["framework_matrix_merge_summary"]["mandatory_hal_requirement_count"], 0)
-        self.assertEqual(result["framework_matrix_merge_summary"]["optional_hal_requirement_count"], 1)
-        self.assertEqual(
-            result["effective_framework_hal_requirements"][0]["requirement_class"],
-            "OPTIONAL_HIGHER_FCM",
+        summary = result["framework_matrix_merge_summary"]
+        self.assertEqual(summary["exact_target_fcm_hal_declaration_count"], 0)
+        self.assertEqual(summary["higher_fcm_optional_hal_declaration_count"], 1)
+        radio = next(
+            x for x in result["framework_fcm_hal_declarations"]
+            if x["name"] == "android.hardware.radio"
         )
+        self.assertEqual(radio["declaration_class"], "HIGHER_FCM_OPTIONAL_DECLARATION")
+        # The XML optional attribute is not used by Android17 libvintf.
+        self.assertFalse(summary["hal_requirements_enforced_by_libvintf_compatibility_check"])
 
-    def test_fcm5_target_uses_higher_fcm6_as_optional_not_hard_blocker(self) -> None:
-        result = MODULE.audit(self.root, self.android17_matrices)
-        self.assertEqual(
-            result["framework_matrix_target_level_match"],
-            "NO_EXACT_MATRIX_HIGHER_FCMS_OPTIONAL",
-        )
-        self.assertIn("higher FCM levels are merged as optional", result["framework_matrix_merge_policy"])
-
-    def test_fcm6_target_matches_android17_fcm6_matrix(self) -> None:
+    def test_fcm6_exact_target_matrix_is_reported_as_declaration_not_boot_requirement(self) -> None:
         manifest = self.root / "vendor" / "etc" / "vintf" / "manifest.xml"
         manifest.write_text(
             '<manifest version="1.0" type="device" target-level="6"/>',
@@ -130,13 +150,34 @@ class VendorInputAuditTests(unittest.TestCase):
         )
         result = MODULE.audit(self.root, self.android17_matrices)
         self.assertEqual(
-            result["framework_matrix_target_level_match"],
+            result["framework_matrix_target_level_status"],
             "EXACT_TARGET_MATRIX_PRESENT",
         )
-        self.assertEqual(result["framework_matrix_merge_summary"]["mandatory_hal_requirement_count"], 1)
+        summary = result["framework_matrix_merge_summary"]
+        self.assertEqual(summary["exact_target_fcm_hal_declaration_count"], 1)
         self.assertEqual(
-            result["effective_framework_hal_requirements"][0]["requirement_class"],
-            "MANDATORY_IN_EXACT_TARGET_FCM",
+            next(
+                x for x in result["framework_fcm_hal_declarations"]
+                if x["name"] == "android.hardware.radio"
+            )["declaration_class"],
+            "EXACT_TARGET_FCM_DECLARATION",
+        )
+        self.assertNotIn("mandatory_hal_requirement_count", summary)
+
+    def test_vendor_fragments_are_aggregated_and_unmatched_vendor_hal_is_reported_once(self) -> None:
+        result = MODULE.audit(self.root, self.android17_matrices)
+        health = [
+            x for x in result["vendor_device_manifest_hal_groups"]
+            if x["name"] == "android.hardware.health"
+        ]
+        self.assertEqual(len(health), 1)
+        self.assertEqual(health[0]["versions"], ["2.1"])
+        self.assertEqual(health[0]["interfaces"][0]["instances"], ["default"])
+        self.assertEqual(len(health[0]["source_files"]), 2)
+        unmatched = result["vendor_hals_missing_from_global_fcm"]
+        self.assertEqual(
+            {x["name"] for x in unmatched},
+            {"vendor.huawei.example"},
         )
 
     def test_init_inventory_is_informational(self) -> None:
@@ -152,9 +193,16 @@ class VendorInputAuditTests(unittest.TestCase):
         manifest.write_text('<manifest version="1.0" type="device"/>', encoding="utf-8")
         result = MODULE.audit(self.root, self.android17_matrices)
         self.assertEqual(
-            result["framework_matrix_target_level_match"],
+            result["framework_matrix_target_level_status"],
             "UNKNOWN_DEVICE_TARGET_LEVEL",
         )
+
+    def test_vendor_main_manifest_parse_failure_is_not_reported_as_missing(self) -> None:
+        manifest = self.root / "vendor" / "etc" / "vintf" / "manifest.xml"
+        manifest.write_text("<manifest>", encoding="utf-8")
+        result = MODULE.audit(self.root, self.android17_matrices)
+        self.assertEqual(result["vendor_main_manifest_status"], "error")
+        self.assertTrue(result["warnings"])
 
 
 if __name__ == "__main__":

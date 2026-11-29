@@ -1,0 +1,22 @@
+=== P0-2  existing stock backups (_nd30/dev) ===
+boot.bin             size=100663296  7a95c897c14a6f91…  expected=7a95c897c14a6f91…  PASS
+ramdisk.bin          size=2097152    4dd6d91a2d456e1c…  expected=4dd6d91a2d456e1c…  PASS
+vbmeta.bin           size=1048576    e9b6e8ac9dbcc31c…  expected=e9b6e8ac9dbcc31c…  PASS
+vbmeta_system.bin    size=1048576    8cf59433d16973ad…  expected=8cf59433d16973ad…  PASS
+vbmeta_vendor.bin    size=1048576    375ec9c09cc82973…  expected=375ec9c09cc82973…  PASS
+vbmeta_odm.bin       size=1048576    c99184823142b935…  expected=c99184823142b935…  PASS
+dtbo.bin             size=25165824   51a5d7b81bc14976…  expected=51a5d7b81bc14976…  PASS
+fdt.bin              size=800316     fefeaa049f64a9cc…  expected=fefeaa049f64a9cc…  PASS
+BACKUP_GATE=PASS
+
+=== extra full-size candidates (not yet hashed) ===
+D:/鸿蒙4.3/images/boot.img                                                100663296 027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8
+D:/鸿蒙4.3/images/ramdisk.img                                               2097152 5c20e4781f701e075ab30d3f8389172435e5591579bb5971f1b29331862fddc0
+D:/解锁bl/download/root/KernelSU_LKM/ksu_boot_lkm.img                     100663296 7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8
+D:/DBY-W09_FirmwareAnalysis_round2/payloads/boot.img                    100663296 027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8
+D:/DBY-W09_FirmwareAnalysis_round2/payloads/ramdisk.img                   2097152 5c20e4781f701e075ab30d3f8389172435e5591579bb5971f1b29331862fddc0
+
+=== target identities from taskbook ===
+boot candidate    d342cd643b203651ea50490c088bd333427a5fc62d376ff16592eeac9dac0840  size 100663296
+ramdisk candidate 5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118  size 2097152
+super             e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73  size 3025839616

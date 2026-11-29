@@ -2,7 +2,7 @@
 
 日期：2026-11-30（JST）
 目标：Huawei MatePad 11 DBY-W09 / SM8250 / board-id 0x200e
-目标系统：DerpFest / Android 17，先进入系统，再补齐外设
+当前阶段目标：Android 17 / LineageOS 24 GSI，优先让实机进入 Android 用户空间；DerpFest 暂列后续可选目标，不作为当前启动闭环的前置条件。
 
 ## 0. 追平策略
 
@@ -108,10 +108,12 @@ v35 boot 当前 cmdline 含：
 - 以 DBY_W09_VD 实际分区布局为基准重做 fstab；强制关闭自动格式化路径，特别保护 metadata。
 - 重建 vendor/super，并对各分区 SHA 与 LP metadata 做自动验证。
 
-### P3 — QEMU 与实机验证
-- QEMU 先复现群主 `sys_boot_complate=1` 的 guest userspace 条件；缺失的 runner、initrd、虚拟磁盘和原始日志必须固定版本与哈希。
-- 真机串口保留 ramoops/pstore；一次只改一个变量。
-- 验收至少记录：init 阶段、关键 service、zygote、system_server、`sys.boot_completed=1`。触控/显示/相机等非启动必需硬件后补。
+### P3 — 以 headless 证据优先验证 Android 17 / LineageOS 24 GSI
+- 当前 guest/实机目标使用 LineageOS 24 GSI；先复现群主 `sys_boot_complate=1` 对应的 guest userspace 条件。必须固定 runner、initrd、虚拟磁盘和完整串口日志；该自定义 marker 不等同 Android 标准属性 `sys.boot_completed=1`。
+- 真机串口保留 ramoops/pstore；一次只改一个变量。先以串口、ADB、bootstat 和系统属性确认启动进度，不以屏幕是否点亮作为是否进入系统的唯一判据。
+- 分阶段记录：K0 kernel entry、K1 initramfs/first-stage init、K2 first-stage mount、K3 second-stage init、K4 servicemanager/HAL 启动、K5 zygote、K6 system_server、K7 `sys.boot_completed=1`。每个阶段都要有原始日志或可复验标记。
+- 面板/DSI/背光、Adreno DRM/MSM GPU、Android gralloc/HWC/display composer 分开记账；当前不把它们列为进入基础 userspace 的前置工作。若 SurfaceFlinger/HWC 实际阻塞启动，再依据首个失败日志做最小兼容处理，不预先大规模移植驱动。
+- 当前末端验收：`sys.boot_completed=1` + `bootanim` 退出状态（如该构建启用 bootanimation）+ ADB/串口可持续交互。触控、相机和完整 GPU 加速后补。
 
 ## 7. 安全限制
 

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Huawei MatePad 11 (2021), DBY-W09
+  SPDX-License-Identifier: Apache-2.0
+
+  Device-specific system framework compatibility matrix.
+
+  This is NOT an FCM5 matrix and does not change the device target-level.
+  Keep it empty until the complete HOS4.3 Vendor + ODM device manifests have
+  been recovered and compared against every DerpFest Android 17 framework FCM.
+
+  Only vendor HALs absent from the global framework FCM set may be added here,
+  and every such HAL must be optional="true". This allows libvintf to recognize
+  device-specific Vendor declarations without making those hardware services
+  mandatory for Android 17 headless-first boot.
+
+  Never add a required HAL here. The Android build's assemble_vintf validation
+  rejects required HALs in DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE.
+-->
+<compatibility-matrix version="1.0" type="framework">
+</compatibility-matrix>

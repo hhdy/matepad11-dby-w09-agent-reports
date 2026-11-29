@@ -87,3 +87,29 @@ Pass12 step 10 must record the resolved .config SHA-256, CONFIG_ARM64_4K_PAGES=y
 Pass12 step 11 must record actual module and DTB Kleaf labels discovered from the pinned graph. It must not claim a module inventory until module outputs are built and inspected.
 
 No R14 runtime probe, UFS block device, LUN, USB ACM host enumeration, or Android first-stage mount is proven by this report. Kconfig resolution and Image compilation are necessary build gates, not hardware bring-up evidence.
+
+
+## Exact first-stage dependency symbols required by the taskbook
+
+The acceptance matrix must include these symbols in addition to the broad functional groups above. Their fragment presence is not assumed; the final R14 resolved `.config` must be inspected and each value recorded:
+
+| Symbol | Why it is checked | Candidate policy |
+|---|---|---|
+| `CONFIG_PM_DEVFREQ` | UFS core's devfreq dependency | Let Kconfig select it; verify resolved value |
+| `CONFIG_PM_OPP` | devfreq / OPP support | Let Kconfig select it; verify resolved value |
+| `CONFIG_PM_GENERIC_DOMAINS` | Generic power-domain framework | Must be enabled if the board's GenPD path depends on it |
+| `CONFIG_PM_GENERIC_DOMAINS_OF` | Device Tree GenPD provider/consumer support | Must be enabled if required by exact R14 path |
+| `CONFIG_QCOM_GDSC` | Qualcomm GDSC implementation for inherited UFS PHY power domain | Verify resolved value |
+| `CONFIG_ARM_SMMU_QCOM` | Qualcomm SMMU integration for the UFS stream IDs | Verify resolved value |
+| `CONFIG_INTERCONNECT_QCOM_SM8250` | SM8250 UFS interconnect provider | Built-in candidate |
+| `CONFIG_PHY_QCOM_QMP_UFS` | QMP UFS PHY driver | Built-in candidate |
+
+The existing candidate explicitly requests `IOMMU_SUPPORT` and `ARM_SMMU`, but does not directly request `ARM_SMMU_QCOM`; it must not be silently presumed from the generic SMMU symbol. Likewise, the presence of `QCOM_RPMHPD` does not by itself prove `QCOM_GDSC` or generic OF GenPD support.
+
+The final validation must record the exact resolved values for the entire taskbook symbol list: SCSI/UFS core and platform/Qualcomm glue; PM_DEVFREQ/PM_OPP; PM_GENERIC_DOMAINS/PM_GENERIC_DOMAINS_OF; QCOM_GDSC; QCOM_RPMH/QCOM_COMMAND_DB/QCOM_RPMHPD; OF/REGULATOR/REGULATOR_QCOM_RPMH; IOMMU_SUPPORT/ARM_SMMU/ARM_SMMU_QCOM; INTERCONNECT_QCOM_SM8250; PHY_QCOM_QMP_UFS; and the first-stage DM/EROFS/EXT4 plus USB1 dual-role / ConfigFS ACM set.
+
+## UFS regulator property caveat
+
+The board candidate records the HOS4.3 VD UFS host `vcc-voltage-level = <2504000 2950000>` as source evidence. The fixed ACK UFS host parser audit reports that this Qualcomm vendor property is not consumed by the current R14 host driver path. Therefore it is **not** a runtime voltage-selection guarantee. The actual regulator constraints are supplied by the PM8150 L17 provider node's `regulator-min-microvolt` / `regulator-max-microvolt`; the consumer's `vcc-max-microamp` is a load request and does not itself program voltage. Preserve the evidence in the DTS candidate, but do not claim the host property enforces the voltage window.
+
+The board candidate also retains `qcom,vccq-parent-supply` to PM8150L S8 as topology metadata. The current ACK host driver does not consume that property as an enable/load vote. It must not be described as proof that S8 is enabled or that the UFS VCCQ parent sequence is operational.

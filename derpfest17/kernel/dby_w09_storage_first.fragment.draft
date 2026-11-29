@@ -11,7 +11,8 @@
 # This is an ACK-derived custom device-kernel fragment, not a certified GKI
 # config. Built-in composition can differ from the published GKI module ABI.
 # The USB debug options below add the exact SM8250 USB1 DWC3/QMP/Femto V2
-# driver prerequisites; they do not enable the disabled SoC DTS nodes.
+# driver prerequisites and retain dual-role Type-C support from the earlier
+# DBY-W09 candidate config; they do not enable the disabled SoC DTS nodes.
 
 CONFIG_ARM64=y
 CONFIG_ARM64_4K_PAGES=y
@@ -87,16 +88,24 @@ CONFIG_EXT4_FS=y
 # HOS4.3 stock sys.usb.controller=a600000.dwc3 maps to SM8250 usb_1_dwc3.
 # That node uses usb_1_qmpphy (QMP Combo) and usb_1_hsphy (SNPS Femto V2).
 # GKI already provides USB_GADGET, USB_DWC3, ConfigFS ACM and Android uevent;
-# set the Qualcomm glue and exact USB1 PHY implementations built-in.
+# set the Qualcomm glue and exact USB1 PHY implementations built-in. The
+# earlier DBY-W09 6.18.33 config used DWC3 dual-role + EXTCON + USB role-switch;
+# retain that candidate because stock HOS4.3 DTBO adds extcon to ssphy@88e8000.
 # This fragment does NOT enable usb_1/PHY DTS nodes: board rails, supplies,
-# status overrides and dr_mode remain gated on exact HOS4.3 final FDT evidence.
+# extcon phandle, qmp-phy-init-seq and exact dr_mode still need stock FDT data.
+CONFIG_USB=y
 CONFIG_USB_GADGET=y
 CONFIG_USB_DWC3=y
 CONFIG_USB_DWC3_QCOM=y
-CONFIG_USB_DWC3_GADGET=y
+CONFIG_USB_DWC3_DUAL_ROLE=y
+CONFIG_EXTCON=y
+CONFIG_USB_ROLE_SWITCH=y
 CONFIG_USB_CONFIGFS=y
 CONFIG_USB_CONFIGFS_ACM=y
 CONFIG_ANDROID_USB_CONFIGFS_UEVENT=y
+CONFIG_TYPEC=y
+CONFIG_TYPEC_DP_ALTMODE=y
+CONFIG_TYPEC_TBT_ALTMODE=y
 CONFIG_PHY_QCOM_QMP=y
 CONFIG_PHY_QCOM_QMP_COMBO=y
 CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2=y

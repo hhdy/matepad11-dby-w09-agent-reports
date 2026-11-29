@@ -117,3 +117,4 @@ Build/audit automation added on the AI2 branch:
 - [R14 exact source delta and blob audit](kernel/R14_RELEVANT_SOURCE_DELTA.md)
 
 - R14 exact source-delta audit Pass2/Pass3 completed successfully (34 critical source paths with baseline/R14 blob IDs). The report identifies the only board-relevant source changes: UFS core reset/MCQ handling, GDSC subdomain rollback behavior, SM8750-only QMP UFS table edit, and host-side USB core hooks; Qualcomm UFS platform, RPMh regulator, dummy regulator, DWC3, ACM, QMP Combo/Femto and Qualcomm UART paths are byte-identical. See [full source delta report](kernel/R14_RELEVANT_SOURCE_DELTA.md).
+- [R14 source-delta impact review](kernel/R14_SOURCE_DELTA_IMPACT_REVIEW.md) — exact changed/unchanged paths and runtime test priorities.

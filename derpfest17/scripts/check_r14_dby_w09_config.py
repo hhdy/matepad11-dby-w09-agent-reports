@@ -5,21 +5,21 @@ import argparse, json, re, sys
 from pathlib import Path
 
 REQUIRED_SYMBOLS = (
-    "ARM64", "ARM64_4K_PAGES", "ARCH_QCOM", "OF", "OF_RESERVED_MEM", "BLOCK", "SCSI",
-    "BLK_DEV_SD", "SCSI_UFSHCD", "SCSI_UFSHCD_PLATFORM", "SCSI_UFS_QCOM",
+    "ARM64", "ARM64_4K_PAGES", "ARCH_QCOM", "OF", "OF_RESERVED_MEM", "BLOCK", "SCSI", "MODULES",
+    "BLK_DEV_SD", "SCSI_UFSHCD", "SCSI_UFSHCD_PLATFORM", "SCSI_UFS_QCOM", "PM_DEVFREQ", "PM_OPP",
     "GENERIC_PHY", "PHY_QCOM_QMP", "PHY_QCOM_QMP_UFS",
     "COMMON_CLK", "COMMON_CLK_QCOM", "QCOM_CLK_RPMH", "SM_GCC_8250",
-    "RESET_CONTROLLER", "PM", "INTERCONNECT", "INTERCONNECT_QCOM",
-    "INTERCONNECT_QCOM_SM8250", "QCOM_COMMAND_DB", "QCOM_RPMH",
+    "RESET_CONTROLLER", "PM", "PM_GENERIC_DOMAINS", "PM_GENERIC_DOMAINS_OF", "QCOM_GDSC", "INTERCONNECT", "INTERCONNECT_QCOM",
+    "INTERCONNECT_QCOM_SM8250", "INTERCONNECT_QCOM_RPMH", "INTERCONNECT_QCOM_BCM_VOTER", "QCOM_COMMAND_DB", "QCOM_RPMH",
     "QCOM_RPMHPD", "REGULATOR", "REGULATOR_QCOM_RPMH",
     "IOMMU_SUPPORT", "ARM_SMMU", "ARM_SMMU_QCOM", "QCOM_SCM",
     "BLK_DEV_DM", "EROFS_FS", "EXT4_FS", "DM_VERITY", "DM_VERITY_FEC",
     "USB", "USB_GADGET", "USB_DWC3", "USB_DWC3_QCOM", "USB_DWC3_DUAL_ROLE",
     "EXTCON", "USB_ROLE_SWITCH", "USB_CONFIGFS", "USB_CONFIGFS_ACM",
-    "ANDROID_USB_CONFIGFS_UEVENT", "TYPEC", "TYPEC_DP_ALTMODE", "TYPEC_TBT_ALTMODE", "DRM",
+    "ANDROID_USB_CONFIGFS_UEVENT", "USB_LIBCOMPOSITE", "USB_U_SERIAL", "USB_F_ACM", "CONFIGFS_FS", "TYPEC", "TYPEC_DP_ALTMODE", "TYPEC_TBT_ALTMODE", "DRM",
     "PHY_QCOM_QMP_COMBO", "PHY_QCOM_USB_SNPS_FEMTO_V2",
 )
-SET_RE = re.compile(r"^CONFIG_([A-Z0-9_]+)=(.*)$")
+AUDIT_SYMBOLS = ("SERIAL_QCOM_GENI", "SERIAL_QCOM_GENI_CONSOLE", "SERIAL_MSM", "SERIAL_MSM_CONSOLE", "MODVERSIONS", "MODULE_SIG", "MODULE_SIG_FORCE")\nSET_RE = re.compile(r"^CONFIG_([A-Z0-9_]+)=(.*)$")
 UNSET_RE = re.compile(r"^# CONFIG_([A-Z0-9_]+) is not set$")
 
 def assignments(path: Path):
@@ -58,7 +58,7 @@ def main():
         "ok": not cfg_dupes and not frag_dupes and not missing and not not_y
               and not fragment_missing and not fragment_mismatch,
         "required_count": len(REQUIRED_SYMBOLS),
-        "required_symbols": list(REQUIRED_SYMBOLS),
+        "required_symbols": list(REQUIRED_SYMBOLS),\n        "audit_symbol_values": {s: (cfg[s][0] if s in cfg else "absent") for s in AUDIT_SYMBOLS},
         "config_duplicates": cfg_dupes,
         "fragment_duplicates": frag_dupes,
         "missing_required": missing,

@@ -1,7 +1,7 @@
 # R14 DBY-W09 kernel config and Image build
 
-- Run: 46249453450
-- Trigger commit: dc4f7095574d2927fbcbc55bc7fce731752cec0a
+- Run: 46252056842
+- Trigger commit: c462ebcd00a7971e82760500b8ce758f21cb4540
 - R14: android17-6.18-2026-09_r14 / 26c72498ee16574e937fb78bfbbdd2c4ddf3e806
 - GKI build ID: 16943748
 
@@ -88,9 +88,9 @@ Build timestamp as int: 1778093983
 }
 
 ## r14-build-output-hashes.txt
-1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e  /home/runner/work/_temp/r14-build/bazel-out/k8-fastbuild/bin/common/dby_w09/Image
-281d610cd399d3671503ae0635edf8189615357db3d6587f3fe9b4d252c2b273  /home/runner/work/_temp/r14-build/bazel-out/k8-fastbuild/bin/common/dby_w09/System.map
-c733bcdbb5810e986bf4159ee1b53f9fd325e3bb7576fe5b7ce4cc4276546351  /home/runner/work/_temp/r14-build/bazel-out/k8-fastbuild/bin/common/dby_w09/vmlinux
+23d7d8876eec434f17cee2f00de69b7388b955c49c87fb5ff899c55041ff730d  /home/runner/work/_temp/r14-build/bazel-out/k8-fastbuild/bin/common/dby_w09/Image
+65bfc459a8b4f74032cb07832c4433457705133c9db64fd37815fea8d5df1dc2  /home/runner/work/_temp/r14-build/bazel-out/k8-fastbuild/bin/common/dby_w09/System.map
+e8b402361fe7ef197d070177274fda8f9ef5107108239d951a190a71d7cb8c2f  /home/runner/work/_temp/r14-build/bazel-out/k8-fastbuild/bin/common/dby_w09/vmlinux
 2112b7fcf5bbf20184401f55ad110d2668a5ed89536075ca6c3ef345dd187a57  /home/runner/work/_temp/r14-build/bazel-out/k8-fastbuild/bin/common/dby_w09/.config
 
 ## r14-build-output-sizes.txt
@@ -107,33 +107,37 @@ Analyzing: target //common:dby_w09 (0 packages loaded, 0 targets configured)
 Analyzing: target //common:dby_w09 (0 packages loaded, 0 targets configured)
 
 INFO: Analyzed target //common:dby_w09 (0 packages loaded, 0 targets configured).
-[43 / 759] [Prepa] action 'SolibSymlink _solib_x86_64/_U_S_Sprebuilts_Skernel-build-tools_Cimported_Ulibs_Ulinux_Umusl-x86_Slib64_Slibz-host.so___Uprebuilts_Skernel-build-tools_Slinux_Umusl-x86_Slib64/libz-host.so'
-[75 / 775] checking cached actions
-[83 / 775] checking cached actions
-[84 / 775] checking cached actions
-[85 / 775] [Prepa] Creating symlink prebuilts/clang-tools/bindgen [for tool]
-[88 / 775] checking cached actions
-[90 / 775] checking cached actions
-[90 / 775] [Prepa] action 'SolibSymlink _solib_x86_64/_U_S_Sprebuilts_Skernel-build-tools_Cimported_Ulibs_Ulinux_Umusl-x86_Slib64_Slibc++.so___Uprebuilts_Skernel-build-tools_Slinux_Umusl-x86_Slib64/libc++.so'
-[107 / 775] checking cached actions
-[107 / 775] [Prepa] Symlinking virtual headers for //prebuilts/kernel-build-tools:imported_libs [for tool]
-[282 / 775] checking cached actions
-[369 / 775] Compiling build/kernel/_dispatched/bison_source.cpp [for tool]; 0s linux-sandbox ... (3 actions running)
-[383 / 775] Executing genrule @@+_repo_rules2+dtc//:dtc_parser_srcs [for tool]; 0s linux-sandbox ... (3 actions running)
-[397 / 775] Compiling lib/compress/zstd_opt.c [for tool]; 0s linux-sandbox ... (3 actions running)
-[415 / 775] Compiling main.c [for tool]; 0s linux-sandbox ... (3 actions running)
-[449 / 775] Compiling toys/other/dos2unix.c [for tool]; 0s linux-sandbox ... (3 actions running)
-[483 / 775] Compiling build/kernel/_dispatched/flex_source.cpp [for tool]; 0s linux-sandbox ... (2 actions running)
-[505 / 775] Compiling pigz.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
-[526 / 775] Compiling crc32.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
-[543 / 775] Compiling build/kernel/_dispatched/rsync_source.cpp [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
-[560 / 775] Compiling lib/lz4hc.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
-[575 / 775] Compiling lib/lz4hc.c [for tool]; 1s linux-sandbox ... (3 actions, 2 running)
-[596 / 775] Compiling lib/lz4.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
-[616 / 775] [Prepa] Linking external/+_repo_rules+toybox/toybox [for tool]
-[772 / 775] Determining scmversion //common:dby_w09_config; 1s linux-sandbox
-[773 / 775] Creating kernel config (dby_w09_storage_first.fragment) //common:dby_w09_config; 0s linux-sandbox
-[774 / 775] [Prepa] Building kernel (dby_w09_storage_first.fragment) //common:dby_w09
+[34 / 759] [Prepa] action 'SolibSymlink _solib_x86_64/_U_S_Sprebuilts_Skernel-build-tools_Cimported_Ulibs_Ulinux_Umusl-x86_Slib64_Slibcrypto.so___Uprebuilts_Skernel-build-tools_Slinux_Umusl-x86_Slib64/libcrypto.so' ... (2 actions, 0 running)
+[54 / 759] [Prepa] Creating symlink to in-tree tool mkbootfs //build/kernel:hermetic-tools_actual [for tool]
+[96 / 775] checking cached actions
+[96 / 775] [Prepa] action 'SolibSymlink _solib__+kernel_Utoolchain_Uext+kleaf_Uclang_Utoolchain_A_C3_Udefault_U1_Ulinux_Umusl_Ux86_U64_Uclang_Utoolchain_Ucc_Utoolchain/libc_musl.so'
+[112 / 775] checking cached actions
+[119 / 775] checking cached actions
+[123 / 775] checking cached actions
+[138 / 775] Creating common_config_tags //common:dby_w09_env; 0s linux-sandbox
+[155 / 775] [Prepa] Creating symlink prebuilts/build-tools/soong_zip [for tool]
+[170 / 775] checking cached actions
+[170 / 775] [Prepa] Symlinking virtual headers for //prebuilts/kernel-build-tools:imported_libs [for tool]
+[373 / 775] Compiling build/kernel/_dispatched/bison_source.cpp [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[381 / 775] Compiling lib/env.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[394 / 775] Compiling tools/kmod.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[410 / 775] Compiling tools/static-nodes.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[427 / 775] Compiling libkmod/libkmod-index.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[445 / 775] Compiling toys/net/microcom.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[469 / 775] Compiling lib/compress/zstd_lazy.c [for tool]; 0s linux-sandbox ... (3 actions running)
+[482 / 775] Compiling build/kernel/_dispatched/flex_source.cpp [for tool]; 0s linux-sandbox ... (3 actions running)
+[498 / 775] Compiling lib/compress/zstd_compress.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[513 / 775] Compiling toys/posix/cut.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[534 / 775] Compiling toys/posix/env.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[552 / 775] Compiling src/zopfli/zlib_container.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[572 / 775] Compiling build/kernel/_dispatched/tar_source.cpp [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[585 / 775] Compiling build/kernel/_dispatched/swig_source.cpp [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[594 / 775] Compiling build/kernel/_dispatched/rsync_source.cpp [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[603 / 775] Compiling lib/lz4hc.c [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[754 / 775] Compiling lib/lz4hc.c [for tool]; 1s linux-sandbox ... (3 actions, 2 running)
+[772 / 775] Determining scmversion //common:dby_w09_config; 0s linux-sandbox
+[773 / 775] Creating kernel config (dby_w09_storage_first.fragment) //common:dby_w09_config; 1s linux-sandbox
+[773 / 775] Creating kernel config (dby_w09_storage_first.fragment) //common:dby_w09_config; 11s linux-sandbox
 [774 / 775] Building kernel (dby_w09_storage_first.fragment) //common:dby_w09; 1s linux-sandbox
 [774 / 775] Building kernel (dby_w09_storage_first.fragment) //common:dby_w09; 11s linux-sandbox
 [774 / 775] Building kernel (dby_w09_storage_first.fragment) //common:dby_w09; 41s linux-sandbox
@@ -153,12 +157,18 @@ INFO: Analyzed target //common:dby_w09 (0 packages loaded, 0 targets configured)
 [774 / 775] Building kernel (dby_w09_storage_first.fragment) //common:dby_w09; 881s linux-sandbox
 [774 / 775] Building kernel (dby_w09_storage_first.fragment) //common:dby_w09; 941s linux-sandbox
 [774 / 775] Building kernel (dby_w09_storage_first.fragment) //common:dby_w09; 1001s linux-sandbox
+[774 / 775] Building kernel (dby_w09_storage_first.fragment) //common:dby_w09; 1061s linux-sandbox
+[774 / 775] Building kernel (dby_w09_storage_first.fragment) //common:dby_w09; 1121s linux-sandbox
+[774 / 775] Building kernel (dby_w09_storage_first.fragment) //common:dby_w09; 1181s linux-sandbox
+[774 / 775] Building kernel (dby_w09_storage_first.fragment) //common:dby_w09; 1241s linux-sandbox
+[774 / 775] Building kernel (dby_w09_storage_first.fragment) //common:dby_w09; 1301s linux-sandbox
 INFO: Found 1 target...
 Target //common:dby_w09 up-to-date:
   bazel-bin/common/dby_w09/.config
   bazel-bin/common/dby_w09/Image
   bazel-bin/common/dby_w09/System.map
   bazel-bin/common/dby_w09/vmlinux
-INFO: Elapsed time: 1077.304s, Critical Path: 1043.09s
+[775 / 775] no actions running
+INFO: Elapsed time: 1363.859s, Critical Path: 1328.27s
 INFO: 775 processes: 523 internal, 252 linux-sandbox.
 INFO: Build completed successfully, 775 total actions

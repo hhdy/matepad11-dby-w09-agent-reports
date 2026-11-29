@@ -9,3 +9,6 @@ Pass 3: compile the incomplete R14 VD board DTS candidate with -@, build host fd
 
 
 Pass 4: rerun the disposable VD base/overlay composite after the previous attempt failed because the board DTS was passed to DTC without C preprocessing. Preprocess with the exact R14 include paths using cpp -nostdinc -undef -D__DTS__ -x assembler-with-cpp, then compile base with -@, compile the raw VD overlay, verify __symbols__/rootparam and __fixups__, run fdtoverlay, and inspect all six identity properties. Record hashes and sizes; delete all DTB/DTBO binaries and upload only sanitized source/log/hash evidence. This validates syntax/fixup wiring only, not production memory/PMIC/USB correctness. No table image, packaging, device access or writes.
+
+
+Pass 5: rerun the disposable composite once more to correct report-only extraction: match the decompiled `rootparam { ... } ` node even when DTC omits its source label, and emit real newline-delimited fenced DTS in the report. Keep the already verified cpp preprocessing, base `-@` compile, raw overlay fixup, fdtoverlay and six identity-property checks. Delete all binary outputs; no packaging/table image/device operations.

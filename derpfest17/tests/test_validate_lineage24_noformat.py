@@ -47,6 +47,11 @@ class NoFormatValidatorTests(unittest.TestCase):
         result = self.run_case("wait,first_stage_mount", "wait,first_stage_mount,check,formattable")
         self.assertEqual(result["status"], "FAIL")
 
+    def test_metadata_check_flag_is_rejected_for_ramdisk_fstab(self):
+        result = self.run_case("wait,first_stage_mount", "wait,first_stage_mount,check")
+        self.assertEqual(result["status"], "FAIL")
+        self.assertTrue(any("check" in e for e in result["errors"]))
+
     def test_missing_metadata_fdt_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

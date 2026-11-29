@@ -105,6 +105,19 @@ class VendorInputAuditTests(unittest.TestCase):
             '</compatibility-matrix>',
             encoding="utf-8",
         )
+        # Synthetic lower FCM used only to verify that its HAL declarations
+        # are not imported into target-level HAL requirements; only its
+        # kernel requirements are separately captured for kernel-FCM review.
+        (self.android17_matrices / "compatibility_matrix.5.xml").write_text(
+            '<compatibility-matrix version="1.0" type="framework" level="5">'
+            '<hal format="hidl"><name>android.hardware.legacy</name>'
+            '<version>1.0</version></hal>'
+            '<kernel version="5.4.0"><condition><config>'
+            '<key>CONFIG_ANDROID_BINDER_IPC</key><value type="bool">y</value>'
+            '</config></condition></kernel>'
+            '</compatibility-matrix>',
+            encoding="utf-8",
+        )
 
     def tearDown(self) -> None:
         self.temp.cleanup()
@@ -169,6 +182,14 @@ class VendorInputAuditTests(unittest.TestCase):
             )["declaration_class"],
             "EXACT_TARGET_FCM_DECLARATION",
         )
+        self.assertEqual(summary["lower_fcm_hal_not_merged_count"], 1)
+        lower_hal = next(
+            x for x in result["framework_fcm_hal_declarations"]
+            if x["name"] == "android.hardware.legacy"
+        )
+        self.assertEqual(lower_hal["declaration_class"], "LOWER_FCM_HAL_NOT_MERGED")
+        self.assertEqual(summary["lower_fcm_kernel_requirement_count"], 1)
+        self.assertEqual(result["lower_fcm_kernel_requirements"][0]["matrix_level"], "5")
         self.assertNotIn("mandatory_hal_requirement_count", summary)
 
     def test_vendor_fragments_are_aggregated_and_unmatched_vendor_hal_is_reported_once(self) -> None:

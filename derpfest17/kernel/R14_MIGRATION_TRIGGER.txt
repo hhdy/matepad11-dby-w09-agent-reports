@@ -28,3 +28,5 @@ Fourteenth pass: correct the R14_COMMIT constant to the exact 40-character peele
 Fifteenth pass: manifest is authoritative and already verified. Sync only the `common` project (`repo sync ... common`) with a bounded timeout; do not sync unrelated projects for this source-only patch audit. Keep tag-object, peeled commit, tree hash, clean worktree and patch checks mandatory.
 
 Sixteenth pass: prioritize the newest targeted `common`-only audit run; cancel stale full-manifest sync runs in the concurrency group, then preserve all immutable R14 identity and patch-application checks.
+
+Seventeenth pass: run the common-only audit in an isolated concurrency group so a stale full-manifest sync cannot hold the targeted job in queue.

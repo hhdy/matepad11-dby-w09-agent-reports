@@ -7,4 +7,4 @@ PRODUCT_MAKEFILES := \
     $(LOCAL_DIR)/lineage_dby_w09.mk
 
 COMMON_LUNCH_CHOICES := \
-    lineage_dby_w09-cp2a-user
+    lineage_dby_w09-userdebug

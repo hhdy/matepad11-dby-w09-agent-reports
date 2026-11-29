@@ -147,6 +147,7 @@ def validate(
     ramdisk_path: Path,
     fstab_source: Path,
     expected_init_sha256: str | None = None,
+    init_reference: Path | None = None,
 ) -> dict[str, object]:
     try:
         raw = ramdisk_path.read_bytes()
@@ -181,7 +182,14 @@ def validate(
             "ramdisk fstab aliases do not exactly match the reviewed device fstab source"
         )
 
+    if expected_init_sha256 and init_reference:
+        raise RamdiskValidationError("choose either an expected init hash or an init reference file")
     init_digest = hashlib.sha256(init_data).hexdigest()
+    if init_reference:
+        try:
+            expected_init_sha256 = hashlib.sha256(init_reference.read_bytes()).hexdigest()
+        except OSError as exc:
+            raise RamdiskValidationError(f"cannot read init reference file: {exc}") from exc
     if expected_init_sha256:
         expected = expected_init_sha256.lower().removeprefix("sha256:")
         if len(expected) != 64 or any(c not in "0123456789abcdef" for c in expected):
@@ -205,6 +213,7 @@ def validate(
         "fstab_aliases_identical": True,
         "fstab_matches_source": True,
         "expected_init_sha256_checked": expected_init_sha256 is not None,
+        "init_matches_reference": expected_init_sha256 is not None,
         "evidence_limit": (
             "STATIC-ONLY: validates a built ramdisk archive; it does not prove ABL/FIT handoff, "
             "final FDT fstab precedence, AVB, first-stage mounts, or runtime boot."
@@ -222,15 +231,26 @@ def main(argv: Iterable[str] | None = None) -> int:
         / "device/huawei/dby_w09/rootdir/fstab.qcom",
         help="reviewed DBY-W09 fstab source to match byte-for-byte",
     )
-    parser.add_argument(
+    init_pin = parser.add_mutually_exclusive_group(required=True)
+    init_pin.add_argument(
         "--expected-init-sha256",
-        help="optional SHA-256 recorded from the exact Android17 build output /init",
+        help="SHA-256 recorded from the exact Android17 build output /init",
+    )
+    init_pin.add_argument(
+        "--init-reference",
+        type=Path,
+        help="exact /init file from the same Android17 build, e.g. PRODUCT_OUT/system/bin/init",
     )
     parser.add_argument("--json", action="store_true", help="emit a machine-readable JSON report")
     args = parser.parse_args(argv)
 
     try:
-        result = validate(args.ramdisk, args.fstab_source, args.expected_init_sha256)
+        result = validate(
+            args.ramdisk,
+            args.fstab_source,
+            expected_init_sha256=args.expected_init_sha256,
+            init_reference=args.init_reference,
+        )
     except RamdiskValidationError as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1

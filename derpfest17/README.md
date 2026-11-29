@@ -30,10 +30,12 @@ Some core Android framework services are still necessary for a stable boot. The 
 |---|---|
 | DerpFest Android 17 manifest identified | SOURCE PINNED |
 | Same-device 6.18.32 R14 kernel source/build identified | SOURCE PINNED |
-| DBY-W09 product-tree bootstrap | CREATED, NOT BUILD-TESTED |
+| DBY-W09 tablet / Wi-Fi-only product inheritance | IMPLEMENTED, NOT BUILD-TESTED |
+| First-stage fstab candidate for five super logical volumes | ADDED, STATIC REVIEW PENDING |
+| Static fstab audit script | ADDED, NOT YET EXECUTED IN BUILD TREE |
 | 6.18.33 → 6.18.32 patch migration | NOT STARTED / REQUIRES SOURCE CHECKOUT |
-| R14 kernel + matching modules build | NOT BUILT |
-| DBY-W09 DTB/DTBO build | NOT BUILT |
+| R14 kernel + matching modules build | AI2 WORKSTREAM / PENDING |
+| DBY-W09 DTB/DTBO build | AI2 WORKSTREAM / PENDING |
 | Android first-stage init + super/EROFS mounts | NOT BOOT-TESTED |
 | Minimum Huawei Vendor / VINTF / SELinux integration | BLOCKED ON COMPLETE BLOB + MANIFEST INPUTS |
 | Zygote + system_server + boot-completed validation | NOT ACHIEVED |
@@ -50,7 +52,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 - All R14 outputs, DTB/DTBO, ramdisk and system images are separate candidates.
 - No device flashing, partition writes, bootloader changes or destructive image operations are authorized by this branch.
 - Do not reuse 6.18.33-built kernel modules in the R14 kernel.
-- Do not copy Motorola SM8250 vendor blobs, board DTS values, partition layout or boot-header-v3 configuration into DBY-W09.
+- Do not copy Motorola SM8250 Vendor blobs, board DTS values, partition layout or boot-header-v3 configuration into DBY-W09.
 
 ## Repository layout
 
@@ -62,8 +64,9 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `PARALLEL_WORKSTREAMS.zh-CN.md`: AI1/AI2 ownership and work split.
 - `AI1_ANDROID_BOOT_WORK_PACKAGE.zh-CN.md`: AI1 Android userspace task.
 - `PARALLEL_INTEGRATION_CONTRACT.zh-CN.md`: kernel ↔ Android handoff contract.
+- `AI1_PORT_PROGRESS.zh-CN.md`: AI1 implementation decisions, evidence levels and blockers.
 - AI2 kernel task lives on the separate branch `derpfest17-ai2-r14-kernel`.
-- `device/huawei/dby_w09/`: initial DerpFest device/product files.
+- `device/huawei/dby_w09/`: Android product/device files and first-stage fstab candidate.
 - `vendor/huawei/dby_w09/README.md`: proprietary blob and VINTF input requirements.
 
-The product files are a bootstrap scaffold only. They are not yet a complete or buildable ROM device tree.
+The Android device/product tree remains a work-in-progress until it is parsed and built against a synced DerpFest 17 source tree. A static fstab audit is not an Android first-stage boot test.

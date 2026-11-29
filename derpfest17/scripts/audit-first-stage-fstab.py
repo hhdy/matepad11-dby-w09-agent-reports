@@ -19,6 +19,9 @@ EXPECTED = {
 REQUIRED_FS = {"erofs", "ext4"}
 REQUIRED_FLAGS = {"wait", "logical", "first_stage_mount", "avb"}
 NOFAIL_SOURCES = {"cust", "hw_product"}
+METADATA_SOURCE = "/dev/block/by-name/metadata"
+METADATA_MOUNT_FLAGS = "rw,noatime,nosuid,nodev,discard"
+METADATA_FS_MGR_FLAGS = {"wait", "first_stage_mount", "check", "formattable"}
 
 def audit(path: Path) -> list[str]:
     errors: list[str] = []
@@ -40,6 +43,19 @@ def audit(path: Path) -> list[str]:
             errors.append(f"line {line_no}: expected 5 fstab columns, got {len(fields)}")
             continue
         source, mount_point, fs_type, mount_flags, fs_mgr_flags = fields
+        if source == METADATA_SOURCE:
+            if mount_point != "/metadata":
+                errors.append(f"line {line_no}: metadata must mount at /metadata")
+            if fs_type != "ext4":
+                errors.append(f"line {line_no}: metadata must use stock ext4")
+            if mount_flags != METADATA_MOUNT_FLAGS:
+                errors.append(f"line {line_no}: metadata mount flags must match stock ROUND65 flags")
+            if set(fs_mgr_flags.split(",")) != METADATA_FS_MGR_FLAGS:
+                errors.append(f"line {line_no}: metadata fs_mgr flags must match stock first-stage/check/formattable flags")
+            if rows.get(source):
+                errors.append(f"line {line_no}: duplicate physical metadata fstab row")
+            rows[source] = {fs_type: (mount_point, mount_flags, set(fs_mgr_flags.split(",")), line_no)}
+            continue
         if source not in EXPECTED:
             errors.append(f"line {line_no}: unexpected source {source!r}")
             continue
@@ -83,6 +99,10 @@ def audit(path: Path) -> list[str]:
         repeated = sorted({m for m in group_mounts if group_mounts.count(m) > 1})
         errors.append(f"mountpoint alternatives must be consecutive; split groups found: {repeated}")
 
+    metadata_rows = rows.get(METADATA_SOURCE, {})
+    if set(metadata_rows) != {"ext4"}:
+        errors.append("physical metadata row is missing or malformed")
+
     for source, expected_mount in EXPECTED.items():
         actual = rows.get(source, {})
         if set(actual) != REQUIRED_FS:
@@ -103,7 +123,7 @@ def audit(path: Path) -> list[str]:
                     f"{source}: EROFS/ext4 alternatives must use identical mount flags and fs_mgr flags"
                 )
 
-    unexpected = set(rows) - set(EXPECTED)
+    unexpected = set(rows) - set(EXPECTED) - {METADATA_SOURCE}
     if unexpected:
         errors.append(f"unexpected logical sources: {sorted(unexpected)}")
     expected_mounts = list(EXPECTED.values())

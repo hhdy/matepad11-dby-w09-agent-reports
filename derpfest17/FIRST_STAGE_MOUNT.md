@@ -1,0 +1,45 @@
+# DBY-W09 first-stage mount integration notes
+
+## Current Android-side implementation
+
+- Candidate file: `device/huawei/dby_w09/rootdir/fstab.qcom`
+- Product copy destination: `$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom`
+- Logical sources: `system`, `vendor`, `odm`, `cust`, `hw_product`
+- Each source has EROFS and ext4 alternatives, reflecting the stock live FDT's reported filesystem variants.
+- Required flags: `wait,logical,first_stage_mount,avb`
+- Mountpoints: `/system`, `/vendor`, `/odm`, `/cust`, `/hw_product`
+- No A/B slot selection is configured.
+
+This is a static Android-side candidate. The separate Huawei `ramdisk` partition and ABL's final ramdisk-loading behavior still need to be integrated.
+
+## Critical: DT fstab can take precedence over ramdisk fstab
+
+AOSP first-stage init attempts to read the fstab from the device tree. If a DT fstab is found, it uses that; otherwise it falls back to the default fstab in the ramdisk. The source path is `/firmware/android/fstab` in the flattened device tree.
+
+That matters on DBY-W09:
+
+- The HOS4.3 live device-tree audit found `/firmware/android/fstab` in the stock live FDT.
+- The stock entries are reported to have `wait,logical,avb`, but they predate this Android 17 first-stage candidate and are not yet proven to carry `first_stage_mount`.
+- A candidate DTS may omit this node while ABL or another boot stage could still inject it into the final live FDT.
+- Therefore, simply adding `fstab.qcom` to the ramdisk does not prove Android 17 will read it.
+
+**AI2 / final-DTB requirement:** inspect the final booted DTB/FDT. Ensure either:
+1. `/firmware/android/fstab` is absent so first-stage init falls back to the ramdisk fstab; or
+2. the DT fstab contains the exact same five logical-partition entries and all required Android 17 flags.
+
+Do not remove the stock FDT subtree blindly. Establish whether ABL uses it for other purposes and whether it is synthesized at boot. If it is required, update it coherently instead of deleting it.
+
+## Validation gates before image assembly
+
+1. Compare the five mountpoints and source names byte-for-byte with the extracted HOS4.3 live FDT fstab rows. The known Huawei `/hw_product` path is not interchangeable with AOSP `/product`.
+2. Reconcile AVB flags with the actual root and chained vbmeta descriptors. Any new/changed logical images need matching descriptor/hash-tree metadata. Keep AVB enabled; do not remove the flag as a workaround.
+3. Confirm the R14 kernel has built-in or early-loadable device-mapper, EROFS and ext4 support as required by the chosen logical images.
+4. Confirm the exact UFS path and `androidboot.boot_devices` with AI2; don't guess it in BoardConfig or bootargs.
+5. Confirm that ABL exposes the assembled Android first-stage ramdisk in the expected path despite the legacy boot-v2 + separate-ramdisk layout.
+6. Run the actual Android 17 `fs_mgr` / first-stage-init path against the assembled ramdisk + final DTB offline or in a controlled boot experiment before accepting the config.
+
+## Static checker
+
+`scripts/audit-first-stage-fstab.py` verifies the expected sources, five columns, EROFS/ext4 alternatives, mountpoints, read-only flags and required fs_mgr flags.
+
+It does not parse a DTB, inspect super metadata, validate AVB descriptors, run Android `fs_mgr`, or prove ABL packaging.

@@ -1,7 +1,7 @@
 # R14 DBY-W09 kernel config and Image build
 
-- Run: 46261177065
-- Trigger commit: 4e3c3b9c4bca2b3101bd099b2189ef1150ab91c9
+- Run: 46263393192
+- Trigger commit: bb8fa078d6d46cb9c2859720aa0750c40ce814c7
 - R14: android17-6.18-2026-09_r14 / 26c72498ee16574e937fb78bfbbdd2c4ddf3e806
 - GKI build ID: 16943748
 
@@ -150,115 +150,115 @@ sound/soc/soc-topology-test.ko
 sound/soc/soc-utils-test.ko
 
 ## Build log tail
-    "drivers/net/usb/cdc_ether.ko",
-    "drivers/of/of_kunit_helpers.ko",
-    "net/6lowpan/nhc_hop.ko",
+    "net/tipc/tipc_diag.ko",
+    "net/mac802154/mac802154.ko",
+    "drivers/bluetooth/btsdio.ko",
 Alternatively, install buildozer and execute:
-  $ buildozer 'add module_outs lib/kunit/kunit-example-test.ko
-drivers/clk/clk-test.ko
-drivers/net/usb/aqc111.ko
-drivers/net/wwan/wwan.ko
-drivers/android/binder/rust_binder.ko
-net/ieee802154/6lowpan/ieee802154_6lowpan.ko
-drivers/net/usb/cdc_ncm.ko
-net/9p/9pnet_fd.ko
-drivers/bluetooth/btbcm.ko
-net/bluetooth/rfcomm/rfcomm.ko
-drivers/misc/vcpu_stall_detector.ko
-drivers/hid/hid-uclogic-test.ko
-drivers/usb/serial/ftdi_sio.ko
-drivers/net/macsec.ko
-drivers/usb/mon/usbmon.ko
-drivers/rtc/test_rtc_lib.ko
-drivers/clk/clk_kunit_helpers.ko
-lib/kunit/platform-test.ko
-drivers/usb/serial/usbserial.ko
-lib/kunit/kunit.ko
-drivers/thunderbolt/thunderbolt.ko
-drivers/iio/test/iio-test-format.ko
-drivers/net/ppp/bsd_comp.ko
-net/tipc/tipc.ko
-drivers/input/tests/input_test.ko
-drivers/bluetooth/btsdio.ko
-net/ieee802154/ieee802154.ko
-drivers/bluetooth/btqca.ko
-net/l2tp/l2tp_ppp.ko
-drivers/char/hw_random/cctrng.ko
-kernel/time/time_test.ko
-net/6lowpan/nhc_fragment.ko
+  $ buildozer 'add module_outs drivers/hid/hid-uclogic-test.ko
 drivers/block/virtio_blk.ko
 kernel/kheaders.ko
-drivers/base/regmap/regmap-kunit.ko
-net/l2tp/l2tp_core.ko
-drivers/pps/pps_core.ko
-drivers/net/can/slcan/slcan.ko
-drivers/base/regmap/regmap-raw-ram.ko
-drivers/virtio/virtio_balloon.ko
-drivers/net/ppp/pptp.ko
-drivers/ptp/ptp.ko
-net/can/can-bcm.ko
-net/8021q/8021q.ko
-sound/soc/soc-utils-test.ko
-drivers/net/ppp/ppp_generic.ko
-drivers/net/usb/ax88179_178a.ko
-drivers/clk/clk-gate_test.ko
-drivers/base/regmap/regmap-ram.ko
-net/9p/9pnet.ko
-drivers/net/can/vcan.ko
-drivers/net/usb/rtl8150.ko
-drivers/gnss/gnss.ko
-drivers/block/zram/zram.ko
-drivers/net/mii.ko
-net/ieee802154/ieee802154_socket.ko
-drivers/power/sequencing/pwrseq-core.ko
-drivers/net/usb/asix.ko
-lib/crc/crc-ccitt.ko
-drivers/net/usb/usbnet.ko
-net/tipc/tipc_diag.ko
-fs/netfs/netfs.ko
-drivers/misc/open-dice.ko
-net/6lowpan/nhc_dest.ko
-drivers/net/usb/r8153_ecm.ko
-net/can/can-raw.ko
+drivers/rtc/test_rtc_lib.ko
 drivers/virtio/virtio_pci_modern_dev.ko
-net/6lowpan/nhc_routing.ko
-net/can/can.ko
-net/6lowpan/nhc_mobility.ko
-net/rfkill/rfkill.ko
-net/mac802154/mac802154.ko
-drivers/net/ppp/ppp_mppe.ko
-drivers/net/slip/slhc.ko
-net/vmw_vsock/vmw_vsock_virtio_transport.ko
-net/can/can-gw.ko
-drivers/usb/class/cdc-acm.ko
-drivers/perf/dwc_pcie_pmu.ko
-fs/fat/fat_test.ko
-net/6lowpan/6lowpan.ko
-mm/zsmalloc.ko
-drivers/net/can/dev/can-dev.ko
-drivers/net/usb/r8152.ko
-net/core/dev_addr_lists_test.ko
-drivers/virtio/virtio_pci.ko
-sound/soc/soc-topology-test.ko
-net/bluetooth/bluetooth.ko
-net/6lowpan/nhc_udp.ko
-drivers/virtio/virtio_pci_legacy_dev.ko
-fs/ext4/ext4-inode-test.ko
-drivers/char/virtio_console.ko
-net/bluetooth/hidp/hidp.ko
-net/nfc/nfc.ko
-drivers/android/tests/binder_alloc_kunit.ko
-drivers/net/ppp/ppp_deflate.ko
-lib/kunit/kunit-test.ko
-drivers/bluetooth/hci_uart.ko
-net/6lowpan/nhc_ipv6.ko
+drivers/base/regmap/regmap-kunit.ko
+net/ieee802154/ieee802154_socket.ko
 arch/arm64/geniezone/gzvm.ko
-drivers/net/ppp/pppox.ko
+drivers/char/hw_random/cctrng.ko
+kernel/time/time_test.ko
+drivers/pps/pps_core.ko
+net/ieee802154/6lowpan/ieee802154_6lowpan.ko
+drivers/net/usb/cdc_ncm.ko
+net/l2tp/l2tp_core.ko
+fs/fat/fat_test.ko
+net/bluetooth/bluetooth.ko
+drivers/virtio/virtio_pci_legacy_dev.ko
+drivers/net/wwan/wwan.ko
+drivers/bluetooth/btqca.ko
+drivers/bluetooth/btbcm.ko
+drivers/net/usb/usbnet.ko
 lib/crypto/libarc4.ko
-drivers/net/usb/cdc_eem.ko
+lib/crc/crc-ccitt.ko
 drivers/net/usb/cdc_ether.ko
+drivers/net/can/dev/can-dev.ko
+net/6lowpan/nhc_fragment.ko
+lib/kunit/kunit-test.ko
+drivers/net/ppp/pppox.ko
+net/bluetooth/rfcomm/rfcomm.ko
+drivers/android/binder/rust_binder.ko
+net/6lowpan/nhc_ipv6.ko
+fs/netfs/netfs.ko
+drivers/virtio/virtio_pci.ko
+fs/ext4/ext4-inode-test.ko
+net/6lowpan/nhc_hop.ko
+sound/soc/soc-utils-test.ko
+drivers/net/ppp/pptp.ko
+drivers/usb/class/cdc-acm.ko
+drivers/block/zram/zram.ko
+lib/kunit/kunit.ko
+net/core/dev_addr_lists_test.ko
+drivers/input/tests/input_test.ko
+drivers/net/ppp/bsd_comp.ko
+net/6lowpan/nhc_mobility.ko
+drivers/misc/open-dice.ko
+drivers/thunderbolt/thunderbolt.ko
+drivers/net/usb/aqc111.ko
+drivers/perf/dwc_pcie_pmu.ko
+net/nfc/nfc.ko
+net/vmw_vsock/vmw_vsock_virtio_transport.ko
+net/6lowpan/6lowpan.ko
+net/can/can-raw.ko
+mm/zsmalloc.ko
+drivers/net/can/vcan.ko
+drivers/net/usb/ax88179_178a.ko
+net/6lowpan/nhc_udp.ko
 drivers/of/of_kunit_helpers.ko
-net/6lowpan/nhc_hop.ko' @@//common:dby_w09
+drivers/net/usb/asix.ko
+net/ieee802154/ieee802154.ko
+drivers/clk/clk-test.ko
+drivers/gnss/gnss.ko
+net/6lowpan/nhc_routing.ko
+drivers/clk/clk_kunit_helpers.ko
+drivers/char/virtio_console.ko
+net/6lowpan/nhc_dest.ko
+drivers/virtio/virtio_balloon.ko
+drivers/net/usb/cdc_eem.ko
+drivers/net/usb/r8152.ko
+drivers/usb/serial/ftdi_sio.ko
+net/can/can.ko
+drivers/misc/vcpu_stall_detector.ko
+drivers/bluetooth/hci_uart.ko
+net/l2tp/l2tp_ppp.ko
+lib/kunit/platform-test.ko
+net/rfkill/rfkill.ko
+net/can/can-bcm.ko
+drivers/clk/clk-gate_test.ko
+drivers/net/ppp/ppp_generic.ko
+drivers/android/tests/binder_alloc_kunit.ko
+net/8021q/8021q.ko
+drivers/iio/test/iio-test-format.ko
+drivers/net/can/slcan/slcan.ko
+drivers/base/regmap/regmap-ram.ko
+lib/kunit/kunit-example-test.ko
+drivers/net/ppp/ppp_mppe.ko
+drivers/usb/mon/usbmon.ko
+drivers/net/ppp/ppp_deflate.ko
+net/bluetooth/hidp/hidp.ko
+drivers/net/usb/rtl8150.ko
+sound/soc/soc-topology-test.ko
+net/9p/9pnet_fd.ko
+net/tipc/tipc.ko
+net/9p/9pnet.ko
+drivers/power/sequencing/pwrseq-core.ko
+drivers/net/macsec.ko
+drivers/usb/serial/usbserial.ko
+drivers/ptp/ptp.ko
+drivers/net/mii.ko
+net/can/can-gw.ko
+drivers/net/usb/r8153_ecm.ko
+drivers/base/regmap/regmap-raw-ram.ko
+drivers/net/slip/slhc.ko
+net/tipc/tipc_diag.ko
+net/mac802154/mac802154.ko
+drivers/bluetooth/btsdio.ko' @@//common:dby_w09
 See https://github.com/bazelbuild/buildtools/blob/master/buildozer/README.md for reference
 [775 / 775] no actions running
 INFO: Found 1 target...
@@ -267,6 +267,6 @@ Target //common:dby_w09 up-to-date:
   bazel-bin/common/dby_w09/Image
   bazel-bin/common/dby_w09/System.map
   bazel-bin/common/dby_w09/vmlinux
-INFO: Elapsed time: 1507.103s, Critical Path: 1466.33s
+INFO: Elapsed time: 1487.942s, Critical Path: 1448.47s
 INFO: 775 processes: 523 internal, 252 linux-sandbox.
 INFO: Build completed successfully, 775 total actions

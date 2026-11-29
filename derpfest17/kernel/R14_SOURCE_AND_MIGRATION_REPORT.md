@@ -65,7 +65,7 @@ All nine patches passed `git apply --check`, were applied in order to a disposab
 | 6 | ROUND52 VDDP REF_CLK host supply driver | CLEAN_APPLY; compile and rail-topology review pending |
 | 7 | ROUND63 QMP UFS PHY binding | CLEAN_APPLY; schema validation pending |
 | 8 | ROUND63 QMP UFS PHY always-on behavior | CLEAN_APPLY; compile and regulator-lifecycle review pending |
-| 9 | ROUND58 Kleaf DBY-W09 target | CLEAN_APPLY; target analysis/build pending |
+| 9 | ROUND58 Kleaf DBY-W09 target | CLEAN_APPLY; `//common:dby_w09` query and Image build passed in run `46249453450` |
 
 The resulting patch-only diff changes seven source files: `BUILD.bazel`, three UFS/PHY binding files, `drivers/phy/qualcomm/phy-qcom-qmp-ufs.c`, `drivers/ufs/host/ufs-qcom.c`, and `drivers/ufs/host/ufs-qcom.h`. The storage-first fragment is a separate provisional build input, not part of the nine-patch diff.
 
@@ -81,7 +81,7 @@ The old VG overlay is not accepted as a VD input. The Linux 7.3.4 CoWave DTS rem
 
 The UFS VDDP REF_CLK consumer, VCCQ-parent metadata, QMP PHY `vdda-phy-always-on`, MMCX/UFS_PHY_GDSC dual-domain ordering, RPMh rail parents and OPP mapping still require correlation with HOS4.3 VD live DTB/DTBO evidence. The source patches do not prove those electrical/runtime assumptions.
 
-The prior ROUND144 review of ACK 6.18.33 found that `required_dev_index=0` correctly maps the single UFS `required-opps` slot to the first attached MMCX domain. It also found that the selected SM8250 plain MMCX RPMhPD descriptor has no parent link, so this mapping alone does not propagate MMCX performance state through the HOS4.3 MMCX → MX/CX ARC hierarchy. This is prior-baseline static evidence; R14-specific RPMhPD and OPP source must still be rechecked because R14 differs from 6.18.33 in power/regulator code.
+The prior ROUND144 review of ACK 6.18.33 found that `required_dev_index=0` maps the single UFS `required-opps` slot to the first attached MMCX domain, while the selected SM8250 plain MMCX RPMhPD descriptor has no parent link to propagate MMCX state through the HOS4.3 MMCX → MX/CX ARC hierarchy. The exact R14 source was rechecked in run `46249203290`: 8/8 core regulator/GenPD/OPP source contract checks passed; the exact R14 delta in the audited files is four regulator-core export additions and one unrelated SM8750 UFS PHY table entry. The MMCX parent limitation remains; HOS4.3 ARC runtime equivalence is not established. See [R14 power/OPP semantics report](R14_POWER_OPP_SEMANTICS_REPORT.md).
 
 ## Current validation state
 
@@ -93,9 +93,9 @@ The prior ROUND144 review of ACK 6.18.33 found that `required_dev_index=0` corre
 - R14 Kleaf target query and Kconfig resolution: pending workflow result.
 - R14 Image build: pending workflow result.
 - Exact R14-vs-6.18.33 regulator/GenPD/RPMhPD/OPP source semantics: VERIFIED STATIC-SOURCE; 8/8 API contract checks passed. The exact diff shows only four regulator-core export additions and one SM8750 UFS PHY init-table addition; the relevant DRMS, GenPD, RPMhPD, OPP and UFS host implementations are unchanged. See [R14 power/OPP semantics report](R14_POWER_OPP_SEMANTICS_REPORT.md).
-- DTB/DTBO, modules, ABI/vermagic and device boot: NOT RUN.
+- VD-specific raw rootparam overlay candidate: added as `dts/dby-w09-ack18-rootparam-vd.dtso.candidate`, sourced from HOS4.3 Entry 2 identity (`0x200e`, `DBY_W09_VD`, boardid `[8,2,0,6]`). It is not compiled or packaged; dt_table_entry id/rev remains UNKNOWN.\n- DTB/DTBO build/schema validation, modules, ABI/vermagic and device boot: NOT RUN.
 
-Build workflow: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46249453450
+Build workflow (Pass 4 Image PASS): https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46249453450\n\nModule/DTB target discovery (Pass 5 in progress): https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46252056842
 
 ## Safety boundary
 

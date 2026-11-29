@@ -18,6 +18,14 @@ This is a static Android-side candidate. The separate Huawei `ramdisk` partition
 
 AI2's current R14 migration inventory identifies the user's board evidence as **DBY_W09_VD** and lists stock DTBO Entry2 board-id `0x200e`. An older local candidate was built for **DBY_W09_VG** / `0x206a`; it must not be reused for this VD target. AI1 does not set board-id, rootparam or DTBO selection values. Those are owned by AI2 and must be derived from the current HOS4.3 VD live FDT/DTBO.
 
+## Product staging path and ramdisk root
+
+AOSP's Android build defines `TARGET_COPY_OUT_RAMDISK := ramdisk`. The normal ramdisk image rule gathers files beneath `TARGET_RAMDISK_OUT` and runs `mkbootfs` to generate `PRODUCT_OUT/ramdisk.img`. Accordingly, the device product copy destinations `ramdisk/fstab.default` and `ramdisk/fstab.qcom` become root-level fstab files in that generated initramfs. The project later extracts/reuses this ramdisk tree as a component of the independent U-Boot FIT; the stock Huawei `ramdisk` partition is not written.
+
+Sources:
+- https://android.googlesource.com/platform/build/+/3e3456bb7273cf4dcba73d627b5b40f359b4d705/core/envsetup.mk
+- https://android.googlesource.com/platform/build/+/refs/heads/master/core/Makefile
+
 ## Ramdisk fstab filename selection must match Android boot config
 
 Android 17 `fs_mgr::GetFstabPath()` does not scan arbitrary filenames in the ramdisk. It checks configured suffixes in this order: `fstab_suffix`, `hardware`, and `hardware.platform`. For each selected suffix it searches the ODM/vendor fstab directories and then early-boot locations including `/system/etc`, `/first_stage_ramdisk/system/etc`, `/`, and `/first_stage_ramdisk`.

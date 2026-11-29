@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: r14-source-patch-migration
+  group: r14-source-patch-migration-targeted
   cancel-in-progress: true
 
 jobs:

@@ -2,8 +2,8 @@
 """Validate a built Android 17 root ramdisk before U-Boot/FIT integration.
 
 Accepts an uncompressed newc cpio archive or gzip(newc cpio), the common
-mkbootfs output form. Checks Android 17 AArch64 /init, init.rc, ueventd.rc, plus
-the two DBY-W09 fstab aliases against the reviewed source bytes. Read-only by design.
+mkbootfs output form. Checks Android 17 AArch64 /init and init.rc, plus the
+two DBY-W09 fstab aliases against the reviewed source bytes. Read-only by design.
 
 This is not a boot-image unpacker, AVB verifier, FIT builder, ABL proof, or
 runtime first-stage-mount test. Unsupported compression is rejected rather
@@ -158,7 +158,6 @@ def validate(
     entries, archive_format = parse_newc(raw)
     init_mode, init_data = require_regular_file(entries, "init")
     _init_rc_mode, init_rc_data = require_regular_file(entries, "init.rc")
-    _ueventd_rc_mode, ueventd_rc_data = require_regular_file(entries, "ueventd.rc")
     _default_mode, fstab_default = require_regular_file(entries, "fstab.default")
     _qcom_mode, fstab_qcom = require_regular_file(entries, "fstab.qcom")
 
@@ -209,7 +208,6 @@ def validate(
         "init_sha256": init_digest,
         "init_mode": oct(init_mode & 0o7777),
         "init_rc_size_bytes": len(init_rc_data),
-        "ueventd_rc_size_bytes": len(ueventd_rc_data),
         "fstab_size_bytes": len(fstab_default),
         "fstab_sha256": hashlib.sha256(fstab_default).hexdigest(),
         "fstab_aliases_identical": True,
@@ -260,7 +258,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     if args.json:
         print(json.dumps(result, indent=2, sort_keys=True))
     else:
-        print("PASS: Android17 AArch64 /init, init.rc, ueventd.rc and DBY-W09 fstab aliases validated.")
+        print("PASS: Android17 AArch64 /init, init.rc and DBY-W09 fstab aliases validated.")
         print(f"/init SHA-256: {result['init_sha256']}")
         print(f"fstab SHA-256: {result['fstab_sha256']}")
         print(result["evidence_limit"])

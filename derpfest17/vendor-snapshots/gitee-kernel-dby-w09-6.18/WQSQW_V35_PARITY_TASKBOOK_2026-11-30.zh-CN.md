@@ -138,3 +138,10 @@ v35 boot 当前 cmdline 含：
 - 当前不把显示/GPU/触控列为 Android userspace 进入的前置条件；标准验收为 sys.boot_completed=1。
 - 旧 ACK R14 的内核补丁不得原样移植到 WQSQW AOSP common 基线；UFS 已有节点枚举进展，不重复开启 UFS 改造。
 - 所有刷写必须等待独立 release manifest、no-format/AVB/分区备份门禁全部 PASS 和用户针对该具体包的明确批准。
+## 10. 新增的 LineageOS GSI / no-format 输入门禁
+
+- GSI 输入来源与群主 system 分区哈希：[LINEAGEOS24_GSI_AND_SUPER_INPUT_PROVENANCE_2026-11-30.zh-CN.md](LINEAGEOS24_GSI_AND_SUPER_INPUT_PROVENANCE_2026-11-30.zh-CN.md)。群主 system raw SHA 已记录，但具体 GSI release URL/build ID 仍 BLOCKED；不允许擅自替换为其他 LineageOS 24 GSI。
+- No-format fstab 候选：[lineage24-first-stage/fstab.qcom.noformat](lineage24-first-stage/fstab.qcom.noformat)。FDT 与 ramdisk fstab 必须都去除 `formattable`，仅改其中一个不足以通过。
+- 双来源检查器：[validate_lineage24_noformat.py](../../scripts/validate_lineage24_noformat.py)；单元测试 run 46283208051 PASS。实际最终 FDT 的验证尚未执行。
+- v35 64 MiB boot kernel 段含自定义 entry/fdt/pstore hook；当前 source-only overlay 可编译 WQSQW 设备内核与 DBY FDT，但 shim/hook 的完整二进制构建链尚未公开闭环。当前编译产物只能标记为 host build baseline，不得包装成刷机 boot。
+- 群主 README 中的 `fastboot format userdata` 和 `fastboot erase metadata` 不属于本项目允许的动作，Agent taskbook 中的禁止条款优先。

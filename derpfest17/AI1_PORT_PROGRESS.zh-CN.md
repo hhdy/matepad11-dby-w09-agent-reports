@@ -53,6 +53,8 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 
 关键边界：UFS dual-GenPD helper 在最终 Host 节点仍为单域时不会执行；当前九补丁没有 DBY_W09_VD board DTS。VDDP L6 会被驱动 get/load/enable；VCCQ-parent S8 当前只是 DT binding metadata，driver 不消费。MMCX→MX ARC 等价和 PM8150 物理 rail parent 仍未解决。
 
+**最新验证/构建进展（2026-11-29）：** AI1 静态 CI run `46249140321` 已成功，16 项合成测试全部通过，fstab 结构审计和 device-specific matrix XML 校验通过。R14 Image build run `46248680208` 在 manifest 同步与工具链发现后，因 shell helper 的 `local rel=... file="$PRIOR/$rel"` 在 `set -u` 下引用未初始化变量而失败；这是工作流脚本错误，不是 R14 C/配置编译错误。已修复为分开两条 local 声明，并启动修复后重跑 run `46249226052`（排队中）。另一个 AI2 power/OPP 源码独立审计 run `46249203290` 正在运行。此刻仍无 Kconfig/最终 .config/Image build PASS。
+
 ## Critical remaining integration gates
 
 1. Compare every fstab row and mountpoint against the exact HOS4.3 live `/firmware/android/fstab` subtree before packaging. If the exact stock FDT row differs, the stock device evidence wins.

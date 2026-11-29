@@ -150,3 +150,15 @@ Artifact 独立回读确认 candidate boot/ramdisk 文件 SHA 与报告一致。
 - 当前 ramdisk candidate SHA-256：`5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118`。
 - 只使用 workflow `46289630063` / artifact `15320703831`；早期 boot candidate 已废弃。
 - 本节的 AVB gate 应按 `AVB_UNLOCKED_MODE_ANDROID17_REASSESSMENT.md` 理解，不能将 unlocked 等同于 dm-verity disabled。
+
+
+## 12. AI1 补充：AVB state 区分已细化（2026-11-30）
+
+- unlocked + signature/root-digest mismatch -> `kVerificationError`，**不会自动关闭** dm-verity。
+- flags=2（`VERIFICATION_DISABLED`）-> `kVerificationDisabled`，fs_mgr 跳过 hashtree；
+- flags=1（`HASHTREE_DISABLED`）-> `kHashtreeDisabled`，fs_mgr 跳过 hashtree。
+- Android 17 fs_mgr 在 hashtree setup 失败时跳过分区挂载。
+- Agent 历史线索中的 `vbmeta_signed2.img (flags=2)` 可能解释旧实验路径，但文件本体/哈希/目标场景未找到，已列入下一项只读追查；不是可直接使用的当前候选。
+
+新的 Agent 任务书：`NEXT_GATE_AGENT_AVB_DEVICE_EVIDENCE_AND_LEGACY_VBMETA_RECOVERY_2026-11-30.md`。
+总体 release status 仍为 `NOT READY`，不得刷写。

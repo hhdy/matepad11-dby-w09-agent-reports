@@ -22,10 +22,13 @@ jobs:
           ref: derpfest17-wqsqw-v35-parity
           fetch-depth: 1
 
-      - name: Install device-tree compiler
+      - name: Install device-tree compiler and libfdt tools
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends device-tree-compiler
+          command -v dtc
+          command -v fdtput
+          command -v fdtget
 
       - name: Fetch and pin original WQSQW v35 images
         shell: bash
@@ -227,11 +230,24 @@ jobs:
               subprocess.run(["dtc","-q","-I","dtb","-O","dts","-o",str(src_dts),str(src)],check=True)
               patched, rows = patch_dts(src_dts.read_text(encoding="utf-8",errors="replace"))
               cand_dts.write_text(patched,encoding="utf-8")
+              # Never recompile a full DTS tree: dtc can reinterpret Huawei
+              # string escape sequences. Patch the single property in the
+              # original FDT binary through libfdt/fdtput instead.
+              cand.write_bytes(blob)
               if rows:
-                  subprocess.run(["dtc","-q","-I","dts","-O","dtb","-o",str(cand),str(cand_dts)],check=True)
-              else:
-                  cand.write_bytes(blob)
+                  if len(rows) != 1:
+                      raise RuntimeError(f"expected one metadata row in FDT {idx}, got {len(rows)}")
+                  new_flags = rows[0]["flags_after"]
+                  subprocess.run(["fdtput","-t","s",str(cand),"/firmware/android/fstab/metadata","fsmgr_flags",new_flags],check=True)
+                  verify_flags = subprocess.check_output(["fdtget","-t","s",str(cand),"/firmware/android/fstab/metadata","fsmgr_flags"],text=True).strip()
+                  if verify_flags != new_flags:
+                      raise RuntimeError(f"fdtget mismatch for FDT {idx}: {verify_flags!r} != {new_flags!r}")
               subprocess.run(["dtc","-q","-I","dtb","-O","dts","-o",str(roundtrip),str(cand)],check=True)
+              if rows:
+                  source_norm = re.sub(r'(\\bfsmgr_flags\\s*=\\s*")[^"]*("\\s*;)',r'\\1<NOFORMAT>\\2',source_text)
+                  roundtrip_norm = re.sub(r'(\\bfsmgr_flags\\s*=\\s*")[^"]*("\\s*;)',r'\\1<NOFORMAT>\\2',roundtrip.read_text(encoding="utf-8",errors="replace"))
+                  if source_norm != roundtrip_norm:
+                      raise RuntimeError(f"non-target FDT properties changed after binary fdtput in FDT {idx}")
               check = subprocess.run([sys.executable,str(validator),"--fstab",str(candidate_fstab_path),"--fdt-dts",str(roundtrip)],
                                      stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
               if rows and check.returncode != 0:

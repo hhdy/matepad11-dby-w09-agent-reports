@@ -1,0 +1,16 @@
+file_bytes 100663296
+kernel_size 14608889 kernel_addr 0x8000
+ramdisk_size 0 ramdisk_addr 0x5000000
+second_size 0 second_addr 0x0
+tags_addr 0x100 page_size 4096 header_version 2 os_version 0x1600014b
+recovery_dtbo_size 0 off 0
+header_size 1660 dtb_size 1664243 dtb_addr 0x1f00000
+cmdline_len 416
+cmdline = earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 reboot=panic_warm ignore_loglevel panic=0 androidboot.selinux=permissive androidboot.force_normal_boot=1 console=tty0 regulator_ignore_unused pd_ignore_unused clk_ignore_unused nokaslr androidboot.boot_devices=soc/1d84000.ufshc androidboot.vbmeta.device_state=unlocked
+extra_cmdline_len 33 = ' androidboot.veritymode=enforcing'
+kernel_off 4096 .. 14612985
+dtb_off 14614528 .. 16278771 (dtb_size 1664243)
+payload_end 16278771  file 100663296  slack 84384525
+dtb_magic d00dfeed fdt_totalsize 556524
+tail_all_zero True
+gap_between_kernel_and_dtb_all_zero True

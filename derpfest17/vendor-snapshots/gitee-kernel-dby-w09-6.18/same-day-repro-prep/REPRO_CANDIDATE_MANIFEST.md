@@ -1,7 +1,7 @@
 # REPRO_CANDIDATE_MANIFEST
 
 - 任务：SAME_DAY_V35_REPRO_PACKAGE_PREP（P0-B 输入核对 + 候选清单）
-- 状态：**NOT READY**（未生成任何可刷 package；本文件只登记“已冻结输入”与“尚缺的差量”）
+- 状态：**NOT READY**（已生成 host-only no-format boot/ramdisk candidate，但没有最终可刷 package；本文件同时记录输入身份、候选差量与剩余门禁）
 - 说明：本文件**不构成**刷写清单或刷写授权。任务书要求“没有生成文件时不得虚构 package”，故此处只有输入身份与缺口。
 
 ## 1. 已冻结的三个输入（逐项复核）
@@ -70,19 +70,19 @@
 
 | 差量 | 为什么需要 | 当前状态 |
 |---|---|---|
-| no-format 版 `fstab.qcom` | metadata 行带 `check,formattable`（见 `NOFORMAT_SELECTED_FDT_REPORT.md`） | **未生成** |
-| no-format 版 DT fstab（FDT0/1/2 或最终选定 FDT） | 同上，DT 与文件两个来源都要清 | **未生成**（selected FDT 未定） |
+| no-format 版 `fstab.qcom` | metadata 行带 `check,formattable` | **HOST CANDIDATE GENERATED**（SHA `257113718c34072cbdad9fb20fa82037fbc6d1f218b429c23c8c04e362b8805b`） |
+| no-format 版 DT fstab（FDT0/1/2） | 同上，DT 与文件两个来源都要清 | **FDT0/1/2 HOST CANDIDATES GENERATED**；runtime selected FDT 未定 |
 | vbmeta / vbmeta_system / vbmeta_vendor 候选 | v35 内容与 stock 描述符不匹配（见 `AVB_VBMETA_REPORT.md`） | **未生成（无来源）** |
-| 打包后的 boot / ramdisk / super | 需在上面两项完成后重打包并回读校验 | **未生成** |
+| 完整 boot / ramdisk host copies | 需应用 FDT 与 ramdisk fstab 候选并回读 | **GENERATED + ROUNDTRIP VERIFIED**；super 原样沿用 |
 
-因此本目录**没有**任何 `.img`、`.tar`、`.zip` 产物；`PACKAGE_FILES = 0`。
+因此本目录不提交任何 `.img`、`.tar`、`.zip` 固件二进制；host candidate images 存放于 workflow artifact。`FLASH_PACKAGE_FILES = 0`。
 
 ## 4. 如果门禁全部转 PASS，最小候选包会是
 
 | 文件 | 来源 | 备注 |
 |---|---|---|
-| `boot.img` | v35 原始 boot（**逐字节不改**） | 若需 no-format 且确认 DT fstab 生效，则必须改 DTB → 届时 boot 哈希会变，必须重新冻结 |
-| `ramdisk.img` | v35 ramdisk + 仅替换 `first_stage_ramdisk/fstab.qcom` | 其余条目（含 `/init`）保持原样 |
+| `boot.img` | v35 boot + no-format FDT0/1/2 candidate | 现有 host candidate SHA `7ecb1c4a…`；boot ID 已按 AOSP mkbootimg 重新计算 |
+| `ramdisk.img` | v35 ramdisk + 仅替换 `first_stage_ramdisk/fstab.qcom` | 现有 host candidate SHA `5c9a1d63…`；其余 11 个 CPIO 条目（含 `/init`）保持原样 |
 | `super.img` | v35 sparse 原样 | 不重建 super、不重打 LP |
 | `vbmeta*.img` | 待定 | 必须与上述三者匹配，且能 `avbtool verify_image` 自证 |
 

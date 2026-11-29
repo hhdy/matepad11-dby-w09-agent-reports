@@ -46,6 +46,9 @@ jobs:
           echo "PRIOR=$PRIOR" >> "$GITHUB_ENV"
           sudo apt-get update
           sudo apt-get install -y curl git python3 rsync unzip zip bc bison flex libelf-dev libssl-dev libncurses-dev libxml2-utils
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$RUNNER_TEMP/repo"
+          sudo install -m 0755 "$RUNNER_TEMP/repo" /usr/local/bin/repo
+          repo --version
           git config --global user.name "R14 Migration Audit"
           git config --global user.email "r14-migration@users.noreply.github.com"
           git init "$PRIOR"
@@ -64,7 +67,7 @@ jobs:
           if ! curl --retry 2 --retry-delay 2 -fsSL "$url" -o "$ART/manifest_$R14_BUILD_ID.xml"; then
             echo "MANIFEST_FETCH=BLOCKED" | tee "$ART/manifest-fetch.txt"
             echo "The official CI manifest_$R14_BUILD_ID.xml was not retrievable from the documented CI build root URL." | tee -a "$ART/manifest-fetch.txt"
-            echo "MANIFEST_OK=false" >> "$GITHUB_ENV"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           python3 - "$ART/manifest_$R14_BUILD_ID.xml" "$R14_COMMIT" <<'PY'
@@ -81,11 +84,11 @@ jobs:
           PY
           sha256sum "$ART/manifest_$R14_BUILD_ID.xml" | tee "$ART/manifest.sha256"
           echo "MANIFEST_FETCH=PASS" | tee "$ART/manifest-fetch.txt"
-          echo "MANIFEST_OK=true" >> "$GITHUB_ENV"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
 
       - name: Initialize and sync the immutable R14 manifest
         id: sync
-        if: env.MANIFEST_OK == 'true'
+        if: steps.manifest.outputs.ok == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -101,11 +104,11 @@ jobs:
           test "$actual" = "$R14_COMMIT"
           git -C common status --porcelain | tee "$ART/common-status-before.txt"
           test -z "$(git -C common status --porcelain)"
-          echo "SYNC_OK=true" >> "$GITHUB_ENV"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
 
       - name: Compare exact R14 source with prior pinned 6.18.33 ACK
         id: compare
-        if: env.SYNC_OK == 'true'
+        if: steps.sync.outputs.ok == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -119,11 +122,11 @@ jobs:
           for p in arch/arm64/configs/gki_defconfig arch/arm64/boot/dts/qcom/sm8250.dtsi drivers/ufs/host drivers/phy/qualcomm drivers/regulator drivers/pmdomain drivers/clk/qcom drivers/usb/dwc3 drivers/interconnect/qcom Documentation/devicetree/bindings/ufs Documentation/devicetree/bindings/phy BUILD.bazel build.config.constants; do
             git -C "$WORK/common" diff --name-status "$R14_COMMIT" "$ACK_633_COMMIT" -- "$p"
           done > "$ART/r14-vs-633-relevant-paths.txt"
-          echo "SOURCE_COMPARE=PASS" >> "$GITHUB_ENV"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
 
       - name: Apply the prior reviewed nine-patch Stage-A series to disposable R14 source
         id: patches
-        if: env.SOURCE_COMPARE == 'PASS'
+        if: steps.compare.outputs.ok == 'true'
         shell: bash
         run: |
           set -euo pipefail

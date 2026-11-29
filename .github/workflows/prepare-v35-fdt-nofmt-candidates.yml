@@ -42,7 +42,8 @@ jobs:
           test "$(git -C /tmp/gitee-v35 rev-parse HEAD)" = "8a9b6649eb0ef70b3fc7ee19a62a02b709929fab"
           git -C /tmp/gitee-v35 show HEAD:boot-ramdisk/boot_618_qseecom_cma_v35.img.gz > /tmp/boot_618_qseecom_cma_v35.img.gz
           git -C /tmp/gitee-v35 show HEAD:boot-ramdisk/ramdisk_initboot_a17_v2.img > /tmp/ramdisk_initboot_a17_v2.img
-          sha256sum /tmp/boot_618_qseecom_cma_v35.img.gz /tmp/ramdisk_initboot_a17_v2.img
+          echo '73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172  /tmp/ramdisk_initboot_a17_v2.img' | sha256sum -c -
+          sha256sum /tmp/boot_618_qseecom_cma_v35.img.gz
           echo "GITEE_HEAD=$(git -C /tmp/gitee-v35 rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Extract original FDT pool and prepare no-format candidates
@@ -79,19 +80,19 @@ jobs:
 
           def metadata_ranges(text):
               found = []
-              for m in re.finditer(r"(?m)^[ \\t]*metadata(?:@[A-Za-z0-9,._+\\-]+)?[ \\t]*\\{", text):
+              for m in re.finditer(r"(?m)^[ \t]*metadata(?:@[A-Za-z0-9,._+\-]+)?[ \t]*\{", text):
                   op = text.find("{", m.start(), m.end())
                   depth, quote, esc, line_comment, block_comment = 0, False, False, False, False
                   i = op
                   while i < len(text):
                       c = text[i]; n = text[i+1] if i+1 < len(text) else ""
                       if line_comment:
-                          if c == "\\n": line_comment = False
+                          if c == "\n": line_comment = False
                       elif block_comment:
                           if c == "*" and n == "/": block_comment = False; i += 1
                       elif quote:
                           if esc: esc = False
-                          elif c == "\\\\": esc = True
+                          elif c == "\\": esc = True
                           elif c == '"': quote = False
                       else:
                           if c == "/" and n == "/": line_comment = True; i += 1
@@ -113,9 +114,9 @@ jobs:
               result, rows = text, []
               for start, end in reversed(ranges):
                   block = result[start:end]
-                  dev = re.search(r'\\bdev\\s*=\\s*"([^"]+)"\\s*;', block)
-                  mount = re.search(r'\\bmount_point\\s*=\\s*"([^"]+)"\\s*;', block)
-                  flags_m = re.search(r'\\bfsmgr_flags\\s*=\\s*"([^"]*)"\\s*;', block)
+                  dev = re.search(r'\bdev\s*=\s*"([^"]+)"\s*;', block)
+                  mount = re.search(r'\bmount_point\s*=\s*"([^"]+)"\s*;', block)
+                  flags_m = re.search(r'\bfsmgr_flags\s*=\s*"([^"]*)"\s*;', block)
                   if not (dev and mount and flags_m):
                       raise RuntimeError("metadata node missing dev/mount_point/fsmgr_flags")
                   if dev.group(1) != "/dev/block/by-name/metadata" or mount.group(1) != "/metadata":
@@ -126,7 +127,7 @@ jobs:
                   if "first_stage_mount" not in after_parts:
                       raise RuntimeError("metadata row has no first_stage_mount")
                   after = ",".join(after_parts)
-                  block2, count = re.subn(r'(\\bfsmgr_flags\\s*=\\s*")[^"]*("\\s*;)', lambda z: z.group(1)+after+z.group(2), block, count=1)
+                  block2, count = re.subn(r'(\bfsmgr_flags\s*=\s*")[^"]*("\s*;)', lambda z: z.group(1)+after+z.group(2), block, count=1)
                   if count != 1: raise RuntimeError("cannot patch metadata fsmgr_flags")
                   result = result[:start] + block2 + result[end:]
                   rows.append({"dev":dev.group(1),"mount_point":mount.group(1),"flags_before":before,
@@ -162,13 +163,13 @@ jobs:
                   raise RuntimeError(f"unexpected validator PASS for FDT {idx} with no metadata node")
               txt = roundtrip.read_text(encoding="utf-8",errors="replace")
               hints = []
-              for pat in (r'model\\s*=\\s*"[^"]+"',r'compatible\\s*=\\s*[^;]+;',r'qcom,msm-id\\s*=\\s*[^;]+;',r'qcom,board-id\\s*=\\s*[^;]+;'):
+              for pat in (r'model\s*=\s*"[^"]+"',r'compatible\s*=\s*[^;]+;',r'qcom,msm-id\s*=\s*[^;]+;',r'qcom,board-id\s*=\s*[^;]+;'):
                   hints += re.findall(pat,txt)
               report["fdt"].append({"index":idx,"source_bytes":len(blob),"source_sha256":h(blob),
                   "candidate_bytes":cand.stat().st_size,"candidate_sha256":h(cand.read_bytes()),
                   "metadata_rows":rows,"validator_exit":check.returncode,
                   "validator_output":check.stdout.strip(),"identity_hints":hints[:20]})
-          (OUT/"FDT_NOFORMAT_CANDIDATE_REPORT.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\\n")
+          (OUT/"FDT_NOFORMAT_CANDIDATE_REPORT.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
           md = ["# WQSQW v35 FDT no-format candidate preparation","","Status: PASS_CANDIDATE_GENERATED","",
                 "Host-only FDT candidate set. Original boot and ramdisk remain unchanged.",
                 "No boot repack, no ramdisk repack, no flashing, no device operation.","",
@@ -185,7 +186,7 @@ jobs:
                  "- No final ramdisk image or boot image was assembled.",
                  "- Dynamic image has no independent vbmeta; AVB remains separate.",
                  "- Candidate FDTs are not approved for flashing."]
-          (OUT/"FDT_NOFORMAT_CANDIDATE_REPORT.md").write_text("\\n".join(md)+"\\n")
+          (OUT/"FDT_NOFORMAT_CANDIDATE_REPORT.md").write_text("\n".join(md)+"\n")
           print(json.dumps(report,indent=2,ensure_ascii=False))
           PY
 

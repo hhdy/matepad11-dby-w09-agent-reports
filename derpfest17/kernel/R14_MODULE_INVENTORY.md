@@ -72,3 +72,10 @@ Official references:
 Therefore Pass12 step 11 must report more than a successful generic `modules` make goal: it must identify the actual `module_outs`, external module targets (if any), `kernel_modules_install` target and the produced staging/depmod output. If R14 exposes only the common GKI module set and no DBY-W09-specific module install target, report that exact fact and keep the first-stage critical UFS/PHY/clock/regulator/DM/filesystem chain built-in. Do not relabel generic GKI modules as a DBY-W09 vendor module inventory.
 
 The current AI2 task does not add initramfs/vendor_boot/system_dlkm packaging because that crosses into AI1 ramdisk/product ownership and the taskbook prohibits modifying AI1's product/ramdisk tree. The report must still state whether any kernel module would be required before `/metadata` or `/super` is available; if so, it is a hard handoff blocker unless a matching built-in alternative is resolved.
+
+
+## Pass12 observed module build result (2026-11-29)
+
+Pass12 run `46257498598` completed the exact R14 `//common:dby_w09` build. Its kernel build log explicitly emitted the Kleaf warning listing **105 `.ko` files built but not copied**. The target had no `module_outs` attribute, so cquery exposed only `.config`, Image, System.map and vmlinux; the module install target list contained only generic GKI/other-device targets. The workflow's original `LD [M]` grep reported zero because Bazel's captured log suppresses those individual make lines; that zero is a parser false negative, not proof that no modules were compiled.
+
+Pass13 run `46261177065` is active. A new tested collector parses the 105 exact paths from the warning, adds them to `kernel_build.module_outs`, declares `//common:dby_w09_modules_install`, and will build/inventory the device-specific module staging output. Until that run produces the module files plus `modules.dep` and matching vermagic, this inventory remains **NOT ACCEPTED**. No module binaries are uploaded or packaged.

@@ -1,0 +1,302 @@
+name: Build v35 no-earlycon diagnostic boot (host-side only)
+on:
+  push:
+    branches: [derpfest17-r14-port]
+    paths: [.github/workflows/build-v35-noearlycon-diagnostic.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+          fetch-depth: 0
+      - name: Install DTB inspection tool
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y device-tree-compiler
+      - name: Fetch and build deterministic diagnostic copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          import hashlib, gzip, struct, re, json, time, tarfile, tempfile, subprocess, zlib, os
+
+          BASE = "https://gitee.com/wqsqsqw/kernel-dby-w09-6.18/raw/master/"
+          BOOT_PATH = "boot-ramdisk/boot_618_qseecom_cma_v35.img.gz"
+          RAMDISK_PATH = "boot-ramdisk/ramdisk_initboot_a17_v2.img"
+          OVERLAY_PATH = "kernel-port/kernel-changes.tar.gz"
+          EXPECTED_GZIP_SHA = "6617fcbcff807ecc8189bf737d180c951287158a5f5ca4da6f475639a7d36d87"
+          EXPECTED_BOOT_SHA = "93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb"
+          EXPECTED_RAMDISK_SHA = "73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172"
+          TOKEN = "earlycon=msm_geni_serial,0xa90000"
+          OUT = Path("out")
+          OUT.mkdir(exist_ok=True)
+
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def u32(b, off): return struct.unpack_from("<I", b, off)[0]
+          def align(n, a): return ((n + a - 1) // a) * a
+
+          def fetch(rel, dst):
+              url = BASE + rel
+              last = None
+              for attempt in range(7):
+                  try:
+                      req = Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "*/*"})
+                      with urlopen(req, timeout=180) as response:
+                          data = response.read()
+                      dst.write_bytes(data)
+                      print("FETCH", rel, len(data), sha(data))
+                      return data
+                  except Exception as exc:
+                      last = exc
+                      print("RETRY", rel, attempt + 1, repr(exc)[:300])
+                      time.sleep(3 * (attempt + 1))
+              raise RuntimeError(f"failed to fetch {rel}: {last}")
+
+          boot_gz = fetch(BOOT_PATH, OUT / "source-boot.img.gz")
+          if sha(boot_gz) != EXPECTED_GZIP_SHA:
+              raise SystemExit("STOP: Gitee boot gzip SHA256 differs from audited v35 source")
+          boot = gzip.decompress(boot_gz)
+          if sha(boot) != EXPECTED_BOOT_SHA or len(boot) != 100663296:
+              raise SystemExit("STOP: decompressed boot SHA256/size differs from audited v35 source")
+          if boot[:8] != b"ANDROID!":
+              raise SystemExit("STOP: Android boot magic absent")
+
+          kernel_size = u32(boot, 8)
+          ramdisk_size = u32(boot, 16)
+          second_size = u32(boot, 24)
+          page_size = u32(boot, 36)
+          header_version = u32(boot, 40)
+          recovery_dtbo_size = u32(boot, 1632)
+          recovery_dtbo_offset = struct.unpack_from("<Q", boot, 1636)[0]
+          header_size = u32(boot, 1644)
+          dtb_size = u32(boot, 1648)
+          dtb_addr = u32(boot, 1652)
+          if (header_version, page_size, ramdisk_size, second_size, header_size, dtb_size) != (2, 4096, 0, 0, 1660, 1664243):
+              raise SystemExit("STOP: boot header no longer matches audited v2 kernel-only v35 structure")
+
+          kernel_off = page_size
+          ramdisk_off = kernel_off + align(kernel_size, page_size)
+          second_off = ramdisk_off + align(ramdisk_size, page_size)
+          recovery_off = recovery_dtbo_offset if recovery_dtbo_size else second_off + align(second_size, page_size)
+          dtb_off = recovery_off + align(recovery_dtbo_size, page_size)
+          if dtb_off != 0x00df0000 or dtb_off + dtb_size > len(boot):
+              raise SystemExit(f"STOP: unexpected DTB offset {dtb_off:#x} / range")
+          kernel_blob = boot[kernel_off:kernel_off + kernel_size]
+          dtb_blob = boot[dtb_off:dtb_off + dtb_size]
+          if len(kernel_blob) != kernel_size or len(dtb_blob) != dtb_size:
+              raise SystemExit("STOP: boot component extraction length mismatch")
+
+          # Standard Android boot image ID hashes payload components + little-endian sizes;
+          # cmdline is not part of this digest. Keep the original ID unchanged.
+          id_hasher = hashlib.sha1()
+          for blob in (kernel_blob, b"", b"", b"", dtb_blob):
+              id_hasher.update(blob)
+              id_hasher.update(struct.pack("<I", len(blob)))
+          original_id = boot[576:596].hex()
+          computed_id = id_hasher.hexdigest()
+          id_matches = (original_id == computed_id)
+
+          cmd_a = boot[64:576].split(b"\0", 1)[0]
+          cmd_b = boot[608:1632].split(b"\0", 1)[0]
+          cmd_bytes = cmd_a + cmd_b
+          try:
+              cmd = cmd_bytes.decode("ascii")
+          except UnicodeDecodeError:
+              raise SystemExit("STOP: non-ASCII boot cmdline; no modification made")
+          count = len(re.findall(r"(?<!\S)" + re.escape(TOKEN) + r"(?!\S)", cmd))
+          if count != 1:
+              raise SystemExit(f"STOP: expected exactly one {TOKEN!r}, found {count}")
+          # Remove only the token and one adjacent ASCII space. Preserve the other
+          # cmdline bytes and all unrelated boot-image components.
+          idx = cmd.index(TOKEN)
+          end = idx + len(TOKEN)
+          if end < len(cmd) and cmd[end] == " ":
+              new_cmd = cmd[:idx] + cmd[end + 1:]
+          elif idx > 0 and cmd[idx - 1] == " ":
+              new_cmd = cmd[:idx - 1] + cmd[end:]
+          else:
+              new_cmd = cmd[:idx] + cmd[end:]
+          if TOKEN in new_cmd:
+              raise SystemExit("STOP: token removal failed")
+          encoded = new_cmd.encode("ascii")
+          if len(encoded) >= 1536:
+              raise SystemExit("STOP: modified cmdline does not fit v2 header")
+
+          modified = bytearray(boot)
+          modified[64:576] = b"\0" * 512
+          modified[608:1632] = b"\0" * 1024
+          first = encoded[:512]
+          rest = encoded[512:]
+          modified[64:64 + len(first)] = first
+          modified[608:608 + len(rest)] = rest
+          modified = bytes(modified)
+
+          # Verify only the two cmdline storage slots differ. Every byte elsewhere
+          # (kernel, shim, FDT/DTB, header metadata, footer/padding) must be identical.
+          changed = [i for i, (a, b) in enumerate(zip(boot, modified)) if a != b]
+          allowed = set(range(64, 576)) | set(range(608, 1632))
+          outside = [i for i in changed if i not in allowed]
+          if outside:
+              raise SystemExit(f"STOP: unexpected changed bytes outside cmdline: {outside[:8]}")
+          if boot[kernel_off:kernel_off + kernel_size] != modified[kernel_off:kernel_off + kernel_size]:
+              raise SystemExit("STOP: kernel/shim payload changed")
+          if boot[dtb_off:dtb_off + dtb_size] != modified[dtb_off:dtb_off + dtb_size]:
+              raise SystemExit("STOP: DTB payload changed")
+          if boot[576:608] != modified[576:608]:
+              raise SystemExit("STOP: boot image ID/header field changed")
+
+          out_img = OUT / "boot_618_qseecom_cma_v35_noearlycon_diagnostic.img"
+          out_img.write_bytes(modified)
+          out_gz = OUT / (out_img.name + ".gz")
+          with out_gz.open("wb") as f:
+              with gzip.GzipFile(filename="", mode="wb", fileobj=f, compresslevel=1, mtime=0) as gz:
+                  gz.write(modified)
+
+          ramdisk = fetch(RAMDISK_PATH, OUT / "ramdisk_initboot_a17_v2.img")
+          if sha(ramdisk) != EXPECTED_RAMDISK_SHA or len(ramdisk) != 2097152:
+              raise SystemExit("STOP: ramdisk differs from already-audited v35 input")
+
+          # Decompress the kernel container and inspect the embedded mainline FDT.
+          shim = gzip.decompress(kernel_blob)
+          if len(shim) != 67108864:
+              raise SystemExit("STOP: unexpected decompressed shim length")
+          fdt_off = 0x4880
+          if shim[fdt_off:fdt_off + 4] != bytes.fromhex("d00dfeed"):
+              raise SystemExit("STOP: embedded FDT magic not found at audited offset")
+          fdt_total = struct.unpack_from(">I", shim, fdt_off + 4)[0]
+          fdt = shim[fdt_off:fdt_off + fdt_total]
+          (OUT / "embedded-mainline-fdt.dtb").write_bytes(fdt)
+          subprocess.run(["dtc", "-I", "dtb", "-O", "dts", "-o", str(OUT / "embedded-mainline-fdt.dts"), str(OUT / "embedded-mainline-fdt.dtb")], check=True)
+          dts = (OUT / "embedded-mainline-fdt.dts").read_text(errors="replace")
+          match = re.search(r"ramoops@a3800000\s*\{(.*?)\n\s*\};", dts, re.S)
+          ramoops_block = match.group(1) if match else ""
+          ramoops_ok = bool(match and "ramoops" in ramoops_block and re.search(r"reg\s*=\s*<0x0\s+0xa3800000\s+0x0\s+0x200000>", ramoops_block))
+          pstore_markers = {}
+          image_markers = [m for m in (b"IKCFG_ST", b"IKCFG_ED") if m in shim]
+          config_text = None
+          ik_start = shim.find(b"IKCFG_ST")
+          ik_end = shim.find(b"IKCFG_ED", ik_start + 8) if ik_start >= 0 else -1
+          if ik_start >= 0 and ik_end > ik_start:
+              try:
+                  config_text = zlib.decompress(shim[ik_start + 8:ik_end]).decode("utf-8", "replace")
+              except Exception:
+                  config_text = None
+
+          overlay_file = OUT / "kernel-changes.tar.gz"
+          overlay = fetch(OVERLAY_PATH, overlay_file)
+          with tarfile.open(overlay_file, "r:gz") as tf:
+              members = [m for m in tf.getmembers() if m.isfile()]
+              exact_candidates = [m for m in members if
+                  m.name.endswith("/.config") or m.name == ".config" or
+                  m.name.endswith("/include/config/auto.conf") or
+                  m.name.endswith("/include/generated/autoconf.h")]
+              def candidate_text(m):
+                  f = tf.extractfile(m)
+                  return f.read().decode("utf-8", "replace") if f else ""
+              if config_text is None:
+                  for m in exact_candidates:
+                      candidate = candidate_text(m)
+                      if "CONFIG_PSTORE" in candidate or "CONFIG_RAMOOPS" in candidate:
+                          config_text = candidate
+                          break
+              defconfig_members = [m for m in members if m.name.endswith("/arch/arm64/configs/gki_defconfig")]
+              if config_text is None and defconfig_members:
+                  config_text = candidate_text(defconfig_members[0])
+          if config_text:
+              for key in ("CONFIG_PSTORE", "CONFIG_PSTORE_RAM", "CONFIG_RAMOOPS", "CONFIG_PSTORE_CONSOLE", "CONFIG_PSTORE_PMSG"):
+                  m = re.search(r"^" + re.escape(key) + r"=(.*)$", config_text, re.M)
+                  pstore_markers[key] = m.group(1).strip() if m else ("not-set" if re.search(r"^# " + re.escape(key) + r" is not set$", config_text, re.M) else "not-listed")
+          else:
+              pstore_markers = {"status": "not-verifiable-from-published-build-config"}
+          final_config_proven = ("IKCFG_ST" in shim and "IKCFG_ED" in shim and config_text is not None)
+          pstore_ready = final_config_proven and all(pstore_markers.get(k) == "y" for k in ("CONFIG_PSTORE", "CONFIG_PSTORE_RAM", "CONFIG_RAMOOPS"))
+          # If only a defconfig was found, explicitly do not treat it as final .config evidence.
+          if not final_config_proven:
+              pstore_ready = False
+
+          report = {
+              "source_gitee_master_expected_commit": "8a9b6649eb0ef70b3fc7ee19a62a02b709929fab",
+              "source_boot_gzip_sha256": sha(boot_gz),
+              "source_boot_sha256": sha(boot),
+              "diagnostic_boot_sha256": sha(modified),
+              "diagnostic_boot_gzip_sha256": sha(out_gz.read_bytes()),
+              "source_boot_bytes": len(boot),
+              "diagnostic_boot_bytes": len(modified),
+              "header_version": header_version,
+              "page_size": page_size,
+              "header_size": header_size,
+              "kernel_size": kernel_size,
+              "ramdisk_size": ramdisk_size,
+              "dtb_offset": dtb_off,
+              "dtb_size": dtb_size,
+              "boot_id_sha1_stored": original_id,
+              "boot_id_sha1_recomputed": computed_id,
+              "boot_id_matches_standard_payload_algorithm": id_matches,
+              "original_cmdline": cmd,
+              "diagnostic_cmdline": new_cmd,
+              "removed_token": TOKEN,
+              "removed_token_occurrences": count,
+              "changed_byte_count": len(changed),
+              "changed_byte_range_is_cmdline_only": not outside,
+              "kernel_payload_sha256_unchanged": sha(kernel_blob) == sha(modified[kernel_off:kernel_off + kernel_size]),
+              "dtb_payload_sha256_unchanged": sha(dtb_blob) == sha(modified[dtb_off:dtb_off + dtb_size]),
+              "ramdisk_input_sha256": sha(ramdisk),
+              "embedded_fdt_offset_in_shim": fdt_off,
+              "embedded_fdt_sha256": sha(fdt),
+              "embedded_fdt_totalsize": fdt_total,
+              "embedded_fdt_ramoops_node_found": bool(match),
+              "embedded_fdt_ramoops_reg_matches_0xa3800000_2mib": ramoops_ok,
+              "pstore_config_markers": pstore_markers,
+              "final_build_config_embedded_and_verified": final_config_proven,
+              "pstore_ready_for_flash": pstore_ready,
+              "important_limit": "This is only a host-side diagnostic boot candidate. Do not flash until the exact final build config confirms PSTORE=y, PSTORE_RAM=y and RAMOOPS=y, and the final post-shim FDT is confirmed to preserve the ramoops reservation."
+          }
+          (OUT / "diagnostic-report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+          (OUT / "diagnostic-report.md").write_text(
+              "# v35 no-earlycon diagnostic boot build\n\n"
+              + f"- Source boot SHA256: {sha(boot)}\n"
+              + f"- Diagnostic boot SHA256: {sha(modified)}\n"
+              + f"- Diagnostic compressed SHA256: {sha(out_gz.read_bytes())}\n"
+              + f"- Removed exactly one token: `{TOKEN}`\n"
+              + f"- Changed bytes: {len(changed)}; changes confined to boot cmdline slots: {not outside}\n"
+              + f"- Kernel/shim payload unchanged: {sha(kernel_blob) == sha(modified[kernel_off:kernel_off + kernel_size])}\n"
+              + f"- DTB payload unchanged: {sha(dtb_blob) == sha(modified[dtb_off:dtb_off + dtb_size])}\n"
+              + f"- Embedded ramoops node found: {bool(match)}; address/size correct: {ramoops_ok}\n"
+              + f"- Final build config embedded and verified: {final_config_proven}\n"
+              + f"- PSTORE config markers: `{json.dumps(pstore_markers)}`\n"
+              + f"- **PSTORE ready for flash: {pstore_ready}**\n\n"
+              + "**Safety:** host-side output only; no device operation was performed. Do not flash until pstore config and final post-shim ramoops handoff are confirmed.\n",
+              encoding="utf-8")
+          print(json.dumps(report, indent=2, ensure_ascii=False))
+          PY
+      - name: Commit diagnostic build report
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp out/diagnostic-report.md derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/V35_NOEARLYCON_DIAGNOSTIC_BUILD_REPORT.md
+          cp out/diagnostic-report.json derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/V35_NOEARLYCON_DIAGNOSTIC_BUILD_REPORT.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/V35_NOEARLYCON_DIAGNOSTIC_BUILD_REPORT.md derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/V35_NOEARLYCON_DIAGNOSTIC_BUILD_REPORT.json
+          git commit -m "Build and verify v35 no-earlycon diagnostic boot"
+          git push origin HEAD:derpfest17-r14-port
+      - name: Upload host-side diagnostic artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: DBY-W09-v35-noearlycon-diagnostic-host-only
+          path: |
+            out/boot_618_qseecom_cma_v35_noearlycon_diagnostic.img
+            out/boot_618_qseecom_cma_v35_noearlycon_diagnostic.img.gz
+            out/diagnostic-report.json
+            out/diagnostic-report.md
+          if-no-files-found: error
+          retention-days: 30

@@ -63,18 +63,26 @@ The Android17 first-stage candidate now uses the directly observed absolute syml
 
 ## 4. First-stage R14 validation still required
 
-All values above are STATIC-ONLY from the original HOS4.3 runtime. They do not prove the new R14 kernel, ueventd, UFS controller or ABL will expose the same path.
+All values above are STATIC-ONLY from the original HOS4.3 runtime. They do not prove the new R14 kernel, first-stage block-device initialization, UFS controller or ABL will expose the same path.
 
 At the R14 first-stage boundary, collect:
-1. final bootconfig values for androidboot.boot_devices, androidboot.fstab_suffix and androidboot.hardware;
-2. UFS host and PHY probe logs for controller path soc/1d84000.ufshc;
+1. final R14 cmdline/bootconfig values for androidboot.boot_devices, androidboot.boot_part_uuid, androidboot.fstab_suffix and androidboot.hardware; if both boot-device selectors exist, UUID-based parent discovery takes priority;
+2. UFS host and PHY probe logs plus the exact block uevent DEVPATH and parent platform-device identity (do not assume the HOS4.3 path is unchanged);
 3. `ls -l /dev/block/by-name/metadata` and its resolved target;
 4. metadata partition size and filesystem signature from existing read-only evidence;
-5. fs_mgr log proving /metadata was mounted ext4 before second-stage init.
+5. FirstStageMain / BlockDevInitializer / DeviceHandler logs proving that platform-local and global metadata/super by-name links were created before DoFirstStageMount, followed by fs_mgr evidence that /metadata mounted ext4 before logical partition creation / second-stage init.
 
-Do not disable metadata mounting to work around missing by-name discovery. If R14 does not expose the symlink, fix the UFS/ueventd/device-discovery path based on logs rather than guessing another block path.
+Do not disable metadata mounting to work around missing by-name discovery. Android 17 R1 creates the first-stage links before mounting: FirstStageMain calls DoCreateDevices; FirstStageMount::InitDevices uses BlockDevInitializer to consume androidboot.boot_devices / androidboot.boot_part_uuid; DeviceHandler creates platform-local links and global /dev/block/by-name links only for the identified boot device. If the global symlink is absent, diagnose the actual UFS block uevent parent and boot-device selector from first-stage logs rather than guessing another block path or blaming the later ueventd daemon. Normal Android17 R1 ueventd config is /system/etc/ueventd.rc, not a root ramdisk /ueventd.rc.
 
-## 5. Evidence boundaries
+## 5. Android17 R1 source references for first-stage block-device links
+
+- FirstStageMain / DoCreateDevices before DoFirstStageMount: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
+- FirstStageMount::InitDevices / fstab-required partition discovery: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
+- BlockDevInitializer boot_devices / boot_part_uuid handling: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
+- DeviceHandler global by-name link creation for boot devices: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
+- Later ueventd config path / subsequent events: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/ueventd.cpp
+
+## 6. Evidence boundaries
 
 - The input captures are read-only ROUND2 HOS4.3 reports; no device was accessed by this report.
 - `sda32` is the observed current HOS4.3 block target only; do not hardcode it as a permanent cross-kernel path.

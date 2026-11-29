@@ -7,7 +7,7 @@ The inspected HOS4.3 preflight inventory reports:
 - Android 11-era vendor side / first API level 30;
 - Qualcomm SM8250/Kona;
 - logical volumes vendor, odm, cust, hw_product and system inside the original sparse super.img;
-- EROFS signatures on vendor and odm; exact filesystem types for system, cust and hw_product must be confirmed from full local image/FDT evidence.
+- the preflight super parser reports EROFS signatures on all five logical volumes (`system`, `vendor`, `odm`, `cust`, `hw_product`); this is static signature evidence, not a successful mount test.
 
 The first-stage fstab candidate lives at:
 device/huawei/dby_w09/rootdir/fstab.qcom.

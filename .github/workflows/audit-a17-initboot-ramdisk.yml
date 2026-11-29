@@ -28,7 +28,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-current
+          mkdir -p /tmp/gitee-current/boot-ramdisk
+          git ls-remote https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git refs/heads/master > /tmp/gitee-master-ref
+          awk '{print $1}' /tmp/gitee-master-ref > /tmp/gitee-head
+          curl -fL --retry 5 --retry-delay 2 --connect-timeout 20 https://gitee.com/wqsqsqw/kernel-dby-w09-6.18/raw/master/boot-ramdisk/ramdisk_initboot_a17_v2.img -o /tmp/gitee-current/boot-ramdisk/ramdisk_initboot_a17_v2.img
+          test $(stat -c%s /tmp/gitee-current/boot-ramdisk/ramdisk_initboot_a17_v2.img) -eq 2097152
           python3 - <<'PY'
           from pathlib import Path
           import hashlib, struct, gzip, lzma, stat, subprocess
@@ -115,8 +119,8 @@ jobs:
                       if entries:
                           return candidate, entries, "cpio embedded at offset " + hex(offset)
               return data, [], "unknown"
-          commit = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
-          subject = subprocess.check_output(["git", "-C", str(repo), "log", "-1", "--format=%s"], text=True).strip()
+          commit = Path("/tmp/gitee-head").read_text().strip()
+          subject = "master branch; binary fetched directly without cloning repository"
           emit("# Android 17 init_boot ramdisk audit")
           emit("")
           emit("- Gitee HEAD: " + commit)

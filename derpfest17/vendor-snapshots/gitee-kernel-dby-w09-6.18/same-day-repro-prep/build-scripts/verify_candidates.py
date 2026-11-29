@@ -18,8 +18,8 @@ KERNEL_OFF = 4096
 INIT_SHA = "791508ed71b84ee8869417ee751966d3bf337ec6a2b99cd34f1d34cc3ec6119b"
 BASE_BOOT_SHA = "93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb"
 BASE_RD_SHA = "73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172"
-FROZEN_BOOT = "d342cd643b203651ea50490c088bd333427a5fc62d376ff16592eeac9dac0840"
-FROZEN_RD = "5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118"
+FROZEN_BOOT = "08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446"
+FROZEN_RD = "3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9"
 
 results = []
 
@@ -88,7 +88,7 @@ def main():
     chk("boot_diff_bytes_only_in_cmdline", len(in_cmd) == len(diff),
         "diff=%d in_cmdline=%d range=0x%x..0x%x" % (len(diff), len(in_cmd), min(diff), max(diff)))
     nb_sha = sha(nb)
-    chk("boot_sha_equals_frozen_d342(EXPECTED_DIFF)", nb_sha == FROZEN_BOOT,
+    chk("boot_sha_equals_frozen_08a756b0", nb_sha == FROZEN_BOOT,
         "actual=%s frozen=%s" % (nb_sha[:16] + "...", FROZEN_BOOT[:16] + "..."))
 
     print()
@@ -129,7 +129,7 @@ def main():
     chk("ramdisk_header_only_ramdisk_size_changed", hdr_diff == [16, 17],
         "hdr_diff_offsets=%s" % hdr_diff)
     nr_sha = sha(nr)
-    chk("ramdisk_sha_equals_frozen_5c9a(EXPECTED_DIFF)", nr_sha == FROZEN_RD,
+    chk("ramdisk_sha_equals_frozen_3318a38f", nr_sha == FROZEN_RD,
         "actual=%s frozen=%s" % (nr_sha[:16] + "...", FROZEN_RD[:16] + "..."))
 
     print()

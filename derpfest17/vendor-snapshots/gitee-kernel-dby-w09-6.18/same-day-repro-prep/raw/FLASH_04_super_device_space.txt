@@ -1,0 +1,13 @@
+=== super image ===
+e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73 */d/Downloads/super_a17_aosp_v35_qsee_cma.img
+3025839616
+=== devices ===
+List of devices attached
+<REDACTED_SERIAL>       device product:DBY-W09 model:DBY_W09 device:HWDBY transport_id:7
+
+=== fastboot ===
+exit=0
+=== space ===
+Filesystem        1B-blocks         Used   Available Use% Mounted on
+D:             785120935936 762347327488 22773608448  98% /d
+C:             213757476864 162071515136 51685961728  76% /c

@@ -103,8 +103,8 @@ def validate(fstab_paths: list[Path], dts_path: Path) -> dict:
             errors.append(f"{path}: no /metadata fstab row found")
         for row in rows:
             flags = flag_set(row["fs_mgr_flags"])
-            if "formattable" in flags or "format" in flags:
-                errors.append(f"{path}:{row['line']}: destructive fs_mgr flag present: {row['fs_mgr_flags']}")
+            if flags & {"formattable", "format", "check"}:
+                errors.append(f"{path}:{row['line']}: unsafe fs_mgr flag present: {row['fs_mgr_flags']}")
             if row["source"] != "/dev/block/by-name/metadata":
                 errors.append(f"{path}:{row['line']}: metadata source is not the reviewed by-name path")
         fstab_rows.extend([{**row, "file": str(path)} for row in rows])
@@ -118,8 +118,8 @@ def validate(fstab_paths: list[Path], dts_path: Path) -> dict:
         if row["dev"] != "/dev/block/by-name/metadata":
             errors.append(f"{dts_path}:{row['node']}: metadata source is not the reviewed by-name path")
         flags = flag_set(row["fsmgr_flags"])
-        if "formattable" in flags or "format" in flags:
-            errors.append(f"{dts_path}:{row['node']}: destructive FDT flag present: {row['fsmgr_flags']}")
+        if flags & {"formattable", "format", "check"}:
+            errors.append(f"{dts_path}:{row['node']}: unsafe FDT flag present: {row['fsmgr_flags']}")
         if "first_stage_mount" not in flags:
             errors.append(f"{dts_path}:{row['node']}: metadata is not first_stage_mount")
     return {

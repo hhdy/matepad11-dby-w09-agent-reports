@@ -18,3 +18,6 @@ Pass 8: rerun Pass 7 after correcting the Kleaf module-goal patch context to the
 
 
 Pass 9: rebuild the R14 DBY-W09 Image with the corrected USB-C dual-role configuration from the prior DBY-W09 candidate and stock HOS4.3 extcon evidence: CONFIG_USB=y, USB_GADGET=y, USB_DWC3_DUAL_ROLE=y, USB_DWC3_QCOM=y, EXTCON=y, USB_ROLE_SWITCH=y, Type-C DP/TBT alt modes, QMP Combo and Femto V2 built-in. Keep board-level extcon payload, qmp-phy-init-seq, supplies and exact dr_mode unresolved until raw HOS4.3 FDT/DTBO values are available. Build all modules selected by the exact config and run narrowed ARM64/DTB discovery. Do not flash or promote an incomplete DTB.
+
+
+Pass 10: rerun the exact R14 DBY-W09 expanded build after Pass 9 stopped before compilation due an invalid unified-diff hunk in round64-dby-w09-modules.patch. The patch hunk count is corrected (make_goals Image + modules); reapply all ten reviewed patches in a disposable exact-R14 worktree, validate 4K/EXT4/USB1 dual-role resolved config, build Image plus all configured modules, and run only narrowed ARM64/DBY-W09/DTB target discovery. Publish hashes/module inventory/declared output paths only; do not publish binaries or promote unresolved board DTB. No device access or writes.

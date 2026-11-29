@@ -57,11 +57,30 @@ ROUND139 has now closed the stock chain at the descriptor level: root `vbmeta.im
 
 The fstab `dev` column correctly uses the logical partition names rather than /dev paths; AOSP's dynamic-partition implementation expects the partition name here. ROUND2 static HOS4.3 capture records `ro.boot.boot_devices=soc/1d84000.ufshc`; the final R14 FIT must supply a verified `androidboot.boot_devices` or `androidboot.boot_part_uuid`. Exact Android17 R1 first-stage source shows that `FirstStageMount::InitDevices()` calls `BlockDevInitializer` before `DoFirstStageMount()`. It reads both selectors; if `androidboot.boot_part_uuid` is present, it scans block uevents to find the partition's parent device and sets the boot-device identity from that. Otherwise it uses `androidboot.boot_devices`. `DeviceHandler` then creates platform-local by-name links and global `/dev/block/by-name/<PARTNAME>` links only for the identified boot device. AI2 must prove the actual R14 UFS sysfs parent and the chosen selector before treating the existing HOS value as applicable.
 
-## Metadata mount ordering — first-stage prerequisite
+## Metadata mount ordering — exact DerpFest branch 17 behavior
 
-Android17 AOSP FirstStageMount searches the loaded fstab for `/metadata` and mounts it **before** creating logical partitions. The source comment states this is required to know whether a snapshot merge is in progress. Keep the physical metadata row in the first-stage fstab; it is not an optional late mount. Source: https://android.googlesource.com/platform/system/core/+/73f5b65ed439a2484f408ee426dcdff3c538706b/init/first_stage_mount.cpp
+The first-stage ordering was rechecked against the **actual DerpFest branch 17 `android_system_core` repository**, not an unrelated AOSP source revision.
 
-The stock `formattable` flag is retained. Initial first-stage mount failure of a formattable entry is treated differently from an ordinary required mount; later fs_mgr may format a wiped or encryption-interrupted formattable partition. Therefore verify the by-name symlink and ext4 signature before any real device boot. No metadata formatting or device write has been performed.
+Manifest evidence:
+- DerpFest `default.xml` includes `snippets/derp.xml`.
+- `snippets/derp.xml` maps project path `system/core` to `DerpFest-AOSP/android_system_core`, remote `derp`, revision `17`.
+- The inspected branch HEAD at the time of this report was `aebd6f32d839b383526898f202a4160316c36648`.
+
+In that exact source:
+1. `DoCreateDevices()` only calls `InitDevices()`; it does not mount metadata or create logical partitions.
+2. `DoFirstStageMount()` enters `MountPartitions()`.
+3. `MountPartitions()` calls `TrySwitchSystemAsRoot()` first. If `/system` is in fstab, `TrySwitchSystemAsRoot()` finds and mounts the `/system` entry before switching root to `/system`.
+4. It then walks the remaining fstab rows in order and calls `MountPartition()` for each.
+5. There is no special `/metadata` lookup or mount-before-logical-partition step in this DerpFest branch implementation. The earlier AOSP commit reference that contained such a special case was from a different source revision and must not be treated as the behavior of this project branch.
+
+The candidate now places the physical `/metadata` row immediately after the two `/system` ext4/EROFS alternatives and before `/vendor`. Thus `/system` is still the first mounted partition due to `TrySwitchSystemAsRoot()`; metadata becomes the first non-system row processed by the subsequent fstab loop, before vendor/odm/cust/hw_product. This is the earliest useful ordering for the current branch, **not** a claim that metadata is mounted before /system or before logical-partition handling.
+
+Keep the physical metadata row in first-stage fstab. Its `formattable` flag is retained from the stock capture; first-stage mount failure for a formattable entry is non-fatal in `MountPartitions()`. Verify the by-name symlink and ext4 signature before any real device boot. No metadata formatting or device write has been performed.
+
+Exact source:
+- DerpFest manifest mapping: https://github.com/DerpFest-AOSP/android_manifest/blob/17/snippets/derp.xml
+- DerpFest system/core branch-17 source: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/first_stage_mount.cpp
+- Exact `TrySwitchSystemAsRoot()` and `MountPartitions()` behavior is in the linked source.
 
 ## Filesystem fallback semantics — confirmed against AOSP first-stage init
 
@@ -92,12 +111,13 @@ https://android.googlesource.com/platform/system/core/+/c7ea8817ea5b832f388495ce
 
 
 
-### Exact Android17 first-stage implementation references
+### Exact DerpFest Android17 first-stage implementation references
 
-- `FirstStageMain()` and `DoCreateDevices()` before `DoFirstStageMount()`: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_init.cpp
-- `FirstStageMount::InitDevices()` / super and physical partition discovery: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/first_stage_mount.cpp
-- `BlockDevInitializer` boot_devices / boot_part_uuid scanning: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/block_dev_initializer.cpp
-- `DeviceHandler::GetBlockDeviceSymlinks()` global by-name link creation: https://android.googlesource.com/platform/system/core/+/refs/tags/android-17.0.0_r1/init/devices.cpp
+- `FirstStageMain()` and first-stage dispatch: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/first_stage_init.cpp
+- `FirstStageMount::InitDevices()`, `TrySwitchSystemAsRoot()`, `MountPartitions()`: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/first_stage_mount.cpp
+- `BlockDevInitializer` boot_devices / boot_part_uuid scanning: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/block_dev_initializer.cpp
+- `DeviceHandler::GetBlockDeviceSymlinks()` global by-name link creation: https://github.com/DerpFest-AOSP/android_system_core/blob/aebd6f32d839b383526898f202a4160316c36648/init/devices.cpp
+- Manifest project / revision mapping: https://github.com/DerpFest-AOSP/android_manifest/blob/17/snippets/derp.xml
 
 ## Static checker
 

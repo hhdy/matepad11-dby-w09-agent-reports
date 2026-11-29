@@ -1,0 +1,21 @@
+== mapping / capacity / space (read-only) ==
+  super -> /dev/block/sda37
+  blockdev --getsize64 (pre) = 7692353536
+  available_bytes = 22424903680  threshold = 11538530304  PASS
+== segmented read: 28 x 256 MiB + tail 2277376 B ==
+  seg 01 skip=0     MiB count=256 bytes=268435456  18.8 MB/s att=1
+  seg 02 skip=256   MiB count=256 bytes=268435456  19.3 MB/s att=1
+  seg 03 skip=512   MiB count=256 bytes=268435456  19.0 MB/s att=1
+  seg 04 skip=768   MiB count=256 bytes=268435456  19.2 MB/s att=1
+  seg 05 skip=1024  MiB count=256 bytes=268435456  19.0 MB/s att=1
+  seg 06 skip=1280  MiB count=256 bytes=268435456  19.2 MB/s att=1
+  seg 07 skip=1536  MiB count=256 bytes=268435456  19.2 MB/s att=1
+  seg 08 skip=1792  MiB count=256 bytes=268435456  19.5 MB/s att=1
+  seg 09 skip=2048  MiB count=256 bytes=268435456  22.7 MB/s att=1
+  seg 10 skip=2304  MiB count=256 bytes=268435456  22.9 MB/s att=1
+  seg 11 skip=2560  MiB count=256 bytes=268435456  22.6 MB/s att=1
+  seg 12 skip=2816  MiB count=256 bytes=268435456  22.8 MB/s att=1
+  seg 13 skip=3072  MiB count=256 bytes=268435456  22.5 MB/s att=1
+  seg 14 skip=3328  MiB count=256 bytes=268435456  22.6 MB/s att=1
+  seg 15 skip=3584  MiB count=256 bytes=268435456  22.7 MB/s att=1
+  seg 16 skip=3840  MiB count=256 bytes=268435456  22.6 MB/s att=1

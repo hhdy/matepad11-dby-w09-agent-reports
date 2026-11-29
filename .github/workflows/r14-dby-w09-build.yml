@@ -269,7 +269,8 @@ jobs:
           [ ! -f "$ART/R14_BUILD_MANIFEST.json" ] || cp "$ART/R14_BUILD_MANIFEST.json" derpfest17/kernel/R14_BUILD_MANIFEST.json
           cp "$ART/R14_KERNEL_CONFIG_REPORT.md" derpfest17/kernel/R14_KERNEL_CONFIG_REPORT.md
           if [ -f "$ART/R14_MODULE_DTB_TARGET_DISCOVERY.md" ]; then cp "$ART/R14_MODULE_DTB_TARGET_DISCOVERY.md" derpfest17/kernel/R14_MODULE_DTB_TARGET_DISCOVERY.md; fi
-          git add derpfest17/kernel/R14_BUILD_MANIFEST.json derpfest17/kernel/R14_KERNEL_CONFIG_REPORT.md derpfest17/kernel/R14_MODULE_DTB_TARGET_DISCOVERY.md 2>/dev/null || true
+          git add derpfest17/kernel/R14_BUILD_MANIFEST.json derpfest17/kernel/R14_KERNEL_CONFIG_REPORT.md 2>/dev/null || true
+          if [ -f derpfest17/kernel/R14_MODULE_DTB_TARGET_DISCOVERY.md ]; then git add derpfest17/kernel/R14_MODULE_DTB_TARGET_DISCOVERY.md; fi
           git commit -m "R14: publish pinned build manifest and config report" || true
           git push origin HEAD:derpfest17-ai2-r14-kernel || true
           mkdir -p "$GITHUB_WORKSPACE/r14-build-evidence"

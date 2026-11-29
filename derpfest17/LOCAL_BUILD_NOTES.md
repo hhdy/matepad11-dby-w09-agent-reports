@@ -42,7 +42,7 @@ Example:
 ```bash
 COMMON_SRC=/path/to/kernel/common \
 OUT_DIR=$PWD/out/r14-source-diff \
-./derpfest17/scripts/audit-r14-source-diff.sh
+bash ./derpfest17/scripts/audit-r14-source-diff.sh
 ```
 
 No device connection or flash command is part of this bootstrap.

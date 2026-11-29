@@ -1,7 +1,7 @@
 # R14 DBY-W09 kernel config and Image build
 
-- Run: 46248680208
-- Trigger commit: a0fda33cc8c1520e2780c2e53c6333460e77a1a3
+- Run: 46249066311
+- Trigger commit: bf1a3cf96691031f3f96aaa58a03ab8f59e8e30e
 - R14: android17-6.18-2026-09_r14 / 26c72498ee16574e937fb78bfbbdd2c4ddf3e806
 - GKI build ID: 16943748
 

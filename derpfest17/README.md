@@ -77,7 +77,7 @@ AI1's current adaptation work and remaining blockers are summarised in [AI1 adap
 - `AI1_ANDROID_BOOT_WORK_PACKAGE.zh-CN.md`: AI1 Android userspace task.
 - `PARALLEL_INTEGRATION_CONTRACT.zh-CN.md`: kernel ↔ Android handoff contract.
 - `AI1_PORT_PROGRESS.zh-CN.md`: AI1 implementation decisions, evidence levels and blockers.
-- `FIRST_STAGE_MOUNT.md`: fstab precedence, dual suffix aliases, metadata-before-logical mount, DTB integration requirements and mount validation gates.
+- `FIRST_STAGE_MOUNT.md`: fstab precedence, dual suffix aliases, exact DerpFest branch-17 system-first / remaining-fstab order (metadata is first non-system mount), DTB integration requirements and mount validation gates.
 - `HOS43_FSTAB_AVB_INTEGRATION_REASSESSMENT.md`: exact ROUND65/139 fstab order, nofail, metadata and AVB chain reconciliation.
 - `DBY_W09_BOOTCONFIG_METADATA_EVIDENCE.md`: existing ROUND2 `ro.boot.boot_devices`, fstab selector properties and physical metadata by-name symlink.
 - `UEVENTD_BOOT_DEVICE_SYMLINK.md`: Android17 first-stage BlockDevInitializer / DeviceHandler boot-device matching and pre-mount `/dev/block/by-name/*` creation requirements; later ueventd config path.

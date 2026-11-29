@@ -25,7 +25,7 @@ for base in kconfig_roots:
             name, start = m.group(1), i
             body = []
             i += 1
-            while i < len(lines) and not re.match(r"^(?:menu)?config\s+[A-Z0-9_]+\s*$", lines[i]):
+            while i < len(lines) and not re.match(r"^(?:(?:menu)?config\s+[A-Z0-9_]+\s*$|(?:choice|endchoice|if|endif|menu|endmenu)\b)", lines[i]):
                 body.append(lines[i])
                 i += 1
             blocks.setdefault(name, []).append({
@@ -99,6 +99,21 @@ required = ["USB_GADGET", "USB_DWC3", "USB_DWC3_QCOM",
 missing = [s for s in required if not found[s]]
 qmp_options = [s for s in ["PHY_QCOM_QMP_USB", "PHY_QCOM_QMP_COMBO", "PHY_QCOM_QMP_USB_LEGACY"] if found[s]]
 hs_options = [s for s in ["PHY_QCOM_QUSB2", "PHY_QCOM_USB_HS"] if found[s]]
+driver_match_hits = []
+driver_tokens = ["qcom,sm8250-qmp-usb3-dp-phy", "qcom,sm8250-qmp-usb3-uni-phy",
+                 "qcom,sm8250-usb-hs-phy", "qcom,sm8250-dwc3", "snps,dwc3"]
+for base in [root / "drivers/phy/qualcomm", root / "drivers/usb/dwc3"]:
+    if not base.exists():
+        continue
+    for path in base.rglob("*.c"):
+        try:
+            src_lines = path.read_text(errors="replace").splitlines()
+        except OSError:
+            continue
+        for n, line in enumerate(src_lines, 1):
+            if any(token in line for token in driver_tokens):
+                driver_match_hits.append({"file": str(path.relative_to(root)), "line": n, "text": line.strip()})
+
 result = {
     "source_commit": "26c72498ee16574e937fb78bfbbdd2c4ddf3e806",
     "source_tree": "d50844ca0c3ef306d8569b6524df2f8fde7607ce",
@@ -108,6 +123,7 @@ result = {
     "usb2_hs_phy_symbol_candidates": hs_options,
     "symbols": found,
     "makefile_object_mappings": makefile_hits,
+    "driver_compatible_matches": driver_match_hits,
     "sm8250_soc_usb_nodes": soc_nodes,
     "sm8250_board_reference_lines": board_ref_lines,
     "evidence_boundary": {
@@ -153,6 +169,9 @@ for sym in symbols:
     lines.append("")
 lines += ["## Makefile object mappings", ""]
 lines += [f"- {x['file']}:{x['line']}: {x['text']}" for x in makefile_hits] or ["- No matching object mappings found."]
+lines += ["", "## Driver compatible matches", ""]
+for x in driver_match_hits:
+    lines.append("- " + x["file"] + ":" + str(x["line"]) + ": " + x["text"])
 lines += ["", "## Exact SM8250 SoC USB/PHY node blocks", ""]
 for node in soc_nodes:
     lines += [f"### {node['label']} ({node['source']}:{node['start_line']})", "", "[DTS source block]", node["block"], ""]

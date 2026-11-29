@@ -253,6 +253,10 @@ jobs:
             echo "## Kernel module install targets"
             cat "$ART/kernel-modules-install-targets.txt"
             echo
+            echo "## DBY-W09 configured module build"
+            if [ -f "$ART/r14-module-build-summary.txt" ]; then cat "$ART/r14-module-build-summary.txt"; fi
+            if [ -f "$ART/r14-built-modules.txt" ]; then cat "$ART/r14-built-modules.txt"; fi
+            echo
             echo "## ARM64 / DBY-W09 candidate labels"
             cat "$ART/arm64-module-dtb-target-candidates.txt"
             echo

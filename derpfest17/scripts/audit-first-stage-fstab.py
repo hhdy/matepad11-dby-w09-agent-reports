@@ -29,6 +29,7 @@ def audit(path: Path) -> list[str]:
     groups: list[tuple[str, list[int]]] = []
     previous_mount: str | None = None
     current_group: list[int] = []
+    metadata_line: int | None = None
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError as exc:
@@ -55,6 +56,7 @@ def audit(path: Path) -> list[str]:
             if rows.get(source):
                 errors.append(f"line {line_no}: duplicate physical metadata fstab row")
             rows[source] = {fs_type: (mount_point, mount_flags, set(fs_mgr_flags.split(",")), line_no)}
+            metadata_line = line_no
             continue
         if source not in EXPECTED:
             errors.append(f"line {line_no}: unexpected source {source!r}")
@@ -102,6 +104,18 @@ def audit(path: Path) -> list[str]:
     metadata_rows = rows.get(METADATA_SOURCE, {})
     if set(metadata_rows) != {"ext4"}:
         errors.append("physical metadata row is missing or malformed")
+
+    # DerpFest system/core branch 17 explicitly mounts /system first in
+    # TrySwitchSystemAsRoot(), then walks the remaining fstab entries in order.
+    # Put physical metadata immediately after the /system alternative group so
+    # it is the first non-system mount and precedes vendor/odm/cust/hw_product.
+    system_rows = rows.get("system", {})
+    vendor_rows = rows.get("vendor", {})
+    if metadata_line is not None and system_rows and vendor_rows:
+        last_system_line = max(row[3] for row in system_rows.values())
+        first_vendor_line = min(row[3] for row in vendor_rows.values())
+        if not (last_system_line < metadata_line < first_vendor_line):
+            errors.append("metadata row must follow /system alternatives and precede /vendor alternatives")
 
     for source, expected_mount in EXPECTED.items():
         actual = rows.get(source, {})

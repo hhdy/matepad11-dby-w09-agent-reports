@@ -66,6 +66,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `PARALLEL_INTEGRATION_CONTRACT.zh-CN.md`: kernel ↔ Android handoff contract.
 - `AI1_PORT_PROGRESS.zh-CN.md`: AI1 implementation decisions, evidence levels and blockers.
 - `FIRST_STAGE_MOUNT.md`: fstab precedence, DTB integration requirements and mount validation gates.
+- `BOOT_CHAIN_INTEGRATION.md`: Android 17 PID 1 / initramfs and separate FIT handoff design.
 - `VINTF_REASSESSMENT.md`: correction of the preflight's invalid FCM inference and the exact Vendor-preservation validation path.
 - `scripts/audit_huawei_android_boot_inputs.py`: read-only local VINTF / properties / init-service inventory.
 - AI2 kernel task lives on the separate branch `derpfest17-ai2-r14-kernel`.

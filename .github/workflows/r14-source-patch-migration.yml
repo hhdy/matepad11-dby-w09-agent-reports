@@ -108,9 +108,9 @@ jobs:
               print(f"## {word}")
               starts = [m.start() for m in re.finditer(word, s, re.I)]
               for i in starts[:12]:
-                  print(s[max(0, i-180):min(len(s), i+260)].replace("\\n", " ")[:460])
+                  print(s[max(0, i-180):min(len(s), i+260)].replace("\n", " ")[:460])
           print("## URL-like strings")
-          vals = sorted(set(re.findall(r'["\\']([^"\\']{1,240})["\\']', s)))
+          vals = sorted(set(re.findall(r"""["']([^"']{1,240})["']""", s)))
           for v in vals:
               if any(k in v.lower() for k in ("api", "artifact", "manifest", "download", "file", "build")):
                   print(v)

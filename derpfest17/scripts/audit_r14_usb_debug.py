@@ -48,7 +48,7 @@ symbols = [
 found = {s: blocks.get(s, []) for s in symbols}
 
 needles = ["USB_DWC3", "USB_DWC3_QCOM", "PHY_QCOM_QMP_USB", "PHY_QCOM_QMP_COMBO",
-           "PHY_QCOM_QUSB2", "PHY_QCOM_USB_HS", "PHY_QCOM_SNPS_FEMTO_V2", "USB_CONFIGFS_ACM", "USB_F_ACM"]
+           "PHY_QCOM_QUSB2", "PHY_QCOM_USB_HS", "PHY_QCOM_SNPS_FEMTO_V2", "PHY_QCOM_USB_SNPS_FEMTO_V2", "USB_CONFIGFS_ACM", "USB_F_ACM"]
 makefile_hits = []
 for base in [root / "drivers/usb", root / "drivers/phy"]:
     for path in base.rglob("Makefile"):

@@ -68,7 +68,7 @@ The old DBY_W09_VG draft and its board-id `0x206a` are not accepted for this VD 
 |---|---|---|
 | HOS4.3 UFS host node | `/soc/ufshc@1d84000` | STATIC-ONLY |
 | HOS4.3 UFS PHY node | `/soc/ufsphy_mem@1d87000` | STATIC-ONLY |
-| Stock HOS4.3 by-name backing device | `/dev/block/by-name/super -> /dev/block/sda37`; metadata -> `/dev/block/sda32`; logical partitions appear as dm-0..dm-4 | STATIC-ONLY from ROUND2 ADB capture; not yet revalidated under R14 |
+| Stock HOS4.3 by-name backing device | `/dev/block/by-name/super -> /dev/block/sda37`; `/dev/block/by-name/metadata -> /dev/block/sda32`; logical partitions appear as dm-0..dm-4 | STATIC-ONLY from ROUND2 ADB capture; not yet revalidated under R14 |
 | UFS LUN count / mapping | UNKNOWN | UNKNOWN |
 | Stock `/dev/block` names | `sda` backing device; `system=dm-3`, `vendor=dm-4`, `odm=dm-2`, `cust=dm-0`, `hw_product=dm-1` | STATIC-ONLY from ROUND2 ADB capture |
 | Runtime UFS probe / link startup | Not observed | UNKNOWN |
@@ -83,8 +83,9 @@ Do not infer `/dev/block/sda`, LUN numbering, or Android by-name paths from the 
 
 - Final kernel command line: UNKNOWN.
 - Final bootconfig: UNKNOWN.
-- `androidboot.boot_devices`: UNKNOWN.
-- Console selection / `console=` / `earlycon=`: UNKNOWN.
+- Stock `ro.boot.boot_devices`: `soc/1d84000.ufshc` — STATIC-ONLY (ROUND2 ADB getprop); final R14 bootconfig/cmdline still UNKNOWN.
+- Stock `ro.boot.fstab_suffix`: `default`; stock `ro.boot.hardware`: `qcom` — STATIC-ONLY (ROUND2 ADB getprop). `ro.boot.hardware.platform` not found in inspected properties.
+- Stock `ro.boot.console`: `ttyMSM0` — STATIC-ONLY (ROUND2 ADB getprop); final kernel `console=`/`earlycon=` remains UNKNOWN.
 - The pre-ABL stock base FDT's `/chosen/bootargs` existence is STATIC-ONLY; its exact final boot-time value is not available here.
 - The expected release string is not a substitute for `/proc/version` or build output.
 
@@ -104,14 +105,14 @@ Do not translate ARC/proxy relationships or a UFS consumer `*-supply` link into 
 
 ## 9. USB ACM evidence level
 
-**UNKNOWN at all five levels**:
-1. Kconfig symbol present — UNKNOWN.
-2. Driver built-in or matching module — UNKNOWN.
-3. Controller/PHY probe in kernel log — UNKNOWN.
-4. UDC/configfs ACM configured — UNKNOWN.
-5. Host enumerates a serial device and receives logs — UNKNOWN.
+**ACM itself remains UNKNOWN; stock USB has partial static evidence**:
+1. R14 Kconfig symbol present — UNKNOWN.
+2. R14 driver built-in or matching module — UNKNOWN.
+3. R14 controller/PHY probe in kernel log — UNKNOWN.
+4. Stock ConfigFS gadget is selected (`sys.usb.configfs=1`, `sys.usb.controller=a600000.dwc3`), but captured functions are `hisuite,mtp,mass_storage,adb`, not ACM — STATIC-ONLY; ACM not evidenced.
+5. Host enumeration of a serial/ACM device and receipt of logs — UNKNOWN.
 
-No hardware USB test has been performed. Do not tell AI1 that USB ACM is functional.
+No R14 hardware USB test has been performed. Do not tell AI1 that USB ACM is functional.
 
 ## 10. First-stage super mount blockers
 

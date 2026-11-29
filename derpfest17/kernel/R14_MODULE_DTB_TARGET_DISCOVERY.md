@@ -1357,3 +1357,13 @@ bazel-out/k8-fastbuild/bin/common/dby_w09/vmlinux
 INFO: Elapsed time: 7.183s, Critical Path: 0.00s
 INFO: 0 processes.
 INFO: Build completed successfully, 0 total actions
+
+
+## Pass12 discovery conclusion
+
+- Device kernel target: `//common:dby_w09`.
+- Device modules install target: not declared at the time of Pass12; generic GKI/other-device install targets are not substitutes. The AI2 module collector is adding a dedicated `//common:dby_w09_modules_install` target from the exact 105 `module_outs` list; this is still being validated.
+- DTB/DTBO: **no DBY-W09-specific Kleaf DTB or DTBO target discovered**. The `DTB / DTBO candidate labels` section lists generic source files such as `scripts/Makefile.dtbs`, `Makefile.dtbinst`, and architecture-specific linked-DTB source, not DTB artifacts.
+- No production board DTB/DTBO is built. The standalone DTC/fdtoverlay candidate syntax pass does not supply a Kleaf board target, schema validation, ABL table selection or final memory handoff.
+
+Pass19 will repeat discovery after the corrected module staging pipeline. The DTB target gate remains BLOCKED until the HOS4.3 VD stock-preserving base/overlay route is evidenced.

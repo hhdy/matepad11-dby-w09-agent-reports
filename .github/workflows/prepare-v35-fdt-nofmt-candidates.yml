@@ -82,6 +82,20 @@ jobs:
               assert total >= 40 and off + total <= len(pool)
               fdts.append(pool[off:off+total]); off += total
           assert off == dtb_size and len(fdts) == 4
+          fdt_labels = [f"boot_vendor_{i:02d}" for i in range(4)]
+          kernel_payload = boot[page:page+kernel_size]
+          assert h(kernel_payload) == "704fed9059446d631280ef9f42683788ebfdbb26b023a43b68044dc490a4267e"
+          shim = gzip.decompress(kernel_payload)
+          assert len(shim) == 67108864
+          assert h(shim) == "755b61def1090a71bfa8d925b4c4520aedba7b489483fb52f472d8712816f1d7"
+          inner_off = 0x4880
+          assert shim[inner_off:inner_off+4] == bytes.fromhex("d00dfeed")
+          inner_size = struct.unpack_from(">I", shim, inner_off+4)[0]
+          inner_fdt = shim[inner_off:inner_off+inner_size]
+          assert h(inner_fdt) == "3b597c068a815ea78742c85cb92e4bf69bba90a4e8fd70e7e6cbdfbd906b0b1b"
+          fdts.append(inner_fdt)
+          fdt_labels.append("shim_embedded_mainline")
+          (OUT/"shim_embedded_mainline_source.dtb").write_bytes(inner_fdt)
 
           def metadata_ranges(text):
               found = []
@@ -197,7 +211,7 @@ jobs:
           validator = Path("derpfest17/scripts/validate_lineage24_noformat.py")
           report = {"status":"PASS_CANDIDATE_GENERATED","boot_sha256":h(boot),"boot_bytes":len(boot),
                     "dtb_pool_offset":dtb_off,"dtb_pool_bytes":dtb_size,"dtb_pool_sha256":h(pool),
-                    "fdt_count":len(fdts),"ramdisk_sha256":h(ramdisk_img),"ramdisk_header":{"version":rver,"page_size":rpage,"kernel_size":ksz,"ramdisk_size":rsz},
+                    "outer_fdt_count":4,"shim_embedded_fdt_sha256":h(inner_fdt),"shim_embedded_fdt_bytes":len(inner_fdt),"fdt_count_including_shim":len(fdts),"ramdisk_sha256":h(ramdisk_img),"ramdisk_header":{"version":rver,"page_size":rpage,"kernel_size":ksz,"ramdisk_size":rsz},
                     "ramdisk_fstab_original_sha256":h(original_fstab),"ramdisk_fstab_candidate_sha256":h(candidate_fstab),
                     "ramdisk_fstab_bytes":len(original_fstab),"ramdisk_fstab_changes":changed,
                     "candidate_fstab_sha256":h(candidate_fstab),"api_ident_note":"prior audit identifies /init as API 36; not API 37","fdt":[]}
@@ -226,7 +240,7 @@ jobs:
               hints = []
               for pat in (r'model\s*=\s*"[^"]+"',r'compatible\s*=\s*[^;]+;',r'qcom,msm-id\s*=\s*[^;]+;',r'qcom,board-id\s*=\s*[^;]+;'):
                   hints += re.findall(pat,txt)
-              report["fdt"].append({"index":idx,"source_bytes":len(blob),"source_sha256":h(blob),
+              report["fdt"].append({"index":idx,"label":fdt_labels[idx],"source_bytes":len(blob),"source_sha256":h(blob),
                   "candidate_bytes":cand.stat().st_size,"candidate_sha256":h(cand.read_bytes()),
                   "metadata_rows":rows,"validator_exit":check.returncode,
                   "validator_output":check.stdout.strip(),"identity_hints":hints[:20]})
@@ -234,7 +248,7 @@ jobs:
           md = ["# WQSQW v35 FDT no-format candidate preparation","","Status: PASS_CANDIDATE_GENERATED","",
                 "Host-only FDT candidate set. Original boot and ramdisk remain unchanged.",
                 "No boot repack, no ramdisk repack, no flashing, no device operation.","",
-                f"- boot SHA256: {h(boot)}",f"- FDT pool: {dtb_size} bytes; {len(fdts)} concatenated FDTs",
+                f"- boot SHA256: {h(boot)}",f"- boot DTB pool: {dtb_size} bytes; 4 concatenated vendor FDTs",f"- shim embedded mainline FDT SHA256: {h(inner_fdt)}",
                 f"- original ramdisk fstab SHA256: {h(original_fstab)}",f"- no-format ramdisk fstab SHA256: {h(candidate_fstab)}",f"- metadata change: {changed}","",
                 "| FDT | Source bytes | Source SHA256 | Candidate bytes | Candidate SHA256 | Metadata nodes | Validator |",
                 "|---:|---:|---|---:|---|---:|---|"]

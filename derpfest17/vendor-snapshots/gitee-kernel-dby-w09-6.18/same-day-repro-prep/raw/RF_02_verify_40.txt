@@ -1,0 +1,54 @@
+== base identities ==
+base_boot_sha_equals_93925169                  PASS  93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb
+base_ramdisk_sha == 73359388                   PASS  73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172
+
+== BOOT candidate ==
+boot_size_exact                                PASS  100663296
+boot_magic_ANDROID!                            PASS  b'ANDROID!'
+boot_header_version_2                          PASS  
+boot_kernel_size_unchanged                     PASS  14608889
+boot_dtb_size_unchanged                        PASS  1664243
+boot_cmdline_has_qcom_geni                     PASS  
+boot_cmdline_no_msm_geni_serial                PASS  
+boot_cmdline_len_le_512                        PASS  410
+boot_cmdline_region_null_padded                PASS  
+boot_kernel_bytes_identical                    PASS  
+boot_dtb_bytes_identical                       PASS  
+boot_id_equals_sha1_kernel                     PASS  
+boot_id_unchanged                              PASS  
+boot_tail_all_zero                             PASS  
+boot_diff_bytes_only_in_cmdline                PASS  diff=386 in_cmdline=386 range=0x49..0x1df
+boot_sha_equals_frozen_08a756b0                PASS  actual=08a756b0ac58ab62... frozen=08a756b0ac58ab62...
+
+== RAMDISK candidate ==
+ramdisk_size_exact                             PASS  2097152
+ramdisk_magic_ANDROID!                         PASS  b'ANDROID!'
+ramdisk_page_size_2048                         PASS  2048
+ramdisk_gzip_magic                             PASS  1f8b0800000000000203
+ramdisk_gzip_decompresses                      PASS  3758592 cpio bytes
+ramdisk_cpio_512_aligned                       PASS  3758592
+ramdisk_entry_count_12                         PASS  12
+ramdisk_trailer_pad_zero                       PASS  336 pad
+ramdisk_init_present                           PASS  
+ramdisk_init_sha_791508ed                      PASS  791508ed71b84ee8...
+ramdisk_init_size_3753960                      PASS  3753960
+ramdisk_fstab_entries_21                       PASS  21
+ramdisk_fstab_no_formattable                   PASS  
+ramdisk_metadata_line_count_1                  PASS  /dev/block/by-name/metadata   /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check
+ramdisk_metadata_keeps_first_stage_mount       PASS  
+ramdisk_metadata_rw_kept                       PASS  
+ramdisk_payload_within_partition               PASS  1718519
+ramdisk_tail_all_zero                          PASS  
+ramdisk_diff_bytes_within_payload              PASS  diff=1709786 range=0x10..0x1a3a3d
+ramdisk_header_bytes_0_16_identical            PASS  
+ramdisk_header_only_ramdisk_size_changed       PASS  hdr_diff_offsets=[16, 17]
+ramdisk_sha_equals_frozen_3318a38f             PASS  actual=3318a38f7174cdd0... frozen=3318a38f7174cdd0...
+
+== SUMMARY ==
+checks 40  pass 40  fail 0
+
+NEW_BOOT_SHA256  08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446
+NEW_BOOT_BYTES   100663296
+NEW_RD_SHA256    3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9
+NEW_RD_BYTES     2097152
+EXIT=0

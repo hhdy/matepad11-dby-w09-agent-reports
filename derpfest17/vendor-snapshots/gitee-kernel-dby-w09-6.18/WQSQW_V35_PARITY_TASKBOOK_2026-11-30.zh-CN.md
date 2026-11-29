@@ -130,3 +130,11 @@ v35 boot 当前 cmdline 含：
 - Kernel source comparison: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-r14-port/derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_KERNEL_SOURCE_CONTENT_COMPARISON.md
 - Ramdisk review: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-r14-port/derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/RAMDISK_INITBOOT_A17_V2_DEEP_REVIEW_2026-11-29.zh-CN.md
 - FDT handoff audit: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-r14-port/derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_V35_SHIM_FDT_HANDOFF_SOURCE_AUDIT.md
+
+## 9. 旧路线研究成果迁移与 Agent 最终执行安排
+
+- 可复用性审计：[LEGACY_RESEARCH_CARRYOVER_LINEAGEOS24_2026-11-30.zh-CN.md](LEGACY_RESEARCH_CARRYOVER_LINEAGEOS24_2026-11-30.zh-CN.md)。优先吸收 ABL/FDT、VD rootparam、Android17 first-stage/by-name、API37 PID1、fstab/no-format、GENI earlycon、VINTF 兼容性成果。
+- Agent 最终实机任务书：[AGENT_FLASH_HANDOFF_PREPARATION_LINEAGEOS24_2026-11-30.zh-CN.md](AGENT_FLASH_HANDOFF_PREPARATION_LINEAGEOS24_2026-11-30.zh-CN.md)。Agent 只负责最终只读核验、备份、用户授权后的设备刷写和日志采集；AI1 负责交付冻结。
+- 当前不把显示/GPU/触控列为 Android userspace 进入的前置条件；标准验收为 sys.boot_completed=1。
+- 旧 ACK R14 的内核补丁不得原样移植到 WQSQW AOSP common 基线；UFS 已有节点枚举进展，不重复开启 UFS 改造。
+- 所有刷写必须等待独立 release manifest、no-format/AVB/分区备份门禁全部 PASS 和用户针对该具体包的明确批准。

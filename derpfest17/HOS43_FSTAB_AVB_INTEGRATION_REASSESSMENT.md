@@ -65,7 +65,7 @@ File: device/huawei/dby_w09/rootdir/fstab.qcom
 - cust/hw_product: ext4 → EROFS, ro,wait,nofail,logical,first_stage_mount,avb.
 - All entries use logical partition names as dev, not a hardcoded /dev/dm-* path.
 - All AVB flags remain enabled and generic, matching the stock FDT.
-- The fstab filename remains fstab.qcom, but Android17 fs_mgr::GetFstabPath() selects only fstab.<fstab_suffix>, fstab.<hardware>, or fstab.<hardware.platform>. AI2 must provide the real bootconfig/cmdline selector values before qcom is considered verified.
+- The product now stages the same candidate file as both fstab.default and fstab.qcom. The existing ROUND2 getprop capture records ro.boot.fstab_suffix=default and ro.boot.hardware=qcom, so default is the primary suffix and qcom the hardware fallback. R14 must preserve these values and confirm no earlier ODM/Vendor fstab.default shadows the ramdisk copy.
 - The final live FDT must not override the ramdisk fstab with stale /firmware/android/fstab.
 
 ### Metadata mount remains a required follow-up

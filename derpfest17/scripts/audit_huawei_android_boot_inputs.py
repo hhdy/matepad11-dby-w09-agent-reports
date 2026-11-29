@@ -364,6 +364,52 @@ def classify_service(service: dict[str, Any]) -> str:
     return "other_vendor_or_init"
 
 
+def parse_fstab_candidates(partition: str, part: Path) -> list[dict[str, Any]]:
+    """Inventory partition fstab files that may shadow ramdisk suffix aliases."""
+    records: list[dict[str, Any]] = []
+    for path in sorted(part.rglob("fstab.*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(part)
+        # GetFstabPath checks these partition-level etc locations before the
+        # root of the first-stage ramdisk. Keep only the known precedence paths.
+        if len(rel.parts) != 2 or rel.parts[0] != "etc":
+            continue
+        suffix = path.name[len("fstab."):]
+        if not suffix:
+            continue
+        try:
+            raw = path.read_text(encoding="utf-8", errors="replace")
+        except OSError as exc:
+            records.append({
+                "partition": partition,
+                "path": str(rel),
+                "suffix": suffix,
+                "parse": "error",
+                "error": str(exc),
+            })
+            continue
+        mounts: list[str] = []
+        for line in raw.splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            fields = stripped.split()
+            if len(fields) >= 2:
+                mounts.append(fields[1])
+        records.append({
+            "partition": partition,
+            "path": str(rel),
+            "suffix": suffix,
+            "size": path.stat().st_size,
+            "sha256": sha256(path),
+            "mount_points": sorted(set(mounts)),
+            "parse": "ok",
+            "shadow_order": {"odm": 1, "vendor": 2, "system": 3}.get(partition, 99),
+        })
+    return records
+
+
 def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
     partitions: dict[str, Any] = {}
     all_vintf: list[dict[str, Any]] = []
@@ -371,6 +417,7 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
     all_properties: dict[str, str] = {}
     properties_by_partition: dict[str, dict[str, str]] = {}
     sepolicy_version_files: list[dict[str, Any]] = []
+    fstab_candidates: list[dict[str, Any]] = []
     warnings: list[str] = []
 
     for name in PARTITIONS:
@@ -408,6 +455,8 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
                     "values": version_values,
                     "parse": "ok" if version_values else "empty",
                 })
+
+        fstab_candidates.extend(parse_fstab_candidates(name, part))
 
         vintf_files = sorted(
             p for p in part.rglob("*.xml")
@@ -454,6 +503,44 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
         }
         all_vintf.extend(vintf_records)
         all_init.extend(init_records)
+
+    fstab_shadow_risks: list[dict[str, Any]] = []
+    for suffix in ("default", "qcom"):
+        earlier = [
+            item for item in fstab_candidates
+            if item.get("suffix") == suffix
+            and item.get("partition") in {"odm", "vendor", "system"}
+            and item.get("parse") == "ok"
+        ]
+        earlier.sort(key=lambda item: item.get("shadow_order", 99))
+        for item in earlier:
+            fstab_shadow_risks.append({
+                **item,
+                "risk": "PARTITION_FSTAB_PRECEDES_RAMDISK_ALIAS",
+                "ramdisk_alias": "fstab." + suffix,
+            })
+    default_shadowed = any(item.get("suffix") == "default" for item in fstab_shadow_risks)
+    qcom_shadowed = any(item.get("suffix") == "qcom" for item in fstab_shadow_risks)
+    fstab_resolution = {
+        "captured_boot_properties": {
+            "ro.boot.fstab_suffix": "default",
+            "ro.boot.hardware": "qcom",
+            "evidence": "ROUND2 HOS4.3 static runtime capture; must be revalidated on R14",
+        },
+        "expected_ramdisk_aliases": ["fstab.default", "fstab.qcom"],
+        "default_alias_partition_shadow": default_shadowed,
+        "qcom_alias_partition_shadow": qcom_shadowed,
+        "status": (
+            "DEFAULT_ALIAS_SHADOW_RISK"
+            if default_shadowed
+            else "DEFAULT_ALIAS_NOT_SHADOWED_IN_SUPPLIED_PARTITIONS"
+        ),
+        "scope_note": (
+            "Only extracted odm/vendor/system partition etc/fstab.* files are scanned. "
+            "This does not inspect the final ramdisk, compiled system image, final live FDT, "
+            "or runtime fs_mgr lookup."
+        ),
+    }
 
     target_levels: list[dict[str, Any]] = []
     device_matrix_schema: list[dict[str, Any]] = []
@@ -709,6 +796,9 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
             )
         },
         "sepolicy_version_files": sepolicy_version_files,
+        "fstab_candidates": fstab_candidates,
+        "fstab_shadow_risks": fstab_shadow_risks,
+        "fstab_resolution": fstab_resolution,
         "property_sources": [
             {"partition": name, **entry}
             for name in PARTITIONS if name in partitions
@@ -771,6 +861,25 @@ def make_markdown(data: dict[str, Any]) -> str:
         value_text = ", ".join(f"{partition}={value}" for partition, value in values.items()) or "UNKNOWN"
         lines.append(f"| {key} | {value_text} |")
     lines.extend([
+        "",
+        "## fstab suffix precedence / ramdisk shadow audit",
+        "",
+        f"- Captured ROUND2 suffix/hardware: {json.dumps(data.get('fstab_resolution', {}).get('captured_boot_properties', {}), ensure_ascii=False)}",
+        f"- Expected ramdisk aliases: {', '.join(data.get('fstab_resolution', {}).get('expected_ramdisk_aliases', []))}",
+        f"- Default alias shadow status: **{data.get('fstab_resolution', {}).get('status')}**",
+        f"- qcom alias shadowed in supplied partitions: **{data.get('fstab_resolution', {}).get('qcom_alias_partition_shadow')}**",
+        "",
+    ])
+    for item in data.get("fstab_shadow_risks", []):
+        lines.append(
+            f"- SHADOW RISK: {item.get('partition')}:{item.get('path')} precedes ramdisk alias {item.get('ramdisk_alias')} "
+            f"(sha256={item.get('sha256', 'unavailable')})"
+        )
+    if not data.get("fstab_shadow_risks"):
+        lines.append("- No ODM/Vendor/System /etc/fstab.default or /etc/fstab.qcom shadow candidate found in supplied partitions.")
+    lines.extend([
+        "",
+        "This only inspects extracted partition files, not final ramdisk contents or live fs_mgr resolution. ROUND2 boot properties are HOS4.3 static evidence and must be preserved/rechecked on R14.",
         "",
         "## SELinux policy version evidence",
         "",

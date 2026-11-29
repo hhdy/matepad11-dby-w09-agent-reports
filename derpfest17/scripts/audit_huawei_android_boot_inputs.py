@@ -168,7 +168,7 @@ def parse_vintf_file(path: Path, partition: str, partition_root: Path) -> dict[s
     if "level" in root.attrib:
         record["fcm_level"] = root.attrib["level"]
 
-    hals = [parse_hal(hal) for hal in root.findall(".//hal")]
+    hals = [parse_hal(hal) for hal in root.findall("./hal")]
     record["hal_count"] = len(hals)
     record["hals"] = hals
     return record
@@ -499,7 +499,7 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
             elif matrix_level == target_numeric:
                 declaration_class = "EXACT_TARGET_FCM_DECLARATION"
             else:
-                declaration_class = "HIGHER_FCM_OPTIONAL_DECLARATION"
+                declaration_class = "HIGHER_FCM_OPTIONAL_MERGE"
             fcm_hal_declarations.append({
                 "matrix_file": matrix_record.get("path"),
                 "matrix_level": matrix_record.get("level"),
@@ -507,15 +507,14 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
                 **hal,
             })
 
-    # Android 16+ libvintf ignores the XML HAL "optional" attribute. Matrix HAL
-    # declarations identify interfaces; VTS/VSR and runtime dependencies define
-    # which implementations must actually be present for a product.
+    # Android16+ removed MatrixHal optional semantics. Keep the FCM declaration
+    # categories separate from any claim that a service must run during boot.
     framework_merge_policy = (
         "Android17 libvintf combines framework FCMs by target-level: lower FCMs "
         "contribute kernel context when known, the exact target FCM contributes "
-        "its declarations, and higher FCM declarations are merged as optional. "
-        "Separately, Android16+ ignores the HAL XML optional attribute; VTS/VSR "
-        "and actual framework/runtime dependencies define required implementations."
+        "its declarations, and higher FCM declarations are merged through "
+        "addAllAsOptional. Android16+ ignores the XML HAL optional attribute; "
+        "VTS/VSR and actual framework/runtime dependencies define required implementations."
     )
     framework_merge_summary = {
         "target_level": next(iter(target_level_values)) if len(target_level_values) == 1 else None,
@@ -531,7 +530,7 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
         ),
         "higher_fcm_optional_hal_declaration_count": sum(
             1 for item in fcm_hal_declarations
-            if item["declaration_class"] == "HIGHER_FCM_OPTIONAL_DECLARATION"
+            if item["declaration_class"] == "HIGHER_FCM_OPTIONAL_MERGE"
         ),
         "lower_fcm_kernel_context_declaration_count": sum(
             1 for item in fcm_hal_declarations
@@ -541,7 +540,7 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
         "policy": framework_merge_policy,
         "note": (
             "Static matrix declaration inventory only. Android16+ libvintf ignores "
-            "Matrix HAL optional attribute; VTS/VSR and runtime dependencies enforce required HALs."
+            "the XML HAL optional attribute; VTS/VSR and runtime dependencies determine required HALs."
         ),
     }
 
@@ -723,7 +722,7 @@ def make_markdown(data: dict[str, Any]) -> str:
         )
     lines.extend([
         "",
-        "These names may need registration in DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE to satisfy the unused-HAL inventory check. This does not make a HAL optional or required at runtime; Android16+ ignores the XML optional attribute. The device-specific matrix is a recognition/allowlist surface only. VTS/VSR and actual framework dependencies decide which implementations must exist.",
+        "These names may need registration in DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE to satisfy checkUnusedHals. This device-specific matrix is a recognition/allowlist surface, not a boot-service switch. Android16+ libvintf ignores the XML optional attribute; VTS/VSR and actual framework dependencies decide which implementations must exist.",
         "",
         "## Init service inventory",
         "",

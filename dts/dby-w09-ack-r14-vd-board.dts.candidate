@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * DBY-W09 ACK R14 board DTS — VD integration candidate.
+ * Huawei MatePad 11 (2021), DBY-W09 VD — ACK R14 board DTS candidate.
  *
  * Derived from dby-w09-ack18-board.dts.draft by adding:
  *   - ROUND37 MMCX index-0 + GCC UFS_PHY_GDSC index-1 Host power domains;
  *   - corrected HOS4.3 /memory documentation from ROUND19/20.
  *
- * CANDIDATE ONLY: not dtc/schema-validated, not built into a DTB, and not
- * integrated into the protected ack18-dby-w09-dts-draft branch.
+ * CANDIDATE ONLY: not dtc/schema-validated or built into a DTB. It is kept
+ * separate from the protected legacy board-DTS branch.
  *
  * Preconditions before promotion:
  *   - ROUND22 exact-source DTS and UFS supply-contract audit;
@@ -17,24 +17,6 @@
  *   - rootparam overlay must be the separate VD/0x200e candidate; DTBO table
  *     metadata and ABL selection remain unknown; do not package.
  */
-// SPDX-License-Identifier: BSD-3-Clause
-/*
- * Huawei MatePad 11 (2021), DBY-W09 — ACK android17-6.18 board DTS draft.
- *
- * DRAFT ONLY: not dtc-compiled, schema-validated, boot-tested or approved
- * for packaging. This is the first minimal-storage bring-up skeleton.
- *
- * Source basis:
- *   - local HOS4.3 ROUND7–ROUND9 static inventory and regulator map;
- *   - ACK android17-6.18 SM8250 SoC DTSI;
- *   - same-device public Linux DTS used only as a structural cross-reference.
- *
- * The original HOS4.3 DTBO entry 8 is NOT compatible with this minimal base:
- * it contains 145 fragment targets into many Huawei vendor-only nodes.
- * Pair this base only with a separately reviewed minimal DBY-W09 rootparam
- * DTBO draft. Do not apply the stock entry 8 to this base.
- */
-
 /dts-v1/;
 
 #include <dt-bindings/arm/qcom,ids.h>

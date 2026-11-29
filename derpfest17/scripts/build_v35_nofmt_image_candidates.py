@@ -308,6 +308,68 @@ def build_boot_candidate(original_img: bytes, out_dir: Path) -> tuple[bytes, dic
     }
 
 
+def build_noearlycon_candidate(boot_img: bytes) -> tuple[bytes, dict]:
+    """Create a one-token diagnostic variant from the verified no-format boot candidate."""
+    EXPECTED_BASE_SHA = "7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070"
+    token = b"earlycon=msm_geni_serial,0xa90000"
+    if sha(boot_img) != EXPECTED_BASE_SHA:
+        raise ValueError("no-earlycon variant must start from the current frozen no-format boot candidate")
+    if len(boot_img) != 100_663_296 or boot_img[:8] != b"ANDROID!":
+        raise ValueError("no-earlycon source boot identity/size mismatch")
+
+    cmd_raw = boot_img[64:576]
+    cmd = cmd_raw.split(b"\0", 1)[0]
+    if cmd.count(token) != 1:
+        raise ValueError(f"expected exactly one {token.decode()} token in boot cmdline")
+
+    start = cmd.index(token)
+    end = start + len(token)
+    if start > 0 and cmd[start - 1:start] == b" ":
+        start -= 1
+    elif end < len(cmd) and cmd[end:end + 1] == b" ":
+        end += 1
+    new_cmd = cmd[:start] + cmd[end:]
+    new_cmd_field = new_cmd + b"\0" * (512 - len(new_cmd))
+    if len(new_cmd_field) != 512:
+        raise ValueError("updated cmdline does not fit boot v2 header field")
+
+    candidate = bytearray(boot_img)
+    candidate[64:576] = new_cmd_field
+    if candidate[:64] != boot_img[:64] or candidate[576:] != boot_img[576:]:
+        raise ValueError("no-earlycon variant changed bytes outside cmdline field")
+    new_decoded = bytes(candidate[64:576]).split(b"\0", 1)[0]
+    if token in new_decoded:
+        raise ValueError("earlycon token remains in candidate cmdline")
+    old_tokens = cmd.decode("ascii", "strict").split()
+    new_tokens = new_decoded.decode("ascii", "strict").split()
+    expected_tokens = old_tokens[:]
+    expected_tokens.remove(token.decode())
+    if new_tokens != expected_tokens:
+        raise ValueError("cmdline token sequence changed beyond removal of earlycon")
+
+    page = struct.unpack_from("<I", candidate, 36)[0]
+    kernel_size = struct.unpack_from("<I", candidate, 8)[0]
+    dtb_size = struct.unpack_from("<I", candidate, 1648)[0]
+    dtb_off = align(page + kernel_size, page)
+    boot_id = bytes(candidate[576:608])
+    return bytes(candidate), {
+        "base_candidate_sha256": sha(boot_img),
+        "candidate_sha256": sha(candidate),
+        "image_bytes": len(candidate),
+        "removed_token": token.decode(),
+        "cmdline_before": cmd.decode("ascii"),
+        "cmdline_after": new_decoded.decode("ascii"),
+        "header_id_unchanged": boot_id == bytes(boot_img[576:608]),
+        "header_id_sha1": boot_id.hex(),
+        "kernel_shim_sha256_unchanged": sha(candidate[page:page + kernel_size]),
+        "dtb_pool_sha256_unchanged": sha(candidate[dtb_off:dtb_off + dtb_size]),
+        "all_bytes_outside_cmdline_unchanged": candidate[:64] == boot_img[:64] and candidate[576:] == boot_img[576:],
+        "pstore_ramoops_verified": False,
+        "device_tested": False,
+        "status": "HOST_DIAGNOSTIC_ONLY_PSTORE_AND_RUNTIME_VALIDATION_PENDING",
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--boot", type=Path, required=True)
@@ -321,9 +383,32 @@ def main() -> int:
 
     boot_candidate, boot_report = build_boot_candidate(boot, args.outdir)
     ramdisk_candidate, ramdisk_report = build_ramdisk_candidate(ramdisk, candidate_fstab)
+    noearlycon_candidate, noearlycon_report = build_noearlycon_candidate(boot_candidate)
 
     (args.outdir / "boot_v35_nofmt_candidate.img").write_bytes(boot_candidate)
+    (args.outdir / "boot_v35_nofmt_noearlycon_candidate.img").write_bytes(noearlycon_candidate)
     (args.outdir / "ramdisk_v35_nofmt_candidate.img").write_bytes(ramdisk_candidate)
+    (args.outdir / "EARLYCON_DIAGNOSTIC_REPORT.json").write_text(
+        json.dumps(noearlycon_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    earlycon_md = [
+        "# WQSQW v35 no-earlycon diagnostic candidate",
+        "",
+        "Status: HOST_DIAGNOSTIC_ONLY_PSTORE_AND_RUNTIME_VALIDATION_PENDING",
+        "",
+        f"- Base no-format boot SHA-256: {noearlycon_report['base_candidate_sha256']}",
+        f"- Variant SHA-256: {noearlycon_report['candidate_sha256']}",
+        f"- Size: {noearlycon_report['image_bytes']} bytes (96 MiB)",
+        f"- Removed exactly one cmdline token: {noearlycon_report['removed_token']}",
+        f"- Header ID preserved: {noearlycon_report['header_id_unchanged']} ({noearlycon_report['header_id_sha1']})",
+        f"- Kernel/shim SHA-256 unchanged: {noearlycon_report['kernel_shim_sha256_unchanged']}",
+        f"- DTB pool SHA-256 unchanged: {noearlycon_report['dtb_pool_sha256_unchanged']}",
+        f"- All bytes outside cmdline field unchanged: {noearlycon_report['all_bytes_outside_cmdline_unchanged']}",
+        "- This is a diagnostic-only host candidate, not a recommendation to flash.",
+        "- Before any device test, prove CONFIG_PSTORE_RAM/CONFIG_RAMOOPS and the final post-shim ramoops FDT handoff, or provide another reliable log capture path.",
+        "- No device test has been performed; no user flashing approval exists."
+    ]
+    (args.outdir / "EARLYCON_DIAGNOSTIC_REPORT.md").write_text("\n".join(earlycon_md) + "\n", encoding="utf-8")
 
     report = {
         "status": "HOST_CANDIDATES_READY_NOT_FLASH_READY",

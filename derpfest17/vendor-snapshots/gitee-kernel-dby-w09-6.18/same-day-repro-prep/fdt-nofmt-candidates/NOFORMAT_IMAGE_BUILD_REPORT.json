@@ -2,9 +2,14 @@
   "status": "HOST_CANDIDATES_READY_NOT_FLASH_READY",
   "boot": {
     "original_sha256": "93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb",
-    "candidate_sha256": "727b2eee9f916f5c5ff1013de97b76fbe3408456be86d9693eaf5168a85f4fd7",
+    "candidate_sha256": "7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070",
     "image_bytes": 100663296,
     "header_version": 2,
+    "original_header_id_sha1": "bce02dc7bd9847e40b25c39544a12fb70ee00891000000000000000000000000",
+    "candidate_header_id_sha1": "9273aaae6c18804ecad84d101f49cf2bc16332f3000000000000000000000000",
+    "original_header_id_matches_aosp_formula": false,
+    "original_header_id_recomputed_sha1": "233655004ba0036a75cb61a2a61a4a7b1bf9e2f0000000000000000000000000",
+    "candidate_header_id_matches_aosp_formula": true,
     "page_size": 4096,
     "kernel_size": 14608889,
     "kernel_shim_sha256_unchanged": "704fed9059446d631280ef9f42683788ebfdbb26b023a43b68044dc490a4267e",
@@ -41,6 +46,7 @@
     "api_ident_note": "The /init payload is unchanged; prior audit identifies its note as API 36, not API 37."
   },
   "not_ready_reasons": [
+    "Original v35 boot header ID is non-canonical against AOSP mkbootimg formula; candidate ID was recomputed and verified.",
     "No vbmeta candidate or device-verified AVB path.",
     "Target device was not connected for partition-size, current-slot, vbmeta.device_state or backup checks.",
     "Runtime-selected VD board-id 0x200e base FDT/DTBO remains unverified.",

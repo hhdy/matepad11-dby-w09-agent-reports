@@ -4,11 +4,11 @@ Status: HOST_CANDIDATES_READY_NOT_FLASH_READY
 
 ## Boot candidate
 - Original SHA-256: 93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb
-- Candidate SHA-256: 727b2eee9f916f5c5ff1013de97b76fbe3408456be86d9693eaf5168a85f4fd7
+- Candidate SHA-256: 7ecb1c4a0928668e6fed349da0efa6a53f4cda34fbe6e94ccf32929daf766070
 - Image size: 100663296 bytes (unchanged 96 MiB)
 - DTB pool: 1664243 -> 1664183 bytes
 - Kernel/shim SHA-256 remains: 704fed9059446d631280ef9f42683788ebfdbb26b023a43b68044dc490a4267e
-- Only header dtb_size and the DTB pool were changed; the kernel/shim and other header bytes were preserved.
+- Only header id (recomputed using AOSP mkbootimg SHA-1 section+size formula), header dtb_size, and the DTB pool were changed; kernel/shim and all other header fields were preserved.
 
 ## Ramdisk candidate
 - Original SHA-256: 73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172
@@ -22,6 +22,7 @@ Status: HOST_CANDIDATES_READY_NOT_FLASH_READY
 
 ## Not ready
 
+- Original v35 boot header ID is non-canonical against AOSP mkbootimg formula; candidate ID was recomputed and verified.
 - No vbmeta candidate or device-verified AVB path.
 - Target device was not connected for partition-size, current-slot, vbmeta.device_state or backup checks.
 - Runtime-selected VD board-id 0x200e base FDT/DTBO remains unverified.

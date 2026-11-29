@@ -24,8 +24,8 @@ Branch: `derpfest17-r14-port`
 | Item | Current level |
 |---|---|
 | HOS4.3 super logical-volume names | CONFIRMED by existing preflight |
-| vendor and odm EROFS signatures | CONFIRMED by existing preflight |
-| stock FDT offers ext4/EROFS variants | REPORTED by existing live-DTB audit; must compare exact rows before image packaging |
+| all five super logical volumes have EROFS signatures | CONFIRMED by the preflight super parser; not a mount test |
+| stock live FDT reports ext4/EROFS alternatives | REPORTED by live-DTB audit; retain candidate rows until byte-exact reconciliation |
 | `/hw_product` mountpoint | SUPPORTED by DBY-W09/HarmonyOS 4.x public device-side path evidence |
 | `/cust` mountpoint | Huawei layout reference; exact DBY-W09 FDT row still needs comparison |
 | AVB descriptors / chained vbmeta mapping | BLOCKED / not closed |
@@ -39,7 +39,9 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
 
 ## 重新评估 Vendor / VINTF 风险（路线修正）
 
-原厂 Vendor 是 Android 11/HIDL 这一事实，不足以直接判定 Android 17 不兼容。此前 preflight 将 compatibility_matrix version=2.0 type=device 当成低 FCM 等级依据，这个推断不成立：version=2.0 是 XML schema 版本，设备 Target FCM 在合并设备 manifest 的 target-level 字段中。AOSP Android 17 有多个旧 FCM 矩阵；必须先恢复真实 target-level，再用 DerpFest 17 的精确 libvintf 匹配。详细修正记录见 VINTF_REASSESSMENT.md。
+原厂 Vendor 是 Android 11/HIDL 这一事实，不足以直接判定 Android 17 不兼容。此前 preflight 把 vendor 的 `compatibility_matrix.xml version="2.0"` 当成低 FCM 等级；这是错误的：`version="2.0"` 是 device compatibility matrix 的 XML schema 版本，设备 Target FCM 必须从合并 device manifest 的 `target-level` 读取。
+
+另外，preflight 恢复出的 `system/etc/vintf/compatibility_matrix.4/5/6.xml` 属于**原厂 HOS4.3 Android 12 system**，不能作为 DerpFest Android 17 framework matrix 的支持证据。主 Vendor manifest 尚未逐字解码，因此当前 target-level 仍是 UNKNOWN。必须单独提供 DerpFest 17 的 framework matrix 目录给审计脚本，再做精确匹配。详细修正记录见 `VINTF_REASSESSMENT.md`。
 
 同型号 Android 12L/API32 已有保留原厂 Vendor、通过目标 libvintf 对单一 GNSS 声明进行最小框架侧修正后启动完成的公开研究证据。该结果不能直接证明 Android 17 兼容，但足以支持先保留 Huawei Vendor/ODM/CUST/HW_PRODUCT，不要过早换 Vendor 或进行全面 HIDL→AIDL 改写。
 
@@ -54,7 +56,7 @@ AI2's R14 inventory identifies the user's current board evidence as **DBY_W09_VD
    - `CONFIG_BLK_DEV_DM`, `CONFIG_EROFS_FS`, `CONFIG_EXT4_FS`, `CONFIG_DM_VERITY` and FEC support;
    - Image/modules/DTB/DTBO hashes, vermagic and module inventory.
 4. Establish how Huawei ABL combines/loads the separate `ramdisk` partition for Android 17 first-stage init. `TARGET_COPY_OUT_RAMDISK` only states the Android build destination; it does not prove final partition packing.
-5. Run scripts/audit_huawei_android_boot_inputs.py on a local read-only extraction; recover exact device manifest target-level, merged Vendor+ODM manifests, all DCM/FCM XML, init rc and linker namespace inputs. Do not publish proprietary blobs.
+5. Run `scripts/audit_huawei_android_boot_inputs.py` on a local read-only extraction; recover exact device manifest `target-level`, merged Vendor+ODM manifests, init rc and linker namespace inputs. Supply a **separate exact DerpFest 17 framework matrix directory** using `--framework-matrix-root`; the script no longer reuses the stock Android 12 system's FCM files as Android 17 evidence. Do not publish proprietary blobs.
 6. Run exact DerpFest 17 checkvintf / target libvintf with the untouched Huawei Vendor first; only patch the smallest proven mismatch.
 
 ## Validation performed

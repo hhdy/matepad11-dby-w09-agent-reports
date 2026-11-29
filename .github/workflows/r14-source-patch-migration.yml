@@ -115,7 +115,7 @@ jobs:
               while IFS= read -r name; do
                 case "$name" in MANIFEST_CANDIDATE*) name="${name#MANIFEST_CANDIDATE }" ;; *) continue ;; esac
                 name="${name# }"
-                download_base="https://android-build.googleplex.com/builds/submitted/$R14_BUILD_ID/kernel_aarch64/latest"
+                download_base="https://ci.android.com/builds/submitted/$R14_BUILD_ID/kernel_aarch64/latest"
                 echo "TRY_ARTIFACT_DOWNLOAD=$download_base/$name" | tee -a "$ART/manifest-fetch-attempts.txt"
                 if curl --retry 2 --retry-delay 1 -fsSL "$download_base/$name" -o "$ART/manifest-viewer.html"; then
                   python3 - "$ART/manifest-viewer.html" "$ART/manifest-signed-url.txt" <<'PY'

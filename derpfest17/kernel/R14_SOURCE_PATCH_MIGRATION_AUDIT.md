@@ -1,8 +1,8 @@
 # R14 source and patch migration audit
 
-- Date UTC: 2026-11-29T09:03:12Z
-- Workflow run: 46245436224
-- Task branch commit: b80fda24240e16b4a58a1c5e40712512cd137623
+- Date UTC: 2026-11-29T09:10:25Z
+- Workflow run: 46245580099
+- Task branch commit: 605a14212fe03c8267ab3646f898e9b24c7c38bc
 - R14 tag: android17-6.18-2026-09_r14
 - R14 expected commit: 26c72498ee16574e937fb78bbdd2c4ddf3e806
 - R14 build ID: 16943748
@@ -11,12 +11,18 @@
 - Prior patch input commit: aafae6b55b001f7e992514e457070c550bb58a45
 
 ## Stage state
-- Manifest fetch: failure
-- Manifest sync: skipped
+- Manifest fetch: success
+- Manifest sync: failure
 - Trusted mirror fallback: skipped
 - Source comparison: skipped
 - Patch application: skipped
 
+MANIFEST_FETCH=PASS
+77c76b97fd812b4138675de4e8b1d81d5e691001cf70bf663559e406fae47bbe  /home/runner/work/_temp/r14-artifacts/manifest_16943748.xml
+R14_TAG_OBJECT=4ddd8e8c3e672665c51b034b713211c287dcdbaf
+R14_PEELED_COMMIT=26c72498ee16574e937fb78bfbbdd2c4ddf3e806
+aosp	https://android.googlesource.com/kernel/common (fetch)
+aosp	https://android.googlesource.com/kernel/common (push)
 
 ## Boundary
 This workflow only fetches public source, compares immutable commits and applies patches in a disposable GitHub-hosted worktree. It does not build, package, boot, access a device or write partitions.

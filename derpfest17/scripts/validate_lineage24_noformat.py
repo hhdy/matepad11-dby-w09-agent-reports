@@ -112,6 +112,8 @@ def validate(fstab_paths: list[Path], dts_path: Path) -> dict:
         if row["fsmgr_flags"] == "<missing>":
             errors.append(f"{dts_path}:{row['node']}: fsmgr_flags property missing")
             continue
+        if row["dev"] != "/dev/block/by-name/metadata":
+            errors.append(f"{dts_path}:{row['node']}: metadata source is not the reviewed by-name path")
         flags = flag_set(row["fsmgr_flags"])
         if "formattable" in flags or "format" in flags:
             errors.append(f"{dts_path}:{row['node']}: destructive FDT flag present: {row['fsmgr_flags']}")

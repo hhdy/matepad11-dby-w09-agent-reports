@@ -211,3 +211,8 @@ The inherited regulator-core semantics are:
 ### Missing parent mapping versus dangling parent phandle
 
 The dummy fallback applies only when lookup returns an ordinary not-found result and full constraints are active. If a DT `*-supply` property points at a provider that has not registered yet, `regulator_dt_lookup()` can return `-EPROBE_DEFER`; the core deliberately propagates that defer instead of substituting a dummy. This distinction matters: **no parent property** can be handled by the dummy fallback, whereas a guessed or dangling parent phandle can block probe. Keep the candidate free of speculative PMIC parent phandles until the real topology is evidenced.
+
+
+### Pass4 exact source confirmation for the dummy fallback
+
+Pass4 source audit run `46263536475` confirms that `drivers/regulator/Makefile`, `drivers/regulator/Kconfig`, `drivers/regulator/dummy.c`, `drivers/of/base.c`, `include/linux/of.h` and `include/linux/regulator/driver.h` are byte-identical between the baseline and R14. The Makefile still builds `dummy.o` under `CONFIG_REGULATOR`; the OF populated-DT API is unchanged. This closes the exact-source wiring check for the software dummy-parent fallback. It does not close the physical PMIC input-parent/electrical gate.

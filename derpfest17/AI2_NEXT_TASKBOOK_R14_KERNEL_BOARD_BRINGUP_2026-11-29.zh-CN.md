@@ -453,3 +453,17 @@ AI1 新增了 [Gitee DBY-W09 repository triage report](GITEE_DBW09_REPOSITORY_TR
 **请立即将该项作为 P0 独立审计，不要等到原有板级任务全部结束。** 在可访问 Gitee 的工作环境中克隆并锁定 HEAD SHA，完成专项任务书 §2–§8 的源码、DTS/DTBO、Kconfig、Android ACK/GKI 兼容性、QEMU 证据和 license 检查。尤其必须判断它到底是基于 ACK/GKI 的 Android 6.18、通用 Linux 6.18，还是厂商下游树；只有版本号都是 6.18 并不意味着可与 R14 直接合并。
 
 此仓库可能包含当前 R14 bring-up 缺失的 DBY-W09 设备树和板级驱动，应先审计再决定 cherry-pick/移植顺序。不要覆盖 R14 基线，不要照搬未证明属于 VD / board-id 0x200e / HOS4.3 / 12GB 的 DTS 值。最终将审计报告提交到 AI2 分支并回填本任务书链接。
+
+
+### 10.1 AI1 已完成的 Gitee 页面级审查（2026-11-29）
+
+审查报告：[GITEE_KERNEL_DBY_W09_618_REPO_ACCESS_AUDIT_2026-11-29.zh-CN.md](GITEE_KERNEL_DBY_W09_618_REPO_ACCESS_AUDIT_2026-11-29.zh-CN.md)
+
+已核实：
+- 仓库可访问，默认分支 master，tag super-v35；页面提交 HEAD 为 `90cae935bbf5c5f1c8e028f11537adb214552225`。
+- 它不是完整内核树，而是基于 TUNA `kernel/common` 的 `android17-6.18` 分支、基线 commit `f35dd806b1f7ee47e6217510f6719a52da599ce2` 的改动快照。
+- 核心 `kernel-port/kernel-changes.tar.gz` 页面显示 18.50 MB；`tracked-changes.patch` 页面显示 22.71 KB。
+- Gitee Raw 返回 403，AI1 当前执行环境不能解析 gitee.com，因此核心 tar.gz 尚未下载，也没有完成 GitHub 镜像。
+- Gitee 未声明 License；全景文档含疑似明文 VM 凭据。镜像前必须先做授权与 secret scan，不得原样复制包含凭据的文档/日志。
+
+AI2 后续 P0 不再是泛泛“去找 Gitee 仓库”，而是：获取 18.50 MB 原始改动包并计算 SHA256；基于其明确的 TUNA 基线重现完整 diff；与 ACK R14 commit `26c72498ee16574e937fb78bfbbdd2c4ddf3e806` 做兼容性对照，分组移植，严禁整包覆盖。仓库 2026-11-29 20:54 的提交说明声称 QEMU v99y 已使 `sys.boot_completed=1`，需索取日志、QEMU 命令和镜像哈希验证；旧全景文档的状态截止更早，不能覆盖新旧证据而不注明时间。

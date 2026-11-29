@@ -75,7 +75,7 @@ jobs:
               elif isinstance(x,dict):
                   for y in x.values(): walk(y)
           walk(data)
-          open(sys.argv[2],"w").write("\\n".join(x for x in vals if "manifest" in x.lower() or x.lower().endswith(".xml"))+"\\n")
+          open(sys.argv[2],"w").write("\n".join(x for x in vals if "manifest" in x.lower() or x.lower().endswith(".xml"))+"\n")
           PY
           found=false
           while IFS= read -r name; do

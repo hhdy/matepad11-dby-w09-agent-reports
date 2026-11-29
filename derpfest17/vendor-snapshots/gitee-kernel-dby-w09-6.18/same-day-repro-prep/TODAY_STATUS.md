@@ -69,3 +69,19 @@
 未刷写、未 erase/format、未 `set_active`、未改分区表；未修改任何原始 v35 文件；
 未把 QEMU 的 `sys.boot_completed` 或自定义 marker 当成本机系统启动成功；
 未跳过 AVB / metadata / 备份门禁去换“今天能出包”。
+
+
+## 7. AI1 补充：host-side no-format 候选已生成（2026-11-30）
+
+这是对上文 §1 / §2 / §3 中“NOFORMAT 未生成 / FAIL”的后续更新；原始 v35 输入本身仍保持 FAIL，**但独立 host-only candidate 已生成并通过静态校验**。
+
+- Workflow: [46287763477](https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46287763477)
+- Artifact: `WQSQW-v35-FDT-noformat-candidates`，ID `15320507883`。
+- Artifact SHA-256: `3be42b7764d3c0cd1eee56c8db0746261b780c279c95d22e6762a07a52a10808`。
+- 原始 ramdisk fstab SHA-256: `aaa920e038f4fa167a04eb3feb4a5bb7602cf21b24527e04f8499fb4aac196ad`。
+- 候选 ramdisk fstab SHA-256: `257113718c34072cbdad9fb20fa82037fbc6d1f218b429c23c8c04e362b8805b`（2,818 B）。
+- metadata 第 21 行只移除 `check,formattable`，变为 `wait,first_stage_mount`；其他 fstab 行未改。
+- FDT0/FDT1/FDT2 通过 no-format validator，且 round-trip DTS 比对确认除 metadata `fsmgr_flags` 外无其他语义差异。
+- FDT3 与 3 个 shim FDT 没有 Android metadata fstab 节点，标记 N/A，不人为添加节点。
+
+因此 READY #5 当前状态更新为：**HOST_CANDIDATE_STATIC_PASS / RUNTIME_SELECTED_FDT_UNRESOLVED / FINAL_REPACK_NOT_DONE**。仍不能判刷写 READY，因为设备不在线、AVB 无可用候选、设备容量与分区映射未知、备份不可执行、VD 运行时 FDT 选择未闭环。

@@ -4,3 +4,5 @@ Exact source tree: d50844ca0c3ef306d8569b6524df2f8fde7607ce
 Compile dts/dby-w09-ack18-rootparam-vd.dtso.candidate with the exact R14 scripts/dtc host compiler using -@. Verify the rootparam __fixups__ and all five Entry2 identity properties. Record source/binary hashes and DTC version. Delete the raw DTBO after hashing; do not upload or commit the binary. Do not compose against an incomplete base DTB, assign dtbo.img table id/rev, package firmware or flash a device.
 
 Pass 2: the first DTC build stopped because the kernel Makefile requires a generated .config. Run exact R14 `ARCH=arm64 gki_defconfig` before `scripts_dtc`, then compile and inspect the raw overlay as before; do not upload the binary.
+
+Pass 3: compile the incomplete R14 VD board DTS candidate with -@, build host fdtoverlay with CONFIG_OF_OVERLAY=y, and perform a disposable composite with the raw rootparam overlay. Verify rootparam symbol/fixup resolution and all six identity properties. Record hashes and sizes, delete all DTB/DTBO binaries, and explicitly mark the composite non-bootable due missing final memory/reserved-memory/PMIC/USB payload evidence.

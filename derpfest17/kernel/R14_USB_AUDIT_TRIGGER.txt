@@ -10,3 +10,5 @@ Pass 3: map the exact SM8250 USB compatible strings to R14 Qualcomm PHY/DWC3 dri
 Pass 4: verify generic/specific DWC3 and SM8250 HS PHY compatible matches and record GKI defconfig defaults for DRM/TYPEC/EXTCON and USB/PHY symbols to determine built-in feasibility of QMP Combo.
 
 Pass 5: verify the exact Kconfig and Makefile symbol for the SM8250 USB2 HS PHY compatible qcom,usb-snps-hs-7nm-phy (Femto V2); do not assume PHY_QCOM_QUSB2 is the matching driver.
+
+Pass 6: inspect exact PHY_QCOM_USB_SNPS_FEMTO_V2 Kconfig/Makefile mapping (the correct symbol name; not PHY_QCOM_SNPS_FEMTO_V2).

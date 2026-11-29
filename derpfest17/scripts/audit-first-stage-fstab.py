@@ -18,6 +18,7 @@ EXPECTED = {
 }
 REQUIRED_FS = {"erofs", "ext4"}
 REQUIRED_FLAGS = {"wait", "logical", "first_stage_mount", "avb"}
+NOFAIL_SOURCES = {"cust", "hw_product"}
 
 def audit(path: Path) -> list[str]:
     errors: list[str] = []
@@ -54,6 +55,10 @@ def audit(path: Path) -> list[str]:
             errors.append(f"line {line_no}: missing fs_mgr flags {sorted(missing)}")
         if any(flag.startswith("slotselect") for flag in flags):
             errors.append(f"line {line_no}: DBY-W09 is not configured as an A/B slot target")
+        if source in NOFAIL_SOURCES and "nofail" not in flags:
+            errors.append(f"line {line_no}: {source} must retain the stock nofail behavior")
+        if source not in NOFAIL_SOURCES and "nofail" in flags:
+            errors.append(f"line {line_no}: {source} must not inherit nofail from cust/hw_product")
         if source.startswith("/dev/"):
             errors.append(f"line {line_no}: logical fstab source must be the LP name, not a block path")
 
@@ -84,8 +89,8 @@ def audit(path: Path) -> list[str]:
             errors.append(f"{source}: expected exactly ext4+erofs alternatives, found {sorted(actual)}")
             continue
         ordered_types = sorted(actual.items(), key=lambda item: item[1][3])
-        if [fs_type for fs_type, _row in ordered_types] != ["erofs", "ext4"]:
-            errors.append(f"{source}: expected EROFS first, ext4 fallback second")
+        if [fs_type for fs_type, _row in ordered_types] != ["ext4", "erofs"]:
+            errors.append(f"{source}: expected stock ext4 first, EROFS fallback second")
         canonical = None
         for fs_type, (mount_point, mount_flags, flags, _line_no) in actual.items():
             if mount_point != expected_mount:
@@ -118,7 +123,7 @@ def main() -> int:
         for error in errors:
             print(f"FAIL: {error}", file=sys.stderr)
         return 1
-    print("PASS: fstab structure, contiguous alternatives and DBY-W09 invariants are consistent.")
+    print("PASS: fstab structure, stock alternative order, nofail scope and DBY-W09 invariants are consistent.")
     print("STATIC-ONLY: fs_mgr parsing, AVB descriptors, LP metadata, final DTB and ABL packaging remain unverified.")
     return 0
 

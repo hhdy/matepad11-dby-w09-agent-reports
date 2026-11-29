@@ -30,9 +30,9 @@ The static migration report is in AI2 branch `derpfest17-ai2-r14-kernel`, path `
 | Kernel Image + exact module inventory/hash/vermagic | AI2 | AI1 boot image/ramdisk packaging | Pending build |
 | DTB/DTBO compatible/model/hash and load method | AI2 | AI1 boot/FIT assembly | VD DTB not yet integrated |
 | UFS host controller path | AI2 | AI1 bootargs/fstab device discovery | Pending live/source handoff |
-| `androidboot.boot_devices` | AI2 (live evidence) | AI1 ramdisk/init | Pending; do not guess |
-| `androidboot.hardware` / `androidboot.hardware.platform` / `androidboot.fstab_suffix` | AI2 (final ABL handoff) | AI1 fstab filename selection | Pending; `fstab.qcom` only matches if one selected suffix is `qcom` |
-| Physical metadata partition symlink / size / filesystem | AI2 (existing by-name inventory + boot-device path) | AI1 /metadata first-stage fstab entry | Pending; exact absolute by-name source must not be guessed |
+| `androidboot.boot_devices` | ROUND2 read-only getprop: `soc/1d84000.ufshc`; AI2 revalidates against R14 | AI1 ramdisk/init | STATIC-ONLY; not yet an R14 boot capture |
+| `androidboot.fstab_suffix` / `androidboot.hardware` | ROUND2 getprop: `default` / `qcom`; AI2 revalidates | AI1 fstab filename selection | STATIC-ONLY; qcom hardware suffix exists after default suffix |
+| Physical metadata partition path | ROUND2 by-name listing: `/dev/block/by-name/metadata -> /dev/block/sda32`; AI2 revalidates ueventd exposure | AI1 /metadata first-stage fstab entry | STATIC-ONLY path now included in fstab; partition size and R14 by-name availability pending |
 | Super block device and partition/LUN visibility | AI2 | AI1 first-stage mount configuration | Prior 6.18.33 evidence reported UFS enumeration; exact R14 status pending |
 | Kernel built-in vs module status for UFS/DM/EROFS/EXT4 | AI2 | AI1 first-stage ramdisk module loading | Kconfig run pending |
 | USB ACM/ADB debug availability | AI2 provides kernel channel; AI1 provides Android init/gadget setup | Both | R14 host enumeration pending |
@@ -50,7 +50,7 @@ AI2's report must label each value VERIFIED, STATIC-ONLY, INFERRED or UNKNOWN an
 4. Exact UFS host/controller path and evidence for `androidboot.boot_devices`.
 5. Confirm the exact current hardware revision from HOS4.3 live FDT/DTBO. Current board evidence is `DBY_W09_VD`, stock DTBO Entry2 board-id `0x200e`; old draft `DBY_W09_VG` / `0x206a` must not be reused.
 6. Capture the final bootconfig/cmdline fstab selector values: `androidboot.fstab_suffix`, `androidboot.hardware`, and `androidboot.hardware.platform`. Android17 fs_mgr only looks up `fstab.<suffix>` names, so AI1's candidate `fstab.qcom` is not proven selected until one effective suffix is exactly `qcom`.
-7. Provide the exact physical by-name path for metadata, partition size, filesystem type and whether it is available in the current partition inventory. The stock HOS4.3 FDT has /metadata as ext4, rw,noatime,nosuid,nodev,discard with wait,first_stage_mount,check,formattable; AI1 deliberately did not guess its absolute block path.
+7. Revalidate in the R14 first-stage environment that ueventd creates `/dev/block/by-name/metadata` (ROUND2 capture maps it to `/dev/block/sda32`), and capture metadata partition size/filesystem. The static HOS4.3 boot properties are `ro.boot.boot_devices=soc/1d84000.ufshc`, `ro.boot.fstab_suffix=default`, `ro.boot.hardware=qcom`; report whether the R14 U-Boot/FIT path preserves these. AI1 now includes `/metadata` in fstab with stock ext4 flags.
 8. Final live FDT behavior for `/firmware/android/fstab`: report whether ABL injects or retains it. AOSP first-stage init prefers a DT fstab over the ramdisk default fstab; if the node remains, it must contain the same five logical entries plus `first_stage_mount`, or be proven safe to omit.
 7. Super block device path and observed logical-volume/backing-device discovery.
 8. Built-in vs module status and load ordering for UFS, QMP PHY, regulators, clocks, resets, interconnect, device-mapper, EROFS and ext4.

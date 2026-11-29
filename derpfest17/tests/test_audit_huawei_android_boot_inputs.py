@@ -247,6 +247,26 @@ class VendorInputAuditTests(unittest.TestCase):
         self.assertEqual(result["vendor_main_manifest_status"], "error")
         self.assertTrue(result["warnings"])
 
+    def test_vendor_fstab_default_is_reported_as_ramdisk_shadow_risk(self) -> None:
+        vendor_etc = self.root / "vendor" / "etc"
+        (vendor_etc / "fstab.default").write_text(
+            "system /system ext4 ro wait,logical,first_stage_mount,avb\\n",
+            encoding="utf-8",
+        )
+        result = MODULE.audit(self.root, self.android17_matrices)
+        self.assertEqual(result["fstab_resolution"]["status"], "DEFAULT_ALIAS_SHADOW_RISK")
+        self.assertEqual(len(result["fstab_shadow_risks"]), 1)
+        self.assertEqual(result["fstab_shadow_risks"][0]["partition"], "vendor")
+        self.assertEqual(result["fstab_shadow_risks"][0]["ramdisk_alias"], "fstab.default")
+
+    def test_no_partition_fstab_default_reports_ramdisk_not_shadowed(self) -> None:
+        result = MODULE.audit(self.root, self.android17_matrices)
+        self.assertEqual(
+            result["fstab_resolution"]["status"],
+            "DEFAULT_ALIAS_NOT_SHADOWED_IN_SUPPLIED_PARTITIONS",
+        )
+        self.assertFalse(result["fstab_shadow_risks"])
+
 
 if __name__ == "__main__":
     unittest.main()

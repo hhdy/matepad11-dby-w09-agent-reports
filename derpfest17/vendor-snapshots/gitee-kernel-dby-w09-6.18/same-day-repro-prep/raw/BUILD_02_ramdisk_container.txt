@@ -1,0 +1,14 @@
+== v35_original bytes 2097152 magic b'ANDROID!'
+  kernel_size 0 ramdisk_size 1716799 header_version 0 os_version 0x00000000
+  header_size 0 dtb_size 0 recovery_dtbo_size 0
+  cmdline(0) = 
+  extra(0) = ''
+  payload_off 4096  payload_magic 81e7990e9630ea59
+  last_nonzero 1718846 trailing_zeros 378306
+== device_live bytes 2097152 magic b'ANDROID!'
+  kernel_size 0 ramdisk_size 1406106 header_version 0 os_version 0x18000168
+  header_size 0 dtb_size 0 recovery_dtbo_size 0
+  cmdline(0) = 
+  extra(0) = ''
+  payload_off 4096  payload_magic 273e0f87c370d0b9
+  last_nonzero 2097124 trailing_zeros 28

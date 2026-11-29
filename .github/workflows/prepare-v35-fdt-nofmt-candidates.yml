@@ -245,9 +245,27 @@ jobs:
                       raise RuntimeError(f"fdtget mismatch for FDT {idx}: {verify_flags!r} != {new_flags!r}")
               subprocess.run(["dtc","-q","-I","dtb","-O","dts","-o",str(roundtrip),str(cand)],check=True)
               if rows:
-                  source_norm = re.sub(r'(\\bfsmgr_flags\\s*=\\s*")[^"]*("\\s*;)',r'\\1<NOFORMAT>\\2',source_text)
-                  roundtrip_norm = re.sub(r'(\\bfsmgr_flags\\s*=\\s*")[^"]*("\\s*;)',r'\\1<NOFORMAT>\\2',roundtrip.read_text(encoding="utf-8",errors="replace"))
-                  if source_norm != roundtrip_norm:
+                  def normalize_target_metadata(dts_text):
+                      matches = metadata_ranges(dts_text)
+                      normalized = dts_text
+                      found = 0
+                      for start, end in reversed(matches):
+                          block = normalized[start:end]
+                          dev_m = re.search(r'\\bdev\\s*=\\s*"([^"]+)"\\s*;', block)
+                          mnt_m = re.search(r'\\b(?:mnt_point|mount_point)\\s*=\\s*"([^"]+)"\\s*;', block)
+                          if dev_m and dev_m.group(1) == "/dev/block/by-name/metadata":
+                              if not mnt_m or mnt_m.group(1) != "/metadata":
+                                  raise RuntimeError("metadata source found with invalid/missing mount point")
+                              block2, count = re.subn(r'(\\bfsmgr_flags\\s*=\\s*")[^"]*("\\s*;)',r'\\1<NOFORMAT>\\2',block,count=1)
+                              if count != 1:
+                                  raise RuntimeError("metadata fstab row lacks fsmgr_flags")
+                              normalized = normalized[:start] + block2 + normalized[end:]
+                              found += 1
+                      if found != 1:
+                          raise RuntimeError(f"expected one target metadata fstab node for normalization, found {found}")
+                      return normalized
+                  roundtrip_text = roundtrip.read_text(encoding="utf-8",errors="replace")
+                  if normalize_target_metadata(source_text) != normalize_target_metadata(roundtrip_text):
                       raise RuntimeError(f"non-target FDT properties changed after binary fdtput in FDT {idx}")
               check = subprocess.run([sys.executable,str(validator),"--fstab",str(candidate_fstab_path),"--fdt-dts",str(roundtrip)],
                                      stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)

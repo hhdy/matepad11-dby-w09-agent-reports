@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: r14-dby-w09-kleaf-build
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:

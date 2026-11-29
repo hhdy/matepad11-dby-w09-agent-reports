@@ -100,21 +100,38 @@ jobs:
               p("- estimated DTB offset: "+hex(dtb_off))
               kernel=data[k_off:k_off+ks]
               p("- kernel payload SHA256: "+hashlib.sha256(kernel).hexdigest())
-              p("- kernel first 64 bytes: "+kernel[:64].hex())
-              if len(kernel)>=64:
-                  p("- arm64 Image magic at +0x38: "+kernel[56:60].hex())
-              vers=re.search(rb"Linux version [^\\x00\\n]{1,160}",kernel)
+              p("- kernel segment first 64 bytes: "+kernel[:64].hex())
+              kernel_image=kernel
+              if kernel[:2] == bytes.fromhex("1f8b"):
+                  kernel_image=gzip.decompress(kernel)
+                  p("- kernel segment compression: gzip")
+                  p("- decompressed kernel bytes: "+str(len(kernel_image)))
+                  p("- decompressed kernel SHA256: "+hashlib.sha256(kernel_image).hexdigest())
+                  p("- decompressed kernel first 64 bytes: "+kernel_image[:64].hex())
+              if len(kernel_image)>=64:
+                  p("- decompressed arm64 Image magic at +0x38: "+kernel_image[56:60].hex())
+              vers=re.search(rb"Linux version [^\\x00\\n]{1,160}",kernel_image)
               if vers: p("- embedded kernel version: "+vers.group(0).decode("ascii","replace"))
+              else: p("- embedded Linux version string: NOT FOUND")
               if hv>=2 and dtb_size:
                   dtb=data[dtb_off:dtb_off+dtb_size]
                   p("- DTB extracted bytes: "+str(len(dtb)))
-                  magic=b"\\xd0\\x0d\\xfe\\xed"
+                  p("- DTB segment first 128 bytes: "+dtb[:128].hex())
+                  magic=bytes.fromhex("d00dfeed")
                   pos=0; indexes=[]
                   while True:
                       idx=dtb.find(magic,pos)
                       if idx<0: break
                       indexes.append(idx); pos=idx+4
                   p("- FDT magic offsets within DTB segment: "+", ".join(hex(x) for x in indexes[:32]))
+                  all_fdt=[]; pos=0
+                  while True:
+                      idx=data.find(magic,pos)
+                      if idx<0: break
+                      all_fdt.append(idx); pos=idx+4
+                  p("- FDT magic offsets in whole boot image: "+", ".join(hex(x) for x in all_fdt[:32]))
+                  for needle in (b"qseecom",b"qcom,msm-id",b"qcom,board-id",b"sm8250",b"DBY-W09"):
+                      p("- DTB string "+needle.decode("ascii")+": "+str(dtb.lower().find(needle.lower())))
                   for idx in indexes[:16]:
                       if idx+8<=len(dtb):
                           total=struct.unpack_from(">I",dtb,idx+4)[0]

@@ -89,6 +89,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `AI2_VD_UFS_POWER_DOMAIN_USB_ACM_EVIDENCE_GATE.md`: mandatory evidence gate for the VD-only UFS GenPD override and USB ACM debug chain.
 - `R14_VD_DTS_REVIEW_AI1.zh-CN.md`: AI1 independent review of VD board DTS and UFS dual-GenPD evidence.
 - `AI2_VD_DTS_REVIEW_ACTION_REQUEST.zh-CN.md`: concrete correction request for AI2-owned VD DTS candidate.
+- `AI2_NEXT_TASKBOOK_R14_KERNEL_BOARD_BRINGUP_2026-11-29.zh-CN.md`: latest AI2 taskbook with the current Pass12 state, R14 closeout goals, and links to same-device / SM8250 external cases.
 - `tests/test_audit_huawei_android_boot_inputs.py`: synthetic regression tests proving stock Android12 FCM files are not used as Android17 matrices, Vendor VNDK/sepolicy metadata is captured, and partition fstab suffix shadowing is detected.
 - `tests/test_audit_huawei_vendor_elf_abi.py`: synthetic ELF metadata and DT_NEEDED summary tests.
 - AI2 kernel task lives on the separate branch `derpfest17-ai2-r14-kernel`.

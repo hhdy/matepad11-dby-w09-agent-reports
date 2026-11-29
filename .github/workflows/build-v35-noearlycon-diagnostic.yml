@@ -206,7 +206,16 @@ jobs:
           dts = (OUT / "embedded-mainline-fdt.dts").read_text(errors="replace")
           match = re.search(r"ramoops@a3800000\s*\{(.*?)\n\s*\};", dts, re.S)
           ramoops_block = match.group(1) if match else ""
-          ramoops_ok = bool(match and "ramoops" in ramoops_block and re.search(r"reg\s*=\s*<0x0\s+0xa3800000\s+0x0\s+0x200000>", ramoops_block))
+          def dts_cells(prop):
+              m = re.search(re.escape(prop) + r"\s*=\s*<([^>]+)>", ramoops_block)
+              if not m:
+                  return []
+              try:
+                  return [int(x.strip(), 0) for x in m.group(1).split()]
+              except Exception:
+                  return []
+          ramoops_reg_cells = dts_cells("reg")
+          ramoops_ok = bool(match and "ramoops" in ramoops_block and ramoops_reg_cells == [0, 0xa3800000, 0, 0x200000])
           def dts_cell_value(prop):
               m = re.search(re.escape(prop) + r"\s*=\s*<([^>]+)>", ramoops_block)
               if not m:

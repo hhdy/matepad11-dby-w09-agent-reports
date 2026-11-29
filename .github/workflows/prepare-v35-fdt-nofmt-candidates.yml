@@ -99,6 +99,17 @@ jobs:
           fdts.append(inner_fdt)
           fdt_labels.append("shim_embedded_mainline")
           (OUT/"shim_embedded_mainline_source.dtb").write_bytes(inner_fdt)
+          for extra_off, extra_size, extra_sha, extra_label in (
+              (21585984, 125283, "d0f802316b724c405becac6e83423df5016638a79e495c891a229e67da4b4c4c", "shim_embedded_mtp_handset"),
+              (24305952, 131, "4d78abbb8f38582d2ccaa5e0e133897babc07085ab1efcf40eb8b0c19aac06d5", "shim_embedded_aux"),
+          ):
+              assert shim[extra_off:extra_off+4] == bytes.fromhex("d00dfeed")
+              extra_blob = shim[extra_off:extra_off+extra_size]
+              assert len(extra_blob) == extra_size and h(extra_blob) == extra_sha
+              fdts.append(extra_blob)
+              fdt_labels.append(extra_label)
+              (OUT/f"{extra_label}_source.dtb").write_bytes(extra_blob)
+
 
           def metadata_ranges(text):
               found = []
@@ -216,7 +227,7 @@ jobs:
           validator = Path("derpfest17/scripts/validate_lineage24_noformat.py")
           report = {"status":"PASS_CANDIDATE_GENERATED","boot_sha256":h(boot),"boot_bytes":len(boot),
                     "dtb_pool_offset":dtb_off,"dtb_pool_bytes":dtb_size,"dtb_pool_sha256":h(pool),
-                    "outer_fdt_count":4,"shim_embedded_fdt_sha256":h(inner_fdt),"shim_embedded_fdt_bytes":len(inner_fdt),"fdt_count_including_shim":len(fdts),"ramdisk_sha256":h(ramdisk_img),"ramdisk_header":{"version":rver,"page_size":rpage,"kernel_size":ksz,"ramdisk_size":rsz},
+                    "outer_fdt_count":4,"shim_embedded_fdt_sha256":h(inner_fdt),"shim_embedded_fdt_bytes":len(inner_fdt),"shim_fdt_count":3,"fdt_count_including_shim":len(fdts),"ramdisk_sha256":h(ramdisk_img),"ramdisk_header":{"version":rver,"page_size":rpage,"kernel_size":ksz,"ramdisk_size":rsz},
                     "ramdisk_fstab_original_sha256":h(original_fstab),"ramdisk_fstab_candidate_sha256":h(candidate_fstab),
                     "ramdisk_fstab_bytes":len(original_fstab),"ramdisk_fstab_changes":changed,
                     "candidate_fstab_sha256":h(candidate_fstab),"api_ident_note":"prior audit identifies /init as API 36; not API 37","fdt":[]}
@@ -261,6 +272,7 @@ jobs:
               if rows and check.returncode != 0:
                   raise RuntimeError(f"no-format validator failed for FDT {idx}: {check.stdout}")
               if not rows and check.returncode == 0:
+                  raise RuntimeError(f"unexpected validator PASS for FDT {idx} with no metadata node")
               txt = roundtrip.read_text(encoding="utf-8",errors="replace")
               hints = []
               for pat in (r'model\s*=\s*"[^"]+"',r'compatible\s*=\s*[^;]+;',r'qcom,msm-id\s*=\s*[^;]+;',r'qcom,board-id\s*=\s*[^;]+;'):
@@ -274,7 +286,6 @@ jobs:
                   "qcom_msm_id":msm_m.group(1) if msm_m else None,
                   "qcom_board_id":board_m.group(1) if board_m else ("present_without_cells" if "qcom,board-id;" in txt else None),
                   "metadata_rows":rows,"validator_exit":check.returncode,
-                  "validator_output":check.stdout.strip(),"identity_hints":hints[:20]})
                   "validator_output":check.stdout.strip(),"identity_hints":hints[:20]})
           (OUT/"FDT_NOFORMAT_CANDIDATE_REPORT.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
           md = ["# WQSQW v35 FDT no-format candidate preparation","","Status: PASS_CANDIDATE_GENERATED","",

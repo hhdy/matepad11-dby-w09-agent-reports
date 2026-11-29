@@ -1,6 +1,6 @@
 # R14 regulator / RPMhPD / OPP source semantics audit
 
-- Run: 46249082469
+- Run: 46249203290
 - R14: android17-6.18-2026-09_r14 / 26c72498ee16574e937fb78bfbbdd2c4ddf3e806
 - ACK comparison: android17-6.18.33_r00 / 8ad08f75ddf056e1ee600e1339e0463c5fcbdc9a
 - Scope: exact public source comparison only; no build or device operation.

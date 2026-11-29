@@ -1,0 +1,170 @@
+name: Focused Gitee v35 boot log and super input audit
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - .github/workflows/audit-gitee-v35-focused-log-trace.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout report repository
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+          fetch-depth: 0
+
+      - name: Retrieve small Gitee metadata and history
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            rm -rf /tmp/gitee-small
+            if git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:limit=2m --no-checkout --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-small; then
+              ok=1
+              break
+            fi
+            echo "clone attempt $attempt failed"
+            sleep $((attempt * 5))
+          done
+          test "$ok" -eq 1
+          git -C /tmp/gitee-small show HEAD:history_logs_extract.txt > /tmp/history_logs_extract.txt
+          git -C /tmp/gitee-small show HEAD:boot-ramdisk/README.md > /tmp/boot-readme.md
+          git -C /tmp/gitee-small show HEAD:gitee-assets/README.md > /tmp/assets-readme.md
+          git -C /tmp/gitee-small ls-tree -r --name-only HEAD > /tmp/tracked-paths.txt
+          git -C /tmp/gitee-small rev-parse HEAD > /tmp/gitee-head
+
+      - name: Build targeted real-device trace report with actual newlines
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, re
+
+          history = Path("/tmp/history_logs_extract.txt")
+          rows = history.read_text(errors="replace").splitlines()
+          paths = Path("/tmp/tracked-paths.txt").read_text(errors="replace").splitlines()
+          bootreadme = Path("/tmp/boot-readme.md").read_text(errors="replace")
+          assetsreadme = Path("/tmp/assets-readme.md").read_text(errors="replace")
+          out = Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          out.mkdir(parents=True, exist_ok=True)
+          report = []
+          def p(s=""):
+              report.append(str(s))
+          def redact(s):
+              s = re.sub(r"(?i)(password|passwd|token|api[_-]?key|secret)(\s*[:=]\s*)([^\s#]+)", r"\1\2[REDACTED]", s)
+              s = re.sub(r"(?i)(://[^/:\s@]+:)[^@/\s]+@", r"\1[REDACTED]@", s)
+              s = re.sub(r"(?i)(authorization\s*[:=]\s*)([^\s]+)", r"\1[REDACTED]", s)
+              return s
+          def windows(indices, before=4, after=7, cap=30):
+              merged=[]
+              for i in sorted(set(indices)):
+                  a=max(0,i-before); b=min(len(rows),i+after+1)
+                  if merged and a <= merged[-1][1]+2:
+                      merged[-1]=(merged[-1][0],max(merged[-1][1],b))
+                  else:
+                      merged.append((a,b))
+              for n,(a,b) in enumerate(merged[:cap],1):
+                  p("")
+                  p("#### Window "+str(n)+" (history lines "+str(a+1)+"-"+str(b)+")")
+                  for j in range(a,b):
+                      p(str(j+1)+": "+redact(rows[j])[:650])
+              if len(merged)>cap:
+                  p("- Additional merged windows omitted: "+str(len(merged)-cap))
+          def hit_indices(terms, require_all=False):
+              result=[]
+              for i,line in enumerate(rows):
+                  low=line.lower()
+                  matched=[t for t in terms if t.lower() in low]
+                  if (len(matched)==len(terms) if require_all else bool(matched)):
+                      result.append(i)
+              return result
+
+          p("# Focused Gitee v35 real-device log and super-input audit")
+          p("")
+          p("- Gitee HEAD: "+Path("/tmp/gitee-head").read_text().strip())
+          p("- History extract bytes: "+str(history.stat().st_size))
+          p("- History extract SHA256: "+hashlib.sha256(history.read_bytes()).hexdigest())
+          p("- History lines: "+str(len(rows)))
+          p("- Tracked repository paths: "+str(len(paths)))
+          p("- This report is read-only; no fastboot/ADB/device/partition command was run.")
+          p("")
+          p("## 1. Actual tracked image and build-input paths")
+          keypaths=[x for x in paths if re.search(r"(super|vendor|odm|cust|system|boot|ramdisk|vbmeta|dtbo|lpmake|build_super|mkfs)",x,re.I)]
+          for x in keypaths:
+              p("- "+x)
+          p("")
+          p("### Super-image conclusion")
+          actual_super=[x for x in paths if re.search(r"(^|/)(super[^/]*\.img|super[^/]*\.img\.(gz|xz|zst)|super[^/]*\.sparse)(\.|$)",x,re.I)]
+          p("- Tracked final super image files: "+(", ".join(actual_super) if actual_super else "NONE"))
+          p("- Gitee-assets README:")
+          for line in assetsreadme.splitlines():
+              if re.search(r"super|cust|odm|vendor|system|partition|lpmake|SHA256|raw bytes|GSI",line,re.I):
+                  p("  "+redact(line)[:500])
+          p("")
+          p("## 2. Boot README: real-device statements")
+          for i,line in enumerate(bootreadme.splitlines(),1):
+              if re.search(r"真机|EXT4-fs|loop1|apexd|noearlycon|AVB|verity|fastboot|super|format|erase|ramdisk|boot属性|kernel-only",line,re.I):
+                  p(str(i)+": "+redact(line)[:650])
+          p("")
+          p("## 3. Exact loop1/APEX occurrences in history")
+          loophits=hit_indices(["EXT4-fs (loop1)"])
+          p("- Exact EXT4-fs (loop1) lines: "+str(len(loophits)))
+          if loophits:
+              windows(loophits,before=6,after=9,cap=40)
+          else:
+              p("- Exact kernel marker not present in the history extract; README's repeated-stall statement is not independently traced to raw UART output here.")
+          p("")
+          p("## 4. v35 real-device package/session references")
+          anchor_terms=[
+              "boot_618_qseecom_cma_v35",
+              "ramdisk_initboot_a17_v2",
+              "boot_618_qseecom_cma_v35_noearlycon",
+              "super_a17_aosp_v35_qsee_cma",
+              "v35真机","v35 真机","v35 real","real-device v35"
+          ]
+          anchor_indices=hit_indices(anchor_terms)
+          p("- Matching anchor lines: "+str(len(anchor_indices)))
+          if anchor_indices:
+              windows(anchor_indices,before=5,after=8,cap=60)
+          else:
+              p("- No explicit v35 package anchor was found in the history extract.")
+          p("")
+          p("## 5. APEX / service / late boot indicators (ambiguous until session attribution)")
+          service_terms=["apexd","loop1","zygote","netd","qseecomd","keymaster","keystore2","system_server","adbd","boot_completed","FATAL","SIGABRT"]
+          indices=hit_indices(service_terms)
+          p("- Lines matching one or more service/late-boot markers: "+str(len(indices)))
+          if indices:
+              windows(indices,before=2,after=4,cap=80)
+          p("")
+          p("## 6. Interpretation")
+          p("- A mount-success line for loop1 is not a failure by itself. The first later error, stalled service transition, or loss of heartbeat must be identified.")
+          p("- The history extract contains older QEMU/VM sessions and earlier versions. Unless a window has explicit v35 package identity plus real-device/serial context, classify it as historical/ambiguous, not current v35 UART proof.")
+          p("- The Gitee repository contains compressed partition components and README reconstruction instructions, but no final super image file under the tracked paths.")
+          p("- Reconstructing super requires the exact stock/GSI system image hash and LP metadata/partition sizing, in addition to verified cust/odm/vendor components.")
+          p("- The README's format userdata / erase metadata lines are destructive and are not approved or executed.")
+          p("- No device was flashed, formatted, erased, rebooted, or read over ADB/fastboot.")
+          (out/"GITEE_V35_FOCUSED_LOG_AND_SUPER_INPUT_AUDIT.md").write_text("\n".join(report)+"\n",encoding="utf-8")
+          print("report_lines="+str(len(report))+" loop1_hits="+str(len(loophits))+" anchor_hits="+str(len(anchor_indices)))
+          PY
+
+      - name: Commit focused report
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_V35_FOCUSED_LOG_AND_SUPER_INPUT_AUDIT.md
+          git commit -m "Add focused v35 log and super input audit"
+          git fetch origin derpfest17-r14-port
+          git rebase origin/derpfest17-r14-port
+          git push origin HEAD:derpfest17-r14-port

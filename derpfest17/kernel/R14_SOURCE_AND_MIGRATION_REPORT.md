@@ -124,3 +124,20 @@ The exact R14 kernel common DTC 1.7.2-g52f07dcc compiled `dts/dby-w09-ack18-root
 
 Rootparam composite compile (DTC + fdtoverlay, disposable only): https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46256903299
 Rootparam report extraction verification: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46257126778
+
+
+## 2026-11-29 continuation — Pass12 current state and module-target interpretation
+
+The taskbook's required first action was rechecked. Pass12 run `46257498598`, job `141330258209`, remains `in_progress`: steps 1–8 succeeded; step 9 (`Build R14 DBY-W09 Image`) is still in progress; steps 10–13 and post-checkout remain pending. The artifact list is empty. GitHub's job-log download currently returns a temporary BlobNotFound response while the job is active, so there is no new build log or artifact to inspect yet. No duplicate build was launched.
+
+The Pass12 trigger text confirms the corrected modules patch now targets the actual multiline `make_goals = ["Image"]` block. This removes the Pass10 context failure but does not prove that `module_outs`, `kernel_modules_install`, or any distributable DBY-W09 module set exists.
+
+Official Kleaf docs were reviewed:
+- `kernel_build.module_outs` is the declaration of collected in-tree modules;
+- external modules use their own `kernel_module` / `ddk_module` targets;
+- `kernel_modules_install` stages selected modules and runs depmod;
+- initramfs/vendor_boot/system_dlkm distribution is a separate packaging layer.
+
+See [R14_MODULE_INVENTORY.md](R14_MODULE_INVENTORY.md) for the acceptance criteria and official links. A `modules` make goal alone is not sufficient evidence of a module inventory.
+
+Additional board-side findings are now recorded in [R14_EXTERNAL_CASE_STUDY_2026-11-29.md](R14_EXTERNAL_CASE_STUDY_2026-11-29.md): CoWave's defconfig has `BLK_DEV_DM=m` and no EROFS, its build script only runs `Image dtbs` without modules_install, and svesnav's boot repacker preserves the old partition tail/footer without recomputing AVB metadata. None of those workflows is copied. The stock `ttyMSM0` property also led to a UART12 GENI fallback audit; see the updated boot interface.

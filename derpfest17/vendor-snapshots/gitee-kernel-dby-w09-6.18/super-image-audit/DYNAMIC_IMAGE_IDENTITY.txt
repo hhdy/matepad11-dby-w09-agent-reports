@@ -1,0 +1,61 @@
+DYNAMIC IMAGE IDENTITY — PREP / READ-ONLY AUDIT
+Task: DYNAMIC_PARTITION_IMAGE_LOCATE_AND_READONLY_AUDIT (2026-11-30, JST)
+Host: Windows, Git Bash + WSL2 Ubuntu-24.04. No device access performed.
+
+[1] REAL FILE IDENTITY (not renamed, not moved, not modified)
+NAME            = super_a17_aosp_v35_qsee_cma.img
+FULL_PATH       = D:\Downloads\super_a17_aosp_v35_qsee_cma.img
+SIZE_BYTES      = 3,025,839,616
+SIZE_HUMAN      = 2.818 GiB (3.026 GB)
+CREATION_TIME   = 2026-11-30 00:25:39 (local +0800)
+LAST_WRITE_TIME = 2026-11-30 00:27:26 (local +0800)
+SHA256          = e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73
+SHA256_BASIS    = sha256sum on the original file, no conversion applied first
+
+[2] Format hint from file(1) (WSL Ubuntu-24.04)
+Android sparse image, version: 1.0, Total of 1835008 4096-byte output blocks in 113 input chunks.
+
+[3] FIRST 64 BYTES (od -An -tx1 -N64)
+00000000  3a ff 26 ed 01 00 00 00 1c 00 0c 00 00 10 00 00
+00000010  00 00 1c 00 71 00 00 00 00 00 00 00 c2 ca 00 00
+00000020  01 00 00 00 10 00 00 00 00 00 00 00 c1 ca 00 00
+00000030  42 00 00 00 0c 20 04 00 67 44 6c 61 34 00 00 00
+
+Field readout of the first 28 bytes (little-endian):
+  0x00 u32 = 0xed26ff3a  Android sparse magic
+  0x04 u16 = 1           major version
+  0x06 u16 = 0           minor version
+  0x08 u16 = 28          file header size
+  0x0a u16 = 12          chunk header size
+  0x0c u32 = 4096        block size
+  0x10 u32 = 1835008     total blocks
+  0x14 u32 = 113         total chunks
+  0x18 u32 = 0           image checksum (not computed by the packer)
+  0x1c first chunk: type 0xCAC2 FILL, 1 block, 16 bytes total
+  0x2c bytes 67 44 6c 61 = 0x616c4467 (LP geometry magic) at logical offset 4096
+
+NOTE ON NAMING
+The task statement warns the group-shared file is not named "super.img". The real
+basename recorded above is the one that exists on disk. The string "super" appears
+only as part of that basename and in the LP block-device name ("super"), never as an
+assumed or substituted filename. No rename was performed.
+
+[4] CANDIDATE SCAN OF THE DOWNLOAD DIRECTORY (D:\Downloads, single level, read-only)
+Files in 1-4 GiB window:
+  3,025,839,616  super_a17_aosp_v35_qsee_cma.img            <- the file the user attached by reference
+  2,237,141,952  NVIDIA_Broadcast_Offline_Blackwell_v2.1.0.40430082.exe
+                 excluded: Windows PE installer for NVIDIA Broadcast (Feb 2026),
+                 no relation to an Android dynamic-partition image.
+Other image-like files in the same directory, all outside the 1-4 GiB window:
+  100,663,296  boot_618_qseecom_cma_v35.img     (96 MiB, boot role)
+    2,097,152  ramdisk_initboot_a17_v2.img     (2 MiB, ramdisk role)
+    2,097,152  ramdisk_initboot_a17_v2 (1).img (2 MiB, ramdisk role)
+AMBIGUITY RESOLUTION: the user explicitly attached the 3,025,839,616-byte file to the
+task message, so the only 1-4 GiB sparse candidate is the referenced file. No
+second plausible candidate exists; AMBIGUOUS_STOP is not triggered.
+Status: IDENTIFIED (SOURCE_PATH_OK)
+
+[5] ACCESS DISCIPLINE
+- Read-only opens only (read/seek). No write, truncate, rename, move, recompress.
+- No ADB / fastboot / EDL / recovery / reboot / flash / erase / mkfs / lpmake.
+- No 2 GB file nor any extracted partition uploaded to GitHub.

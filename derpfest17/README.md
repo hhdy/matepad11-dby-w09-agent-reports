@@ -58,6 +58,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `MIGRATION_MATRIX.md`: what transfers from the previous 6.18.33 work and what must be revalidated.
 - `BUILD_PLAN.md`: staged plan and headless-first acceptance conditions.
 - `MILESTONE_ACCEPTANCE.md`: exact pass/fail evidence for the first boot milestone.
+- `REFERENCE_CASES.zh-CN.md`: public same-device Android/Linux cases and reusable bring-up guidance.
 - `device/huawei/dby_w09/`: initial DerpFest device/product files.
 - `vendor/huawei/dby_w09/README.md`: proprietary blob and VINTF input requirements.
 

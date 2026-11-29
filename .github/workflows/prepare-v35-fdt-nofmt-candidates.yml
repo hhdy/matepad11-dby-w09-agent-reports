@@ -1,0 +1,198 @@
+name: Prepare WQSQW v35 FDT no-format candidates
+
+on:
+  push:
+    branches: [derpfest17-wqsqw-v35-parity]
+    paths:
+      - .github/workflows/prepare-v35-fdt-nofmt-candidates.yml
+      - derpfest17/scripts/validate_lineage24_noformat.py
+      - derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/lineage24-first-stage/fstab.qcom.noformat
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: derpfest17-wqsqw-v35-parity
+          fetch-depth: 1
+
+      - name: Install device-tree compiler
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends device-tree-compiler
+
+      - name: Fetch and pin original WQSQW v35 images
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            rm -rf /tmp/gitee-v35
+            if git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:limit=25m --no-checkout --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-v35; then ok=1; break; fi
+            echo "Gitee clone retry $attempt"
+            sleep $((attempt * 5))
+          done
+          test "$ok" -eq 1
+          test "$(git -C /tmp/gitee-v35 rev-parse HEAD)" = "8a9b6649eb0ef70b3fc7ee19a62a02b709929fab"
+          git -C /tmp/gitee-v35 show HEAD:boot-ramdisk/boot_618_qseecom_cma_v35.img.gz > /tmp/boot_618_qseecom_cma_v35.img.gz
+          git -C /tmp/gitee-v35 show HEAD:boot-ramdisk/ramdisk_initboot_a17_v2.img > /tmp/ramdisk_initboot_a17_v2.img
+          sha256sum /tmp/boot_618_qseecom_cma_v35.img.gz /tmp/ramdisk_initboot_a17_v2.img
+          echo "GITEE_HEAD=$(git -C /tmp/gitee-v35 rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Extract original FDT pool and prepare no-format candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/fdt-nofmt
+          python3 - <<'PY'
+          import gzip, hashlib, json, re, struct
+          from pathlib import Path
+          import subprocess, sys
+
+          OUT = Path("out/fdt-nofmt")
+          boot_gz = Path("/tmp/boot_618_qseecom_cma_v35.img.gz").read_bytes()
+          boot = gzip.decompress(boot_gz)
+          h = lambda b: hashlib.sha256(b).hexdigest()
+          assert h(boot) == "93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb"
+          assert len(boot) == 100663296 and boot[:8] == b"ANDROID!"
+          kernel_size, ramdisk_size, second_size = struct.unpack_from("<III", boot, 8)
+          page = struct.unpack_from("<I", boot, 36)[0]
+          version = struct.unpack_from("<I", boot, 40)[0]
+          recovery_dtbo_size = struct.unpack_from("<I", boot, 1632)[0]
+          dtb_size = struct.unpack_from("<I", boot, 1648)[0]
+          dtb_off = ((page + kernel_size + ramdisk_size + second_size + recovery_dtbo_size + page - 1) // page) * page
+          assert (kernel_size, ramdisk_size, second_size, page, version, dtb_size, dtb_off) == (14608889, 0, 0, 4096, 2, 1664243, 0x00df0000)
+          pool = boot[dtb_off:dtb_off + dtb_size]
+          fdts, off = [], 0
+          while off < len(pool):
+              assert pool[off:off+4] == bytes.fromhex("d00dfeed")
+              total = struct.unpack_from(">I", pool, off+4)[0]
+              assert total >= 40 and off + total <= len(pool)
+              fdts.append(pool[off:off+total]); off += total
+          assert off == dtb_size and len(fdts) == 4
+
+          def metadata_ranges(text):
+              found = []
+              for m in re.finditer(r"(?m)^[ \\t]*metadata(?:@[A-Za-z0-9,._+\\-]+)?[ \\t]*\\{", text):
+                  op = text.find("{", m.start(), m.end())
+                  depth, quote, esc, line_comment, block_comment = 0, False, False, False, False
+                  i = op
+                  while i < len(text):
+                      c = text[i]; n = text[i+1] if i+1 < len(text) else ""
+                      if line_comment:
+                          if c == "\\n": line_comment = False
+                      elif block_comment:
+                          if c == "*" and n == "/": block_comment = False; i += 1
+                      elif quote:
+                          if esc: esc = False
+                          elif c == "\\\\": esc = True
+                          elif c == '"': quote = False
+                      else:
+                          if c == "/" and n == "/": line_comment = True; i += 1
+                          elif c == "/" and n == "*": block_comment = True; i += 1
+                          elif c == '"': quote = True
+                          elif c == "{": depth += 1
+                          elif c == "}":
+                              depth -= 1
+                              if depth == 0:
+                                  found.append((m.start(), i+1)); break
+                      i += 1
+                  else:
+                      raise RuntimeError("unterminated metadata node")
+              return found
+
+          def patch_dts(text):
+              ranges = metadata_ranges(text)
+              if not ranges: return text, []
+              result, rows = text, []
+              for start, end in reversed(ranges):
+                  block = result[start:end]
+                  dev = re.search(r'\\bdev\\s*=\\s*"([^"]+)"\\s*;', block)
+                  mount = re.search(r'\\bmount_point\\s*=\\s*"([^"]+)"\\s*;', block)
+                  flags_m = re.search(r'\\bfsmgr_flags\\s*=\\s*"([^"]*)"\\s*;', block)
+                  if not (dev and mount and flags_m):
+                      raise RuntimeError("metadata node missing dev/mount_point/fsmgr_flags")
+                  if dev.group(1) != "/dev/block/by-name/metadata" or mount.group(1) != "/metadata":
+                      raise RuntimeError("unexpected metadata mapping: " + repr((dev.group(1), mount.group(1))))
+                  before = flags_m.group(1)
+                  parts = [x.strip() for x in before.split(",") if x.strip()]
+                  after_parts = [x for x in parts if x.lower() not in {"formattable", "format"}]
+                  if "first_stage_mount" not in after_parts:
+                      raise RuntimeError("metadata row has no first_stage_mount")
+                  after = ",".join(after_parts)
+                  block2, count = re.subn(r'(\\bfsmgr_flags\\s*=\\s*")[^"]*("\\s*;)', lambda z: z.group(1)+after+z.group(2), block, count=1)
+                  if count != 1: raise RuntimeError("cannot patch metadata fsmgr_flags")
+                  result = result[:start] + block2 + result[end:]
+                  rows.append({"dev":dev.group(1),"mount_point":mount.group(1),"flags_before":before,
+                               "flags_after":after,"removed":[x for x in parts if x.lower() in {"formattable","format"}]})
+              rows.reverse()
+              return result, rows
+
+          noformat = Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/lineage24-first-stage/fstab.qcom.noformat")
+          validator = Path("derpfest17/scripts/validate_lineage24_noformat.py")
+          report = {"status":"PASS_CANDIDATE_GENERATED","boot_sha256":h(boot),"boot_bytes":len(boot),
+                    "dtb_pool_offset":dtb_off,"dtb_pool_bytes":dtb_size,"dtb_pool_sha256":h(pool),
+                    "fdt_count":len(fdts),"candidate_fstab_sha256":h(noformat.read_bytes()),"fdt":[]}
+          for idx, blob in enumerate(fdts):
+              src = OUT / f"source_fdt_{idx:02d}.dtb"
+              src_dts = OUT / f"source_fdt_{idx:02d}.dts"
+              cand_dts = OUT / f"candidate_fdt_{idx:02d}.dts"
+              cand = OUT / f"candidate_fdt_{idx:02d}.dtb"
+              roundtrip = OUT / f"candidate_fdt_{idx:02d}.roundtrip.dts"
+              src.write_bytes(blob)
+              subprocess.run(["dtc","-q","-I","dtb","-O","dts","-o",str(src_dts),str(src)],check=True)
+              patched, rows = patch_dts(src_dts.read_text(encoding="utf-8",errors="replace"))
+              cand_dts.write_text(patched,encoding="utf-8")
+              if rows:
+                  subprocess.run(["dtc","-q","-I","dts","-O","dtb","-o",str(cand),str(cand_dts)],check=True)
+              else:
+                  cand.write_bytes(blob)
+              subprocess.run(["dtc","-q","-I","dtb","-O","dts","-o",str(roundtrip),str(cand)],check=True)
+              check = subprocess.run([sys.executable,str(validator),"--fstab",str(noformat),"--fdt-dts",str(roundtrip)],
+                                     stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+              if rows and check.returncode != 0:
+                  raise RuntimeError(f"no-format validator failed for FDT {idx}: {check.stdout}")
+              if not rows and check.returncode == 0:
+                  raise RuntimeError(f"unexpected validator PASS for FDT {idx} with no metadata node")
+              txt = roundtrip.read_text(encoding="utf-8",errors="replace")
+              hints = []
+              for pat in (r'model\\s*=\\s*"[^"]+"',r'compatible\\s*=\\s*[^;]+;',r'qcom,msm-id\\s*=\\s*[^;]+;',r'qcom,board-id\\s*=\\s*[^;]+;'):
+                  hints += re.findall(pat,txt)
+              report["fdt"].append({"index":idx,"source_bytes":len(blob),"source_sha256":h(blob),
+                  "candidate_bytes":cand.stat().st_size,"candidate_sha256":h(cand.read_bytes()),
+                  "metadata_rows":rows,"validator_exit":check.returncode,
+                  "validator_output":check.stdout.strip(),"identity_hints":hints[:20]})
+          (OUT/"FDT_NOFORMAT_CANDIDATE_REPORT.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\\n")
+          md = ["# WQSQW v35 FDT no-format candidate preparation","","Status: PASS_CANDIDATE_GENERATED","",
+                "Host-only FDT candidate set. Original boot and ramdisk remain unchanged.",
+                "No boot repack, no ramdisk repack, no flashing, no device operation.","",
+                f"- boot SHA256: {h(boot)}",f"- FDT pool: {dtb_size} bytes; {len(fdts)} concatenated FDTs",
+                f"- candidate fstab SHA256: {h(noformat.read_bytes())}","",
+                "| FDT | Source bytes | Source SHA256 | Candidate bytes | Candidate SHA256 | Metadata nodes | Validator |",
+                "|---:|---:|---|---:|---|---:|---|"]
+          for x in report["fdt"]:
+              md.append(f"| {x['index']} | {x['source_bytes']} | {x['source_sha256']} | {x['candidate_bytes']} | {x['candidate_sha256']} | {len(x['metadata_rows'])} | {'PASS' if x['validator_exit']==0 else 'NO_METADATA_NODE'} |")
+          md += ["","## Limitations","",
+                 "- Runtime-selected FDT/DTBO and VD board-id 0x200e are not proven by static extraction.",
+                 "- FDTs without metadata nodes are kept byte-identical; no selection inference is made.",
+                 "- The ramdisk sample has an API 36 /init marker; it is not certified API 37.",
+                 "- No final ramdisk image or boot image was assembled.",
+                 "- Dynamic image has no independent vbmeta; AVB remains separate.",
+                 "- Candidate FDTs are not approved for flashing."]
+          (OUT/"FDT_NOFORMAT_CANDIDATE_REPORT.md").write_text("\\n".join(md)+"\\n")
+          print(json.dumps(report,indent=2,ensure_ascii=False))
+          PY
+
+      - name: Upload host-only FDT candidate evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: WQSQW-v35-FDT-noformat-candidates
+          path: out/fdt-nofmt/
+          if-no-files-found: error
+          retention-days: 14

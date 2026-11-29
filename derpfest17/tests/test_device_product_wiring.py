@@ -44,6 +44,14 @@ class DeviceProductWiringTests(unittest.TestCase):
         )
         self.assertTrue((DEVICE / "rootdir" / "fstab.qcom").is_file())
 
+    def test_first_stage_fstab_has_the_observed_physical_metadata_mount(self) -> None:
+        fstab = (DEVICE / "rootdir" / "fstab.qcom").read_text(encoding="utf-8")
+        self.assertRegex(
+            fstab,
+            r"(?m)^/dev/block/by-name/metadata\\s+/metadata\\s+ext4\\s+"
+            r"rw,noatime,nosuid,nodev,discard\\s+wait,first_stage_mount,check,formattable$",
+        )
+
     def test_device_matrix_is_wired_without_overwriting_other_inputs(self) -> None:
         board = (DEVICE / "BoardConfig.mk").read_text(encoding="utf-8")
         self.assertIn("DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE +=", board)

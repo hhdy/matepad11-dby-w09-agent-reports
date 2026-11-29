@@ -92,6 +92,7 @@ The prior ROUND144 review of ACK 6.18.33 found that `required_dev_index=0` corre
 - R14 Clang/Rust/JDK pin discovery: pending workflow result.
 - R14 Kleaf target query and Kconfig resolution: pending workflow result.
 - R14 Image build: pending workflow result.
+- Exact R14-vs-6.18.33 regulator/GenPD/RPMhPD/OPP source semantics: VERIFIED STATIC-SOURCE; 8/8 API contract checks passed. The exact diff shows only four regulator-core export additions and one SM8750 UFS PHY init-table addition; the relevant DRMS, GenPD, RPMhPD, OPP and UFS host implementations are unchanged. See [R14 power/OPP semantics report](R14_POWER_OPP_SEMANTICS_REPORT.md).
 - DTB/DTBO, modules, ABI/vermagic and device boot: NOT RUN.
 
 Build workflow: https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46248680208

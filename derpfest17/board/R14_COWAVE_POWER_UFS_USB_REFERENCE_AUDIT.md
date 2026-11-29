@@ -160,3 +160,22 @@ When a provider has an input-supply name but no resolvable parent phandle, the r
 **R14 integration gate:** before retaining a no-parent provider, the exact pinned R14 `qcom-rpmh-regulator.c`, RPMh binding, regulator-core `regulator_resolve_supply()` / dummy fallback path, and resolved runtime configuration must be checked together. Then the disposable candidate must pass the R14 `dt_binding_check` / `dtbs_check` subset and report whether any regulator is backed by a dummy supply or deferred provider. The existing R14-vs-6.18.33 source delta report does not list `qcom-rpmh-regulator.c` among changed paths, but that path-level inventory is not a substitute for recording the exact R14 file hash and runtime supply-resolution result.
 
 **Decision tightened:** CoWave demonstrates that its own HOS4.2 / Linux 7.3.4 setup can run with this DTS shape. It does not prove the same no-parent RPMh provider path is schema-clean or runtime-safe on ACK R14. Keep the current VD candidate marked **NOT FOR FLASH / POWER-PARENT GATE OPEN** until the exact-source supply-resolution test is complete. Do not insert guessed `vph_pwr` or other physical parents to silence warnings.
+
+
+## 11. ACM startup timing — CoWave and svesnav are different paths
+
+The initramfs investigation found an important distinction:
+
+- CoWave's shipped `dby-console.service` is a root-filesystem systemd unit with `After=sys-kernel-config.mount`, enabled for `multi-user.target`. Its `dby-console.sh` mounts/configures ACM + ECM in configfs and then runs a command loop on `/dev/ttyGS0`. This is useful for post-rootfs rescue, but by itself it is **not an early first-stage console**.
+- svesnav's `sd_root_init.sh` mounts configfs and creates an ACM-only gadget in initramfs before it searches for and mounts the ext4 SD root. Its comments explicitly rely on the later `serial-getty@ttyGS0` service after switch_root. The USB-C README says the controller/PHY drivers are built-in so the initramfs can expose that serial gadget. This is a concrete earlier-stage design reference, but it is a Linux 7.0 / HOS4.2 / VG (0x206a) port and its DTS wiring is not copied.
+
+For this project, AI2's responsibility remains the R14 built-in controller/PHY/gadget driver support and the board-side wiring. The initramfs gadget setup and getty belong to AI1's ramdisk/first-stage integration and must be handed off, not implemented in AI2's Android product/ramdisk tree.
+
+Required evidence ladder for the R14/VD implementation remains:
+1. resolved R14 Kconfig confirms the exact drivers built-in;
+2. R14 Image contains the corresponding drivers;
+3. HOS4.3 VD USB1 wrapper, DWC3 and HS/QMP PHY successfully probe;
+4. AI1 initramfs creates the ConfigFS ACM gadget and binds the UDC before switching root;
+5. host enumerates the serial interface and receives kernel/initramfs output.
+
+Current project status is still UNKNOWN at levels 2–5; Pass12's final .config and output validation is still pending. No USB ACM success is claimed for this project.

@@ -193,8 +193,13 @@ jobs:
           print("COMMON_PROJECTS:")
           for x in matches:
               print(x.attrib)
-          if not matches:
-              raise SystemExit("manifest has no kernel/common project")
+          if len(matches) != 1:
+              raise SystemExit("manifest must contain exactly one kernel/common project")
+          revision = matches[0].get("revision", "")
+          if revision != expected:
+              raise SystemExit(f"manifest common revision mismatch: {revision} != {expected}")
+          open(p.replace(".xml", "-common-revision.txt"), "w").write(revision + "\n")
+          print("MANIFEST_COMMON_REVISION_VERIFIED=" + revision)
           PY
           sha256sum "$ART/manifest_$R14_BUILD_ID.xml" | tee "$ART/manifest.sha256"
           echo "MANIFEST_FETCH=PASS" | tee "$ART/manifest-fetch.txt"
@@ -219,15 +224,17 @@ jobs:
           printf 'R14_TAG_OBJECT=%s\nR14_PEELED_COMMIT=%s\n' "$r14_tag_object" "$r14_peeled" | tee "$ART/r14-tag-identity.txt"
           test "$r14_tag_object" = "$R14_TAG_OBJECT"
           test "$r14_peeled" = "$R14_COMMIT"
-          manifest_head="$(git -C common rev-parse HEAD)"
-          echo "MANIFEST_COMMON_HEAD=$manifest_head" | tee "$ART/manifest-common-head.txt"
+          manifest_revision="$(cat "$ART/manifest_$R14_BUILD_ID-common-revision.txt")"
+          echo "MANIFEST_COMMON_REVISION=$manifest_revision" | tee "$ART/manifest-common-head.txt"
+          test "$manifest_revision" = "$R14_COMMIT"
           git -C common status --porcelain | tee "$ART/common-status-before.txt"
           test -z "$(git -C common status --porcelain)"
-          # The CI manifest records the build's multi-project snapshot. For this
-          # migration audit, pin the kernel/common worktree to the separately
-          # verified R14 release tag before comparing/applying patches.
+          # The manifest revision and annotated release tag have both been
+          # independently checked. Explicitly detach before asking Git for HEAD:
+          # some repo clients leave the project worktree without a usable HEAD
+          # symbolic state until this checkout is performed.
           git -C common checkout --detach "$R14_COMMIT"
-          actual="$(git -C common rev-parse HEAD)"
+          actual="$(git -C common rev-parse --verify HEAD)"
           tree="$(git -C common rev-parse 'HEAD^{tree}')"
           printf 'R14_COMMON_HEAD=%s\nR14_COMMON_TREE=%s\n' "$actual" "$tree" | tee "$ART/r14-common-head.txt"
           test "$actual" = "$R14_COMMIT"
@@ -364,6 +371,7 @@ jobs:
             if [ -f "$ART/manifest.sha256" ]; then cat "$ART/manifest.sha256"; fi
             if [ -f "$ART/r14-tag-identity.txt" ]; then cat "$ART/r14-tag-identity.txt"; fi
             if [ -f "$ART/r14-common-head.txt" ]; then cat "$ART/r14-common-head.txt"; fi
+            if [ -f "$ART/manifest_$R14_BUILD_ID-common-revision.txt" ]; then echo "MANIFEST_COMMON_REVISION=$(cat "$ART/manifest_$R14_BUILD_ID-common-revision.txt")"; fi
             if [ -f "$ART/common-remotes.txt" ]; then cat "$ART/common-remotes.txt"; fi
             if [ -f "$ART/ack-633-tag-identity.txt" ]; then cat "$ART/ack-633-tag-identity.txt"; fi
             if [ -f "$ART/r14-vs-633-diff-stat.txt" ]; then cat "$ART/r14-vs-633-diff-stat.txt"; fi

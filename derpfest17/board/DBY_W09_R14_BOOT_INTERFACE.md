@@ -14,16 +14,19 @@ Each field is graded VERIFIED, STATIC-ONLY, INFERRED or UNKNOWN. VERIFIED means 
 | Source commit | `26c72498ee16574e937fb78bfbbdd2c4ddf3e806` | VERIFIED |
 | GKI build ID | `16943748` | VERIFIED |
 | Source tree | `d50844ca0c3ef306d8569b6524df2f8fde7607ce` | VERIFIED |
-| Expected release string | `6.18.32-android17-5-g26c72498ee16-ab16943748-4k` | STATIC-ONLY (taskbook expectation; no R14 Image output yet) |
-| Page size | 4 KB | STATIC-ONLY (required target; not yet read from R14 build output) |
+| Expected release string | `6.18.32-android17-5-g26c72498ee16-ab16943748-4k` | STATIC-ONLY (not yet read from the built Image) |
+| Page size | 4 KB | STATIC-ONLY (Pass 4 validator did not yet assert `CONFIG_ARM64_4K_PAGES`) |
 
 Manifest-pinned build tools have now been discovered and verified: JDK 11, Android Clang 22.0.1 (`r584948c`), Rust `1.91.1.p3`, and Bazel `8.7.0`. These are build-tool identities only; they do not establish an Image hash or successful compile.
 
 ## 2. Image and matching modules
 
-- R14 Image SHA-256: **UNKNOWN — R14 Image build not yet completed/validated**.
-- Image size and ELF/Image format inspection: UNKNOWN.
-- Complete matching module inventory: UNKNOWN.
+- R14 Image SHA-256: `1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e` — VERIFIED build output from successful run `46249453450`; not yet accepted as the AI1 handoff Image because Pass 4 did not explicitly validate the 4K-page symbol or ext4 first-stage requirement.
+- Image size: `44,685,824` bytes — VERIFIED in run `46249453450`.
+- Matching `System.map` SHA-256: `281d610cd399d3671503ae0635edf8189615357db3d6587f3fe9b4d252c2b273` — VERIFIED.
+- `vmlinux` SHA-256: `c733bcdbb5810e986bf4159ee1b53f9fd325e3bb7576fe5b7ce4cc4276546351` — VERIFIED.
+- Resolved `.config` SHA-256: `2112b7fcf5bbf20184401f55ad110d2668a5ed89536075ca6c3ef345dd187a57` — VERIFIED for the Pass 4 build input.
+- Complete matching module inventory: UNKNOWN — Pass 4 built only `//common:dby_w09` Image outputs; no module targets were built.
 - Module SHA-256 values: UNKNOWN.
 - Module vermagic, ABI/symbol dependencies and signing requirements: UNKNOWN.
 - The 6.18.33 Image and modules are explicitly excluded; do not mix them into this R14 interface.
@@ -126,4 +129,12 @@ The following prevent a PASS or a first-boot-ready handoff:
 
 This file is an **incomplete static interface contract**, not an instruction to package or boot. AI1 may use the immutable R14 source identity and the explicitly graded static node names, but must not consume any 6.18.33 binary/module, assume an unverified boot-device path, or treat the candidate board DTS/config as production-ready.
 
-No device was accessed; no bootloader, partition, or firmware was modified; no image was flashed.\n\n## Latest build evidence and acceptance boundary\n\nPass 4 run `46249453450` completed successfully, including exact 58-project manifest sync, pinned toolchain discovery, nine patch applications, Bazel analysis, `//common:dby_w09` Image compilation, and the then-current 35-symbol Kconfig closure validator. Its Image and `.config` hashes are listed above. This proves a reproducible R14 Image compile for that earlier fragment revision only.\n\nThe interface was then tightened after comparing against AI1's current first-stage fstab contract: `CONFIG_EXT4_FS=y` is required for the stock `/metadata` ext4 first-stage mount and retained ext4→EROFS alternatives; `CONFIG_ARM64_4K_PAGES=y` is now explicitly pinned and validated. A new build must pass this expanded closure before the Image is promoted to AI1.\n\nThe current Pass 5 target-discovery run is `46252056842`; it is still in progress. Its results must be published and checked before any module/DTB target is selected. No modules or production DBY-W09 VD DTB/DTBO are currently accepted.
+No device was accessed; no bootloader, partition, or firmware was modified; no image was flashed.
+
+## Latest build evidence and acceptance boundary
+
+Pass 4 run `46249453450` completed successfully, including exact 58-project manifest sync, pinned toolchain discovery, nine patch applications, Bazel analysis, `//common:dby_w09` Image compilation, and the then-current 35-symbol Kconfig closure validator. Its Image and `.config` hashes are listed above. This proves a reproducible R14 Image compile for that earlier fragment revision only.
+
+The interface was then tightened after comparing against AI1's current first-stage fstab contract: `CONFIG_EXT4_FS=y` is required for the stock `/metadata` ext4 first-stage mount and retained ext4→EROFS alternatives; `CONFIG_ARM64_4K_PAGES=y` is now explicitly pinned and validated. A new build must pass this expanded closure before the Image is promoted to AI1.
+
+The current Pass 5 target-discovery run is `46252056842`; its results must be published and checked before any module/DTB target is selected. No modules or production DBY-W09 VD DTB/DTBO are currently accepted.

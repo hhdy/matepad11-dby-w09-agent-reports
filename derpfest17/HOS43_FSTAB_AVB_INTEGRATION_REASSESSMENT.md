@@ -68,18 +68,18 @@ File: device/huawei/dby_w09/rootdir/fstab.qcom
 - The product now stages the same candidate file as both fstab.default and fstab.qcom. The existing ROUND2 getprop capture records ro.boot.fstab_suffix=default and ro.boot.hardware=qcom, so default is the primary suffix and qcom the hardware fallback. R14 must preserve these values and confirm no earlier ODM/Vendor fstab.default shadows the ramdisk copy.
 - The final live FDT must not override the ramdisk fstab with stale /firmware/android/fstab.
 
-### Metadata mount remains a required follow-up
+### Metadata mount is present in the Android17 candidate; R14 ueventd revalidation remains open
 
 Stock HOS4.3 FDT includes a physical /metadata ext4 entry marked first_stage_mount, with check,formattable, and no AVB flag. It is not part of super.
 
-The existing ROUND2 ADB capture round2-adb/partition_names_redacted.txt is headed by `adb shell ls -l /dev/block/by-name` and records `/dev/block/by-name/metadata -> /dev/block/sda32`. The same ROUND2 `adb_getprop_redacted.txt` records `ro.boot.boot_devices=soc/1d84000.ufshc`, `ro.boot.fstab_suffix=default`, and `ro.boot.hardware=qcom`. This is static device-capture evidence, not a fresh R14 boot observation.
+The existing ROUND2 ADB capture round2-adb/partition_names_redacted.txt records `/dev/block/by-name/metadata -> /dev/block/sda32`. The same ROUND2 `adb_getprop_redacted.txt` records `ro.boot.boot_devices=soc/1d84000.ufshc`, `ro.boot.fstab_suffix=default`, and `ro.boot.hardware=qcom`. These are static HOS4.3 runtime-capture facts, not fresh R14 observations.
 
 Current static evidence:
 - `ro.boot.boot_devices=soc/1d84000.ufshc`;
 - `ro.boot.fstab_suffix=default`;
 - `ro.boot.hardware=qcom`;
 - `/dev/block/by-name/metadata -> /dev/block/sda32`.
-The candidate now uses `/dev/block/by-name/metadata`, preserving `rw,noatime,nosuid,nodev,discard` and `wait,first_stage_mount,check,formattable`, without AVB/logical flags. Remaining confirmation: R14 UFS/uEventd must expose the same `/dev/block/by-name/metadata` symlink before first-stage fs_mgr processes the row; partition size is not recorded in the current sanitized capture.
+The candidate now includes `/dev/block/by-name/metadata`, preserving `rw,noatime,nosuid,nodev,discard` and `wait,first_stage_mount,check,formattable`, without AVB/logical flags. Remaining confirmation: the R14 UFS/ueventd path must expose the same global `/dev/block/by-name/metadata` symlink before first-stage fs_mgr processes the row; partition size remains absent from the sanitized capture.
 
 The stock /version, /preload, /preas, /vendor/preavs, and /patch_hw mounts are auxiliary/nofail and remain deferred from the first headless boot milestone until their exact block paths and framework dependencies are demonstrated.
 

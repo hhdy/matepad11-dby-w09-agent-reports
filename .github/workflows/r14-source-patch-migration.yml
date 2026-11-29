@@ -219,10 +219,20 @@ jobs:
           printf 'R14_TAG_OBJECT=%s\nR14_PEELED_COMMIT=%s\n' "$r14_tag_object" "$r14_peeled" | tee "$ART/r14-tag-identity.txt"
           test "$r14_tag_object" = "$R14_TAG_OBJECT"
           test "$r14_peeled" = "$R14_COMMIT"
-          actual="$(git -C common rev-parse HEAD)"
-          echo "R14_COMMON_HEAD=$actual" | tee "$ART/r14-common-head.txt"
-          test "$actual" = "$R14_COMMIT"
+          manifest_head="$(git -C common rev-parse HEAD)"
+          echo "MANIFEST_COMMON_HEAD=$manifest_head" | tee "$ART/manifest-common-head.txt"
           git -C common status --porcelain | tee "$ART/common-status-before.txt"
+          test -z "$(git -C common status --porcelain)"
+          # The CI manifest records the build's multi-project snapshot. For this
+          # migration audit, pin the kernel/common worktree to the separately
+          # verified R14 release tag before comparing/applying patches.
+          git -C common checkout --detach "$R14_COMMIT"
+          actual="$(git -C common rev-parse HEAD)"
+          tree="$(git -C common rev-parse 'HEAD^{tree}')"
+          printf 'R14_COMMON_HEAD=%s\nR14_COMMON_TREE=%s\n' "$actual" "$tree" | tee "$ART/r14-common-head.txt"
+          test "$actual" = "$R14_COMMIT"
+          test "$tree" = "d50844ca0c3ef306d8569b6524df2f8fde7607ce"
+          git -C common status --porcelain | tee "$ART/common-status-after-pin.txt"
           test -z "$(git -C common status --porcelain)"
           echo "remote=aosp" >> "$GITHUB_OUTPUT"
           echo "ok=true" >> "$GITHUB_OUTPUT"

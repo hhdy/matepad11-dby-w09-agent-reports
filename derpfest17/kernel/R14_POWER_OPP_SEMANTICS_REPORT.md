@@ -69,3 +69,16 @@ A broader exact-path unified diff (R14 vs 6.18.33) was completed in run `4625414
 5. **USB baseline delta.** R14 changes `drivers/usb/core/driver.c` by removing Android USB suspend/resume trace hooks; `drivers/usb/gadget/function/f_midi.c` and `u_audio.c` also change. The taskbook-critical DWC3 core/QCOM glue, ConfigFS Kconfig/ACM function, QMP USB Combo/USB drivers and QUSB2 driver source files are unchanged between these exact commits. Their existence and exact Kconfig contracts are separately documented in [R14 USB debug source audit](R14_USB_DEBUG_KCONFIG_AUDIT.md).
 
 The broader unified diff SHA-256 is `d3faea803740a9e00d573084258822e05f2690a1ed6c700d29f2380635e027a5`; full selected hunks are retained in the run artifact. These findings are STATIC-SOURCE only and do not change the existing MMCX ARC-parent/runtime caveat.
+
+
+## 6. Exact R14 regulator-core parent fallback semantics (2026-11-29)
+
+The immutable R14-vs-6.18.33 relevant diff is available as artifact `r14-relevant-source-delta` from run `46254149594`; `R14_RELEVANT_SOURCE_DIFF.patch` SHA-256 is `d3faea803740a9e00d573084258822e05f2690a1ed6c700d29f2380635e027a5`. The `drivers/regulator/core.c` hunks remove only four GPL export lines (`regulator_check_voltage`, `regulator_check_consumers`, `regulator_do_balance_voltage`, `regulator_coupler_register`). The R14 diff does not alter `have_full_constraints()`, `regulator_resolve_supply()` or dummy-regulator registration. The relevant diff contains no hunk for `drivers/regulator/qcom-rpmh-regulator.c`.
+
+In the inherited core:
+- `have_full_constraints()` is true when `has_full_constraints` is set **or** `of_have_populated_dt()` is true.
+- `regulator_resolve_supply()` performs DT and parent-device lookup for each provider `supply_name`; if no parent is found and full constraints are active, it resolves to `dummy_regulator_rdev`. If full constraints are not active, it defers with `-EPROBE_DEFER`.
+- `dummy_regulator_rdev` is registered by `regulator_dummy_init()` during regulator core init; `dummy.o` is built with `CONFIG_REGULATOR`.
+- The RPMh provider sets `rdesc.supply_name` from each rail descriptor and registers the provider, so missing upstream `vdd-*-supply` is handled by a dummy parent on a populated-DT system.
+
+This makes a no-parent RPMh provider DTS shape **software-compatible** with the inherited R14 core; it is not evidence of an electrical parent. The dummy regulator assumes the upstream input is physically present and enabled, and the OS has no control/telemetry for it. Therefore do not fabricate `vph_pwr`, fixed-voltage rails or ARC/proxy parent edges. Keep the PMIC physical-parent/electrical validation gate open, while removing the earlier software-only defer concern. The UFS consumer VCC/VCCQ/VCCQ2 supply references remain explicit and separate from provider input-parent resolution.

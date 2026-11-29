@@ -37,7 +37,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 | R14 kernel + matching modules build | AI2 WORKSTREAM / PENDING |
 | DBY-W09 DTB/DTBO build | AI2 WORKSTREAM / PENDING |
 | Android first-stage init + super/EROFS mounts | NOT BOOT-TESTED |
-| Huawei Vendor strategy | PRESERVE ORIGINAL VENDOR; exact target FCM / `checkvintf` still PENDING |
+| Huawei Vendor / FCM | target-level UNKNOWN; DerpFest17 omits FCM5, so conditional matrix blocker PENDING |
 | Zygote + system_server + boot-completed validation | NOT ACHIEVED |
 | Display / GPU / launcher visual validation | DEFERRED |
 | Touch and full peripheral service stack | DEFERRED |

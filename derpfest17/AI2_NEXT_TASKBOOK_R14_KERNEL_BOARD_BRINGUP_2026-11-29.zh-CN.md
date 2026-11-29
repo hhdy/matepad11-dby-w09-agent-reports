@@ -362,6 +362,16 @@ Huawei ABL 的 selector 行为以本项目反汇编和本机实际证据优先�
 11. 历史 Pass4 Image build（仅旧配置对照）：https://github.com/hhdy/matepad11-dby-w09-agent-reports/actions/runs/46249453450
 12. 项目现有公开案例汇总：https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/REFERENCE_CASES.zh-CN.md
 
+## 6.1 Gitee DBY-W09 仓库补充入口
+
+AI1 新增了 [Gitee DBY-W09 repository triage report](GITEE_DBW09_REPOSITORY_TRIAGE_2026-11-29.zh-CN.md)。目前能从配套公开工具源码确认的 Gitee 仓库为：
+
+- Gitee 配置目录：https://gitee.com/fanyantao4110/matepad11-system-config
+- raw JSON 基址：https://gitee.com/fanyantao4110/matepad11-system-config/raw/master/json/
+- 配套说明源码：https://github.com/fanyantao4110/hw-qcom-toolbox/blob/master/README.md
+
+该 Gitee 仓库当前能确认的用途是按机型分组的第三方系统/底包目录、处理器/工具配置和 FAQ；不能把它误认为 kernel/DTS 源码仓库。AI1 当前环境无法直接打开 Gitee raw 内容，所以请 AI2 在可访问 Gitee 的环境里按补充报告要求固定 commit、解析 JSON 并继续全站搜索其它 DBY-W09 代码仓库。不要把 HOS4.2/VG/其他 RAM 容量的固件或板级值直接用于 HOS4.3 VD / 12GB 目标。
+
 ## 7. 遇到问题时：必须主动上网查找可借鉴案例
 
 **允许并鼓励 AI2 主动上网搜索。不要把现有仓库里没有答案当成无法继续的理由。**

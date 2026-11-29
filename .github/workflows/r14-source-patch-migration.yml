@@ -64,10 +64,38 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          url="https://ci.android.com/builds/submitted/$R14_BUILD_ID/manifest_$R14_BUILD_ID.xml"
-          if ! curl --retry 2 --retry-delay 2 -fsSL "$url" -o "$ART/manifest_$R14_BUILD_ID.xml"; then
-            echo "MANIFEST_FETCH=BLOCKED" | tee "$ART/manifest-fetch.txt"
-            echo "The official CI manifest_$R14_BUILD_ID.xml was not retrievable from the documented CI build root URL." | tee -a "$ART/manifest-fetch.txt"
+          base="https://ci.android.com/builds/submitted/$R14_BUILD_ID"
+          found=false
+          : > "$ART/manifest-fetch-attempts.txt"
+          for url in \
+            "$base/manifest_$R14_BUILD_ID.xml" \
+            "$base/kernel_aarch64/latest/manifest_$R14_BUILD_ID.xml" \
+            "$base/kernel_aarch64/latest/manifest.xml"; do
+            echo "TRY $url" | tee -a "$ART/manifest-fetch-attempts.txt"
+            if curl --retry 1 --retry-delay 1 -fsSL "$url" -o "$ART/manifest_$R14_BUILD_ID.xml"; then
+              if python3 - "$ART/manifest_$R14_BUILD_ID.xml" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          try:
+              root = ET.parse(sys.argv[1]).getroot()
+              ok = any(x.get("path") == "common" or x.get("name") == "kernel/common" for x in root.findall("project"))
+              raise SystemExit(0 if ok else 1)
+          except Exception:
+              raise SystemExit(1)
+          PY
+              then
+                echo "FOUND $url" | tee -a "$ART/manifest-fetch-attempts.txt"
+                found=true
+                break
+              fi
+            fi
+          done
+          if [ "$found" != true ]; then
+            echo "Artifact endpoint response probe:" | tee "$ART/manifest-fetch.txt"
+            curl -sS -L -D "$ART/r14-artifact-headers.txt" -o "$ART/r14-artifact-index.bin" "$base/kernel_aarch64/latest" || true
+            file "$ART/r14-artifact-index.bin" 2>&1 | tee -a "$ART/manifest-fetch.txt" || true
+            head -c 4000 "$ART/r14-artifact-index.bin" 2>/dev/null | strings | tee -a "$ART/manifest-fetch.txt" || true
+            echo "MANIFEST_FETCH=BLOCKED" | tee -a "$ART/manifest-fetch.txt"
+            cat "$ART/manifest-fetch-attempts.txt" >> "$ART/manifest-fetch.txt"
             echo "ok=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi

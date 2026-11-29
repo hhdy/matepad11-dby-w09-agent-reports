@@ -83,7 +83,7 @@ CONFIG_EXT4_FS=y
 # composition and matching /lib/modules metadata have not been proven.
 
 # ---------------------------------------------------------------------------
-# USB1 host-debug gadget driver prerequisites (R14 source-audited)
+# USB1 dual-role USB-C + ACM debug driver prerequisites (R14 source-audited)
 #
 # HOS4.3 stock sys.usb.controller=a600000.dwc3 maps to SM8250 usb_1_dwc3.
 # That node uses usb_1_qmpphy (QMP Combo) and usb_1_hsphy (SNPS Femto V2).

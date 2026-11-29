@@ -176,3 +176,8 @@ The [CoWave reference audit](R14_COWAVE_POWER_UFS_USB_REFERENCE_AUDIT.md) now di
 The stock property capture records `ro.boot.console=ttyMSM0`. The SM8250 SoC DTSI defines UART12 as a GENI debug UART at `0x00a90000`, and the QCOM GENI serial driver registers its console as `ttyMSM`. The same-model CoWave DBY-W09 Linux 7.3.4 patch explicitly sets `serial0 = &uart12` and enables `&uart12`.
 
 However, the HOS4.3 ROUND138 Entry2/Entry8 comparison reports no UART/serial/console property in the variant overlay delta. The CoWave UART12 enablement is a base-board DTS choice, not an Entry2 variant setting. Since the final post-ABL HOS4.3 FDT and the external physical UART connector/pad access are unavailable, UART12 remains a **leading fallback candidate / STATIC-ONLY**, not a confirmed R14 debug route. Do not add `status = "okay"`, `serial0` alias or `console=ttyMSM0` to the R14 candidate until HOS4.3 base-FDT evidence confirms them.
+
+
+### UFS HBA supply clarification
+
+ROUND138 Entry2 carries both `vdd-hba-supply` and `vdd-hba-fixed-regulator`. The UFS binding defines this as an optional regulator supply; it is not synonymous with the SoC node's `power-domains = <&gcc UFS_PHY_GDSC>`. The current candidate deliberately omits the optional HBA supply and retains the inherited GCC GDSC. The ACK platform parser lineage treats an absent optional `vdd-hba` supply as assumed enabled, but the exact R14 `ufshcd-pltfrm.c` hash/line and the HOS4.3 base-FDT phandle target still need to be recorded before promotion. No replacement fixed regulator is invented. The candidate comment was corrected to state this distinction; this remains a source/schema validation gate, not a runtime proof.

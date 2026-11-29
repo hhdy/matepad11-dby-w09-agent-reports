@@ -1,0 +1,132 @@
+### CMD: /d/tools/platform-tools/adb.exe shell getprop | grep -iE "vbmeta|verity|avb|slot|verified"
+[cache_key.telephony.get_slot_index]: [-5116421145854699938]
+[ro.boot.verifiedbootstate]: [orange]
+[ro.config.face_light_slot]: [75]
+[ro.config.navbar_support_slide]: [true]
+[ro.telephony.sim_slots.count]: [2]
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell getprop | grep -iE "^\[ro.boot"
+[ro.boot.baseband]: [mdm]
+[ro.boot.boot_devices]: [soc/1d84000.ufshc]
+[ro.boot.bootdevice]: [1d84000.ufshc]
+[ro.boot.bootreason]: [recovery]
+[ro.boot.console]: [ttyMSM0]
+[ro.boot.dtbo_idx]: [2]
+[ro.boot.dynamic_partitions]: [true]
+[ro.boot.flash.locked]: [0]
+[ro.boot.fstab_suffix]: [default]
+[ro.boot.hardware]: [qcom]
+[ro.boot.keymaster]: [1]
+[ro.boot.memcg]: [1]
+[ro.boot.powerkey_restart_type]: [1]
+[ro.boot.product.hardware.sku]: [DBY-W09]
+[ro.boot.selinux]: [enforce]
+[ro.boot.serialno]: [<REDACTED_SERIAL>]
+[ro.boot.usbcontroller]: [a600000.dwc3]
+[ro.boot.verifiedbootstate]: [orange]
+[ro.bootimage.build.date]: [Fri Aug 30 08:39:29 CST 2024]
+[ro.bootimage.build.date.utc]: [1724978369]
+[ro.bootimage.build.fingerprint]: [qti/kona/kona:11/RP1A.200720.011/huawei202408300839:user/dev-keys]
+[ro.bootimage.build.id]: [SKQ1.220804.001]
+[ro.bootimage.build.tags]: [dev-keys]
+[ro.bootimage.build.type]: [user]
+[ro.bootimage.build.version.incremental]: [eng.huawei.20240830.084911]
+[ro.bootimage.build.version.release]: [12]
+[ro.bootimage.build.version.release_or_codename]: [12]
+[ro.bootimage.build.version.sdk]: [31]
+[ro.bootloader]: [unknown]
+[ro.bootmode]: [unknown]
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell mount | grep -E "dm-|avb|erofs|ext4"
+/dev/block/dm-3 on / type erofs (ro,seclabel,relatime,user_xattr,lz4asm)
+/dev/block/sda32 on /metadata type ext4 (rw,seclabel,nosuid,nodev,noatime,discard)
+/dev/block/sda30 on /patch_hw type ext4 (ro,seclabel,relatime)
+/dev/block/dm-0 on /cust type erofs (ro,seclabel,relatime,user_xattr,lz4asm)
+/dev/block/dm-1 on /hw_product type erofs (ro,seclabel,relatime,user_xattr,lz4asm)
+/dev/block/dm-2 on /odm type erofs (ro,seclabel,relatime,user_xattr,lz4asm)
+/dev/block/sda35 on /preas type erofs (ro,seclabel,relatime,user_xattr,lz4asm)
+/dev/block/sda39 on /preload type erofs (ro,seclabel,relatime,user_xattr,lz4asm)
+/dev/block/dm-4 on /vendor type erofs (ro,seclabel,relatime,user_xattr,lz4asm)
+/dev/block/sda36 on /vendor/preavs type erofs (ro,seclabel,relatime,user_xattr,lz4asm)
+/dev/block/sda38 on /version type erofs (ro,seclabel,relatime,user_xattr,lz4asm)
+/dev/block/sda12 on /splash2 type ext4 (rw,seclabel,nosuid,nodev,noatime,nodelalloc,noauto_da_alloc,commit=1)
+/dev/block/sda10 on /cache type ext4 (rw,seclabel,nosuid,nodev,noatime)
+/dev/block/sde7 on /vendor/dsp type ext4 (ro,seclabel,nosuid,nodev,relatime)
+/dev/block/sda2 on /mnt/vendor/persist type ext4 (rw,seclabel,nosuid,nodev,noatime)
+/dev/block/loop6 on /apex/com.android.tethering@319999900 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop5 on /apex/com.android.appsearch@300000000 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop5 on /apex/com.android.appsearch type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop6 on /apex/com.android.tethering type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop7 on /apex/com.android.ipsec@319999900 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop8 on /apex/com.android.apex.cts.shim@1 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop9 on /apex/com.android.art@319999900 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop7 on /apex/com.android.ipsec type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop10 on /apex/com.android.extservices@319999900 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop9 on /apex/com.android.art type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop10 on /apex/com.android.extservices type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop8 on /apex/com.android.apex.cts.shim type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop11 on /apex/com.android.permission@319999900 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop12 on /apex/com.android.conscrypt@400000000 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop11 on /apex/com.android.permission type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop13 on /apex/com.android.tzdata@450000002 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop12 on /apex/com.android.conscrypt type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop13 on /apex/com.android.tzdata type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop15 on /apex/com.android.i18n@1 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop15 on /apex/com.android.i18n type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop16 on /apex/com.android.adbd@319999999 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop14 on /apex/com.android.vndk.v31@1 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop16 on /apex/com.android.adbd type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop14 on /apex/com.android.vndk.v31 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop18 on /apex/com.android.media@400000006 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop17 on /apex/com.android.media.swcodec@400000003 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop18 on /apex/com.android.media type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop17 on /apex/com.android.media.swcodec type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop19 on /apex/com.android.os.statsd@319999900 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop20 on /apex/com.android.neuralnetworks@319999900 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop19 on /apex/com.android.os.statsd type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop21 on /apex/com.android.mediaprovider@319999910 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop22 on /apex/com.android.resolv@410000000 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop21 on /apex/com.android.mediaprovider type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop20 on /apex/com.android.neuralnetworks type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop22 on /apex/com.android.resolv type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop23 on /apex/com.android.vndk.v30@1 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop23 on /apex/com.android.vndk.v30 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop25 on /apex/com.android.sdkext@319999900 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop24 on /apex/com.android.runtime@1 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop25 on /apex/com.android.sdkext type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop26 on /apex/com.android.scheduling@319999900 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop24 on /apex/com.android.runtime type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop27 on /apex/com.android.wifi@319999900 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop26 on /apex/com.android.scheduling type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop27 on /apex/com.android.wifi type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop28 on /apex/com.huawei.uwb@319999900 type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/loop28 on /apex/com.huawei.uwb type ext4 (ro,dirsync,seclabel,nodev,noatime)
+/dev/block/dm-3 on /data/app/~~zVsZwUaBhHbG1rP8XVCKug==/com.huawei.hwdiagnosis-1vBrh_vfvft3O2wbAaXYeA==/PluginUpdateUi.apk type erofs (ro,seclabel,relatime,user_xattr,lz4asm)
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell cat /proc/version
+Linux version 4.19.157-perf+ (HarmonyOS@localhost) (clang version 10.0.7 for Android NDK, GNU ld (binutils-2.27-bd24d23f) 2.27.0.20170315) #1 SMP PREEMPT Fri Aug 30 08:34:06 CST 2024
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell df -h /data /system 2>&1
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/sda40 107G  42G   65G  40% /system/emui/base/xml/hw_clone_app_list.xml
+/dev/block/dm-3  2.9G 2.9G     0 100% /data/app/~~zVsZwUaBhHbG1rP8XVCKug==/com.huawei.hwdiagnosis-1vBrh_vfvft3O2wbAaXYeA==/PluginUpdateUi.apk
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell ls /dev/block/by-name | wc -l
+86
+### EXIT: 0
+### CMD: /d/tools/platform-tools/adb.exe shell ls -l /dev/block/by-name/vbmeta_system /dev/block/by-name/vbmeta_vendor /dev/block/by-name/vbmeta_odm /dev/block/by-name/init_boot 2>&1
+ls: /dev/block/by-name/init_boot: No such file or directory
+lrwxrwxrwx 1 root root 16 2026-11-29 17:01 /dev/block/by-name/vbmeta_odm -> /dev/block/sda27
+lrwxrwxrwx 1 root root 16 2026-11-29 17:01 /dev/block/by-name/vbmeta_system -> /dev/block/sda25
+lrwxrwxrwx 1 root root 16 2026-11-29 17:01 /dev/block/by-name/vbmeta_vendor -> /dev/block/sda26
+### EXIT: 1
+### CMD: /d/tools/platform-tools/adb.exe shell cat /proc/mounts | grep -E " / | /system| /vendor| /metadata"
+/dev/block/dm-3 / erofs ro,seclabel,relatime,user_xattr,lz4asm 0 0
+/dev/block/by-name/metadata /metadata ext4 rw,seclabel,nosuid,nodev,noatime,discard 0 0
+/dev/block/dm-4 /vendor erofs ro,seclabel,relatime,user_xattr,lz4asm 0 0
+/dev/block/by-name/preavs /vendor/preavs erofs ro,seclabel,relatime,user_xattr,lz4asm 0 0
+/dev/block/bootdevice/by-name/dsp /vendor/dsp ext4 ro,seclabel,nosuid,nodev,relatime 0 0
+/dev/block/bootdevice/by-name/modem /vendor/firmware_mnt vfat ro,context=u:object_r:firmware_file:s0,relatime,uid=1000,gid=1000,fmask=0337,dmask=0227,codepage=437,iocharset=iso8859-1,shortname=lower,errors=remount-ro 0 0
+/dev/block/bootdevice/by-name/bluetooth /vendor/bt_firmware vfat ro,context=u:object_r:bt_firmware_file:s0,relatime,uid=1002,gid=3002,fmask=0337,dmask=0227,codepage=437,iocharset=iso8859-1,shortname=lower,errors=remount-ro 0 0
+/dev/block/bootdevice/by-name/userdata /system/emui/base/xml/hw_clone_app_list.xml f2fs rw,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,extent_cache,mode=adaptive,active_logs=6,inlinecrypt,alloc_mode=default,fsync_mode=nobarrier 0 0
+### EXIT: 0

@@ -27,6 +27,13 @@ class DeviceProductWiringTests(unittest.TestCase):
             self.assertRegex(choice, r"^lineage_dby_w09-cp2a-(user|userdebug)$")
             self.assertEqual(choice.split("-cp2a-", 1)[0], name.group(1))
 
+    def test_device_readme_documents_registered_cp2a_targets(self) -> None:
+        readme = (DEVICE / "README.md").read_text(encoding="utf-8")
+        self.assertIn("lineage_dby_w09-cp2a-user", readme)
+        self.assertIn("lineage_dby_w09-cp2a-userdebug", readme)
+        self.assertIn("m derp", readme)
+        self.assertNotIn("lineage_dby_w09-userdebug", readme)
+
     def test_product_inherits_derpfest_tablet_wifi_only_base(self) -> None:
         device = (DEVICE / "device.mk").read_text(encoding="utf-8")
         self.assertIn("vendor/lineage/config/common_full_tablet_wifionly.mk", device)

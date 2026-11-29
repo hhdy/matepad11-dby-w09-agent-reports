@@ -1,0 +1,176 @@
+name: Audit Gitee Android 17 init_boot ramdisk
+
+on:
+  push:
+    branches:
+      - derpfest17-r14-port
+    paths:
+      - .github/workflows/audit-a17-initboot-ramdisk.yml
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout report repository
+        uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+          fetch-depth: 0
+      - name: Fetch Gitee source and inspect ramdisk
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch master https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git /tmp/gitee-current
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, struct, gzip, lzma, stat, subprocess
+
+          repo = Path("/tmp/gitee-current")
+          src = repo / "boot-ramdisk/ramdisk_initboot_a17_v2.img"
+          raw = src.read_bytes()
+          out = Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          out.mkdir(parents=True, exist_ok=True)
+          lines = []
+          def emit(s=""):
+              lines.append(str(s))
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+          def u32(data, off):
+              return struct.unpack_from("<I", data, off)[0] if len(data) >= off + 4 else None
+          def align(n, a=4):
+              return (n + a - 1) // a * a
+          def parse_cpio(data):
+              pos = data.find(b"070701")
+              if pos < 0:
+                  pos = data.find(b"070702")
+              if pos < 0:
+                  return []
+              found = []
+              while pos + 110 <= len(data):
+                  if data[pos:pos+6] not in (b"070701", b"070702"):
+                      break
+                  try:
+                      fields = [int(data[pos+6+i*8:pos+14+i*8], 16) for i in range(13)]
+                      mode, size, namesize = fields[1], fields[6], fields[11]
+                      name_start = pos + 110
+                      name = data[name_start:name_start+namesize].split(bytes([0]), 1)[0].decode("utf-8", "replace")
+                      payload_start = align(name_start + namesize)
+                      payload = data[payload_start:payload_start+size]
+                      if name == "TRAILER!!!":
+                          break
+                      if stat.S_ISDIR(mode):
+                          kind = "dir"
+                      elif stat.S_ISLNK(mode):
+                          kind = "symlink"
+                      else:
+                          kind = "file"
+                      found.append((name, kind, size, sha(payload), payload if size <= 131072 else b""))
+                      pos = align(payload_start + size)
+                  except Exception:
+                      break
+              return found
+          def locate_cpio(data):
+              for label, candidate in (("raw", data),):
+                  entries = parse_cpio(candidate)
+                  if entries:
+                      return candidate, entries, label
+              if data[:2] == bytes.fromhex("1f8b"):
+                  try:
+                      candidate = gzip.decompress(data)
+                      entries = parse_cpio(candidate)
+                      if entries:
+                          return candidate, entries, "gzip"
+                  except Exception as e:
+                      emit("gzip decompression error: " + str(e))
+              if data[:6] == bytes.fromhex("fd377a585a00"):
+                  try:
+                      candidate = lzma.decompress(data)
+                      entries = parse_cpio(candidate)
+                      if entries:
+                          return candidate, entries, "xz"
+                  except Exception as e:
+                      emit("xz decompression error: " + str(e))
+              for magic in (b"070701", b"070702"):
+                  offset = data.find(magic)
+                  if offset >= 0:
+                      candidate = data[offset:]
+                      entries = parse_cpio(candidate)
+                      if entries:
+                          return candidate, entries, "cpio embedded at offset " + hex(offset)
+              return data, [], "unknown"
+          commit = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+          subject = subprocess.check_output(["git", "-C", str(repo), "log", "-1", "--format=%s"], text=True).strip()
+          emit("# Android 17 init_boot ramdisk audit")
+          emit("")
+          emit("- Gitee HEAD: " + commit)
+          emit("- Latest commit: " + subject)
+          emit("- File: boot-ramdisk/ramdisk_initboot_a17_v2.img")
+          emit("- Size: " + format(len(raw), ",") + " bytes")
+          emit("- SHA256: " + sha(raw))
+          emit("- First 64 bytes: " + raw[:64].hex())
+          emit("")
+          emit("## Android boot image header")
+          if raw[:8] == b"ANDROID!":
+              emit("- Magic: ANDROID!")
+              emit("- word @8: " + str(u32(raw, 8)))
+              emit("- word @12: " + str(u32(raw, 12)))
+              emit("- word @16: " + str(u32(raw, 16)))
+              emit("- word @20: " + str(u32(raw, 20)))
+              emit("- header_version @40: " + str(u32(raw, 40)))
+              emit("- Legacy page_size @36: " + str(u32(raw, 36)))
+              emit("- Legacy header_size @1644: " + str(u32(raw, 1644)))
+              emit("- Legacy dtb_size @1648: " + str(u32(raw, 1648)))
+              emit("- v3/v4 signature_size @1580: " + str(u32(raw, 1580)))
+              emit("- v3/v4 cmdline: " + raw[44:1580].split(bytes([0]), 1)[0].decode("ascii", "replace")[:500])
+          else:
+              emit("- No ANDROID! magic at offset 0; this is not a standard Android boot image header at offset zero.")
+          payload, entries, fmt = locate_cpio(raw)
+          emit("")
+          emit("## Ramdisk payload")
+          emit("- Detected format: " + fmt)
+          emit("- Decompressed/payload bytes: " + format(len(payload), ","))
+          emit("- CPIO entries: " + str(len(entries)))
+          if entries:
+              emit("")
+              emit("## Complete CPIO path inventory")
+              for name, kind, size, digest, _ in entries:
+                  emit("- " + name + " [" + kind + ", " + str(size) + " bytes, sha256 " + digest + "]")
+              emit("")
+              emit("## Android boot-critical paths")
+              keys = [x for x in entries if x[0] in ("init", "init.rc", "system/etc/ramdisk/build.prop") or "fstab" in x[0].lower() or "first_stage_ramdisk" in x[0] or "ueventd" in x[0] or x[0].endswith("/init")]
+              for name, kind, size, digest, _ in keys:
+                  emit("- " + name + " [" + kind + ", " + str(size) + " bytes]")
+              emit("")
+              emit("## Init script markers (content only, no secrets)")
+              for name, kind, size, digest, sample in entries:
+                  if name in ("init.rc", "first_stage_ramdisk/init.rc") and sample:
+                      txt = sample.decode("utf-8", "replace")
+                      for idx, line in enumerate(txt.splitlines(), 1):
+                          low = line.lower()
+                          if any(term in low for term in ("first_stage_mount", "mount_all", "early-fs", "early-init", "late-fs", "import /vendor", "on fs")):
+                              emit("- " + name + ":" + str(idx) + ": " + line[:240])
+          else:
+              emit("- No newc CPIO archive found with raw/gzip/xz signatures.")
+              emit("- The image may be a vendor wrapper or use another compression method (for example LZ4); additional decoder is needed.")
+          emit("")
+          emit("## Initial interpretation")
+          emit("- A 2 MiB file size alone does not establish that this image is a valid init_boot partition image.")
+          emit("- A valid CPIO and the presence of /init are necessary evidence, but not proof that Android 17 reaches first-stage mount or later boot stages.")
+          emit("- Compare the resulting paths and init/fstab behavior with the exact DerpFest Android 17 source and DBY-W09 VD block-device layout before integration.")
+          emit("- This was a read-only image inspection. No device or partition was modified.")
+          (out / "A17_INITBOOT_RAMDISK_AUDIT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("Audited " + str(src) + "; entries=" + str(len(entries)) + "; format=" + fmt)
+          PY
+      - name: Commit audit report
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/A17_INITBOOT_RAMDISK_AUDIT.md
+          git commit -m "Audit Android 17 init_boot ramdisk from Gitee"
+          git push origin HEAD:derpfest17-r14-port

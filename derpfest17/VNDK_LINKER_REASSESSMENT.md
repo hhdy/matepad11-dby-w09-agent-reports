@@ -15,7 +15,7 @@ The runtime contract depends on the exact ro.vndk.version property, Vendor/ODM E
 ## Android17 source facts checked
 
 1. DerpFest Android17 default.xml syncs packages/modules/vndk. Its current manifest syncs prebuilts/vndk/v31 through v34, but does not list prebuilts/vndk/v30. This is a build-input/snapshot inventory fact only; it does not prove that the legacy runtime VNDK APEX v30 module is absent.
-2. AOSP current-main packages/modules/vndk/apex/Android.bp declares com.android.vndk.v30 through com.android.vndk.v34. The v30 module is system_ext-specific. This is upstream-main evidence, not yet exact proof that the DerpFest17 release branch has an identical module list.
+2. AOSP current-main packages/modules/vndk/apex/Android.bp declares com.android.vndk.v30 through com.android.vndk.v34. The v30 module is system_ext-specific. This is upstream-main evidence, not yet exact proof that the DerpFest17 release branch has an identical module list. AOSP documents that system_ext is optional; when no separate system_ext partition exists, system_ext-specific modules install under the system_ext subdirectory of the system image.
 3. AOSP documents VNDK deprecation beginning with Android15, while preserving legacy VNDK APEX support for existing Vendor images. Deprecation does not mean every old Vendor ABI must automatically be replaced.
 4. Android11+ LinkerConfig is generated at boot based on the VNDK support state, Vendor target VNDK version, Product VNDK version and installed APEX modules. The Vendor version and installed APEX must therefore agree.
 
@@ -29,7 +29,7 @@ The runtime contract depends on the exact ro.vndk.version property, Vendor/ODM E
 | Huawei private libraries and SP-HALs | PARTIAL FILE LIST ONLY | Framework processes may load vendor SP-HALs through linker namespaces |
 | Exact DerpFest17 branch com.android.vndk.v30 module | NOT VERIFIED | Upstream main has it; release branch still needs exact check |
 | Matching VNDK APEX actually installed | NOT CONFIGURED / NOT VERIFIED | A build module is not necessarily installed in the image |
-| system_ext placement in legacy super layout | UNKNOWN | Upstream v30 APEX is system_ext-specific; current HOS4.3 LP inventory has no separate system_ext logical volume |
+| system_ext placement in legacy super layout | NOT A HARD BLOCKER | AOSP says system_ext is optional; without a separate partition, system_ext-specific modules install under the system image's system_ext/ directory |
 | Runtime /linkerconfig/ld.config.txt | NOT AVAILABLE until Android boot | Definitive namespace/search-path/isolation evidence |
 
 ## Implementation decision
@@ -38,7 +38,7 @@ Do not set BOARD_VNDK_VERSION=current and do not overwrite original Vendor versi
 
 First recover the exact ro.vndk.version. If Vendor reports version 30, preserve the v30 runtime contract and verify that DerpFest17 can build and install the matching legacy APEX in a mountable location. Only if the exact branch/package build proves this impossible should we evaluate a compatibility snapshot, library shim or Vendor replacement.
 
-Do not add PRODUCT_PACKAGES += com.android.vndk.v30 yet. Before doing so, confirm the exact DerpFest17 packages/modules/vndk source defines it and determine how system_ext-specific placement fits DBY-W09's super logical-volume layout. Do not add a system_ext logical volume until physical super-group capacity and stock ABL/LP behavior are closed.
+Do not add PRODUCT_PACKAGES += com.android.vndk.v30 yet. Before doing so, confirm the exact DerpFest17 packages/modules/vndk source defines it and determine how system_ext-specific placement fits DBY-W09's super logical-volume layout. Do not add a separate system_ext logical volume solely to host this module; AOSP supports folding system_ext contents into the system image when no independent partition exists.
 
 ## Next local evidence collection
 

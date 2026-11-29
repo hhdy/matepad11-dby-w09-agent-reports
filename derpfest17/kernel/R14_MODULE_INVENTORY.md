@@ -79,3 +79,14 @@ The current AI2 task does not add initramfs/vendor_boot/system_dlkm packaging be
 Pass12 run `46257498598` completed the exact R14 `//common:dby_w09` build. Its kernel build log explicitly emitted the Kleaf warning listing **105 `.ko` files built but not copied**. The target had no `module_outs` attribute, so cquery exposed only `.config`, Image, System.map and vmlinux; the module install target list contained only generic GKI/other-device targets. The workflow's original `LD [M]` grep reported zero because Bazel's captured log suppresses those individual make lines; that zero is a parser false negative, not proof that no modules were compiled.
 
 Pass13 run `46261177065` is active. A new tested collector parses the 105 exact paths from the warning, adds them to `kernel_build.module_outs`, declares `//common:dby_w09_modules_install`, and will build/inventory the device-specific module staging output. Until that run produces the module files plus `modules.dep` and matching vermagic, this inventory remains **NOT ACCEPTED**. No module binaries are uploaded or packaged.
+
+
+## Pass13 result — Image compile passed; module staging script blocked
+
+Pass13 run `46261177065` completed with an overall failure at the module-output staging step, but the exact R14 DBY-W09 Image build itself **passed**: 775 Bazel actions, elapsed 1507.103 seconds, outputs `.config`, `Image`, `System.map`, `vmlinux`. The build warning yielded 105 candidate `module_outs` paths. These were discovered only; they were **not built, installed, hashed or inventoried**.
+
+The module staging script's first locator implementation accidentally matched a preceding `kernel_build = ...` attribute in `yukawa_initramfs` and inserted `module_outs` into the initramfs rule. Bazel correctly rejected `//common:yukawa_initramfs` because `initramfs` has no `module_outs` attribute. No module binary or depmod inventory was produced.
+
+The locator is now anchored to the actual `kernel_build(` invocation preceding `name = "dby_w09"`, and the unit-test fixture includes a preceding `yukawa_initramfs` target to prevent regression. Pass19 run `46264013396` is queued with that fix, preflight tests, explicit depmod outputs and vmlinux/vermagic comparison. Pass17 run `46263393192` is still in progress on the prior locator revision and is not an accepted module build.
+
+**Current acceptance:** matching R14 Image compile evidence PASS; module inventory BLOCKED / NOT BUILT; no modules may be used with the Image until a later run produces the inventory and checks.

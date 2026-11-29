@@ -11,21 +11,22 @@ AI1 owns the Android boot stack; AI2 owns the R14 kernel/board layer. The handof
 | Nine prior Stage-A patches | All nine `git apply --check` and apply steps reported `CLEAN_APPLY` in disposable worktree | PATCH MIGRATION VERIFIED, NOT COMPILED |
 | Tracked applied source diff | SHA-256 `3201446261de77bf0ce5cf94464fbe439215e5aa44d3b62da0c38c4690ffd245`; 7 files, +477/-7 | PATCH DIFF EVIDENCE |
 | Storage-first config fragment | Copied into temporary tree from committed draft `derpfest17/kernel/dby_w09_storage_first.fragment.draft` | CONFIG INPUT PRESENT IN BUILD WORKFLOW |
-| Kconfig / final .config | PENDING run `46248680208` | NOT YET VERIFIED |
-| R14 Image / vmlinux / System.map hashes | PENDING repaired build run | NOT YET BUILT |
+| Kconfig / final .config | PASS in run `46249453450`; validator `ok=true`, 35 required symbols, no missing/mismatch/duplicates | CONFIG CLOSURE VERIFIED |
+| R14 Image | PASS in run `46249453450`; SHA-256 `1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e`, size 44,685,824 B | IMAGE BUILD VERIFIED |
+| R14 vmlinux / System.map | PASS; vmlinux SHA `c733bcdbb5810e986bf4159ee1b53f9fd325e3bb7576fe5b7ce4cc4276546351`; System.map SHA `281d610cd399d3671503ae0635edf8189615357db3d6587f3fe9b4d252c2b273` | BUILD OUTPUTS HASHED |
 | DBY_W09_VD DTS/DTB/DTBO | Not included in the nine-patch migration | NOT YET INTEGRATED |
 | Final UFS dual-domain board property | Driver supports MMCX index 0 + GCC UFS_PHY_GDSC index 1, but current upstream SM8250 DTSI still defaults to single GCC domain | BOARD DTS REQUIRED BEFORE DUAL-GENPD PATH ACTIVATES |
 | USB ACM / ADB host enumeration | No new R14 hardware evidence | UNKNOWN |
 
 The static migration report is in AI2 branch `derpfest17-ai2-r14-kernel`, path `derpfest17/kernel/R14_SOURCE_PATCH_MIGRATION_AUDIT.md`; AI1's independent boundary review is `R14_PATCH_REVIEW_AI1.zh-CN.md`.
 
-**Important:** the migration workflow only proves exact source identity and patch application. It did not compile C, build an Image, build a DTB, test UFS, or boot the tablet. The separate R14 Image build workflow initially stopped at a Bash local-variable initialization bug before Kconfig; the script is fixed and the repaired rerun is queued. Its Kconfig/compile result is not yet available.
+**Important:** the separate R14 Image build workflow `46249453450` subsequently completed successfully: `//common:dby_w09` compiled into a real Image; final .config validation passed all 35 required built-in symbols and recorded hashes. This proves the nine-patch R14 C/config source compiles as the generic board target. It does NOT prove the final DBY_W09_VD DTS/DTB, DTBO selection, module package, UFS power sequence, ABL handoff or tablet boot. AI2 follow-up run `46252056842` is discovering exact modules/DTB Kleaf targets; no final VD DTB is in hand yet.
 
 ## Android / kernel integration interface
 
 | Interface field | Producer | Consumer | Status |
 |---|---|---|---|
-| Kernel release/source commit/build ID/page size | AI2 | AI1 BoardConfig and module contract | R14 source pinned; Image build pending |
+| Kernel release/source commit/build ID/page size | AI2 | AI1 BoardConfig and module contract | R14 Image compiled and hashed; DTB/modules still pending |
 | Kernel Image + exact module inventory/hash/vermagic | AI2 | AI1 boot image/ramdisk packaging | Pending build |
 | DTB/DTBO compatible/model/hash and load method | AI2 | AI1 boot/FIT assembly | VD DTB not yet integrated |
 | UFS host controller path | AI2 | AI1 bootargs/fstab device discovery | Pending live/source handoff |

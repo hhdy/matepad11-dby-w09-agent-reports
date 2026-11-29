@@ -115,4 +115,4 @@ Android-side work now has a concrete tablet product base and first-stage fstab c
 - `lineage_dby_w09-cp2a-user`
 - `lineage_dby_w09-cp2a-userdebug`
 
-并强化产品树测试，要求两个 cp2a 目标都存在且与 `PRODUCT_NAME := lineage_dby_w09` 对齐。依据及平板对照案例已加入 `SOURCE_LOCK.md` 与 `REFERENCE_CASES.zh-CN.md`。该修正目前已推送，等待最新静态 CI 对最终提交作验证；产品树尚未进入真实 DerpFest 全量解析/编译。
+并强化产品树测试，要求两个 cp2a 目标都存在且与 `PRODUCT_NAME := lineage_dby_w09` 对齐。依据及平板对照案例已加入 `SOURCE_LOCK.md` 与 `REFERENCE_CASES.zh-CN.md`。该修正已通过 GitHub Actions run `46257612832`（43 项测试、Python compileall、first-stage fstab audit、device-specific matrix XML 全部 PASS）。产品树尚未进入真实 DerpFest 全量解析/编译。

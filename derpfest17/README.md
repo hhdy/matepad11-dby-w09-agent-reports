@@ -70,7 +70,10 @@ Some core Android framework services are still necessary for a stable boot. The 
 - `VINTF_REASSESSMENT.md`: correction of the preflight's invalid FCM inference and the exact Vendor-preservation validation path.
 - `VINTF_DEVICE_MATRIX.md`: device-specific framework matrix and `checkUnusedHals` integration; separate from runtime service enablement.
 - `scripts/audit_huawei_android_boot_inputs.py`: read-only local VINTF / properties / init-service inventory.
+- `scripts/audit_huawei_vendor_elf_abi.py`: private local ELF SONAME/DT_NEEDED inventory for VNDK and linker dependency triage.
+- `VNDK_LINKER_REASSESSMENT.md`: Android11 Vendor VNDK/APEX and Android17 LinkerConfig compatibility gates.
 - `tests/test_audit_huawei_android_boot_inputs.py`: synthetic regression tests proving that stock Android12 FCM files are not used as Android17 matrices.
+- `tests/test_audit_huawei_vendor_elf_abi.py`: synthetic ELF metadata and DT_NEEDED summary tests.
 - AI2 kernel task lives on the separate branch `derpfest17-ai2-r14-kernel`.
 - `device/huawei/dby_w09/`: Android product/device files and first-stage fstab candidate.
 - `vendor/huawei/dby_w09/README.md`: proprietary blob and VINTF input requirements.

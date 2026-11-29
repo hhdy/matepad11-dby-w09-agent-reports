@@ -6,3 +6,6 @@ Build pass 3 — 2026-11-29: rerun after fixing Bash set -u local-variable initi
 Build pass 4 — strengthen final .config gate: require DM_VERITY/DM_VERITY_FEC and OF_RESERVED_MEM, compare every explicit fragment assignment with the resolved .config, reject missing/mismatched fragment symbols and duplicate assignments, and emit machine-readable JSON. This validation refinement does not change the kernel source or fragment.
 
 Pass 5: after verified R14 Image and resolved Kconfig, enumerate //common:* Kleaf labels and capture cquery-declared module/DTB outputs. Discovery only; do not publish binaries.
+
+
+Pass 6: rebuild the exact R14 DBY-W09 Image after the AI1 integration review. Explicitly pin and validate CONFIG_ARM64_4K_PAGES=y and CONFIG_EXT4_FS=y (required by the 4 KB ABI and stock /metadata ext4 first-stage mount plus ext4→EROFS alternatives). Use Node 24-compatible checkout/upload-artifact actions. Re-run exact manifest sync, patch migration, Kconfig closure, Image build and module/DTB target discovery; publish the target-discovery report to the branch. Do not select or publish binaries, create a DTBO table image, or perform device writes.

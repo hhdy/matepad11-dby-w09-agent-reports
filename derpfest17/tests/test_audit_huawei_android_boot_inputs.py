@@ -101,8 +101,16 @@ class VendorInputAuditTests(unittest.TestCase):
         self.assertEqual(result["framework_fcm_levels_found"], ["6"])
         self.assertEqual(
             result["framework_matrix_target_level_match"],
-            "TARGET_LEVEL_NOT_FOUND_IN_SUPPLIED_ANDROID17_MATRICES",
+            "NO_EXACT_MATRIX_HIGHER_FCMS_OPTIONAL",
         )
+
+    def test_fcm5_target_uses_higher_fcm6_as_optional_not_hard_blocker(self) -> None:
+        result = MODULE.audit(self.root, self.android17_matrices)
+        self.assertEqual(
+            result["framework_matrix_target_level_match"],
+            "NO_EXACT_MATRIX_HIGHER_FCMS_OPTIONAL",
+        )
+        self.assertIn("higher FCM levels are merged as optional", result["framework_matrix_merge_policy"])
 
     def test_fcm6_target_matches_android17_fcm6_matrix(self) -> None:
         manifest = self.root / "vendor" / "etc" / "vintf" / "manifest.xml"
@@ -113,7 +121,7 @@ class VendorInputAuditTests(unittest.TestCase):
         result = MODULE.audit(self.root, self.android17_matrices)
         self.assertEqual(
             result["framework_matrix_target_level_match"],
-            "TARGET_LEVEL_PRESENT_IN_SUPPLIED_ANDROID17_MATRICES",
+            "EXACT_TARGET_MATRIX_PRESENT",
         )
 
     def test_init_inventory_is_informational(self) -> None:

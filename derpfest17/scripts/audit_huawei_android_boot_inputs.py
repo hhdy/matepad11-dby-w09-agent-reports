@@ -266,18 +266,19 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
                 "schema_version": record.get("schema_version"),
                 "note": "Root version is XML schema version, not device Target FCM level.",
             })
-        if record.get("root") == "compatibility-matrix" and record.get("type") == "framework":
-            if record.get("fcm_level") is not None:
-                framework_levels.add(str(record["fcm_level"]))
-
-    if matrix_root and matrix_root.is_dir():
+    if matrix_root is not None:
+        if not matrix_root.is_dir():
+            raise ValueError(f"framework matrix root is not a directory: {matrix_root}")
         for path in sorted(matrix_root.glob("compatibility_matrix.*.xml")):
             try:
                 xml_root = ET.parse(path).getroot()
             except (ET.ParseError, OSError):
                 continue
-            if xml_root.tag.rsplit("}", 1)[-1] == "compatibility-matrix" and xml_root.attrib.get("level"):
-                framework_levels.add(xml_root.attrib["level"])
+            if xml_root.tag.rsplit("}", 1)[-1] == "compatibility-matrix":
+                if xml_root.attrib.get("type") not in (None, "framework"):
+                    continue
+                if xml_root.attrib.get("level"):
+                    framework_levels.add(xml_root.attrib["level"])
 
     service_records: list[dict[str, Any]] = []
     counts: Counter[str] = Counter()
@@ -295,16 +296,28 @@ def audit(root: Path, matrix_root: Path | None) -> dict[str, Any]:
     elif len({entry["target_level"] for entry in target_levels}) > 1:
         warnings.append("Conflicting device manifest target-level values found; resolve manifest merge/override order.")
 
-    match_present = bool(target_levels) and any(x["target_level"] in framework_levels for x in target_levels)
+    target_level_values = {str(entry["target_level"]) for entry in target_levels}
+    if not target_levels:
+        level_match_status = "UNKNOWN_DEVICE_TARGET_LEVEL"
+    elif len(target_level_values) > 1:
+        level_match_status = "CONFLICTING_DEVICE_TARGET_LEVELS"
+    elif matrix_root is None:
+        level_match_status = "NOT_EVALUATED_NO_ANDROID17_MATRIX_ROOT"
+    elif next(iter(target_level_values)) in framework_levels:
+        level_match_status = "TARGET_LEVEL_PRESENT_IN_SUPPLIED_ANDROID17_MATRICES"
+    else:
+        level_match_status = "TARGET_LEVEL_NOT_FOUND_IN_SUPPLIED_ANDROID17_MATRICES"
+
     return {
         "schema": "dby-w09-android-boot-input-audit-v1",
         "scope": "static-local-metadata-only",
         "input_root": str(root),
+        "framework_matrix_root_used": str(matrix_root) if matrix_root is not None else None,
         "properties": all_properties,
         "device_target_level_candidates": target_levels,
         "device_compatibility_matrix_schema_versions": device_matrix_schema,
         "framework_fcm_levels_found": sorted(framework_levels),
-        "framework_matrix_target_level_match": "MATCH_PRESENT" if match_present else "UNKNOWN_OR_NO_MATCH",
+        "framework_matrix_target_level_match": level_match_status,
         "partitions": partitions,
         "vintf_files": all_vintf,
         "init_files": all_init,
@@ -353,7 +366,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=Path, help="Parent directory containing extracted system/vendor/odm/cust/hw_product")
     parser.add_argument("--out", required=True, type=Path, help="New empty output directory; existing paths are rejected")
-    parser.add_argument("--framework-matrix-root", type=Path, help="Optional compatibility_matrices directory from exact DerpFest/AOSP source")
+    parser.add_argument("--framework-matrix-root", type=Path, help="Optional compatibility_matrices directory from the exact DerpFest Android 17 source/build. Do not point this at the original HOS4.3 system.")
     args = parser.parse_args()
     root = args.root.resolve()
     out = args.out.resolve()

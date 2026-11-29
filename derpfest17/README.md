@@ -33,7 +33,7 @@ Some core Android framework services are still necessary for a stable boot. The 
 | DBY-W09 tablet / Wi-Fi-only product inheritance | IMPLEMENTED, NOT BUILD-TESTED |
 | First-stage fstab candidate (five super LPs + physical metadata) | ADDED; ROUND65/ROUND139 row, order, nofail and AVB chain reconciled; final booted DT fstab/ueventd still pending |
 | Static fstab / suffix-shadow audit | PASS in AI1 CI run 46254823945; 29 synthetic tests; Android fs_mgr runtime / final DTB path not tested |
-| Android17 initramfs pre-FIT validator | IMPLEMENTED; checks AArch64 `/init`, `/init.rc`, exact fstab aliases and source bytes; latest synthetic CI run pending |
+| Android17 initramfs pre-FIT validator | IMPLEMENTED; 13 dedicated tests PASS; full AI1 CI run 46257353844 PASS (43 tests, fstab audit, matrix XML) |
 | 6.18.33 → R14 nine-patch migration | CLEAN_APPLY and included in successful exact R14 Image build |
 | R14 kernel Image build | PASS — run 46249453450; exact R14 `//common:dby_w09`; Image SHA-256 `1d0b70ea7de6040aae4fac4719eddf297fe7f9aca385dc3e5f0da6215a1acf2e` |
 | R14 modules package / DTB / DTBO | PENDING separate AI2 Kleaf target discovery / VD board DTS |

@@ -1,3 +1,5 @@
 R14 DBY-W09 build pass 1: retrieve the exact official GKI build manifest, sync every pinned manifest project, discover the R14-pinned JDK/Clang/Rust toolchains, apply the nine reviewed source patches only in a disposable worktree, stage the provisional storage-first fragment, resolve and validate Kconfig, run the exact Kleaf //common:dby_w09 Image build, and publish only sanitized logs, hashes, and metadata. Never upload kernel binaries, proprietary firmware, or write to a device.
 
 Build pass 2 — 2026-11-29: trigger exact pinned R14 full-manifest Kconfig resolution and Kleaf //common:dby_w09 Image compile using the reviewed nine-patch set plus the committed storage-first fragment. No DTB, device, flash or partition-write operation is included in this pass.
+
+Build pass 3 — 2026-11-29: rerun after fixing Bash set -u local-variable initialization in apply_one(); patch content and immutable R14 source pins are unchanged.

@@ -1,0 +1,55 @@
+{
+  "generated_local": "2026-11-30T02:53:48+08:00",
+  "taskbook": "AGENT_CONTROLLED_FIRST_BOOT_FLASH_TEST_2026-11-30.md",
+  "bases": {
+    "boot": {
+      "file": "D:/Downloads/boot_618_qseecom_cma_v35.img",
+      "sha256": "93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb",
+      "bytes": 100663296
+    },
+    "ramdisk": {
+      "file": "D:/Downloads/ramdisk_initboot_a17_v2 (1).img",
+      "sha256": "73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172",
+      "bytes": 2097152
+    }
+  },
+  "candidates": {
+    "boot": {
+      "sha256": "08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446",
+      "bytes": 100663296,
+      "partition": "boot",
+      "frozen_expected": "d342cd643b203651ea50490c088bd333427a5fc62d376ff16592eeac9dac0840",
+      "matches_frozen": false,
+      "change": "cmdline earlycon=msm_geni_serial,0xa90000 -> earlycon=qcom_geni,0xa90000",
+      "diff_bytes": 386,
+      "diff_range": "0x49-0x1df"
+    },
+    "ramdisk": {
+      "sha256": "3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9",
+      "bytes": 2097152,
+      "partition": "ramdisk",
+      "frozen_expected": "5c9a1d63f3714332eabbdc77ced4e361c0807a40676c155f4e94bdb89fd25118",
+      "matches_frozen": false,
+      "change": "fstab.qcom /metadata line: remove trailing ,formattable only",
+      "fstab_entries": 21,
+      "init_sha256": "791508ed71b84ee8869417ee751966d3bf337ec6a2b99cd34f1d34cc3ec6119b"
+    }
+  },
+  "super": {
+    "sha256": "e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73",
+    "bytes_sparse": 3025839616,
+    "bytes_expanded": 7516196864,
+    "matches_frozen": true
+  },
+  "verification": {
+    "checks": 40,
+    "pass": 38,
+    "expected_different": 2,
+    "fail": 0
+  },
+  "flash_ready": false,
+  "blocking_reasons": [
+    "candidate SHA differs from frozen identity (taskbook §1) -> re-freeze required",
+    "device battery < 60% at last check"
+  ]
+}

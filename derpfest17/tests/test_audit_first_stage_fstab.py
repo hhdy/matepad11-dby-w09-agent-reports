@@ -24,6 +24,7 @@ cust /cust ext4 ro wait,nofail,logical,first_stage_mount,avb
 cust /cust erofs ro wait,nofail,logical,first_stage_mount,avb
 hw_product /hw_product ext4 ro wait,nofail,logical,first_stage_mount,avb
 hw_product /hw_product erofs ro wait,nofail,logical,first_stage_mount,avb
+/dev/block/by-name/metadata /metadata ext4 rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check,formattable
 """
 
 
@@ -80,6 +81,30 @@ class FirstStageFstabTests(unittest.TestCase):
         )
         errors = self.audit_text(bad)
         self.assertTrue(any("system must not inherit nofail" in e for e in errors))
+
+    def test_metadata_requires_stock_physical_ext4_entry(self) -> None:
+        bad = BASE.replace(
+            "/dev/block/by-name/metadata /metadata ext4 rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check,formattable",
+            "",
+        )
+        errors = self.audit_text(bad)
+        self.assertTrue(any("metadata row is missing" in e for e in errors))
+
+    def test_metadata_must_not_use_avb_or_logical_flags(self) -> None:
+        bad = BASE.replace(
+            "wait,first_stage_mount,check,formattable",
+            "wait,logical,first_stage_mount,avb,check,formattable",
+        )
+        errors = self.audit_text(bad)
+        self.assertTrue(any("metadata fs_mgr flags" in e for e in errors))
+
+    def test_metadata_source_must_be_observed_by_name_path(self) -> None:
+        bad = BASE.replace(
+            "/dev/block/by-name/metadata",
+            "/dev/block/sda32",
+        )
+        errors = self.audit_text(bad)
+        self.assertTrue(any("metadata row is missing" in e or "unexpected source" in e for e in errors))
 
 
 if __name__ == "__main__":

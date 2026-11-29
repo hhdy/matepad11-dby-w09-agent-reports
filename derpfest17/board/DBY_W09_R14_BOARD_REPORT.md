@@ -78,7 +78,7 @@ The R14 source migration workflow proves only that nine candidate patches apply 
 
 ## 6. USB debug channel
 
-USB DWC3/QCOM, HS PHY/QMP USB PHY and ConfigFS ACM have not yet reached an evidenced stage for this R14 board candidate.
+Exact R14 Kconfig and SoC DTSI source audit is complete (STATIC-ONLY). The Kconfig definitions and object mappings exist for DWC3/QCOM, gadget-only mode, ConfigFS ACM, QMP Combo PHY and QUSB2 HS PHY. The generic SM8250 DTSI defines USB1 wrapper `usb_1` at `0xa6f8800`, child DWC3 at `0xa600000`, HS PHY at `0x88e3000`, and QMP USB3-DP PHY at `0x88e8000`; the wrapper and both PHYs are disabled in the generic SoC DTSI. The stock HOS4.3 controller property `a600000.dwc3` matches the DWC3 child address, but does not establish the missing board-specific supplies, status overrides, role policy or runtime probe. No USB options are yet included in the built Image.
 
 | Evidence level | Status |
 |---|---|
@@ -98,7 +98,7 @@ Do not claim USB ACM support works. No device connection or USB test was perform
 - PM8150 physical input-parent topology: BLOCKED.
 - ARC/proxy-to-ACK power compatibility: UNKNOWN.
 - Final DBY-W09 VD DTS/DTB/DTBO: NOT BUILT.
-- USB ACM: UNKNOWN at all five evidence levels.
+- USB ACM: Kconfig/source prerequisites identified STATIC-ONLY; evidence levels 2–5 and board wiring UNKNOWN.
 - Device boot: NOT RUN.
 
 **No production board DTS or DTB is promoted by this report.** The kernel-only R14 Image build may proceed independently, but first boot remains blocked by the final memory handoff and power-tree evidence gates.
@@ -108,6 +108,7 @@ Do not claim USB ACM support works. No device connection or USB test was perform
 - ROUND64 HOS4.3 final memory handoff and PM8150 input-parent evidence: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/firmware-audit-v1/firmware-analysis/round64/round64-dby-w09-hos43-final-memory-and-pm8150-input-evidence.md
 - ROUND61 Phase E board/memory/power review: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/ai2/round159-frozen-dtbo-candidate-review/kernel-baseline/round61/phase-e-board-dts-and-memory-handoff.md
 - ROUND159 frozen Entry 2 DTBO review: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/ai2/round159-frozen-dtbo-candidate-review/firmware-analysis/round159/AI2_ROUND159_INDEPENDENT_FROZEN_DTBO_COMPONENT_REVIEW.md
+- Exact R14 USB debug Kconfig / SoC DTSI audit: https://github.com/hhdy/matepad11-dby-w09-agent-reports/blob/derpfest17-ai2-r14-kernel/derpfest17/kernel/R14_USB_DEBUG_KCONFIG_AUDIT.md
 
 
 ## 8. VD-specific rootparam overlay candidate

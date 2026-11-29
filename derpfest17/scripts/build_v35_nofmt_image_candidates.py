@@ -232,14 +232,34 @@ def build_boot_candidate(original_img: bytes, out_dir: Path) -> tuple[bytes, dic
     if any(original_img[old_end:]):
         raise ValueError("non-zero data exists after original FDT pool; refusing to alter it")
 
+    kernel_blob = original_img[page_size:page_size + kernel_size]
+    # AOSP mkbootimg update_sha() hashes each section followed by its 32-bit
+    # byte length. For v2, the ID includes kernel, ramdisk, second, recovery_dtbo,
+    # and DTB. Verify the original ID before generating a new canonical ID.
+    def boot_image_id(dtb_blob: bytes) -> bytes:
+        digest = hashlib.sha1()
+        sections = (kernel_blob, b"", b"", b"", dtb_blob)
+        for section in sections:
+            digest.update(section)
+            digest.update(struct.pack("<I", len(section)))
+        return digest.digest().ljust(32, b"\\0")
+    original_pool = original_img[dtb_off:dtb_off + old_dtb_size]
+    original_id = original_img[576:608]
+    expected_original_id = boot_image_id(original_pool)
+    if original_id != expected_original_id:
+        raise ValueError(f"original boot header id does not match AOSP mkbootimg formula: {original_id.hex()} != {expected_original_id.hex()}")
+
     candidate = bytearray(original_img)
     struct.pack_into("<I", candidate, 1648, len(pool))
+    candidate[576:608] = boot_image_id(pool)
     candidate[dtb_off:dtb_off + len(pool)] = pool
-    candidate[dtb_off + len(pool):] = b"\0" * (len(candidate) - dtb_off - len(pool))
+    candidate[dtb_off + len(pool):] = b"\\0" * (len(candidate) - dtb_off - len(pool))
     if len(candidate) != len(original_img):
         raise ValueError("candidate boot output size mismatch")
-    if candidate[:1648] != original_img[:1648]:
-        raise ValueError("boot bytes before dtb_size changed")
+    if candidate[:576] != original_img[:576]:
+        raise ValueError("boot bytes before header id changed")
+    if candidate[608:1648] != original_img[608:1648]:
+        raise ValueError("boot bytes after id and before dtb_size changed")
     if candidate[1652:dtb_off] != original_img[1652:dtb_off]:
         raise ValueError("boot bytes between dtb_size and FDT pool changed")
     if sha(candidate[page_size:page_size + kernel_size]) != sha(original_img[page_size:page_size + kernel_size]):
@@ -265,6 +285,8 @@ def build_boot_candidate(original_img: bytes, out_dir: Path) -> tuple[bytes, dic
         "candidate_sha256": sha(candidate),
         "image_bytes": len(candidate),
         "header_version": header_version,
+        "original_header_id_sha1": original_id.hex(),
+        "candidate_header_id_sha1": candidate[576:608].hex(),
         "page_size": page_size,
         "kernel_size": kernel_size,
         "kernel_shim_sha256_unchanged": sha(candidate[page_size:page_size+kernel_size]),
@@ -321,7 +343,7 @@ def main() -> int:
         f"- Image size: {boot_report['image_bytes']} bytes (unchanged 96 MiB)",
         f"- DTB pool: {boot_report['original_dtb_pool_bytes']} -> {boot_report['candidate_dtb_pool_bytes']} bytes",
         f"- Kernel/shim SHA-256 remains: {boot_report['kernel_shim_sha256_unchanged']}",
-        "- Only header dtb_size and the DTB pool were changed; the kernel/shim and other header bytes were preserved.",
+        "- Only header id (recomputed using AOSP mkbootimg SHA-1 section+size formula), header dtb_size, and the DTB pool were changed; kernel/shim and all other header fields were preserved.",
         "",
         "## Ramdisk candidate",
         f"- Original SHA-256: {ramdisk_report['original_sha256']}",

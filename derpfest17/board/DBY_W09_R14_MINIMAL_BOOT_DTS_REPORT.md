@@ -108,3 +108,10 @@ Kconfig closure must also verify `PM_DEVFREQ`, `PM_OPP`, `PM_GENERIC_DOMAINS`, `
 ## UFS HBA supply omission gate
 
 The HOS4.3 Entry2 UFS fragment contains optional `vdd-hba-supply` and `vdd-hba-fixed-regulator`. The UFS binding defines this as a regulator supply; it must not be conflated with the SoC UFS host `power-domains = <&gcc UFS_PHY_GDSC>` property. The current R14 candidate omits the optional HBA supply and preserves the inherited GCC GDSC domain. The ACK platform-parser lineage treats an absent optional `vdd-hba` supply as assumed enabled, but exact R14 `ufshcd-pltfrm.c` hash/line plus the HOS4.3 base-FDT phandle target must be checked before production promotion. No fake fixed regulator is added. This is now an explicit validation gate.
+
+
+## UFS HBA supply parser semantics — candidate omission is deliberate
+
+The HOS4.3 Entry2 overlay contains `vdd-hba-supply` plus `vdd-hba-fixed-regulator` (zero-length boolean). The R14 relevant-source delta does not list `drivers/ufs/host/ufshcd-pltfrm.c` as a changed relevant path. The ACK platform parser calls `ufshcd_populate_vreg()` for `vdd-hba`; if the optional supply phandle is absent it logs `assuming enabled` and leaves the vreg pointer NULL. It does not consume `vdd-hba-fixed-regulator`. CoWave's same-model reported-working DTS also omits `vdd-hba-supply`.
+
+The candidate therefore omits the optional HBA supply and retains the inherited GCC UFS_PHY_GDSC GenPD property. These are separate control interfaces; the omission does not prove the HBA physical rail is the GDSC, nor resolve the HOS overlay's placeholder phandle. No fixed regulator or PMIC input parent is invented. Exact R14 source blob hash and dt-schema/UFS probe validation remain open.

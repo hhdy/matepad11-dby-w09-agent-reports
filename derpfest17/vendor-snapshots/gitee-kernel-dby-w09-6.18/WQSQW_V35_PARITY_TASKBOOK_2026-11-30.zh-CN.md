@@ -160,3 +160,34 @@ v35 boot 当前 cmdline 含：
 - 四个逻辑分区 raw SHA 4/4 匹配 WQSQW v35 既有记录；不再需要重建另一套 system/vendor/cust/odm 来追平这组输入。
 - 该镜像不包含独立 vbmeta；AVB、设备真实 super 容量和设备映射仍未验证。LP metadata 当前基于自写只读解析器和校验和，lpdump 原始输出待交叉核验。
 - AI1 复核与路线调整见 DYNAMIC_IMAGE_AUDIT_AI1_REVIEW_2026-11-30.zh-CN.md。
+
+
+## 13. 2026-11-30 同日冲刺策略调整（覆盖此前 P0 顺序）
+
+本节优先级高于第 6 节中“先独立编译内核、再准备首轮镜像”的顺序；其他安全要求不变。
+
+### 13.1 首轮追平改为原样复现
+
+- 用户明确希望今天尽可能完成。
+- 现有 v35 boot 原始文件 SHA 已与群主记录一致；群主动态分区镜像 sparse/LP 与四个 raw partition SHA 4/4 一致。
+- 首轮复现不得等待 AI1 自行重编 Linux 6.18.33。先原样复用群主 v35 boot/shim 和已核验 dynamic image；只有确认群主当前测试使用的 ramdisk身份后，才冻结独立 ramdisk 输入。
+- 原始 v35 boot 不改动，保留为 baseline。qcom_geni earlycon 候选只作为可单独验证的诊断备选。
+- 现有 kernel build run 46281553897 在 drivers/misc/qseecom.c 与 include/linux/pfk.h 的 Clang -Werror 报错处失败。此支线继续修复，但不再作为首轮原样复现前置。
+
+### 13.2 今天需要闭环的短板
+
+1. 群主当前 QEMU 成功实例和最近真机 34 秒测试的 boot/ramdisk/initramfs/super/vbmeta 逐件 SHA 身份。
+2. 设备当前已在可查询模式时的分区映射、物理 super 容量、slot、写入目标及备份能力。不得为了查询自行重启设备。
+3. 实际被 ABL/DTBO 选中的 FDT fstab 与 ramdisk fstab 的 metadata no-format 双来源确认；现有 v35 两处均存在 formattable 风险。
+4. 对应的 vbmeta/AVB descriptor；dynamic image 自身未包含 vbmeta。
+5. API36 ramdisk 样本只可标注为群主同源 parity sample；不得写成 API37。必须查明群主最新测试实际使用的文件是否就是此 hash。
+
+### 13.3 同日任务书与冻结输入
+
+- 首轮输入冻结清单：WQSQW_V35_FIRST_REPRO_INPUT_MANIFEST_2026-11-30.zh-CN.md
+- 今日冲刺执行任务：SAME_DAY_V35_REPRO_PACKAGE_PREP_TASKBOOK_2026-11-30.zh-CN.md
+- 动态分区审计复核：DYNAMIC_IMAGE_AUDIT_AI1_REVIEW_2026-11-30.zh-CN.md
+
+### 13.4 成功定义
+
+今天首先争取完成“可复现候选准备 + 所有剩余阻塞项明确”，而不是为了赶时间跳过安全验证。只有 boot/ramdisk/super身份、no-format、AVB、设备物理容量/映射、回滚备份全部有证据，才可由 AI1 出最终 release manifest；随后必须另等用户对具体冻结包的明确刷写授权。

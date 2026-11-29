@@ -90,8 +90,10 @@ The prior ROUND144 review of ACK 6.18.33 found that `required_dev_index=0` maps 
 - Nine patch applications in disposable R14 worktree: CLEAN_APPLY.
 - R14 exact manifest full-project sync: VERIFIED in run `46248680208`; 58 pinned projects synced, `common` and `build/kernel` commit pins matched.
 - R14 toolchain discovery: VERIFIED — JDK 11 from the official manifest, Clang `r584948c` (Android Clang 22.0.1), Rust `1.91.1.p3`, Bazel `8.7.0`.
-- R14 Kleaf target query and Kconfig resolution: pending workflow result.
-- R14 Image build: pending workflow result.
+- R14 Kleaf target query and `//common:dby_w09` Image build: PASS in run `46249453450` (Pass 4); this is an earlier fragment revision only.
+- Pass 5 (`46252056842`) repeated exact manifest sync, toolchain discovery, nine patch applications and Bazel analysis successfully; its Image rebuild is still running, so no output hashes or target discovery from this run are accepted yet.
+- Pass 6 (`46252758015`) is queued behind Pass 5 and will rebuild with the strengthened explicit `CONFIG_ARM64_4K_PAGES=y` and `CONFIG_EXT4_FS=y` closure.
+- The current USB source audit (`46253776792`) is separately inspecting exact R14 Kconfig, Makefile mappings and SM8250 DTS/DTSI; no USB option is yet merged into the storage-first fragment.
 - Exact R14-vs-6.18.33 regulator/GenPD/RPMhPD/OPP source semantics: VERIFIED STATIC-SOURCE; 8/8 API contract checks passed. The exact diff shows only four regulator-core export additions and one SM8750 UFS PHY init-table addition; the relevant DRMS, GenPD, RPMhPD, OPP and UFS host implementations are unchanged. See [R14 power/OPP semantics report](R14_POWER_OPP_SEMANTICS_REPORT.md).
 - VD-specific raw rootparam overlay candidate: added as `dts/dby-w09-ack18-rootparam-vd.dtso.candidate`, sourced from HOS4.3 Entry 2 identity (`0x200e`, `DBY_W09_VD`, boardid `[8,2,0,6]`). It is not compiled or packaged; dt_table_entry id/rev remains UNKNOWN.\n- DTB/DTBO build/schema validation, modules, ABI/vermagic and device boot: NOT RUN.
 

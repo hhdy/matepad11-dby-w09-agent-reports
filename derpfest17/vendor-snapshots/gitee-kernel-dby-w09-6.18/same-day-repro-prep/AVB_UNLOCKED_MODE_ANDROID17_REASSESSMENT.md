@@ -109,3 +109,29 @@ dmesg | grep -iE 'avb|dm-verity|hashtree|verity|Failed to set up AVB|Skipping.*m
 - AVB / dm-verity release gate：`BLOCKED_PENDING_DEVICE_EVIDENCE`
 
 本报告不授权修改 fstab AVB 标志、生成禁用 verity 的 vbmeta、或刷写任何镜像。
+
+
+## 7. 关键源码状态机：unlocked verification error 不会自动关闭 dm-verity
+
+进一步对照 AOSP `fs_mgr/libfs_avb/fs_avb.cpp` 和 Android 17 `fs_mgr.cpp` 后，状态必须精确区分：
+
+1. `IsAvbPermissive()`：设备 unlocked 且 DSU metadata 路径不存在 `avb_enforce` 时，返回 true，允许 verification error。
+2. 如果 AVB 校验结果只是 `kErrorVerification`，`AvbHandle` 状态被设为 `kVerificationError`。
+3. `SetUpAvbHashtree()` 只在状态为 `kHashtreeDisabled` 或 `kVerificationDisabled` 时返回 `kDisabled`；`kVerificationError` 不会走这个分支，仍会尝试 `LoadAvbHashtreeToEnableVerity()`。
+4. Android 17 `fs_mgr.cpp` 在 hashtree setup 返回 `kFail` 时记录 `Failed to set up AVB ... skipping!`，跳过该 logical partition 的挂载。
+
+所以：**解锁态允许 signature/root-digest 错误，但不等于关闭 dm-verity。** 对 v35 来说，stock descriptor 的 root digest 和 image_size 与当前逻辑分区不一致，仍需担心 verity table 无法建立/分区不挂载。源码依据：
+- fs_avb.cpp：`IsAvbPermissive`、`LoadAndVerifyVbmeta`、`SetUpAvbHashtree`：https://android.googlesource.com/platform/system/core/+/main/fs_mgr/libfs_avb/fs_avb.cpp
+- Android 17 fs_mgr skip-mount 路径：https://android.googlesource.com/platform/system/fs/fs_mgr/+/refs/heads/android17-release/fs_mgr.cpp
+
+## 8. 早期 `vbmeta_signed2.img` 线索的重要性（仅作为找回目标）
+
+AVB header flags 官方定义：
+- `AVB_VBMETA_IMAGE_FLAGS_HASHTREE_DISABLED = 1 << 0`（value 1）
+- `AVB_VBMETA_IMAGE_FLAGS_VERIFICATION_DISABLED = 1 << 1`（value 2）
+
+官方定义见：https://android.googlesource.com/platform/external/avb/+/refs/heads/master/libavb/avb_vbmeta_image.h
+
+AOSP fs_mgr 源码把顶层 vbmeta 的 `VERIFICATION_DISABLED` bit 映射为 `kVerificationDisabled`；`SetUpAvbHashtree` 随后返回 `kDisabled`，不建立 dm-verity。它与“unlocked 状态下容忍 verification error”是两条完全不同的路径。
+
+Agent 早期历史审计提到一个 `vbmeta_signed2.img`，flags=2，但文件本体和 hash 尚未找到。该线索可能解释早期实验为何绕过了 stock hashtree；**它目前不是当前 v35 的可用候选，也不能根据文件名/旧日志直接使用**。必须找回本体、记录来源与目标场景、计算 SHA-256、检查完整 chain descriptors / rollback / key / vbmeta digest，再判断它是否与当前 v35 boot/ramdisk/super 组合相关。当前任务只要求只读找回和身份审计，严禁自行生成或刷入 flags=1/2 的 vbmeta。

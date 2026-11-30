@@ -1,0 +1,36 @@
+== remote readback verification ==
+repo   : hhdy/matepad11-dby-w09-agent-reports
+branch : derpfest17-wqsqw-v35-parity
+commit : a9188af6303e681acb3a447493dfeb98ec6045b6
+parent : 4ef694de7070b5da4c98179a2e9b36d9b1aaeac7   (taskbook commit)
+tree   : a36e66df0f05645882ddc598ee88f32a0cb85bb7
+method : contents API (base64) -> decode -> byte compare + recompute git blob sha
+scope  : 8 md + 10 raw = 18 files
+
+result : 18/18 byte-identical (local == remote), blob sha recomputed == API .sha for all
+         ALL_MATCH
+
+blob sha list:
+  AGENT_NEXT_GATE_SUMMARY.md                        c2f12075ec74569c830fa7a30ecd6e3319d6935d
+  APEXD_DIAGNOSTIC_HOST_CANDIDATE.md               c374c9fd9ce5373a6cc492e53f60022ae1f1866b
+  APEXD_TARGET_BINARY_AND_SOURCE_PROVENANCE.md     9e26f386eb2f7b784c43a96a5daa60192ce48d58
+  APEX_BOOTSTRAP_POST_MOUNT_CALLPATH.md            83c6d977f1b7261fc199e5c10c56d29474ec0f45
+  KMSG_DEVICE_LABEL_AND_POLICY_AUDIT.md            031af240e6b40941bd94c0cebb45107053b2aacd
+  LOOP2_APEX_IDENTITY_AND_4K_DELTA.md              60ce1c8bc2dda277741a78d7dca0bd1562cc8edc
+  SUPER_DELTA_OFFSET_AVB_VISIBILITY_AUDIT.md       9ebeea77702754ddf75d95c5eb6053d9c6a37df0
+  USB_ZYGOTE_TRIGGER_ORDER_AUDIT.md                be1363d9b9db936b17246237cde02ebc4f857ad3
+  raw/R_01_init_rc_context.txt                     248ac196c5251a4230ab01bef0f9cbe6293f7420
+  raw/R_02_kmsg_file_contexts.txt                  49410f7dc0b11967795696c00bed1157bad01d48
+  raw/R_03_cil_kmsg_allow.txt                      eed9d157c922b5df78aab735613a67b1a55b077c
+  raw/R_04_apexd_elf_provenance.txt                87c89d213a88a3232fcbfa3df7ba9485fe2b0b17
+  raw/R_05_apex_payload_sizes.txt                  4db8800416420dfc3fd993e8eb3e0b7168f20aaa
+  raw/R_06_avb_system_footer.txt                   dd1c4a81a9f7dbd90a0a2942e9e29e2a6ed26c8f
+  raw/R_07_vendor_side.txt                         fbc2bc97a1452fdc01de7c4fb2f36a50056eb9f1
+  raw/R_08_usb_zygote_trigger.txt                  c7c6713fe7fc990b39683c72345bb605158fa5c4
+  raw/R_09_super_delta_structure.txt               b80797ace2e5f9f0a4d99c09428c893b1f2615b9
+  raw/extract_system.json                          aeba3decaae8f92089d9f21db66bb78284a5a4e8
+
+notes:
+  - all files are LF-only (CR count = 0) to avoid the GBK->UTF-8 re-encoding that
+    the raw endpoints apply to non-UTF-8 evidence.
+  - device was NOT connected in this round; 0 write operations.

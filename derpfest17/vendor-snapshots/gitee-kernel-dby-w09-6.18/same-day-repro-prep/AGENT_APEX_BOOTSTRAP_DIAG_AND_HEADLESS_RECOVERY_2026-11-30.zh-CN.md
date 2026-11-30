@@ -91,7 +91,7 @@ AOSP apexd.rc 中，apexd-bootstrap 配置了 reboot_on_failure reboot,bootloade
 | 分区 | 最近确认候选 | 本轮策略 |
 |---|---|---|
 | boot | qcom_geni earlycon v35：SHA 08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446，100,663,296 B | 不写 |
-| ramdisk | v2 formattable：SHA 73359388a16c32fff3ce47059bba558627e25889bba71927e3f795bbeda59172，2,097,152 B | 保持已写状态，不写 |
+| ramdisk | v2 formattable：SHA 73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172，2,097,152 B | 保持已写状态，不写 |
 | super | v35：SHA e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73，sparse 3,025,839,616 B | 只允许必要时写入一个新诊断/修复候选 |
 | userdata/cache/metadata | 既有记录称 16:15 Fastboot erase 已执行；metadata 当前状态需启动观察，不能凭旧记录推断 | 不写、不重复 erase |
 

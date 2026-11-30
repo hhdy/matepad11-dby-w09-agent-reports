@@ -1,0 +1,61 @@
+# FLASH_COMMAND_LOG_REDACTED — MuxMu v3.3.4 轮
+
+> 序列号与 transport_id 已脱敏。所有路径为本机绝对路径。
+
+## 1. 进入 Fastboot（使用系统 adb 触发，fastboot 全部使用工具箱内那份）
+
+```
+adb devices -l                -> <REDACTED_SERIAL> device product:DBY-W09 model:DBY_W09 device:HWDBY transport_id:<REDACTED>
+adb shell getprop ...         -> HWDBY / DBY-W09 / sdk 31 / orange / flash.locked 0 / dtbo_idx 2 / boot_completed 1
+adb shell dumpsys battery     -> level 94, charge counter 6459161, USB max 500000
+adb shell su -c id            -> uid=0(root) context=u:r:ksu:s0
+adb shell su -c readlink -f /dev/block/by-name/super -> /dev/block/sda37
+adb shell su -c blockdev --getsize64 super/boot/ramdisk/dtbo -> 7692353536 / 100663296 / 2097152 / 25165824
+adb shell su -c sha256sum /dev/block/sde12 -> e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d
+adb reboot bootloader         -> rc=0
+```
+
+## 2. 工具箱 fastboot 只读 getvar
+
+```
+FASTBOOT=D:/解锁bl/assets/tools/fastboot.exe
+fastboot --version  -> fastboot version 37.0.0-14910828
+fastboot devices -l -> <REDACTED_SERIAL> fastboot
+fastboot getvar product            -> product: kona
+fastboot getvar unlocked           -> FAILED (remote: 'unknown command')
+fastboot getvar secure             -> FAILED (remote: 'GetVar Variable Not found')
+fastboot getvar is-userspace       -> FAILED (remote: 'GetVar Variable Not found')
+fastboot getvar partition-size:super   -> FAILED (remote: 'GetVar Variable Not found')
+fastboot getvar partition-size:ramdisk -> FAILED (remote: 'GetVar Variable Not found')
+fastboot getvar partition-size:boot    -> FAILED (remote: 'GetVar Variable Not found')
+fastboot getvar partition-size:dtbo    -> 0x1800000
+fastboot getvar max-download-size / maximum-download-size -> Not found
+```
+
+## 3. 受控写入（唯一执行的一步）
+
+```
+TARGET partition=super file=D:/Downloads/super_a17_aosp_v35_qsee_cma.img
+EXPECT sha256=e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73 bytes=3025839616
+ACTUAL sha256=e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73 bytes=3025839616
+CMD D:/解锁bl/assets/tools/fastboot.exe flash super D:/Downloads/super_a17_aosp_v35_qsee_cma.img
+RC=1
+Warning: skip copying super image avb footer due to sparse image.
+Sending 'super' (2954921 KB)  FAILED (remote: 'Requested download size is more than max allowed')
+fastboot: error: Command failed
+STOP: super flash failed; no retry, no next partition, no reboot
+FLASH_RESULT=BLOCKED_FAILED
+```
+
+ramdisk / boot 未执行（前一步失败即停）。未加 `-S`，未切换其它 fastboot，未进入 EDL。
+
+## 4. 失败后设备状态（保留，未 reboot）
+
+```
+fastboot devices -l -> <REDACTED_SERIAL> fastboot    （设备仍停在 Fastboot，按任务书 §6 保留状态）
+adb devices -l      -> 空
+```
+
+## 5. 禁止项核对（全部未执行）
+
+vbmeta 系列/ dtbo / metadata / userdata / recovery 写、erase、format、mkfs、wipe、`fastboot -w`、set_active、unlock/lock、EDL/9008、Firehose、改 veritymode/vbmeta/DTBO、分区扩容/镜像重打包 —— 全部 0 次。

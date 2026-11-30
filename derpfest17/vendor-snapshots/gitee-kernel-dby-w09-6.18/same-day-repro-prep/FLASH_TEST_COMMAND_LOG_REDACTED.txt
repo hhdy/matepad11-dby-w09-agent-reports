@@ -1,147 +1,83 @@
-FLASH_TEST_COMMAND_LOG_REDACTED — 重新冻结候选轮
-==================================================
-session   : 2026-11-30 03:00-03:40 (UTC+8)
-device    : DBY-W09  (serial <REDACTED_SERIAL>)
-host      : Windows, Git Bash, adb at D:/tools/platform-tools/
-result    : PREFLIGHT_BLOCKED (battery 46% < 60%)
-fastboot  : 0 invocations. No partition written. No reboot. No mode switch.
-note      : 序列号与 transport_id 已脱敏。完整原始输出见 raw/RF_01..RF_09。
+# FLASH_TEST_COMMAND_LOG_REDACTED — 最终受控刷写轮
 
---------------------------------------------------------------------------
-[L0] CANDIDATE IDENTITY RECOMPUTE  (§1.1)
---------------------------------------------------------------------------
-$ sha256sum _build/out/boot_qcom_geni_earlycon_a17_v35.img
-08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446
-$ stat -c %s  -> 100663296
+> 序列号与 transport_id 已脱敏。金额/路径均为本机绝对路径，SHA 为完整值以便复算。
 
-$ sha256sum _build/out/ramdisk_noformat_a17_v35.img
-3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9
-$ stat -c %s  -> 2097152
+## 1. 设备身份与门禁（ADB 只读）
 
-$ sha256sum /d/Downloads/super_a17_aosp_v35_qsee_cma.img
-e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73
-$ stat -c %s  -> 3025839616
+```
+2026-11-30T05:05:03Z FINAL GATES (ADB read-only)
+adb devices -l -> <REDACTED_SERIAL> device product:DBY-W09 model:DBY_W09 device:HWDBY transport_id:<REDACTED>
+getprop ro.product.device = HWDBY
+getprop ro.product.model = DBY-W09
+getprop ro.build.version.sdk = 31
+getprop ro.boot.verifiedbootstate = orange
+getprop ro.boot.flash.locked = 0
+getprop ro.boot.dtbo_idx = 2
+getprop sys.boot_completed = 1
+dumpsys battery -> level: 94  charge counter: 6175674  voltage: 4238  USB max current: 500000
+su -c id -> uid=0(root) gid=0(root) groups=0(root) context=u:r:ksu:s0
+su -c readlink -f /dev/block/by-name/super -> /dev/block/sda37
+su -c blockdev --getsize64 /dev/block/by-name/super -> 7692353536
+su -c blockdev --getsize64 /dev/block/sde9 -> 100663296      (boot)
+su -c blockdev --getsize64 /dev/block/by-name/ramdisk -> 2097152
+su -c blockdev --getsize64 /dev/block/sde13 -> 25165824      (dtbo)
+su -c sha256sum /dev/block/sde12 -> e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d
+su -c dd if=/dev/block/sde12 bs=1 skip=123 count=1 | od -An -tu1 -> 3   (vbmeta flags)
+```
 
-taskbook_expected: boot 08a756b0...  ramdisk 3318a38f...  super e2e5de8c...
-verdict          : 3/3 MATCH
+## 2. Fastboot getvar（只读，写入前）
 
---------------------------------------------------------------------------
-[L1] VERIFIER CONSTANTS UPDATE  (§1.2)   -- file edit, no device
---------------------------------------------------------------------------
-_build/verify_candidates.py
-  FROZEN_BOOT d342cd64... -> 08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446
-  FROZEN_RD   5c9a1d63... -> 3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9
-  check names : *_d342(EXPECTED_DIFF) -> boot_sha_equals_frozen_08a756b0
-                *_5c9a(EXPECTED_DIFF) -> ramdisk_sha_equals_frozen_3318a38f
+```
+adb reboot bootloader -> rc=0
+fastboot devices -l -> <REDACTED_SERIAL> fastboot
 
---------------------------------------------------------------------------
-[L2] MAIN VERIFIER  (§1.3)
---------------------------------------------------------------------------
-$ python _build/verify_candidates.py
-... (40 check lines) ...
-== SUMMARY ==
-checks 40  pass 40  fail 0
-NEW_BOOT_SHA256  08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446
-NEW_BOOT_BYTES   100663296
-NEW_RD_SHA256    3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9
-NEW_RD_BYTES     2097152
-EXIT=0
+fastboot getvar product            -> product: kona                          rc=0
+fastboot getvar unlocked           -> unlocked: yes                         rc=0
+fastboot getvar secure             -> secure: yes                           rc=0
+fastboot getvar is-userspace       -> is-userspace: no                      rc=0
+fastboot getvar partition-size:super   -> 0x1CA800000 = 7692353536          rc=0
+fastboot getvar partition-size:boot    -> 0x6000000   = 100663296           rc=0
+fastboot getvar partition-size:ramdisk -> 0x200000    = 2097152             rc=0
+fastboot getvar partition-size:dtbo    -> 0x1800000   = 25165824            rc=0
+GETVAR_GATE=PASS
+```
 
---------------------------------------------------------------------------
-[L3] DEEP CHECK  (§1.4 / §1.5)
---------------------------------------------------------------------------
-$ python _refreeze/deep_check.py
-== §1.4 RAMDISK gzip stream integrity ==
-gzip_stream_reached_eof                     PASS  eof=True
-gzip_crc32_matches_payload                  PASS  stored=85676ad3 calc=85676ad3
-gzip_isize_matches_payload                  PASS  stored=3758592 calc=3758592
-gzip_no_trailing_compressed_stream          PASS  bytes_after_isize=0
-gzip_single_member_flags_no_extras          PASS  FLG=0x00
-gzip_mtime_zero_deterministic               PASS  mtime=0
-gzip_payload_equals_declared_ramdisk_size   PASS  compressed_gz=1716471 header_ramdisk_size=1716471
-gzip_isize_equals_uncompressed_cpio_len     PASS  isize=3758592 cpio_len=3758592
-cpio_entry_count_12                         PASS  12
-cpio_entry_names_identical_to_base          PASS  12 names
-cpio_exactly_one_entry_changed              PASS  changed=['first_stage_ramdisk/fstab.qcom']
-cpio_other_11_entries_byte_identical        PASS  11 entries compared
-cpio_init_sha_791508ed                      PASS  791508ed71b84ee8...
-fstab_valid_lines_21                        PASS  21
-fstab_only_metadata_line_differs            PASS  differing line idx=[18]
-fstab_diff_is_exactly_suffix_removal        PASS
-fstab_bytes_shrank_by_exactly_12            PASS  12
-== §1.5 BOOT independent recheck ==
-cmdline_contains_exactly_one_earlycon       PASS  count=1
-cmdline_token_delta_is_only_earlycon        PASS  removed=['earlycon=msm_geni_serial,0xa90000']
-cmdline_added_tokens_only_qcom_geni         PASS  added=['earlycon=qcom_geni,0xa90000']
-extra_cmdline_byte_identical_to_base        PASS
-extra_cmdline_keeps_veritymode_enforcing    PASS  ['androidboot.veritymode=enforcing']
-embedded_dtb_range_holds_4_concatenated_fdts PASS count=4 sizes=[556524,556520,551026,173]
-embedded_dtb_4th_fdt_ends_exactly_at_dtb_size PASS last_end=1664243 dtb_size=1664243
-embedded_dtb_all_4_fdts_byte_identical      PASS
-header_id_equals_sha1_kernel                PASS
-partition_tail_padding_all_zero             PASS  84384525 bytes
-== SUMMARY ==
-deep_checks 54  pass 54  fail 0
-EXIT=0
+> getvar 解析脚本曾因正则前缀写错误报 BLOCKED（RF_12 / RF_13 前半）；逐行 split 后 PASS。原始输出始终正确。
 
---------------------------------------------------------------------------
-[L4] SUPER BACKUP — mapping / capacity / space  (§3.1-§3.3)
---------------------------------------------------------------------------
-$ adb shell su -c "readlink -f /dev/block/by-name/super"
-/dev/block/sda37
-$ adb shell su -c "blockdev --getsize64 /dev/block/by-name/super"
-7692353536
-$ (host) free space on D:  -> 18123169792   threshold 11538530304  PASS
+## 3. 受控写入（唯一执行的一步）
 
---------------------------------------------------------------------------
-[L5] SUPER BACKUP — three attempts  (§3.2)
---------------------------------------------------------------------------
-attempt 1  single adb exec-out dd pipe
-  stalled at 5,841,616,896 B (7 min, zero growth) -> killed, discarded
+```
+TARGET partition=super file=D:/Downloads/super_a17_aosp_v35_qsee_cma.img
+EXPECT sha256=e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73 bytes=3025839616
+ACTUAL sha256=e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73 bytes=3025839616
+CMD D:/tools/platform-tools/fastboot.exe flash super D:/Downloads/super_a17_aosp_v35_qsee_cma.img
+RC=1
+Fetching super (offset=0, size=100000)  FAILED (fetch:super:0x00000000:0x00100000 request failed: remote: 'unknown command')
+Failed to fetch first 1048576 bytes of super partition
+Warning: skip copying super image avb footer due to sparse image.
+Sending 'super' (2954921 KB)  FAILED (remote: 'Requested download size is more than max allowed')
+fastboot: error: Command failed
+STOP: flash super failed, no retry, no next partition
+FLASH_RESULT=BLOCKED_FAILED
+```
 
-attempt 2  256 MiB segments, no watchdog
-  segments 01-16 OK (4,294,967,296 B); segment 17 (skip=4096 MiB) hung ~17 min
-  -> killed; 4 GiB prefix kept (segment-aligned and verified)
+ramdisk / boot 未执行（前一步失败即停）。
 
-attempt 3  64 MiB segments + 120 s watchdog + resume
-$ python _refreeze/export_super_resume.py
-  seg skip=4096 MiB ... seg skip=7296 MiB  bytes=41943040  17.4 MB/s att=1
-== gates ==
-  length 7692353536 == 7692353536 : PASS
-  capacity post 7692353536 == pre 7692353536 : PASS
-  stream_sha256 = 4c08967dd6664c7018f5f9d018d31f8a506e6e0f07963da677fbab061cb043bb
-  disk_sha256   = 4c08967dd6664c7018f5f9d018d31f8a506e6e0f07963da677fbab061cb043bb
-  stream==disk  = True
-SUPER_BACKUP_GATE       PASS
-EXIT=0
-note: `dd if=` only. No device write at any point.
+## 4. 失败后诊断（只读）
 
---------------------------------------------------------------------------
-[L6] DEVICE IDENTITY / BATTERY  (§4.1 / §4.4)
---------------------------------------------------------------------------
-$ adb shell dumpsys battery
-  USB powered: true   AC powered: false
-  Max charging current: 500000   status: 2   health: 2
-  level: 46   scale: 100   voltage: 3836   temperature: 263
-  Charge counter: 3237384
-$ adb shell getprop ro.product.device          -> HWDBY
-$ adb shell getprop ro.boot.verifiedbootstate  -> orange
-$ adb shell getprop ro.boot.flash.locked       -> 0
-$ adb shell getprop ro.boot.dtbo_idx           -> 2
-$ adb shell getprop sys.boot_completed         -> 1
-$ adb shell su -c "sha256sum /dev/block/sde12"
-e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d  /dev/block/sde12
-  -> live vbmeta unchanged vs backup
+```
+fastboot getvar maximum-download-size -> FAILED (remote: 'GetVar Variable Not found')
+fastboot getvar max-download-size     -> FAILED (remote: 'GetVar Variable Not found')
+fastboot getvar product               -> 间歇性 'GetVar Variable Not found' / 'product: kona'
+fastboot reboot-bootloader            -> OKAY  (只读状态循环，不写分区)
+fastboot devices -l -> 空
+adb devices -l -> <REDACTED_SERIAL> device  (transport_id:<REDACTED>)
+getprop sys.boot_completed -> 1
+getprop ro.build.version.sdk -> 31
+getprop ro.build.fingerprint -> HUAWEI/DBY-W09/HWDBY:12/HUAWEIDBY-W09/104.3.0.196C00:user/release-keys
+su -c sha256sum /dev/block/sde12 -> e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d
+```
 
---------------------------------------------------------------------------
-[L7] STOP
---------------------------------------------------------------------------
-battery 46% < 60%  =>  taskbook §6 immediate stop condition
-fastboot: NOT entered (no `adb reboot bootloader`, no `fastboot` command issued)
-partitions written: 0
-reboot performed: NO
-EDL/9008: NOT entered
+## 5. 禁止项核对（全部未执行）
 
---------------------------------------------------------------------------
-DEVICE WRITE OPERATIONS IN THIS ROUND: NONE
---------------------------------------------------------------------------
+vbmeta 系列写、dtbo 写、metadata/userdata/recovery 写、erase、format、fastboot -w、set_active、unlock/lock、EDL/9008、改 veritymode/vbmeta/DTBO —— 全部 0 次。

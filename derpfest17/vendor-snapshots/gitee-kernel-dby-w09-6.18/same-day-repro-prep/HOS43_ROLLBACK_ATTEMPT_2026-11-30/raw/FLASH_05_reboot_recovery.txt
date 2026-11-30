@@ -1,0 +1,16 @@
+### BOOT TO STOCK RECOVERY (zero write)
+t=2026-11-30 21:12:02 CST
+
+=== attempt 1: fastboot reboot recovery
+Rebooting into recovery                            OKAY [  0.001s]
+Finished. Total time: 0.001s
+EXIT_CODE=0
+
+--- device list 6s after
+exit=0
+
+--- usb state ~18s after reboot recovery, 21:12:23
+[fastboot]
+[adb]
+List of devices attached
+

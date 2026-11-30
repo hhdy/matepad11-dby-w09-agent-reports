@@ -1,0 +1,30 @@
+### RESTORE SUPER (stock HOS 4.3)
+start=2026-11-30 21:00:51 CST
+file=/d/鸿蒙4.3/images/super.img
+size=7114729004
+sha256=d6ef478d5bbacbf95281d8cc7e4feea9af46da278a5ea256f778f2df87a5226b
+--- output
+Warning: skip copying super image avb footer due to sparse image.
+Sending sparse 'super' 1/10 (728996 KB)            OKAY [ 18.067s]
+Writing 'super'                                    OKAY [  0.002s]
+Sending sparse 'super' 2/10 (731380 KB)            OKAY [ 18.329s]
+Writing 'super'                                    OKAY [  0.002s]
+Sending sparse 'super' 3/10 (720896 KB)            OKAY [ 18.140s]
+Writing 'super'                                    OKAY [  0.002s]
+Sending sparse 'super' 4/10 (768288 KB)            OKAY [ 19.031s]
+Writing 'super'                                    OKAY [  0.002s]
+Sending sparse 'super' 5/10 (720896 KB)            OKAY [ 18.251s]
+Writing 'super'                                    OKAY [  0.002s]
+Sending sparse 'super' 6/10 (720896 KB)            OKAY [ 18.211s]
+Writing 'super'                                    OKAY [  0.002s]
+Sending sparse 'super' 7/10 (757440 KB)            OKAY [ 19.061s]
+Writing 'super'                                    OKAY [  0.002s]
+Sending sparse 'super' 8/10 (720896 KB)            OKAY [ 18.021s]
+Writing 'super'                                    OKAY [  0.002s]
+Sending sparse 'super' 9/10 (735564 KB)            OKAY [ 18.411s]
+Writing 'super'                                    OKAY [  0.002s]
+Sending sparse 'super' 10/10 (342724 KB)           OKAY [  9.209s]
+Writing 'super'                                    OKAY [  0.002s]
+Finished. Total time: 174.786s
+EXIT_CODE=0
+end=2026-11-30 21:03:46 CST

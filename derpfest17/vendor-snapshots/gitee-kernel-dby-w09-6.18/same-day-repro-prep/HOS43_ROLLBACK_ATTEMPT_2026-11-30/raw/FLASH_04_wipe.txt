@@ -1,0 +1,45 @@
+### WIPE DATA (fastboot -w) -- OPERATOR AUTHORIZED
+start=2026-11-30 21:10:54 CST epoch=1796044254
+authorization: operator selected 'wipe data' in-session; destructive, irreversible
+
+--- pre-wipe getvar snapshot
+  product: product: kona
+  unlocked: unlocked: yes
+  secure: secure: yes
+  partition-size:userdata: partition-size:userdata:  0x1AAA000000
+  partition-size:metadata: partition-size:metadata:  0x1000000
+  partition-size:cache: getvar:partition-size:cache                        FAILED (remote: 'unknown command')
+  battery-voltage: getvar:battery-voltage                             FAILED (remote: 'GetVar Variable Not found')
+  battery-soc-ok: getvar:battery-soc-ok                              FAILED (remote: 'GetVar Variable Not found')
+
+--- command: fastboot -w
+--- output
+wipe task partition not found: userdata
+wipe task partition not found: cache
+wipe task partition not found: metadata
+Finished. Total time: 0.010s
+EXIT_CODE=0
+end=2026-11-30 21:10:55 CST
+
+### WIPE ATTEMPT 2: individual erase
+t=2026-11-30 21:10:59 CST
+
+=== erase userdata ===
+--- output
+Erasing 'userdata'                                 FAILED (remote: 'Check device console.')
+fastboot: error: Command failed
+EXIT_CODE=1
+
+=== erase metadata ===
+--- output
+Erasing 'metadata'                                 FAILED (remote: 'Check device console.')
+fastboot: error: Command failed
+EXIT_CODE=1
+
+=== erase cache ===
+--- output
+Erasing 'cache'                                    FAILED (remote: 'Check device console.')
+fastboot: error: Command failed
+EXIT_CODE=1
+
+end=2026-11-30 21:10:59 CST

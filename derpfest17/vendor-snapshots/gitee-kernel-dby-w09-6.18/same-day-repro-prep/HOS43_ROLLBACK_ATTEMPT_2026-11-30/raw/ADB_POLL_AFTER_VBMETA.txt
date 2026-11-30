@@ -1,0 +1,205 @@
+### ADB POLL AFTER vbmeta RESTORE (every 3s, t0=21:16:02 CST)
+t+5s adb=[] fastboot=[]
+t+8s adb=[] fastboot=[]
+t+11s adb=[] fastboot=[]
+t+14s adb=[] fastboot=[]
+t+18s adb=[] fastboot=[]
+t+21s adb=[] fastboot=[]
+t+24s adb=[] fastboot=[]
+t+27s adb=[] fastboot=[]
+t+31s adb=[] fastboot=[]
+t+34s adb=[] fastboot=[]
+t+37s adb=[] fastboot=[]
+t+40s adb=[] fastboot=[]
+t+44s adb=[] fastboot=[]
+t+47s adb=[] fastboot=[]
+t+50s adb=[] fastboot=[]
+t+53s adb=[] fastboot=[]
+t+56s adb=[] fastboot=[]
+t+60s adb=[] fastboot=[]
+t+63s adb=[] fastboot=[]
+t+66s adb=[] fastboot=[]
+t+69s adb=[] fastboot=[]
+t+73s adb=[] fastboot=[]
+t+76s adb=[] fastboot=[]
+t+79s adb=[] fastboot=[]
+t+82s adb=[] fastboot=[]
+t+86s adb=[] fastboot=[]
+t+89s adb=[] fastboot=[]
+t+92s adb=[] fastboot=[]
+t+95s adb=[] fastboot=[]
+t+99s adb=[] fastboot=[]
+t+102s adb=[] fastboot=[]
+t+105s adb=[] fastboot=[]
+t+109s adb=[] fastboot=[]
+t+112s adb=[] fastboot=[]
+t+115s adb=[] fastboot=[]
+t+118s adb=[] fastboot=[]
+t+122s adb=[] fastboot=[]
+t+125s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+125s : W3VBB21724204537	 fastboot
+t+128s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+128s : W3VBB21724204537	 fastboot
+t+131s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+131s : W3VBB21724204537	 fastboot
+t+135s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+135s : W3VBB21724204537	 fastboot
+t+138s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+138s : W3VBB21724204537	 fastboot
+t+141s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+141s : W3VBB21724204537	 fastboot
+t+145s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+145s : W3VBB21724204537	 fastboot
+t+148s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+148s : W3VBB21724204537	 fastboot
+t+151s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+151s : W3VBB21724204537	 fastboot
+t+154s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+154s : W3VBB21724204537	 fastboot
+t+157s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+157s : W3VBB21724204537	 fastboot
+t+161s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+161s : W3VBB21724204537	 fastboot
+t+164s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+164s : W3VBB21724204537	 fastboot
+t+167s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+167s : W3VBB21724204537	 fastboot
+t+170s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+170s : W3VBB21724204537	 fastboot
+t+174s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+174s : W3VBB21724204537	 fastboot
+t+177s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+177s : W3VBB21724204537	 fastboot
+t+180s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+180s : W3VBB21724204537	 fastboot
+t+184s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+184s : W3VBB21724204537	 fastboot
+t+187s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+187s : W3VBB21724204537	 fastboot
+t+190s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+190s : W3VBB21724204537	 fastboot
+t+194s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+194s : W3VBB21724204537	 fastboot
+t+197s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+197s : W3VBB21724204537	 fastboot
+t+200s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+200s : W3VBB21724204537	 fastboot
+t+203s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+203s : W3VBB21724204537	 fastboot
+t+207s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+207s : W3VBB21724204537	 fastboot
+t+210s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+210s : W3VBB21724204537	 fastboot
+t+213s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+213s : W3VBB21724204537	 fastboot
+t+217s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+217s : W3VBB21724204537	 fastboot
+t+220s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+220s : W3VBB21724204537	 fastboot
+t+223s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+223s : W3VBB21724204537	 fastboot
+t+226s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+226s : W3VBB21724204537	 fastboot
+t+230s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+230s : W3VBB21724204537	 fastboot
+t+233s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+233s : W3VBB21724204537	 fastboot
+t+236s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+236s : W3VBB21724204537	 fastboot
+t+239s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+239s : W3VBB21724204537	 fastboot
+t+243s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+243s : W3VBB21724204537	 fastboot
+t+246s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+246s : W3VBB21724204537	 fastboot
+t+249s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+249s : W3VBB21724204537	 fastboot
+t+252s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+252s : W3VBB21724204537	 fastboot
+t+256s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+256s : W3VBB21724204537	 fastboot
+t+259s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+259s : W3VBB21724204537	 fastboot
+t+262s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+262s : W3VBB21724204537	 fastboot
+t+265s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+265s : W3VBB21724204537	 fastboot
+t+269s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+269s : W3VBB21724204537	 fastboot
+t+272s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+272s : W3VBB21724204537	 fastboot
+t+275s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+275s : W3VBB21724204537	 fastboot
+t+278s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+278s : W3VBB21724204537	 fastboot
+t+282s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+282s : W3VBB21724204537	 fastboot
+t+285s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+285s : W3VBB21724204537	 fastboot
+t+288s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+288s : W3VBB21724204537	 fastboot
+t+291s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+291s : W3VBB21724204537	 fastboot
+t+295s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+295s : W3VBB21724204537	 fastboot
+t+298s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+298s : W3VBB21724204537	 fastboot
+t+301s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+301s : W3VBB21724204537	 fastboot
+t+304s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+304s : W3VBB21724204537	 fastboot
+t+308s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+308s : W3VBB21724204537	 fastboot
+t+311s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+311s : W3VBB21724204537	 fastboot
+t+314s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+314s : W3VBB21724204537	 fastboot
+t+317s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+317s : W3VBB21724204537	 fastboot
+t+321s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+321s : W3VBB21724204537	 fastboot
+t+324s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+324s : W3VBB21724204537	 fastboot
+t+327s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+327s : W3VBB21724204537	 fastboot
+t+330s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+330s : W3VBB21724204537	 fastboot
+t+334s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+334s : W3VBB21724204537	 fastboot
+t+337s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+337s : W3VBB21724204537	 fastboot
+t+340s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+340s : W3VBB21724204537	 fastboot
+t+343s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+343s : W3VBB21724204537	 fastboot
+t+347s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+347s : W3VBB21724204537	 fastboot
+t+350s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+350s : W3VBB21724204537	 fastboot
+t+353s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+353s : W3VBB21724204537	 fastboot
+t+356s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+356s : W3VBB21724204537	 fastboot
+t+360s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+360s : W3VBB21724204537	 fastboot
+t+363s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+363s : W3VBB21724204537	 fastboot
+t+366s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+366s : W3VBB21724204537	 fastboot
+t+369s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+369s : W3VBB21724204537	 fastboot
+t+373s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+373s : W3VBB21724204537	 fastboot
+t+376s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+376s : W3VBB21724204537	 fastboot
+t+379s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+379s : W3VBB21724204537	 fastboot
+t+382s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+382s : W3VBB21724204537	 fastboot
+t+386s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+386s : W3VBB21724204537	 fastboot
+t+389s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+389s : W3VBB21724204537	 fastboot
+t+392s adb=[] fastboot=[W3VBB21724204537	 fastboot]
+FASTBOOT_REAPPEARED at t+392s : W3VBB21724204537	 fastboot
+SCRIPT_END_EPOCH=1796044957

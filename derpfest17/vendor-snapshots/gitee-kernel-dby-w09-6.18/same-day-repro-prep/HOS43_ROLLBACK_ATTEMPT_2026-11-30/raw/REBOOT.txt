@@ -1,0 +1,13 @@
+### RESTORE REBOOT
+cmd=fastboot reboot
+t=2026-11-30 21:03:52 CST epoch=1796043832
+--- output
+Rebooting                                          OKAY [  0.001s]
+Finished. Total time: 0.001s
+EXIT_CODE=0
+
+### REBOOT #2 (after vbmeta/dtbo/misc)
+t=2026-11-30 21:08:14 CST epoch=1796044094
+Rebooting                                          OKAY [  0.001s]
+Finished. Total time: 0.001s
+EXIT_CODE=0

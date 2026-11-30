@@ -1,0 +1,20 @@
+### RESTORE FROM DEVICE-ORIGINAL DUMPS (exact known-good bytes)
+start=2026-11-30 21:18:54 CST
+reason: package super.img LP metadata is offset -4096 vs device layout; package boot/ramdisk differ from device dumps
+
+=== flash boot <- _nd30/dev/boot.bin
+size=100663296 sha256=7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8
+--- output
+Sending 'boot' (98304 KB)                          OKAY [  2.414s]
+Writing 'boot'                                     OKAY [  0.332s]
+Finished. Total time: 2.838s
+EXIT_CODE=0
+
+=== flash ramdisk <- _nd30/dev/ramdisk.bin
+size=2097152 sha256=4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb
+--- output
+Sending 'ramdisk' (2048 KB)                        OKAY [  0.059s]
+Writing 'ramdisk'                                  OKAY [  0.006s]
+Finished. Total time: 0.092s
+EXIT_CODE=0
+

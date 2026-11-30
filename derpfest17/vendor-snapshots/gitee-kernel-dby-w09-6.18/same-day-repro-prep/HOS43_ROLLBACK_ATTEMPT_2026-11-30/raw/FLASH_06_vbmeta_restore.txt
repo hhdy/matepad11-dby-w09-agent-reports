@@ -1,0 +1,18 @@
+### RESTORE DEVICE-ORIGINAL vbmeta (flags=3, verity+verification disabled)
+start=2026-11-30 21:15:59 CST
+source: _nd30/dev/vbmeta.bin (device dump 2026-11-30 02:15)
+sha256=e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d
+size=1048576
+reason: stock vbmeta.img has flags=0 (verity on); super.img sparse lacks avb footer -> ABL verify fails
+--- output
+Sending 'vbmeta' (1024 KB)                         OKAY [  0.031s]
+Writing 'vbmeta'                                   OKAY [  0.007s]
+Finished. Total time: 0.088s
+EXIT_CODE=0
+end=2026-11-30 21:15:59 CST
+
+--- reboot
+t=2026-11-30 21:16:02 CST epoch=1796044562
+Rebooting                                          OKAY [  0.001s]
+Finished. Total time: 0.001s
+REBOOT_EXIT=0

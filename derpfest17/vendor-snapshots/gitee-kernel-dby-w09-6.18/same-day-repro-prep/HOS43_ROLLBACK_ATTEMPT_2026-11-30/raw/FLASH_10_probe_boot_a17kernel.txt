@@ -1,0 +1,25 @@
+### DIAGNOSTIC: A17 (6.18) kernel as log probe, HOS ramdisk+super kept
+t=2026-11-30 21:27:06 CST
+file=_build/out/boot_qcom_geni_earlycon_a17_v35.img
+sha256=08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446
+why: only this kernel prints to on-screen console (console=tty0, ignore_loglevel, permissive)
+reversible: device boot dump _nd30/dev/boot.bin (7a95c897) retained
+--- output
+Warning: skip copying boot image avb footer (boot partition size: 0, boot image size: 100663296).
+Sending 'boot' (98304 KB)                          FAILED (remote: 'Requested download size is more than max allowed
+')
+fastboot: error: Command failed
+EXIT_CODE=1
+--- reboot t=2026-11-30 21:27:06
+Rebooting                                          OKAY [  0.001s]
+Finished. Total time: 0.001s
+REBOOT_EXIT=0
+--- retry1 (plain)
+Sending 'boot' (98304 KB)                          OKAY [  2.338s]
+Writing 'boot'                                     OKAY [  0.312s]
+Finished. Total time: 2.663s
+EXIT_CODE=0
+--- reboot t=2026-11-30 21:27:49 CST epoch=1796045269
+Rebooting                                          OKAY [  0.001s]
+Finished. Total time: 0.001s
+REBOOT_EXIT=0

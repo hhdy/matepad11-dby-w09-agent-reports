@@ -1,0 +1,60 @@
+### RESTORE vbmeta* + dtbo + misc
+start=2026-11-30 21:08:08 CST
+
+=== flash vbmeta ===
+sha256=c797232b437c483ad2332e8754d880ce61f0d211676dfc6397d98160230bbce7
+Sending 'vbmeta' (1024 KB)                         OKAY [  0.033s]
+Writing 'vbmeta'                                   OKAY [  0.005s]
+Finished. Total time: 0.052s
+EXIT_CODE=0
+
+=== flash vbmeta_system ===
+sha256=8cf59433d16973adf542ec570c1656a773cdf77a0efb82f6544a7ce9fa735bf6
+Sending 'vbmeta_system' (1024 KB)                  OKAY [  0.028s]
+Writing 'vbmeta_system'                            OKAY [  0.016s]
+Finished. Total time: 0.060s
+EXIT_CODE=0
+
+=== flash vbmeta_vendor ===
+sha256=375ec9c09cc829736359b86b2b09179b46995fba68a661d0cbf2e11df6c61a0a
+Sending 'vbmeta_vendor' (1024 KB)                  OKAY [  0.028s]
+Writing 'vbmeta_vendor'                            OKAY [  0.016s]
+Finished. Total time: 0.059s
+EXIT_CODE=0
+
+=== flash vbmeta_hw_product ===
+sha256=387d5307048a4036525f61a9fd6ba30ad9302fb4e7c497cde74e6bb98161311d
+Sending 'vbmeta_hw_product' (1024 KB)              OKAY [  0.032s]
+Writing 'vbmeta_hw_product'                        OKAY [  0.004s]
+Finished. Total time: 0.069s
+EXIT_CODE=0
+
+=== flash vbmeta_cust ===
+sha256=eb517a9776581677d6550d35689301b19c8a528fb9c8070d0180c9d8d3fe511f
+Sending 'vbmeta_cust' (1024 KB)                    OKAY [  0.027s]
+Writing 'vbmeta_cust'                              OKAY [  0.006s]
+Finished. Total time: 0.047s
+EXIT_CODE=0
+
+=== flash vbmeta_odm ===
+sha256=c99184823142b9351b601e101a80ebecd947845002d561d9c9f3a42623420747
+Sending 'vbmeta_odm' (1024 KB)                     OKAY [  0.026s]
+Writing 'vbmeta_odm'                               OKAY [  0.004s]
+Finished. Total time: 0.044s
+EXIT_CODE=0
+
+=== flash dtbo ===
+sha256=51a5d7b81bc149765c1b4038e9aba5917392cd7370e029ea9f1b2933a8970c0c
+Sending 'dtbo' (24576 KB)                          OKAY [  0.573s]
+Writing 'dtbo'                                     OKAY [  0.050s]
+Finished. Total time: 0.637s
+EXIT_CODE=0
+
+=== flash misc ===
+sha256=1aa24bb3a52cdff0d00d1a04518768743dd83a87fb2e3a8421e564a8bc010b32
+Sending 'misc' (2048 KB)                           OKAY [  0.052s]
+Writing 'misc'                                     OKAY [  0.006s]
+Finished. Total time: 0.073s
+EXIT_CODE=0
+
+end=2026-11-30 21:08:10 CST

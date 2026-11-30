@@ -1,0 +1,38 @@
+### ABL OEM PROBE (read-only)
+t=2026-11-30 21:26:00 CST
+
+=== fastboot oem device-info
+(bootloader) Verity mode: true
+(bootloader) Device unlocked: true
+(bootloader) Device critical unlocked: true
+(bootloader) Charger screen enabled: false
+OKAY [  0.001s]
+Finished. Total time: 0.001s
+exit=0
+
+=== fastboot oem get-bootinfo
+FAILED (remote: 'unknown command')
+fastboot: error: Command failed
+exit=0
+
+=== fastboot oem check-rollback
+FAILED (remote: 'unknown command')
+fastboot: error: Command failed
+exit=0
+
+=== fastboot oem get-hw-vn
+FAILED (remote: 'unknown command')
+fastboot: error: Command failed
+exit=0
+
+=== fastboot oem readmid
+FAILED (remote: 'unknown command')
+fastboot: error: Command failed
+exit=0
+
+=== fastboot oem get-bootfail
+FAILED (remote: 'unknown command')
+fastboot: error: Command failed
+exit=0
+
+=== getvar all (filtered)

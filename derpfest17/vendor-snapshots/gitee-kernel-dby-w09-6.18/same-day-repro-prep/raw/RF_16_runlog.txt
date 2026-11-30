@@ -1,0 +1,13 @@
+D:\workbuddy\2026-11-23-22-29-12\_execute_diag2.py:8: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  w('### '+datetime.datetime.utcnow().isoformat()+'Z  POST-FAILURE STATE CHECK')
+### 2026-11-30T05:06:57.176202Z  POST-FAILURE STATE CHECK
+--- round 1 ---
+devices: <REDACTED_SERIAL>       fastboot
+getvar product rc=0 out="getvar:product                                     FAILED (remote: 'GetVar Variable Not found')\nFinished. Total time: 0.003s"
+--- round 2 ---
+devices: <REDACTED_SERIAL>       fastboot
+getvar product rc=0 out='product: kona\nFinished. Total time: 0.002s'
+--- reboot-bootloader to restore clean fastboot (read-only state cycle) ---
+rc=0 'Rebooting into bootloader                          OKAY [  0.001s]\nFinished. Total time: 0.001s'
+--- wait for fastboot ---
+online=False

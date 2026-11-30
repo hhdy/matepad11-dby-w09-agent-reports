@@ -57,8 +57,23 @@
 3. 若 ADB 始终不可用但设备仍能进 fastboot：只读复核 `boot` / `ramdisk` / `super` 的 SHA256，与 §3.1 冻结值逐字节比对（这一步能区分「写错数据」与「版本不兼容」，不需要进入系统）。
 4. UART 采集需硬件通道，且**不得为采集而重启或断电**。
 
-## 4. 结论
+## 4. 补充：实机屏幕照片（v2 新增）
 
-- `BLOCKED_NO_TOMBSTONE`。
-- 现有唯一输入是一份标注了省略与中断的屏幕转录，其**来源本身尚未确认**（见 `ZYGOTE_LOG_PROVENANCE_AND_DEVICE_STATE.md`：`BOOT_LOG_PROVENANCE=UNRESOLVED`）。
-- 在来源与 tombstone 两者任一未闭合前，不进入补丁设计。
+用户在对话中提供了一张实机屏幕照片（2026-11-30，Violet 240 MiB overlay 分片刷入后首启）。分段放大转录后（`_zygote/img/seg0…seg4.jpg`）可确认：
+
+- 覆盖时间区间约 **6 s 至 66.39 s**。
+- 含 `starting service 'vold'`、`starting service 'exec 1' / 'exec 2'`、SELinux policy 与 file_contexts 加载、`/bootstrap-apex/apex-info-list.xml` 读取成功、VINTF 处理完成、`fsck.f2fs` 对 `/data` 检查 25.8 s、`/data`(f2fs) 与 `/cache`(ext4) 挂载成功。
+- **不含任何 zygote 行、不含 `signal 11`、不含 `system_server`**。
+- 屏幕日志在 **66.39 s** 附近停止滚动。
+
+这条信息对 tombstone 取证有两个直接含义：
+
+1. **崩溃发生在 66.39 s 之后**，而 kernel console 在 second-stage 之后逐渐静默（后续日志走 logd，不上屏）。因此「屏幕停住」**不等于**「系统停止」，不能据屏幕静止判断崩溃时刻。
+2. 早前用户粘贴的「zygote 4 次 SIGSEGV，60.8–61.6 s」文本，其时间戳落在照片的 `fsck /data` 区间（39–65 s）内 —— 两者**不可能同时成立**，该文本应来自另一次启动或另一屏滚动。因此那段文本的归属仍需单独确认。
+
+## 5. 结论
+
+- `BLOCKED_NO_TOMBSTONE`（不因照片而改变：照片里没有 tombstone，也没有崩溃栈）。
+- 日志来源已由用户照片确认为**本机实机、上上轮刷入后首启**（`LOCAL_DEVICE_CONFIRMED_BY_USER`）；但**具体那一次崩溃的 raw 证据仍缺**。
+- 崩溃时刻已可界定为 **66.39 s 之后**（照片止点之后），取证时应优先抓该时段的 logcat 与 tombstone。
+- 在 tombstone 取得前，不进入补丁设计。

@@ -8,6 +8,7 @@
 - 执行角色：本机 WorkBuddy Agent
 - 审核角色：AI1 / ChatGPT
 - 类型：受控单分区修复 + 一次首启验证
+- **设备状态更新（用户 2026-11-30 确认）：平板当前已经处于普通 Bootloader Fastboot。** Agent 不必重复尝试进入 Fastboot；直接从第 2 节的在线只读枚举开始。但必须自行用指定工具复验连接和设备身份，用户口头状态不能代替 getvar 实测。
 
 > 用户本轮已要求“写一个任务书让 Agent 来修复”。授权范围仅限：在普通 Bootloader Fastboot 下，把哈希匹配的原始 v2 ramdisk 写入独立 ramdisk 分区；随后允许第一次启动时由 fstab/fs_mgr 按正常规则检查，并在必要时重建已报告为擦除的 metadata 文件系统。
 >
@@ -72,7 +73,7 @@ Agent 必须确认本机确实保留该文件并复验哈希。它是已知候�
 
 ### 2.1 恢复普通 Bootloader Fastboot
 
-1. 先尝试该设备已知的正常按键/连接方式进入 Bootloader Fastboot；必要时由用户现场配合按键。
+1. 用户已报告设备当前处于普通 Bootloader Fastboot，**不要重复执行按键重启或重新切换模式**；直接运行以下只读枚举。如果指定工具无法发现设备，再停止并报告连接问题，除非用户另行要求恢复模式。
 2. 允许正常断电/按键进入 Bootloader；不允许 EDL、9008、Firehose、板级短接或任何紧急下载模式。
 3. 不使用未经确认的脚本强制刷写或切换分区。
 4. 进入后先运行只读枚举：工具箱 fastboot devices -l；getvar product；getvar unlocked；getvar secure；getvar is-userspace；getvar partition-size:ramdisk；getvar partition-size:metadata（设备支持时）。

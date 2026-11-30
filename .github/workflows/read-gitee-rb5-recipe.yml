@@ -56,6 +56,26 @@ jobs:
             "contrib/real-device/vendor/overlay/etc/selinux/dby_t2_compat.cil",
             "contrib/real-device/vendor/overlay/etc/vintf/manifest.xml",
             "contrib/real-device/vendor/overlay/etc/vintf/compatibility_matrix.xml",
+            "contrib/real-device/kernel/config/k1.fragment",
+            "contrib/real-device/kernel/config/gpufix.config",
+            "contrib/real-device/kernel/patches/0009-ufs-port-legacy-query-ioctl-for-DBY.patch",
+            "contrib/real-device/kernel/patches/0013-clk-avoid-holding-DBY-display-clocks-at-boot.patch",
+            "contrib/real-device/kernel/patches/0014-clk-extend-DBY-clock-hold-quirk-to-GPUCC-and-GCC.patch",
+            "contrib/real-device/kernel/patches/0016-arm64-dts-use-unified-Qualcomm-DWC3-on-DBY-W09.patch",
+            "contrib/real-device/vendor/overlay/build.prop",
+            "contrib/real-device/vendor/overlay/etc/init/hw/init.dby.bootlog.rc",
+            "contrib/real-device/vendor/overlay/etc/init/hw/init.dby.k1-dev.rc",
+            "contrib/real-device/vendor/overlay/etc/init/hw/init.qcom.rc",
+            "contrib/real-device/vendor/overlay/etc/ueventd.rc",
+            "contrib/real-device/vendor/overlay/remove.txt",
+            "contrib/real-device/vendor/overlay/bin/dby_bootlog.sh",
+            "contrib/real-device/vendor/overlay/bin/dby_k1_adb_key.sh",
+            "contrib/real-device/vendor/scripts/make_stub_libs.sh",
+            "contrib/real-device/vendor/scripts/t2_vendor_tree.py",
+            "contrib/real-device/kernel/tools/add_avb_footer.py",
+            "contrib/real-device/kernel/tools/shim_repack.py",
+            "contrib/real-device/kernel/tools/patch_display_dtb.sh",
+            "contrib/real-device/kernel/tools/boot_replace_kernel.py",
           ]
           out=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
           lines=["# RB5 real-device recipe and vendor-build source review","",f"- RB5 commit: {os.environ.get('RB5_SHA','unknown')}","- Read-only selected-source inspection; nothing executed on the device.",""]
@@ -89,3 +109,5 @@ jobs:
           git push origin HEAD:derpfest17-r14-port
 
 # Rebase before push to tolerate concurrent audit report commits.
+
+# Extend review to the exact overlay/config/kernel patches that implement the README findings.

@@ -1,0 +1,35 @@
+commit   : c8e527f58b47436f1166a4a3ef899ef6cbac35e7
+parents  : ['fa316d92fc0ad55691f8fc082870b99cb2de12bd']
+tree     : 55f612a8929b1c1c0b74599782727d08c5b2b44d
+remote blobs under report dir: 22 ; local files: 21
+
+PATH                                      BYTES GIT BLOB SHA1                             RESULT
+MANIFEST_SHA256.txt                        1806 6a25f561609aa944c1a84c1f4d0f4ff9ee111875  MATCH
+README.md                                 23297 aa3239dea1811e0b2684728df31e8be1b85d8189  MATCH
+VERIFY_TRANSCRIPT.txt                      2426 7ff4ff95b3fccf9f85657dbea77fa6a52b0a7ebd  MATCH
+raw/A_DEVICE_RECHECK.txt                    142 3a03a3347d4b44b67d5931dc13ae91508b3202bf  MATCH
+raw/A_FASTBOOT_READONLY.txt                 665 f1704d4a716a0426e2c193601cc04229a6930767  MATCH
+raw/A_USB_ENUMERATION.txt                  1883 25c8f6551dd5cf04b60933a7fa6ff4ca048dad3e  MATCH
+raw/B_AOSP_SOURCE_ORDER.txt               10498 9938343d441a0699d89f638be852a64d388684db  MATCH
+raw/C_LINARO_DECOMPRESS.log                  42 b16fe4261cebbbf82cdb1600762e06b03f02b3a2  MATCH
+raw/C_LINARO_DL.log                        8192 a3fd275934e0413b8a3c5f0d2ab947e24740cf8f  MATCH
+raw/C_LINARO_REPRO.txt                     1280 451ffbfd8fb9d0e02bedb723cb84211529de59dd  MATCH
+raw/C_RB5_SUPER_LP.txt                     2381 43dae161f40ed5d59f374a43538a4c9b884854fd  MATCH
+raw/C_RB5_VENDOR_IDENTITY.txt              2058 861ae3eccac2e0d2bdd07fcbf79fe4dad431d26d  MATCH
+raw/D_SUPER_AND_FSTAB.txt                  4969 43ed9616d62e8c2b8f090868b0501782b5bd7a4d  MATCH
+raw/E_SELINUX_AUDIT.txt                    3132 3587b0d888582d754997363117f4faf1bf6adb05  MATCH
+raw/F_BUILD_LOG.txt                        6123 ba6fbd89842acc3964ea213ed4fafdf3c0a23be5  MATCH
+raw/F_CANDIDATE_D_VERIFY.txt               3115 94fe35b2d4d3aa4edc6678f2ce6a9b3571fe8015  MATCH
+scripts/build_candidate_d.py               8059 bca84412e0ad1937018e8020219ce23856c73ef9  MATCH
+scripts/dl_linaro_single.sh                1929 ecb36ea264dfe1653ede83bc1ac4b5ad79973f04  MATCH
+scripts/lp_plain.py                        4102 1d9c49d94d9c2ad5621a3d88ec13d698e1879370  MATCH
+scripts/super_state.py                     5301 7b44a458b2bd6948583a35f1ac4fdadc3f6c5ffe  MATCH
+scripts/verify_blobs.py                    2767 ed23162ed0231b1c37ff2a3014ce8a28e7202ce7  MATCH
+
+extra on remote : ['AGENT_TASKBOOK_ENTER_ANDROID17_WITHOUT_DATA_WIPE_2026-12-01.zh-CN.md']
+missing on remote: NONE
+
+SUMMARY: match=21 mismatch=0 extra=1 missing=0
+
+--- second pass: decode each stored blob and diff raw bytes ---
+  raw-byte identical: 21 / 21

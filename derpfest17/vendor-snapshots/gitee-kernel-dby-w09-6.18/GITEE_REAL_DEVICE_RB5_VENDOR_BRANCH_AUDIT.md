@@ -1,0 +1,200 @@
+# Gitee real-device-rb5-vendor branch vs master
+
+- RB5 branch commit: d2351c7edd9a3f9aee9b1fd089b5107e4feedd29
+- RB5 latest commit subject: contrib: real-device boot to desktop (6.18 + A17 GSI + RB5 vendor), touch/keys/adb
+- Master baseline: 8a9b6649eb0ef70b3fc7ee19a62a02b709929fab (captured in previous inventory)
+- Master files: 70
+- RB5 files: 123
+- Added paths: 53
+- Removed paths: 0
+- Changed blobs/sizes: 0
+
+## Added paths
+- contrib/real-device/README.md | size not fetched | blob 470e0446527e44fbceab34f33c48b09c9605f0d7
+- contrib/real-device/kernel/config/gpufix.config | size not fetched | blob 33b8323d7ec37443b89c31e9346b4db596c3a506
+- contrib/real-device/kernel/config/k1.fragment | size not fetched | blob 124eed878b8035164535977f97f6b9fab3726a9b
+- contrib/real-device/kernel/overlay/first_stage_ramdisk/fstab.qcom | size not fetched | blob 2cab61b9d2144c190a1a2908ef3d292c5a051ede
+- contrib/real-device/kernel/patches/0009-ufs-port-legacy-query-ioctl-for-DBY.patch | size not fetched | blob c1d1954f2577900d7f95db250ccc5c6b77db78a4
+- contrib/real-device/kernel/patches/0011-drm-port-DBY-NT36523-panel-and-DSI-host.patch | size not fetched | blob 106693bd88b39ac1ad2a7a9ba5e2965d3ad69c7f
+- contrib/real-device/kernel/patches/0012-drm-port-DBY-7nm-DSI-PHY-fixes.patch | size not fetched | blob 817ace43c10d7411ffd6715826073fe0ba5d2a6a
+- contrib/real-device/kernel/patches/0013-clk-avoid-holding-DBY-display-clocks-at-boot.patch | size not fetched | blob cf1c0b073cfbd41ada97429c29ddfdf56d902560
+- contrib/real-device/kernel/patches/0014-clk-extend-DBY-clock-hold-quirk-to-GPUCC-and-GCC.patch | size not fetched | blob 3c091ce839474af72a90a6fd088dd9821146c254
+- contrib/real-device/kernel/patches/0015-drm-trace-DBY-Adreno-GMU-and-zap-startup.patch | size not fetched | blob 535ef53807653cb3cf4c14168a60920f18379a20
+- contrib/real-device/kernel/patches/0016-arm64-dts-use-unified-Qualcomm-DWC3-on-DBY-W09.patch | size not fetched | blob cf784a3d31abc754491d4df421a06bf15557f95c
+- contrib/real-device/kernel/patches/0017-arm64-dts-mark-DBY-PON-power-key-as-a-wake-source.patch | size not fetched | blob 2b3b89762cfd2737b2ab0df21a0586efa34c78c9
+- contrib/real-device/kernel/patches/0018-input-port-DBY-W09-NT36523-THP-panel-follower.patch | size not fetched | blob 3b2a85fa45c947ddd310342d3a0fec5dd7684f1b
+- contrib/real-device/kernel/tools/add_avb_footer.py | size not fetched | blob 4f37d53dc10dd75871c37c05e53f62887cba6ca0
+- contrib/real-device/kernel/tools/boot_replace_kernel.py | size not fetched | blob eb8c9d7115c4f20432724d27913189c668a5c20c
+- contrib/real-device/kernel/tools/build.sh | size not fetched | blob aa7e0a285d2402fd676de8871b0da757de044362
+- contrib/real-device/kernel/tools/build_gpufix_dtb.sh | size not fetched | blob 5eda3aa6fb630e941c05309ca7b1fdb992fa2d02
+- contrib/real-device/kernel/tools/build_k1_dtb.py | size not fetched | blob 9f5e9e5539534014f2064cd6834ea8a4f386eebf
+- contrib/real-device/kernel/tools/build_ramdisk.py | size not fetched | blob bb6c9536719a04a5f79eb13c70f80ef5113357b2
+- contrib/real-device/kernel/tools/pack_boot.py | size not fetched | blob 775475e756e37432e26ecd7b5c5ae4c21b5b6d10
+- contrib/real-device/kernel/tools/patch_display_dtb.sh | size not fetched | blob b0717d7ed69de49f2c05d33e94909d39dc5530e4
+- contrib/real-device/kernel/tools/shim_repack.py | size not fetched | blob 856f926c31d40422094484f57b728736d0e98e8e
+- contrib/real-device/vendor/overlay/bin/dby_bootlog.sh | size not fetched | blob 982ea327d48002ff040913557e7425edc2adc8b1
+- contrib/real-device/vendor/overlay/bin/dby_k1_adb_key.sh | size not fetched | blob 52abeda7b3eba55ac5e4d32fc5db6985ad4f3438
+- contrib/real-device/vendor/overlay/build.prop | size not fetched | blob 85df7d61b3d55c33190e34d7586bbb2c7dcd925a
+- contrib/real-device/vendor/overlay/etc/fstab.qcom | size not fetched | blob b870f4020ae5919785469853755c06e031f66735
+- contrib/real-device/vendor/overlay/etc/init/android.hardware.health-service.cuttlefish.rc | size not fetched | blob 8c2f15388097e9b9af10abdeb482de26a3e5d022
+- contrib/real-device/vendor/overlay/etc/init/hw/init.dby.bootlog.rc | size not fetched | blob 90f51a55658e529a3680206a4272095f337f87be
+- contrib/real-device/vendor/overlay/etc/init/hw/init.dby.k1-dev.rc | size not fetched | blob f4eaaa0f7c7902746a5027e9cbeea16241e51c02
+- contrib/real-device/vendor/overlay/etc/init/hw/init.qcom.rc | size not fetched | blob ea9590f46d0387e9212d4831691776ad91a293f0
+- contrib/real-device/vendor/overlay/etc/selinux/dby_t2_compat.cil | size not fetched | blob 3576a936eedf26c5b186dd55f8fbf0febef85461
+- contrib/real-device/vendor/overlay/etc/selinux/dby_t2_file_contexts | size not fetched | blob 7f47cc4d443bae804f6b9e0a98ba7879248f42a8
+- contrib/real-device/vendor/overlay/etc/ueventd.rc | size not fetched | blob c7415638c9c035a1561969b5287b5863dadffc0d
+- contrib/real-device/vendor/overlay/etc/vintf/compatibility_matrix.xml | size not fetched | blob 6260a2572592087ac51db62d591173ccf4e4eded
+- contrib/real-device/vendor/overlay/etc/vintf/manifest.xml | size not fetched | blob 065ade696bc3d7d69fa161abb47c8cca44008d5d
+- contrib/real-device/vendor/overlay/etc/vintf/manifest/android.hardware.health-service.cuttlefish.xml | size not fetched | blob 3c778c515ebd0bb5c134532409259e83f9c61b01
+- contrib/real-device/vendor/overlay/remove.txt | size not fetched | blob ad3de5556fe55ce55803601bfc6c3aab803ddd20
+- contrib/real-device/vendor/overlay/usr/idc/nt36523-thp-touch.idc | size not fetched | blob 97ef51518191c4cd62386662c8117ab6af1648af
+- contrib/real-device/vendor/scripts/FLASH.md | size not fetched | blob 5170ae60a7c053c890946a11376fed603ff1cc99
+- contrib/real-device/vendor/scripts/avb_info.py | size not fetched | blob b9abd12b4b38da2d2dd5a79e568d00a6aeadac2a
+- contrib/real-device/vendor/scripts/build_t2.sh | size not fetched | blob 157970c732183fae1f3431741f5d38ba7b58b52a
+- contrib/real-device/vendor/scripts/build_vendor.sh | size not fetched | blob 85e669103de18b807b019bbe092ece351cb1bd25
+- contrib/real-device/vendor/scripts/erofs_meta.py | size not fetched | blob 855d5f6978f11fa67761b34e123f36464baf9a99
+- contrib/real-device/vendor/scripts/lp_inventory.py | size not fetched | blob 657ab375e6736e45ca01850ea3e7a18af956ab88
+- contrib/real-device/vendor/scripts/lp_make.py | size not fetched | blob 80cc9aa4564e60172be146c7493e1234d150455c
+- contrib/real-device/vendor/scripts/make_stub_libs.sh | size not fetched | blob d8789dd0c4acc0b1042e9f15f04844f2e5fd499e
+- contrib/real-device/vendor/scripts/raw2simg.py | size not fetched | blob f19db9eb17797c4fd80c56c9d7b9c56624444847
+- contrib/real-device/vendor/scripts/simg2raw.py | size not fetched | blob 5a78388e673fdaedde79970d1d4c72b60044d98e
+- contrib/real-device/vendor/scripts/t2_policy.py | size not fetched | blob b0046730c257c85974bd02a176e677814f9e2d28
+- contrib/real-device/vendor/scripts/t2_runtime_checks.sh | size not fetched | blob 472def2e6ba68fdfc0aedf4b8d95c06d300054f5
+- contrib/real-device/vendor/scripts/t2_super_verify.py | size not fetched | blob 8b5e15f6fdb7ca9922a140f3b77ee485c999b197
+- contrib/real-device/vendor/scripts/t2_vendor_tree.py | size not fetched | blob 9b94df2c592eb466895b1acc244bb3421b6eb891
+- contrib/real-device/vendor/scripts/t2_vintf.py | size not fetched | blob 36dfb5a9f80b282dd21e42a9b32dd55ea0bdda2f
+
+## Removed paths
+
+## Changed paths
+
+## RB5 paths (size intentionally not fetched)
+- .gitignore | 4c86225fde2a8ab1338c5ecd6f39b44ff633dbcf
+- DBY-W09_6.18.33_移植全景.md | f728d665726113778e2a6f761cf8d5a8ea624f97
+- add_lmk_fix.py | cb7cb71e6b2bd066aae92d2545ba982d67f2c63d
+- add_swap_fix.py | 7a21d1e3ffee7cd93e4896d02259e66aa59bddb6
+- add_swapcheck.py | 8014b1b2bfd9a9ae1d87b35e0598cf8f32886df0
+- add_swapdump.py | cf38d7df16f49c5c7db8fca0e96e6ae010db10c2
+- add_swapfix2.py | 42a352bc8b5da419efecb23db2659bbfa2fa2cb5
+- add_swapfix3.py | e4e07233b8d40d6358c3816e169db9e7404eb7bc
+- add_swapfix4.py | 9b523e2dcff945e2e490cdfb27a92dc56aaaab02
+- boot-ramdisk/README.md | 877e3487d518888507e6494a279c886ddd55238d
+- boot-ramdisk/boot_618_qseecom_cma_v35.img.gz | 555918b70798263b868c5f2a2f2f31814f76d407
+- boot-ramdisk/ramdisk_initboot_a17_v2.img | 5567b09388dd9ea688272e06148cf8d7ad7674fe
+- clean_probes.py | 9c8380fb752d78a04ee9cd6624ac7e1c6fd70635
+- contrib/real-device/README.md | 470e0446527e44fbceab34f33c48b09c9605f0d7
+- contrib/real-device/kernel/config/gpufix.config | 33b8323d7ec37443b89c31e9346b4db596c3a506
+- contrib/real-device/kernel/config/k1.fragment | 124eed878b8035164535977f97f6b9fab3726a9b
+- contrib/real-device/kernel/overlay/first_stage_ramdisk/fstab.qcom | 2cab61b9d2144c190a1a2908ef3d292c5a051ede
+- contrib/real-device/kernel/patches/0009-ufs-port-legacy-query-ioctl-for-DBY.patch | c1d1954f2577900d7f95db250ccc5c6b77db78a4
+- contrib/real-device/kernel/patches/0011-drm-port-DBY-NT36523-panel-and-DSI-host.patch | 106693bd88b39ac1ad2a7a9ba5e2965d3ad69c7f
+- contrib/real-device/kernel/patches/0012-drm-port-DBY-7nm-DSI-PHY-fixes.patch | 817ace43c10d7411ffd6715826073fe0ba5d2a6a
+- contrib/real-device/kernel/patches/0013-clk-avoid-holding-DBY-display-clocks-at-boot.patch | cf1c0b073cfbd41ada97429c29ddfdf56d902560
+- contrib/real-device/kernel/patches/0014-clk-extend-DBY-clock-hold-quirk-to-GPUCC-and-GCC.patch | 3c091ce839474af72a90a6fd088dd9821146c254
+- contrib/real-device/kernel/patches/0015-drm-trace-DBY-Adreno-GMU-and-zap-startup.patch | 535ef53807653cb3cf4c14168a60920f18379a20
+- contrib/real-device/kernel/patches/0016-arm64-dts-use-unified-Qualcomm-DWC3-on-DBY-W09.patch | cf784a3d31abc754491d4df421a06bf15557f95c
+- contrib/real-device/kernel/patches/0017-arm64-dts-mark-DBY-PON-power-key-as-a-wake-source.patch | 2b3b89762cfd2737b2ab0df21a0586efa34c78c9
+- contrib/real-device/kernel/patches/0018-input-port-DBY-W09-NT36523-THP-panel-follower.patch | 3b2a85fa45c947ddd310342d3a0fec5dd7684f1b
+- contrib/real-device/kernel/tools/add_avb_footer.py | 4f37d53dc10dd75871c37c05e53f62887cba6ca0
+- contrib/real-device/kernel/tools/boot_replace_kernel.py | eb8c9d7115c4f20432724d27913189c668a5c20c
+- contrib/real-device/kernel/tools/build.sh | aa7e0a285d2402fd676de8871b0da757de044362
+- contrib/real-device/kernel/tools/build_gpufix_dtb.sh | 5eda3aa6fb630e941c05309ca7b1fdb992fa2d02
+- contrib/real-device/kernel/tools/build_k1_dtb.py | 9f5e9e5539534014f2064cd6834ea8a4f386eebf
+- contrib/real-device/kernel/tools/build_ramdisk.py | bb6c9536719a04a5f79eb13c70f80ef5113357b2
+- contrib/real-device/kernel/tools/pack_boot.py | 775475e756e37432e26ecd7b5c5ae4c21b5b6d10
+- contrib/real-device/kernel/tools/patch_display_dtb.sh | b0717d7ed69de49f2c05d33e94909d39dc5530e4
+- contrib/real-device/kernel/tools/shim_repack.py | 856f926c31d40422094484f57b728736d0e98e8e
+- contrib/real-device/vendor/overlay/bin/dby_bootlog.sh | 982ea327d48002ff040913557e7425edc2adc8b1
+- contrib/real-device/vendor/overlay/bin/dby_k1_adb_key.sh | 52abeda7b3eba55ac5e4d32fc5db6985ad4f3438
+- contrib/real-device/vendor/overlay/build.prop | 85df7d61b3d55c33190e34d7586bbb2c7dcd925a
+- contrib/real-device/vendor/overlay/etc/fstab.qcom | b870f4020ae5919785469853755c06e031f66735
+- contrib/real-device/vendor/overlay/etc/init/android.hardware.health-service.cuttlefish.rc | 8c2f15388097e9b9af10abdeb482de26a3e5d022
+- contrib/real-device/vendor/overlay/etc/init/hw/init.dby.bootlog.rc | 90f51a55658e529a3680206a4272095f337f87be
+- contrib/real-device/vendor/overlay/etc/init/hw/init.dby.k1-dev.rc | f4eaaa0f7c7902746a5027e9cbeea16241e51c02
+- contrib/real-device/vendor/overlay/etc/init/hw/init.qcom.rc | ea9590f46d0387e9212d4831691776ad91a293f0
+- contrib/real-device/vendor/overlay/etc/selinux/dby_t2_compat.cil | 3576a936eedf26c5b186dd55f8fbf0febef85461
+- contrib/real-device/vendor/overlay/etc/selinux/dby_t2_file_contexts | 7f47cc4d443bae804f6b9e0a98ba7879248f42a8
+- contrib/real-device/vendor/overlay/etc/ueventd.rc | c7415638c9c035a1561969b5287b5863dadffc0d
+- contrib/real-device/vendor/overlay/etc/vintf/compatibility_matrix.xml | 6260a2572592087ac51db62d591173ccf4e4eded
+- contrib/real-device/vendor/overlay/etc/vintf/manifest.xml | 065ade696bc3d7d69fa161abb47c8cca44008d5d
+- contrib/real-device/vendor/overlay/etc/vintf/manifest/android.hardware.health-service.cuttlefish.xml | 3c778c515ebd0bb5c134532409259e83f9c61b01
+- contrib/real-device/vendor/overlay/remove.txt | ad3de5556fe55ce55803601bfc6c3aab803ddd20
+- contrib/real-device/vendor/overlay/usr/idc/nt36523-thp-touch.idc | 97ef51518191c4cd62386662c8117ab6af1648af
+- contrib/real-device/vendor/scripts/FLASH.md | 5170ae60a7c053c890946a11376fed603ff1cc99
+- contrib/real-device/vendor/scripts/avb_info.py | b9abd12b4b38da2d2dd5a79e568d00a6aeadac2a
+- contrib/real-device/vendor/scripts/build_t2.sh | 157970c732183fae1f3431741f5d38ba7b58b52a
+- contrib/real-device/vendor/scripts/build_vendor.sh | 85e669103de18b807b019bbe092ece351cb1bd25
+- contrib/real-device/vendor/scripts/erofs_meta.py | 855d5f6978f11fa67761b34e123f36464baf9a99
+- contrib/real-device/vendor/scripts/lp_inventory.py | 657ab375e6736e45ca01850ea3e7a18af956ab88
+- contrib/real-device/vendor/scripts/lp_make.py | 80cc9aa4564e60172be146c7493e1234d150455c
+- contrib/real-device/vendor/scripts/make_stub_libs.sh | d8789dd0c4acc0b1042e9f15f04844f2e5fd499e
+- contrib/real-device/vendor/scripts/raw2simg.py | f19db9eb17797c4fd80c56c9d7b9c56624444847
+- contrib/real-device/vendor/scripts/simg2raw.py | 5a78388e673fdaedde79970d1d4c72b60044d98e
+- contrib/real-device/vendor/scripts/t2_policy.py | b0046730c257c85974bd02a176e677814f9e2d28
+- contrib/real-device/vendor/scripts/t2_runtime_checks.sh | 472def2e6ba68fdfc0aedf4b8d95c06d300054f5
+- contrib/real-device/vendor/scripts/t2_super_verify.py | 8b5e15f6fdb7ca9922a140f3b77ee485c999b197
+- contrib/real-device/vendor/scripts/t2_vendor_tree.py | 9b94df2c592eb466895b1acc244bb3421b6eb891
+- contrib/real-device/vendor/scripts/t2_vintf.py | 36dfb5a9f80b282dd21e42a9b32dd55ea0bdda2f
+- flagcli.c | c283165e0d4d0eadce50e9d83aebfc06394de8d6
+- gitee-assets/README.md | 927e4f66fbc3a5bbf9a78e4b2b76563ed59d1a64
+- gitee-assets/cust.img.gz | b78e9af0ddbf88c9635f8b7b38029525df748c70
+- gitee-assets/odm.img.gz | d14a17f29765a2c46b0876c452ae354bb9567bcf
+- gitee-assets/vendor.img.gz.part-aa | fcf5cc0a79fc8a76c439e7dae7808caf9b0ec9e1
+- gitee-assets/vendor.img.gz.part-ab | f7bb4b4f3d4ec29b317d7ca05e148fabd02d963d
+- gitee-assets/vendor.img.gz.part-ac | 5c0d478db21acff11281b03ce16c93ff4fe04fb6
+- gitee-assets/vendor.img.gz.part-ad | afd550fb49ea43078ed25ea33b06e1cb66683304
+- gitee-assets/vendor.img.gz.part-ae | 047aa3c6bf29858f4771f54f412b27c24fb73ac8
+- gitee-assets/vendor.img.gz.part-af | 957a979b5db5a001fb465201dd840ffabd9bf30d
+- gitee-assets/vendor.img.gz.part-ag | 386be7a1e0872be939f5438374fe32351a6fa37c
+- gitee-assets/vendor.img.gz.part-ah | ee38c71794eda696ab754210aed6a11cb6b91d28
+- gitee-assets/vendor.img.gz.part-ai | c6839f9f6d0ddf9f956f82944351fc60853cbd8b
+- gitee-assets/vendor.img.gz.part-aj | 8799349ec234f2a75c0b1b2b7cbf9aa11b4cef1e
+- history_logs_extract.txt | e17c146a007a2a954b5783ee8fe9d599a7454fb5
+- kernel-port/README.txt | 788b6ae8e8269dc7311dbffcf6784e6a7cb54bca
+- kernel-port/filelist.txt | 08f4113ea7d4bcbd1d2cfd09661e047c2284efb3
+- kernel-port/kernel-changes.tar.gz | c5d444b5ae0c6b3ac5c9921fb9eb1fc8aa3d07d3
+- kernel-port/tracked-changes.patch | 1d004eddabca1e9a8edb8f050ea1f9d578409aa2
+- launch_v99w.sh | 23cc80b19e8dec6bf251b69270747a39055423fc
+- launch_v99y.sh | fab244e79da21ed82766a3863027a7ee545ef5a8
+- patch_abi_probe.py | c2a28a122fc4e6cd640bd57c1ac1978362ec2fec
+- patch_abi_probe2.py | 2365818063a972218659e859a255bc6c0b41d49e
+- patch_abi_probe3.py | 80fa24c813bfdb8901bf39f22c1ece18308e5931
+- patch_abi_probe4.py | f0c4a2c7552d081ae86853ec38c1a1220bf26af0
+- patch_abi_probe5.py | 2b1c41c482c17e244fa7df1f60b1fb489f7c16b4
+- patch_art.py | 0a185ecd0e671aab74e6b3ccb0682598b605d34b
+- patch_compile.py | 67d3155bae5103418027952286223147d2c175d0
+- patch_flagcli.py | 4ceecdfa763fd6adb2b5fe375c331f762bc7682e
+- patch_flagprobe.py | 6a5ef6396f524f2d937b1fe6031cb14559a3d88c
+- patch_mp_probe.py | e74f8f3b8d7016049da7c7b96ced80559a7fa1e0
+- patch_oat.py | 2d79b27bd2f410865edb2403ba192751fd2327b3
+- patch_prop.py | 044f36a787241aa65422419967ee1ee01e67dbea
+- patch_settings.py | 7736bd49512133a441c2517ec1ebe84491219090
+- patch_shortprobe.py | 6a5b20799a8018f39f4ab112d26bb5a7f668dbb6
+- patch_startsocket.py | 3f9c0d3cd9c653f8c8c687caa3c95ecf911a8840
+- patch_swap_probe.py | 13c81552d83fd7b58520073ba1284042b8d9be1c
+- patch_swap_probe2.py | 3562ba08bf2cb9657517a7b40bd7d561945af894
+- patch_verity.py | 18f8cb3a10659c92dec7addd0286a89a59298e47
+- patch_wv32.py | 47599cb5f9362d39d2c2b59354094a872741ff12
+- patch_wv_probe.py | ad6da1368ea72282af14542648998957a3313524
+- patch_wv_probe2.py | f98d25fea587ee224ba8a554e84ba0969a81d02f
+- patch_wv_probe3.py | 058e3c98324f1fb1e62cca625861acf3087989c7
+- patch_wv_tags.py | f10ec093268ee937d39b822dbac8606fc578bf64
+- patch_wv_tags2.py | e6b39710692ba229099a7685c64a00f6650ad160
+- patch_wvbt.py | 4555f54c6a46181e0bd9a9ff1a8bb78746bd9c87
+- patch_wvtrace.py | 9085a077644e4aa52412dcac7a29b07d9f1b3330
+- prep_v99o.py | af91ffdf538285c407ffd071d545410e318cb0b5
+- prep_v99w.py | 4c0056ffa92e191bf9e4b1c38dc9db71ca140a05
+- prep_v99y.py | dc20893b6e4fbe02ebbef93e572f30cef36cfb4a
+- qc | 0499a4d0639bbac424a8ea56d2df22c15c0bba32
+- rc_orig.b64 | 9bc3d4aa5a4604b0919627b7ad9270e1c33d8c60
+- rc_orig.txt | 58459ed53627c8b8b36b9e40956ccf4120687818
+- run_v17.sh | 14b0f4902f01ffc355f3dbc6f7658b1049627d9e
+- run_v18.sh | 2be280b1ab49e82f21d1e884e8c9f38315aba2a0
+- run_v31repro.sh | e3993281957dfc1afbb03b81595c7859e65af005
+- vm.py | 839f8bb45d088fc2674462c41392557690c29b92
+
+## Interpretation guardrails
+- This is an exact Git tree/blob comparison, not a claim that the branch boots.
+- A branch name containing RB5 does not by itself prove the intended target board or successful boot.
+- Blob sizes are intentionally not requested because partial-clone size lookup can download all large blobs; object IDs and paths are sufficient for exact tree comparison. No image is flashed or modified.
+- Next step is to selectively fetch and inspect the branch's boot/ramdisk/vendor/super/DTB/log files, then validate real-device success evidence.

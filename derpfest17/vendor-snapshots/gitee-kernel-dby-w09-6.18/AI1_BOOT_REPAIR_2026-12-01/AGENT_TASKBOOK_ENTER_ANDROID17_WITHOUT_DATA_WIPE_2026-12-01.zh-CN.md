@@ -39,6 +39,8 @@ AOSP first-stage mount 对 mount 失败的处理是：`no_fail` 或 `formattable
 
 Android17 `fs_mgr_mount_all()` 在分区挂载失败、分区被识别为 wiped 且 flags 含 `formattable` 时会调用格式化路径。源代码参考 Android17 release `fs_mgr.cpp` 的 `formattable_entry` / `fs_mgr_do_format` 分支。
 
+**纠正 AI1 上一轮的过度风险表述：** 对只供 first-stage mount 使用的 `/metadata` 条目，`formattable` 在 first-stage 代码中是“挂载失败则忽略”的标志，不是在该函数中执行格式化。之前把“回刷 v2 ramdisk 会自动格式化 metadata”说成确定风险并不准确。真正需要重点拦截的是第二阶段 `fs_mgr_mount_all()` 中带 `formattable` 的 `/data` 行；当前 Huawei vendor fstab 确有该标志。为诊断镜像采用 `nofail`、去掉 `check` 与 `formattable`，是为了明确不做 fsck/format 且挂载失败可继续，并非因为 first-stage `formattable` 本身会立即格式化。
+
 为避免 metadata 被隐式格式化或对未知文件系统运行 fsck，生成诊断候选时：
 - DT metadata 节点与 ramdisk metadata 行保持一致；
 - 暂定 flags：`wait,first_stage_mount,nofail`；

@@ -1,0 +1,10 @@
+### device recheck 2026-11-30T18:18:34Z  (taskbook AI1_EXACT_REPRO §10 read-only)
+W3VBB21724204537	 fastboot
+getvar:product                                     FAILED (AdbWriteEndpointSync failed: 信号灯超时时间已到 (121))
+Finished. Total time: 5.029s
+getvar:partition-size:ramdisk                      FAILED (AdbWriteEndpointSync failed: 信号灯超时时间已到 (121))
+Finished. Total time: 5.013s
+getvar:partition-type:userdata                     FAILED (AdbWriteEndpointSync failed: 信号灯超时时间已到 (121))
+Finished. Total time: 5.000s
+getvar:battery-voltage                             FAILED (AdbWriteEndpointSync failed: 信号灯超时时间已到 (121))
+Finished. Total time: 5.007s

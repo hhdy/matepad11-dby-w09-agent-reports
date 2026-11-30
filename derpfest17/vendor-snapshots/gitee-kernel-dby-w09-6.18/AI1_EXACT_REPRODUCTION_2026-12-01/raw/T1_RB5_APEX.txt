@@ -1,0 +1,7 @@
+/mnt/d/workbuddy/2026-11-23-22-29-12/_ai6t/repro/build/T1/rb5/vendor_apex/com.android.hardware.cas/root/etc/vintf/android.hardware.cas-service.xml
+/mnt/d/workbuddy/2026-11-23-22-29-12/_ai6t/repro/build/T1/rb5/vendor_apex/com.android.hardware.thermal/root/etc/vintf/android.hardware.thermal.example.xml
+/mnt/d/workbuddy/2026-11-23-22-29-12/_ai6t/repro/build/T1/rb5/vendor_apex/com.google.cf.health/root/etc/vintf/android.hardware.health-service.cuttlefish.xml
+--- minSdk ---
+com.android.hardware.cas: 
+com.android.hardware.thermal: 
+com.google.cf.health: 

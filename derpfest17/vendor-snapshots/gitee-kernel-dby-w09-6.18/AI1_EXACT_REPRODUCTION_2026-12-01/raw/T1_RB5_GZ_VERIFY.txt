@@ -1,0 +1,8 @@
+### RB5 super.img.gz verify 2026-11-30T18:12:29Z
+path  _rb5run/dl/super.img.gz
+bytes 784269226
+4a3a9c4190effe828bd8ad7c7c791678fca2b59c893a8eb95e202b291adf681d *_rb5run/dl/super.img.gz
+--- gzip -t ---
+
+gzip: _rb5run/dl/super.img.gz: invalid compressed data--format violated
+GZIP_T=FAIL

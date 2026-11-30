@@ -1,0 +1,12 @@
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+--- tools ---
+mkfs.erofs           MISSING
+fsck.erofs           MISSING
+dump.erofs           MISSING
+qemu-aarch64-static  MISSING
+clang-15             MISSING
+clang                /usr/bin/clang
+lld                  /usr/bin/lld
+python3              /usr/bin/python3
+simg2img             MISSING

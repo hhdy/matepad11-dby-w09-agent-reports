@@ -1,0 +1,16 @@
+written_bytes=94855168
+sha256=623389ba9949b920f0aedf63606c5ea2c1a1a0a728f66a88e871cce8b9bb4f87
+magic_at_1024=e0f5e1e2 EROFS
+erofs: block=4096 inodes=834 blocks=23158 volume='' uuid=2b96c5971e2f5ee19851c4a9fa9de36e incompat=0x1
+--- build.prop (3504 bytes) ---
+top entries=12
+  . .. apex bin build.prop etc firmware lib lib64 odm odm_dlkm usr
+apex: 5 entries
+    .
+    ..
+    com.android.hardware.cas.apex
+    com.android.hardware.thermal.apex
+    com.google.cf.health.apex
+firmware: 13 entries
+lib64: 156 entries
+bin/hw: 18 entries

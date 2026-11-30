@@ -1,0 +1,13 @@
+=== erofs-utils ===
+/tmp/erofs_ex/usr/bin/mkfs.erofs: invalid option -- 'V'
+fsck.erofs 1.7.1
+
+=== clang/lld ===
+clang version 15.0.6
+LLD 15.0.6 (compatible with GNU linkers)
+
+=== python ===
+Python 3.12.3
+=== kernel tree state ===
+29M	.git
+commit not yet fetched

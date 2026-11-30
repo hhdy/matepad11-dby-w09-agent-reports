@@ -1,0 +1,64 @@
+path	bytes	sha256	origin	note
+D:/Downloads/super.img.gz	784269226	07eae627c16ef33c084a290d8530dac4ad7232e919f618f6d5f1824112c13341	Linaro releases.devboardsforandroid.linaro.org android15-release/db845c-userdebug/super.img.gz, single-connection curl -L -C -, gzip -t PASS	no
+D:/Downloads/super_rb5_a15.img	974123376	0f2bdb085f6c6c909634a4a382f9f85df070c1f4ba228a97ae1520cac4cb70ad	gzip -d of the above (android-sparse, logical 12437225472 B)	no
+_ai6t/repro/build/T1/rb5/vendor_a.img	94855168	623389ba9949b920f0aedf63606c5ea2c1a1a0a728f66a88e871cce8b9bb4f87	carved from D:/Downloads/super_rb5_a15.img at LP extent vendor_a (off 612368384, len 94855168)	vendor-binary, not for upload
+D:/Downloads/clang-15.0.6.tar.xz	817102112	38bc7f5563642e73e69ac5626724e206d6d539fbef653541b34cae0ba9c3f036	llvm-project release llvmorg-15.0.6 via gh-proxy mirror; size matches official asset 817102112	no
+_rb5run/dl/super.img.gz [QUARANTINED]	784269226	4a3a9c4190effe828bd8ad7c7c791678fca2b59c893a8eb95e202b291adf681d	94-chunk fanout reassembly of the same URL; gzip -t FAIL -> quarantined, never reused	no
+_rb5/work (git clone)	-	d2351c7edd9a3f9aee9b1fd089b5107e4feedd29	gitee.com/wqsqsqw/kernel-dby-w09-6.18 @ d2351c7edd9a3f9aee9b1fd089b5107e4feedd29 (commit hash recorded, not a file hash)	no
+local/private/touch/nt36523_thp_Z1100.bin	196608	c55ee434b35385c821105ee6d67ff9cde04c79cca28980aaf56f53460665aa82	NT36523 THP firmware (per-device)	private
+local/private/touch/nt36523_thp_Z1300.bin	196608	bf0faac1934a0e2b41631dd82336ce951dc0b22d493eec24ac8d9144d5188533	NT36523 THP firmware (per-device)	private
+local/private/touch/nt36523_thp_Z2700.bin	196608	b7633e1ef2a271348d2142950e6235238bb4997b98b010bae0df6bc4a4af5b6b	NT36523 THP firmware (per-device)	private
+local/private/kernel/arch/arm64/boot/dts/qcom/dby-memory-private.dtsi	5810	929b094d8a46f517cde5a7b49df138a81eeeb87dd62f0ef850947ecbbad85f54	DBY kernel private inputs from master ZIP	private
+local/private/kernel/arch/arm64/boot/dts/qcom/sm8250-huawei-dby-w09.dts	42390	0a5e6b2a6b57ce9e90ee6df7aa4cf4335d97ce99a4baaefca03a1f18d964e074	DBY kernel private inputs from master ZIP	private
+local/private/kernel/drivers/gpu/drm/panel/dby-w09-panel-data.h	6313	4dc943e6a8778c884222c4caf5344bb0aeee5deaf029a299f976ad45522dd156	DBY kernel private inputs from master ZIP	private
+local/private/kernel/drivers/gpu/drm/panel/panel-novatek-nt36523.c	67891	65324ddb6feafa7b87a025e0847688471a989ff5c8d5beb2458378f78eb5bffc	DBY kernel private inputs from master ZIP	private
+None	730	badb123ff823714b2ae759bfa5628f5d9026f68504efa822f71dcf245b41ab2c	ADB public key	public part only; private key NEVER uploaded
+_ai2t/vendor_out/firmware/CAMERA_ICP.elf	3866456	e79ca99a8a7e15e729d23e5514437b8496a05b2dfeaf96ee770c3445efeac7c0	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a615_zap.b00	148	fa83cac4f743dce9f2178ba0908ab1731abf0eeb472eecf7948d6d5d59b6dc6b	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a615_zap.b01	6560	ba19e816c98c9df854e2718e01568b8de94c31a105556f0240bc027bd4bd2749	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a615_zap.b02	1984	61be42f041eb6051eb9f56beb1f98ed97ab21faf2ef2df6b9151ba1a46aae878	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a615_zap.elf	14272	f554fdf38bb65d37b644b0dce2f5cebd69ea2a4007e46f94e45a19dc8bbca02b	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a615_zap.mdt	6708	ab93d7eb3738dcc9fd2342a27f7f4f643055ee5277cf0ee381d4f06051ce1e06	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a619_gmu.bin	32768	9ef10b2b179054fb57af25008e29feb24300c2eaaeabf907bd741786bbacbf2e	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a620_zap.b00	148	ec9b9d5a67456384809624b14a00d15d36297e5f2e75728504cd872bc95e0947	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a620_zap.b01	6712	84e3f35777980592e1f577798789140046aaddbef8847fb702b0ef971222d69d	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a620_zap.b02	1676	5a4de8ad881b57d64c3697b1078ce012fb47300d914a32c50522da762e2f2bd8	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a620_zap.elf	13964	b2b9b919f05c83cd1e75ece7e7fb65c4c47676dc5ef9da53adc432ca2b842101	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a620_zap.mdt	6860	ee3bde1d66e1e4073171e5ca51869a21535a4292093318128ba0619ef1b966c8	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a630_sqe.fw	32264	57eece0d8032b0ab2467d856c304ce22f502ae8d4b2f8169b9d1ca890ceb463c	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a650_gmu.bin	41548	df79fa8482fcc7587bb239b9c9e2b24bce4729893b990fe3f82b30da8175b01c	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a650_sqe.fw	31632	b4c27420fd6a5c6b511b254cc0fad8cdd40eea38ceb3418f895a1084f4460487	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a650_zap.b00	148	4490bd0faab1b0c5406e498a89f4fb7f6c18094b07f718f0c71b0dee341a81c2	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a650_zap.b01	6968	cd9b0d42af763bc6d089dae737e2a3479a44f4d59b49a0b0180c6f4ace7cb054	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a650_zap.b02	1676	a415e5452fa8f597670a6e51010e97bfabca7d20fbce8044caed64d9d5873113	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a650_zap.elf	13964	6e9234cab89dee7ce7137d6628a8777c2b02ffe11ee58fb3d39cd8683513ecfb	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/a650_zap.mdt	7116	f6d49881b8f0c643800407150ff2f351076d74ed2d1e35c85b8edb90d96b7718	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/ipa_fws.b00	212	c8a047e13f6f79f57ec70166bfdab3ee427ee8ad902680d033f3baf2489d25f4	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/ipa_fws.b01	7064	d3037e2965e26e335e1d57ccf7c29756dd2c54f303436ddbd14996efbe35521b	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/ipa_fws.b02	19200	0d2bc176d166448bf601d3ad04f51f22214ebe4652d48b1d83b93e38a1bed255	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/ipa_fws.b03	128	14024088f436ebd24b097cb113b2177e12c939efdac0211d560c7cc498611507	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/ipa_fws.b04	560	08a996d4efe3ac0d4e4d8948d2a6bcc24fda5138c2e196f9568245fbafee62a3	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/ipa_fws.elf	37552	e856158a3a57a2f8edd9cd776f2ba156dbd9985ab3ed28a0c4ab3a3f534125dc	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/ipa_fws.mdt	7276	4ff377e1c93fd4e2ffb3e19dc161ce96aca83042ffe19c863d0b1318fd0b44ab	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/ipa_uc.b00	148	3adf6a09305a8265283cdad9c3644c5f5a300bf77e0be182936b59f4b43a9013	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/ipa_uc.b01	6968	83ed75be6f092ff6b651a6f93be9dfde42a01a93a42738f702d0ba10d87d0270	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/ipa_uc.b02	35572	8a6deb4744d98bdef05878a968b2e300e22423b0a68be8f2d0ead0c0ed0d0261	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/ipa_uc.elf	47860	1f6a7e16bfea98ffce6ec366f452a9dc2fc4643fbdc871a712556819a5e2f7e6	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/ipa_uc.mdt	7116	6cc9baf699a43230b4913e3b0cb2c011d23bd266483e4e84fc6868a4ef92c1fe	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/ufs_emer_fw.bin	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/wlanmdsp.otaupdate	INACCESSIBLE	[WinError 1920] 系统无法访问此文件。: '_ai2t/vendor_out/firmware\\wlanmdsp.otaupdate'	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/wigig/wigig.ini	6650	7a416a31c72929bc43cb31b52ae0dea9782ced339f5d23ff4bd04c3c4b430222	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai2t/vendor_out/firmware/wlan/qca_cld/WCNSS_qcom_cfg.ini	INACCESSIBLE	[WinError 1920] 系统无法访问此文件。: '_ai2t/vendor_out/firmware\\wlan\\qca_cld\\WCNSS_qcom_cfg.ini'	A650 GMU/SQE/zap extracted from device vendor dump	vendor-binary, not for upload
+_ai6t/repro/build/T1/rb5/vendor_a.img	94855168	623389ba9949b920f0aedf63606c5ea2c1a1a0a728f66a88e871cce8b9bb4f87	this round T1 output	no upload
+_ai6t/repro/build/T1/rb5/vendor_apex/com.android.hardware.cas/root/apex_manifest.pb	96	03dbdb5672d2b4bc1999088b8caffcf3a37a2f693c33950ca94e1b90a3550350	this round T1 output	no upload
+_ai6t/repro/build/T1/rb5/vendor_apex/com.android.hardware.cas/root/bin/hw/android.hardware.cas-service.example	114736	be7c22b62e03428db7ad5e4516ea69ec2ee82bc07af926b3176d472f67b17e5a	this round T1 output	no upload
+_ai6t/repro/build/T1/rb5/vendor_apex/com.android.hardware.cas/root/etc/cas-default.rc	302	870f1f8569918cf26c63f5a0688c7a415a07419720b04b922fe7d151819fa7f2	this round T1 output	no upload
+_ai6t/repro/build/T1/rb5/vendor_apex/com.android.hardware.cas/root/etc/vintf/android.hardware.cas-service.xml	365	784de2bbbbf9b878c2a981d765c84ae9c54d2ceb6e835d87ce95caf43a922da3	this round T1 output	no upload
+_ai6t/repro/build/T1/rb5/vendor_apex/com.android.hardware.thermal/root/apex_manifest.pb	89	17295fd7d2223a2d2196dfe434b94057bdf07b2f83f1ad70472de2f298ca3ef0	this round T1 output	no upload
+_ai6t/repro/build/T1/rb5/vendor_apex/com.android.hardware.thermal/root/bin/hw/android.hardware.thermal-service.example	287520	743a9a35e3ee97f6f6747a7ec2b81cf51a03901ec4d48ad15a4208757434069c	this round T1 output	no upload
+_ai6t/repro/build/T1/rb5/vendor_apex/com.android.hardware.thermal/root/etc/android.hardware.thermal.example.rc	161	f5de2d2a658085f4ae79db175ced49aa70239687d3cd2ce2288639e9bf37cada	this round T1 output	no upload
+_ai6t/repro/build/T1/rb5/vendor_apex/com.android.hardware.thermal/root/etc/vintf/android.hardware.thermal.example.xml	402	364df5f3b2dfd1d37c6416f655f5612184a666d398e14f4a2f688b1ecfdec275	this round T1 output	no upload
+_ai6t/repro/build/T1/rb5/vendor_apex/com.google.cf.health/root/apex_manifest.pb	81	74b2ec86c19e5182df705db84f30b8e194fad16d3e0a9ee04509551cc6de6902	this round T1 output	no upload
+_ai6t/repro/build/T1/rb5/vendor_apex/com.google.cf.health/root/bin/hw/android.hardware.health-service.cuttlefish	367896	57acaaf27cf907de148c22263741692a4170b747435847c3301102027cc065c7	this round T1 output	no upload
+_ai6t/repro/build/T1/rb5/vendor_apex/com.google.cf.health/root/etc/android.hardware.health-service.cuttlefish.rc	255	421d911c7e8bd305c30eee276385a5b160d8228152d6b62393d5955a727b6c42	this round T1 output	no upload
+_ai6t/repro/build/T1/rb5/vendor_apex/com.google.cf.health/root/etc/vintf/android.hardware.health-service.cuttlefish.xml	422	3d45bc9eedd1d06ec69fc9546551fff5ac2e2c6bde0188cdf5335337d7412c16	this round T1 output	no upload

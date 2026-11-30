@@ -1,0 +1,20 @@
+### HOST_USB_ARRIVAL_EVIDENCE
+method : Get-PnpDevice -PresentOnly (InstanceId match 'USB\VID_') + Get-PnpDeviceProperty DEVPKEY_Device_LastArrivalDate
+filter : Arrival > 2026-11-30 19:30 local (UTC+8)
+----------------------------------------------------------------
+2026-11-30 19:40:40   USB\VID_18D1&PID_D00D\<SERIAL_REDACTED>
+                      friendly: @oem72.inf,%USB\VID_18D1&PID_D00D.DeviceDescTest%
+----------------------------------------------------------------
+VID_18D1 PID_D00D = Google / Android fastboot interface.
+
+t_plus relative to reboot marker 1796038434 (19:33:54 CST) = 406 s
+
+Observation: this is the ONLY USB arrival event after 19:30.
+No Android composite / adb interface arrival was recorded between
+19:33:54 and 19:40:40, i.e. no adb-capable USB enumeration occurred
+at any point during the observation window.
+
+Cross-check:
+  adb devices -l at t+0..t+418  -> "List of devices attached" (empty, 132 samples)
+  adb devices -l at t+546       -> empty
+  fastboot devices -l at t+546  -> <SERIAL_REDACTED>   fastboot

@@ -1,0 +1,7 @@
+### STATE_AFTER_POLL
+local=2026-11-30 19:43:00 epoch=1796038980 t_plus=546s
+--- adb devices -l
+List of devices attached
+
+--- fastboot devices -l
+<SERIAL_REDACTED>       fastboot

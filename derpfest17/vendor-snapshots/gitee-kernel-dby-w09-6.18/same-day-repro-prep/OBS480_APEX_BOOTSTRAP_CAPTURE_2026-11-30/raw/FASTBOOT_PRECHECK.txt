@@ -1,0 +1,84 @@
+### HOST_TIME_LOCAL (UTC+8)
+2026-11-30 19:32:11 CST (UTC+0800)
+epoch=1796038331
+
+### FASTBOOT_DEVICES_L
+<SERIAL_REDACTED>       fastboot
+exit=0
+
+### ADB_DEVICES_L
+List of devices attached
+
+exit=0
+
+### getvar product
+product: kona
+Finished. Total time: 0.002s
+exit=0
+
+### getvar current-slot
+getvar:current-slot                                FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+exit=0
+
+### getvar slot-count
+getvar:slot-count                                  FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+exit=0
+
+### getvar battery-voltage
+battery-voltage: 4243
+Finished. Total time: 0.002s
+exit=0
+
+### getvar battery-soc-ok
+battery-soc-ok: yes
+Finished. Total time: 0.003s
+exit=0
+
+### getvar max-download-size
+max-download-size: 805306368
+Finished. Total time: 0.002s
+exit=0
+
+### getvar version-bootloader
+version-bootloader: 
+Finished. Total time: 0.002s
+exit=0
+
+### getvar serialno
+serialno: <SERIAL_REDACTED>
+Finished. Total time: 0.002s
+exit=0
+
+### getvar unlocked
+unlocked: yes
+Finished. Total time: 0.001s
+exit=0
+
+### getvar secure
+secure: yes
+Finished. Total time: 0.002s
+exit=0
+
+### getvar hw-revision
+hw-revision: 20001
+Finished. Total time: 0.001s
+exit=0
+
+### getvar partition-type:boot
+partition-type:boot: raw
+Finished. Total time: 0.002s
+exit=0
+
+### getvar partition-size:boot
+partition-size:boot:  0x6000000
+Finished. Total time: 0.005s
+exit=0
+
+### PARTITION_WRITE_COUNTER_AT_START
+flash=0 boot=0 erase=0 format=0 set_active=0 wipe=0
+
+### HOST_TOOL_IDENTITY
+dd55fef77ab2753b6423f37f39d91cb00ce53ab4539a2431577f07c4abcaa32a *<TOOLS_DIR>/fastboot.exe
+957e46b8615f7af5b7292a2ddabe98d2e61940c3fb2b0545756507f080613e71 *<TOOLS_DIR>/adb.exe

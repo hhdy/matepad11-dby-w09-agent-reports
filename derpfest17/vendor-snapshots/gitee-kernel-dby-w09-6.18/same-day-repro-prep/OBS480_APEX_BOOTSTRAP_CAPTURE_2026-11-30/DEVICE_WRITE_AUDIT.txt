@@ -1,0 +1,40 @@
+OBS-480 DEVICE WRITE AUDIT
+================================================================
+device          : Huawei MatePad 11 DBY-W09 / product=kona / SM8250
+fastboot serial : <SERIAL_REDACTED>
+host tool       : <TOOLS_DIR>\fastboot.exe
+tool sha256     : dd55fef77ab2753b6423f37f39d91cb00ce53ab4539a2431577f07c4abcaa32a
+window start    : 2026-11-30 19:33:54 CST (UTC+0800)  epoch 1796038434
+window end      : 2026-11-30 19:40:40 CST (t+406 s) - operator key recovery
+                  (window truncated by operator, 480 s not completed)
+================================================================
+
+WRITE COUNTERS (this round, cumulative)
+----------------------------------------------------------------
+fastboot flash ...................... 0
+fastboot boot ....................... 0
+fastboot erase ...................... 0
+format / make_f2fs / mkfs ........... 0
+fastboot set_active ................. 0
+wipe / userdata erase ............... 0
+unlock / lock ....................... 0
+EDL / 9008 / Firehose / QSahara ..... 0
+partition image generation .......... 0
+patch files written to device ....... 0
+----------------------------------------------------------------
+PARTITION WRITES TOTAL .............. 0
+BOOTLOADER REBOOT COMMANDS .......... 1   (fastboot reboot, exit=0)
+
+CONSTRAINT COMPLIANCE
+----------------------------------------------------------------
+boot / ramdisk / super / vbmeta / dtbo / metadata / userdata : untouched
+selinux mode change ......................................... none
+androidboot.selinux=permissive .............................. not used
+ro.secure / ro.debuggable / ro.adb.secure ................... not touched
+second reboot ............................................... not issued
+key-press interruption during observation ................... none
+screen cleared .............................................. no
+================================================================
+Note: the single permitted reboot was issued only after
+FASTBOOT_PRECHECK.txt recorded device identity, and after the
+operator confirmed continuous screen recording had started.

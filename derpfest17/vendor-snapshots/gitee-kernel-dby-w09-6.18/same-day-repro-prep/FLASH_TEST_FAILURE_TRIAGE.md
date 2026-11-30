@@ -1,82 +1,52 @@
-# FLASH_TEST_FAILURE_TRIAGE — 预检阻断归因与恢复路径（重新冻结轮）
+# FLASH_TEST_FAILURE_TRIAGE — super 下载被 bootloader 拒绝
+
+## 失败事实
 
 | 项 | 值 |
 |---|---|
-| 阶段 | **§4.1 电量门禁**（P0） |
-| 类型 | `PREFLIGHT_BLOCKED`（不是刷写失败、不是首启失败） |
-| 是否触及设备写入 | **否**，0 个分区被写，0 次 fastboot |
-| 上一轮的阻断项 | 已全部解除（见 §1） |
+| 阶段 | fastboot download（写入阶段之前） |
+| 命令 | `fastboot flash super D:/Downloads/super_a17_aosp_v35_qsee_cma.img` |
+| 退出码 | 1 |
+| 镜像 | sparse 3,025,839,616 B = 2,885.7 MiB，SHA `e2e5de8c…`（写前 MATCH） |
+| 错误 | `Sending 'super' (2954921 KB) FAILED (remote: 'Requested download size is more than max allowed')` |
+| 伴随信息 | `fetch:super ... remote: 'unknown command'`（非致命，bootloader 不支持 fetch，fastboot 跳过 AVB footer 保留） |
+| 分区是否被写 | **否** —— download 阶段被拒，数据未到达设备写入路径 |
 
----
+## 根因
 
-## 1. 上一轮阻断项的处理结果
+设备 bootloader 的**单次 USB download 缓冲区上限**小于 2,955,021 KB（2,885.7 MiB）。这是 bootloader 实现限制，与以下无关：
 
-| 上轮阻断 | 上轮状态 | 本轮状态 |
+- 候选镜像正确性（SHA/长度写前复算 MATCH）
+- 分区容量（getvar: super 7,692,353,536 B > 展开 7,516,192,768 B）
+- ADB/连接（getvar 8 项全部正常返回）
+- 电量（94%）
+
+`getvar maximum-download-size` / `max-download-size` 在该 bootloader 上均返回 `GetVar Variable Not found`，无法读到精确上限；只能从错误信息确定它 < 2,885.7 MiB。
+
+## 排除项
+
+| 假设 | 判定 | 依据 |
 |---|---|---|
-| boot 候选 `d342cd64…` 不存在 | BLOCKED | **解除**：改用重新冻结的 `08a756b0…`（用户提供的 v35 原始基座构建） |
-| ramdisk 候选 `5c9a1d63…` 不存在 | BLOCKED | **解除**：改用 `3318a38f…` |
-| no-format fstab 参考稿只有 11 条 | NOT_VERIFIABLE | **解除**：以原件 21 条为准，仅删 metadata 行 `,formattable` |
-| 完整 super 备份缺失 | BLOCKED | **解除**：7,692,353,536 B / `4c08967d…` |
-| 电量 49% | FAIL | **仍 FAIL**：46% |
+| 镜像损坏 | 排除 | 写前 SHA/长度 MATCH |
+| 分区太小 | 排除 | 7,692,353,536 > 7,516,192,768 |
+| sparse 格式不被支持 | 非主因 | 错误发生在 download 尺寸检查，未到 sparse 解析/写入 |
+| fetch 失败导致中止 | 排除 | fastboot 打印 Warning 后继续，真正失败是后续 Sending |
+| host fastboot 版本问题 | 未证实 | 错误信息 `remote:` 前缀表明来自设备侧 |
 
-上一轮四个阻断全部关闭，本轮新增/延续的只有电量。
+## 处置
 
----
+按任务书 §5「任一步失败立即停止，不自动重试、不扩大范围」：
 
-## 2. 本轮唯一阻断：电量
+- 未写 ramdisk / boot
+- 未尝试分段写 / 改 host fastboot / 设备端写入
+- 未 reboot 进首启
+- 未改 vbmeta / DTBO / veritymode
+- 设备状态只读复核：已回到原厂 HOS 4.3，super 未变，备份仍有效
 
-### 2.1 事实
+## 恢复建议（需新授权，本 Agent 未执行）
 
-| 时间 | level | 备注 |
-|---|---:|---|
-| 02:52 | 49% | `USB powered: true` |
-| 03:38 | **46%** | `USB powered: true`，`AC powered: false` |
+- A. 支持分块 download 的 fastboot 实现或分段写 super
+- B. 用已有 root 在设备端直接写 super（改变写入通道，需授权）
+- C. 核实 host fastboot 版本（前景有限，错误来自设备）
 
-- 最大充电电流 `500,000 µA`（USB SDP 500 mA）；
-- `Charge counter 3,237,384 µAh`；
-- `status: 2`、`health: 2`、`voltage: 3836 mV`、`temperature: 26.3 ℃`。
-
-### 2.2 为什么这不是读数噪声
-
-两次读数相隔 46 分钟，USB 供电下不升反降 3 个百分点。500 mA 的 USB SDP 电流对一台亮屏待机的平板可能只够维持甚至不够，因此「插着等一会儿就好」不成立。
-
-### 2.3 处置
-
-按任务书 §6，电量不达标时**只做主机侧工作**，不切 Fastboot、不刷写。本轮即按此执行：预检、备份、校验全部完成，写入一步未做。
-
----
-
-## 3. 次生问题：两次 super 导出停滞（已解决，不是阻断）
-
-| 尝试 | 现象 | 根因判断 | 处置 |
-|---|---|---|---|
-| 1 | 5,841,616,896 B 后 7 分钟零增长 | 单条 adb 长管道停滞 | 杀掉重来 |
-| 2 | 4,294,967,296 B 后第 17 段无返回 | 分段但**无看门狗**，阻塞无法自愈 | 杀掉，保留已校验前缀 |
-| 3 | 一次通过 | 64 MiB 分段 + 120 s 看门狗 + 续传 | PASS |
-
-两次停滞点都落在整 GiB / 整 4 GiB 边界，指向 adb 传输侧而非分区内容。第 3 次续传前对已落盘前缀重算 SHA，追加后再整体重算，两侧一致才判 PASS，因此续传没有引入未校验字节。
-
-**教训**：任何 >1 GiB 的 `adb exec-out` 读取都必须带单段超时看门狗，否则会静默阻塞且无法区分「慢」和「死」。
-
----
-
-## 4. 恢复路径（按顺序）
-
-1. **充电到 ≥60%**（建议用 PD 快充或静置；USB SDP 500 mA 不够）。
-2. 进 Bootloader，只读 `getvar` 8 项：
-   `product` / `unlocked` / `secure` / `is-userspace` / `partition-size:super` / `partition-size:boot` / `partition-size:ramdisk` / `partition-size:dtbo`。
-   必须与实测容量一致：super 7,692,353,536、boot 100,663,296、ramdisk 2,097,152、dtbo 25,165,824。
-3. 8 项一致后按 **super → ramdisk → boot** 顺序各写一次，每步先打印文件/SHA/长度/分区名。
-4. 三步成功后**一次**正常 reboot，观察 ≤180 s。
-5. 不进入 EDL/9008；任一步失败立即停止，不自动重试、不扩大范围。
-
----
-
-## 5. 仍然存在的风险（不因本轮 PASS 而消失）
-
-| 风险 | 说明 |
-|---|---|
-| `BOOTLOADER_CHAIN_ACCEPTANCE` | live vbmeta `flags=3` 只证明当前配置被接受，**不证明** ABL 接受修改后的 boot/ramdisk。这是首刷最大的未知项 |
-| `CURRENT_VERITYMODE=UNKNOWN` | 设备无该属性；镜像内 `androidboot.veritymode=enforcing` 是镜像声明，不是设备现时值 |
-| API36 / API37 偏斜 | ramdisk init 为 API36 static，system init 为 API37 动态 PIE |
-| 备份口径 | 所有备份均为「设备当前运行态」，不是 HOS 4.3 出厂态；回滚只能回到现在这个能开机的状态 |
+任何路径都需保持：备份有效、单变量、禁止项不变，且由用户/AI1 明确授权新的写入方法。

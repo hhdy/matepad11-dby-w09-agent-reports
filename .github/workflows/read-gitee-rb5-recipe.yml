@@ -1,0 +1,87 @@
+name: Read RB5 real-device recipe and vendor build decisions
+
+on:
+  push:
+    branches: [derpfest17-r14-port]
+    paths:
+      - .github/workflows/read-gitee-rb5-recipe.yml
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+          fetch-depth: 0
+
+      - name: Fetch exact RB5 branch and selected docs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gitee-rb5
+          git -C /tmp/gitee-rb5 init
+          git -C /tmp/gitee-rb5 remote add origin https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git
+          git -C /tmp/gitee-rb5 -c protocol.version=2 fetch --depth=1 --filter=blob:none origin refs/heads/real-device-rb5-vendor:refs/remotes/origin/real-device-rb5-vendor
+          echo "RB5_SHA=$(git -C /tmp/gitee-rb5 rev-parse refs/remotes/origin/real-device-rb5-vendor)" >> "$GITHUB_ENV"
+
+      - name: Extract concise real-device recipe
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess, hashlib, os, re
+          repo=Path("/tmp/gitee-rb5"); rev="refs/remotes/origin/real-device-rb5-vendor"
+          paths=[
+            "contrib/real-device/README.md",
+            "contrib/real-device/vendor/scripts/FLASH.md",
+            "contrib/real-device/vendor/scripts/build_t2.sh",
+            "contrib/real-device/vendor/scripts/build_vendor.sh",
+            "contrib/real-device/vendor/scripts/t2_runtime_checks.sh",
+            "contrib/real-device/vendor/scripts/t2_policy.py",
+            "contrib/real-device/vendor/scripts/t2_vintf.py",
+            "contrib/real-device/vendor/scripts/t2_super_verify.py",
+            "contrib/real-device/kernel/tools/build.sh",
+            "contrib/real-device/kernel/tools/build_k1_dtb.py",
+            "contrib/real-device/kernel/tools/build_ramdisk.py",
+            "contrib/real-device/kernel/tools/pack_boot.py",
+            "contrib/real-device/kernel/tools/boot_replace_kernel.py",
+            "contrib/real-device/kernel/overlay/first_stage_ramdisk/fstab.qcom",
+            "contrib/real-device/vendor/overlay/etc/fstab.qcom",
+            "contrib/real-device/vendor/overlay/etc/selinux/dby_t2_compat.cil",
+            "contrib/real-device/vendor/overlay/etc/vintf/manifest.xml",
+            "contrib/real-device/vendor/overlay/etc/vintf/compatibility_matrix.xml",
+          ]
+          out=Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          lines=["# RB5 real-device recipe and vendor-build source review","",f"- RB5 commit: {os.environ.get('RB5_SHA','unknown')}","- Read-only selected-source inspection; nothing executed on the device.",""]
+          count=0
+          for p in paths:
+            try: b=subprocess.check_output(["git","-C",str(repo),"show",f"{rev}:{p}"],stderr=subprocess.DEVNULL)
+            except subprocess.CalledProcessError:
+              lines += [f"## {p}","","MISSING_AT_TARGET_COMMIT",""]; continue
+            count+=1
+            t=b.decode("utf-8","replace")
+            t=re.sub(r"(?i)(password|passwd|token|api[_-]?key|secret)(\s*[:=]\s*)([^\s#]+)",r"\1\2[REDACTED]",t)
+            t=re.sub(r"(?i)(://[^/:\s@]+:)[^@/\s]+@",r"\1[REDACTED]@",t)
+            t=re.sub(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----","[PRIVATE KEY REDACTED]",t)
+            lines += [f"## {p}","",f"- bytes: {len(b)}",f"- SHA256: {hashlib.sha256(b).hexdigest()}","","~~~text",t.rstrip(),"~~~",""]
+          lines += [f"Fetched {count}/{len(paths)} selected source files.",""]
+          f=out/"GITEE_RB5_REAL_DEVICE_RECIPE_REVIEW.md"
+          f.write_text("\n".join(lines),encoding="utf-8")
+          print(f"fetched={count}/{len(paths)} bytes={f.stat().st_size}")
+          PY
+
+      - name: Commit recipe review
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+hhdy@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_RB5_REAL_DEVICE_RECIPE_REVIEW.md
+          git commit -m "Review RB5 real-device recipe and vendor build pipeline"
+          git push origin HEAD:derpfest17-r14-port

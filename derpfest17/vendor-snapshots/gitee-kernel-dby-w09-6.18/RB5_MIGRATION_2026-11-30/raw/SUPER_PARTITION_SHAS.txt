@@ -1,0 +1,5 @@
+### SUPER_PARTITION_SHA256 (read via sparse extents, no extraction)
+  cust     bytes=8024064     sha256=32214acff646f643ea7674339505531fc0f9897c26fa035ba75d2752c28a3359 match_gitee=True
+  odm      bytes=51593216    sha256=32911db303a7e5ef4aaf092dfa310041a0093b8a482f2395c0543b6673daf3b3 match_gitee=True
+  system   bytes=1904779264  sha256=c0f4a0552b460dec69d62cd074b644b176cf05cef6ea0cce6ca81f20987dbb0e match_gitee=True
+  vendor   bytes=1129033728  sha256=7e9764ae6e4bdecc7d6e294c95c15e06e33a845401a4d93a4ae52ad8b435734e match_gitee=True

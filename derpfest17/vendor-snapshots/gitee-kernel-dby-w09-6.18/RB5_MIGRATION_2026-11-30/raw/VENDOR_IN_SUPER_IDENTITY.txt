@@ -1,0 +1,9 @@
+### vendor extent offset=1967128576 bytes=1129033728
+### EROFS superblock magic at 1967128576
+  first16 = 00000000000000000000000000000000
+  block_size=4096 root_nid=57 inodes=4785 blocks=275643 volume='' uuid=4aa9697351ff4aec29cdbaabf2fbe346 incompat=0x1
+  /build.prop      -> {'nid': 750, 'iloc_off': 24000, 'version': 0, 'datalayout': 3, 'mode': 33152, 'nlink': 1, 'size': 12715, 'raw_blkaddr': 2, 'ino': 6, 'hdr_size': 32, 'xattr_icount': 2}
+  /etc/init        -> {'nid': 3625344, 'iloc_off': 116011008, 'version': 0, 'datalayout': 2, 'mode': 16877, 'nlink': 4, 'size': 7181, 'raw_blkaddr': 121094, 'ino': 549, 'hdr_size': 32, 'xattr_icount': 2}
+  /firmware        -> {'nid': 844, 'iloc_off': 27008, 'version': 0, 'datalayout': 2, 'mode': 16877, 'nlink': 4, 'size': 868, 'raw_blkaddr': 4294967295, 'ino': 10, 'hdr_size': 32, 'xattr_icount': 2}
+  /lib64           -> {'nid': 1024, 'iloc_off': 32768, 'version': 0, 'datalayout': 2, 'mode': 16877, 'nlink': 9, 'size': 48924, 'raw_blkaddr': 265381, 'ino': 14, 'hdr_size': 32, 'xattr_icount': 2}
+build.prop read failed: CompressedExtent datalayout=3 nid=750 size=12715

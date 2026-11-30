@@ -1,0 +1,14 @@
+### PRIVATE_INPUT_HOST_SCAN
+pattern: a650_gmu.bin
+pattern: a650_sqe.fw
+pattern: nt36523-thp.bin
+pattern: thp-plan-table.h
+pattern: kona618.dtb
+pattern: dby_display_gpufix.dtb
+pattern: System.map
+pattern: zap
+pattern: gpufix
+pattern: adb_keys
+pattern: kernel-changes-source-only
+
+NO_HITS

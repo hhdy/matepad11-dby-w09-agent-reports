@@ -1,0 +1,16 @@
+SPARSE blk_sz=4096 total_blks=1835008 expanded=7516192768 chunks=113
+CHUNK_STATS {"FILL": 38, "RAW": 70, "DONT_CARE": 5}
+FILE_SIZE 3025839616
+GEOMETRY {"offset": 4096, "struct_size": 52, "metadata_max_size": 65536, "metadata_slot_count": 2, "logical_block_size": 4096, "csum_ok": true}
+SLOT0 header_csum_ok=True tables_csum_ok=True parts=4 extents=4 bdevs=1
+  BDEV super    first_ls=2048 size=7516192768 (7.000 GiB)
+  PART cust                   extents=1 sectors=15672 bytes=8024064 first_phys=2048
+  PART odm                    extents=1 sectors=100768 bytes=51593216 first_phys=18432
+  PART system                 extents=1 sectors=3720272 bytes=1904779264 first_phys=120832
+  PART vendor                 extents=1 sectors=2205144 bytes=1129033728 first_phys=3842048
+SLOT1 header_csum_ok=True tables_csum_ok=True parts=4 extents=4 bdevs=1
+  BDEV super    first_ls=2048 size=7516192768 (7.000 GiB)
+  PART cust                   extents=1 sectors=15672 bytes=8024064 first_phys=2048
+  PART odm                    extents=1 sectors=100768 bytes=51593216 first_phys=18432
+  PART system                 extents=1 sectors=3720272 bytes=1904779264 first_phys=120832
+  PART vendor                 extents=1 sectors=2205144 bytes=1129033728 first_phys=3842048

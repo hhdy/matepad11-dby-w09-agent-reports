@@ -1,0 +1,21 @@
+====================================================================================================
+ZIP: D:/workbuddy/2026-11-25-22-04-11/prep03/windowA/PREP03_WindowA_Device_Inputs.zip
+entries=7  sum_uncompressed=206133117
+----------------------------------------------------------------------------------------------------
+         435  SHA256SUMS
+     2597064  abl-hos43-pe.bin
+      108680  candidate-dby-w09.dtb
+        3194  provenance.txt
+   100663296  stock-live-boot.img
+     2097152  stock-live-ramdisk.img
+   100663296  stock-package-boot.img
+====================================================================================================
+ZIP: D:/workbuddy/2026-11-25-22-04-11/prep03/windowB/PREP03_WindowB_Kernel_Inputs.zip
+entries=6  sum_uncompressed=45301750
+----------------------------------------------------------------------------------------------------
+    44820992  Image
+         443  SHA256SUMS
+        4554  build-provenance.txt
+      237316  config-olddefconfig-normalized.config
+      238410  config-used-for-build.config
+          35  kernel-release.txt

@@ -1,0 +1,163 @@
+==========================================================================================
+WINDOW_A D:/workbuddy/2026-11-25-22-04-11/prep03/windowA/PREP03_WindowA_Device_Inputs.zip
+------------------------------------------------------------------------------------------
+### SHA256SUMS
+7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8 *stock-live-boot.img
+4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb *stock-live-ramdisk.img
+9d0d76001cf1b156ddbdee0a0e77afaaffa23d77cb8068ab21e407ee4c5fed60 *candidate-dby-w09.dtb
+a14e29daf5c2f08edd2125202cf62140186005a6a37cb91cf85ef93747dbb404 *abl-hos43-pe.bin
+027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8 *stock-package-boot.img
+------------------------------------------------------------------------------------------
+### provenance.txt
+PREP03 Window A provenance
+==========================
+Generated: 2026-11-27 (WorkBuddy Window A executor, local workspace export only)
+Issuer taskbook: firmware-analysis/boot-v2/AI1_PREP03_HASH_VERIFIED_BINARY_EXPORT_TASKBOOK.md
+Branch: ai1/boot-v2-first-package-prep (tip ad50bb06f8806394a50011174982a3603cbeac6a)
+
+All bytes verified by SHA-256 BEFORE packaging; no file was regenerated, rebuilt,
+renamed to impersonate another image, or fetched from any other window's workspace.
+
+Files
+-----
+1. stock-live-boot.img
+   100,663,296 B / SHA-256 7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8
+   Source: Window A ROUND155 live `boot` partition capture, local path
+   r155/copies-primary/boot.img (captured read-only via adb exec-out dd, primary copy;
+   device dual-copy capture with secondary copy cross-checked in ROUND155).
+   Purpose: exact ROUND155 live boot partition backup / boot-v2 template.
+
+2. stock-live-ramdisk.img
+   2,097,152 B / SHA-256 4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb
+   Source: Window A ROUND155 live separate `ramdisk` partition capture, local path
+   r155/copies-primary/ramdisk.img.
+   Purpose: exact ROUND155 separate ramdisk partition backup.
+   NOTE: this is the ROUND155 live ramdisk hash; the ROUND64 package-reference ramdisk
+   hash 5c20e4781f701e075ab30d3f8389172435e5591579bb5971f1b29331862fddc0 was NOT used
+   and no copy was renamed or substituted.
+
+3. candidate-dby-w09.dtb
+   108,680 B / SHA-256 9d0d76001cf1b156ddbdee0a0e77afaaffa23d77cb8068ab21e407ee4c5fed60
+   Source: Window A's own frozen candidate build artifact
+   (WSL r157-windowA/out-dtb/arch/arm64/boot/dts/qcom/huawei-dby-w09.dtb,
+   built in ROUND157 Window A; identical hash was independently reproduced by
+   Window B in R157 and frozen in R156, but the byte copy exported here is the
+   Window A local artifact).
+   Purpose: frozen candidate board DTB (source tree c56d93eafa35057d65176db6594d67d5144868a0).
+
+4. abl-hos43-pe.bin
+   2,597,064 B / SHA-256 a14e29daf5c2f08edd2125202cf62140186005a6a37cb91cf85ef93747dbb404
+   Source: Window A ROUND155 ABL LZMA-decompressed payload, local path
+   r155/evidence/abl/abl-decompressed.bin (extracted from captured abl.img via
+   UEFI FV GUID-defined LZMA section; hash re-verified in ROUND158 audit).
+   Purpose: previously extracted HOS4.3 ABL payload for AI1 offline handoff analysis.
+
+5. stock-package-boot.img  (optional input, present and included)
+   100,663,296 B / SHA-256 027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8
+   Source: Window A local firmware-package reference, local path
+   D:/DBY-W09_FirmwareAnalysis_round2/payloads/boot.img (same file parsed in
+   ROUND154 Window A boot-image analysis).
+   Purpose: firmware package reference; NOT interchangeable with the live
+   partition copy (different kernel region; see ROUND155 report).
+
+Missing inputs: none. All 4 required inputs present and hash-exact; the optional
+stock-package-boot.img was also present and is included.
+
+Excluded by taskbook rule: raw vbmeta, keys, signatures, full firmware packages,
+user data, unrelated partitions.
+No archive contents were committed to the public GitHub report repository.
+==========================================================================================
+WINDOW_B D:/workbuddy/2026-11-25-22-04-11/prep03/windowB/PREP03_WindowB_Kernel_Inputs.zip
+------------------------------------------------------------------------------------------
+### SHA256SUMS
+f89a283954b9c8df22aa790967f9cf8f6af84fc4aabf9bc4ff1659adc80bad21 *Image
+0850213dc3e2c8ed412e950ffb8e10c758bc2efed18a2d30d8271c282f2c6b15 *config-used-for-build.config
+efb663e9c792840e2cfbbc03e115996bb486aefe964b448c1717828c55bf042f *config-olddefconfig-normalized.config
+9e8d6fb0a580a865467b4a117a25e5e16643a9423e12e572e77dbb4f935b358d *kernel-release.txt
+eb7a84ac49de6d0db7aaf0b368fb75ed570d201c4be9574760398c6dde0b8eb9 *build-provenance.txt
+------------------------------------------------------------------------------------------
+### build-provenance.txt
+PREP03 Window B build provenance
+================================
+Generated: 2026-11-27 (WorkBuddy Window B executor, local workspace export only)
+Issuer taskbook: firmware-analysis/boot-v2/AI1_PREP03_HASH_VERIFIED_BINARY_EXPORT_TASKBOOK.md
+Branch: ai1/boot-v2-first-package-prep (tip ad50bb06f8806394a50011174982a3603cbeac6a)
+
+Source build (the successful frozen Window B build)
+----------------------------------------------------
+- Build report: firmware-analysis/round157/WORKBUDDY_B_ROUND157_INDEPENDENT_KERNEL_BUILD_REPRODUCTION_REPORT.md
+- Report branch: agent2/round157-independent-build-repro
+- Report tip at publication: f6b901464edb165d35c2a2227319505e628405ea
+- Report blob: 11a7476f06f611c0046afdd8a604c1b0b06c3070
+- Build host: WSL Ubuntu-24.04, local path /home/kerneldev/work/matepad11/r157-windowB/a30build
+- Kleaf invocation: tools/bazel build //common:dby_w09 --jobs=2  (run in a fresh isolated staging dir)
+- Build result: RC=0, 775 actions, 625.011 s (full non-cached-independent run; logs retained in R157 evidence)
+
+Source identity (matches taskbook required identity)
+-----------------------------------------------------
+- ACK commit: 8ad08f75ddf056e1ee600e1339e0463c5fcbdc9 (pinned)
+- 23 platform patches applied from Window B frozen identity.json; replay verified
+- R154 published minimal RAM-only patch applied (r154-minimal-ram-only.patch,
+  git blob 1d3ce3c0..., sha256 047a0af8...)
+- Candidate source tree SHA (git tree of build input):
+  c56d93eafa35057d65176db6594d67d5144868a0  == taskbook expected value
+- DTB from the same tree: 9d0d76001cf1b156ddbdee0a0e77afaaffa23d77cb8068ab21e407ee4c5fed60
+  (byte-identical to the frozen R156 candidate; exported separately by Window A)
+
+Config identity (important mapping note)
+-----------------------------------------
+- The .config actually accepted by the Kleaf kernel build:
+  238,410 B / SHA-256 0850213dc3e2c8ed412e950ffb8e10c758bc2efed18a2d30d8271c282f2c6b15
+  exported as config-used-for-build.config.
+  This is byte-identical across the R140 frozen build, the R3 reference copy and R157
+  (cmp-verified in both reports).
+- The taskbook's expected "accepted config SHA from the frozen R140/R157 baseline"
+  efb663e9c792840e2cfbbc03e115996bb486aefe964b448c1717828c55bf042f is the
+  olddefconfig-normalized copy of that same .config (produced only for the R157
+  standalone DTB sub-step; R157 report records it as post_olddefconfig_sha256).
+  It is exported as config-olddefconfig-normalized.config (237,316 B) so AI1 can
+  verify either hash. Both derive from the same build; nothing was substituted.
+
+Exported files
+--------------
+1. Image
+   44,820,992 B / SHA-256 f89a283954b9c8df22aa790967f9cf8f6af84fc4aabf9bc4ff1659adc80bad21
+   Raw ARM64 kernel Image from the R157 Window B build of tree c56d93eafa...
+   Kernel release identity: 6.18.33-android17-5-maybe-dirty-4k (also in kernel-release.txt).
+   Not rebuilt, recompressed, patched, stripped or modified in any way.
+
+2. config-used-for-build.config
+   The exact accepted build .config (0850213d...), see above.
+
+3. config-olddefconfig-normalized.config
+   The olddefconfig-normalized copy (efb663e9... = taskbook expected value), see above.
+
+4. kernel-release.txt
+   Kernel release string extracted from the exported Image itself
+   ("Linux version 6.18.33-android17-5-maybe-dirty-4k ... clang 22.0.1, LLD 22.0.1,
+   #1 SMP PREEMPT"); the Image was not executed on the host.
+
+5. build-provenance.txt (this file)
+
+Compressed variants
+-------------------
+No Image.gz or other compressed variant was produced by this build
+(bazel-bin contains only the uncompressed Image), so none is included and none
+was created, per taskbook requirement.
+
+Related artifacts (for cross-reference, NOT included in this archive)
+---------------------------------------------------------------------
+- vmlinux: 230,259,072 B / d47e9a71d58747afa69468fa5afea3c06775fb32b7b144c0c6df796b7eb543e8
+- DTB: 108,680 B / 9d0d7600... (exported by Window A archive)
+- R140 comparison: the R140 build used pre-R154-patch tree23 afe9517f... and produced
+  Image a0f39ee8.../ee94c4fa... at identical size; the R157-vs-R140 Image difference is
+  fully attributed to BTF emission + the per-build auto-generated signing certificate
+  (R157 report section 3.4). The exported Image is the build from the taskbook-required
+  tree c56d93ea.... No metadata mismatch to report.
+
+Excluded by taskbook rule: failed Window A outputs, private credentials, signing keys,
+unrelated binaries. Nothing from this archive is committed to the public GitHub
+report repository.
+------------------------------------------------------------------------------------------
+### kernel-release.txt
+6.18.33-android17-5-maybe-dirty-4k

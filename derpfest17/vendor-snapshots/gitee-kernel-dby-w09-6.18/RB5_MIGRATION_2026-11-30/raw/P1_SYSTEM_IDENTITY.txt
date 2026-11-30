@@ -1,0 +1,87 @@
+### SYSTEM_EXTENT
+  target_data_sector = 120832
+  expanded_offset    = 61865984
+  sectors            = 3720272
+  bytes              = 1904779264
+
+### SYSTEM_PARTITION_SHA256 (streamed, whole partition)
+  sha256 = c0f4a0552b460dec69d62cd074b644b176cf05cef6ea0cce6ca81f20987dbb0e
+  gitee_readme_expected = c0f4a0552b460dec69d62cd074b644b176cf05cef6ea0cce6ca81f20987dbb0e
+  match  = True
+
+### SYSTEM_EXT4_SUPERBLOCK
+  block_size     4096
+  inode_size     256
+  inodes         4480
+  blocks         457674
+  volume         /
+  last_mounted   /
+  uuid           1ba300ec42ef5526983543556d702d48
+  incompat       0x42
+  ro_compat      0x407b
+  desc_size      32
+  fs_bytes       1874632704
+
+### SYSTEM_ROOT_LISTING
+  .                        dir  ino=2
+  ..                       dir  ino=2
+  adb_keys                 lnk  ino=12
+  apex                     dir  ino=13
+  bin                      lnk  ino=14
+  bootstrap-apex           dir  ino=15
+  bugreports               lnk  ino=16
+  cache                    dir  ino=17
+  config                   dir  ino=18
+  d                        lnk  ino=19
+  data                     dir  ino=20
+  data_mirror              dir  ino=21
+  debug_ramdisk            dir  ino=22
+  dev                      dir  ino=23
+  etc                      lnk  ino=24
+  init                     lnk  ino=25
+  init.environ.rc          reg  ino=26
+  linkerconfig             dir  ino=27
+  lost+found               dir  ino=11
+  metadata                 dir  ino=28
+  mnt                      dir  ino=29
+  odm                      dir  ino=30
+  odm_dlkm                 dir  ino=42
+  oem                      dir  ino=44
+  postinstall              dir  ino=45
+  proc                     dir  ino=46
+  product                  lnk  ino=47
+  sdcard                   lnk  ino=48
+  second_stage_resources   dir  ino=49
+  storage                  dir  ino=50
+  sys                      dir  ino=51
+  system                   dir  ino=52
+  system_dlkm              dir  ino=4368
+  system_ext               lnk  ino=4369
+  tmp                      dir  ino=4370
+  vendor                   dir  ino=4371
+  vendor_dlkm              dir  ino=4372
+
+### /system/build.prop (5650 bytes)
+  ro.system.build.fingerprint=Android/generic_system/generic:17/CP2A.260605.012/15430684:user/release-keys
+  ro.system.build.id=CP2A.260605.012
+  ro.build.id=CP2A.260605.012
+  ro.build.version.sdk=37
+  ro.build.version.preview_sdk=0
+  ro.build.version.codename=REL
+  ro.build.version.all_codenames=REL
+  ro.build.version.known_codenames=Base,Base11,Cupcake,Donut,Eclair,Eclair01,EclairMr1,Froyo,Gingerbread,GingerbreadMr1,Honeycomb,HoneycombMr1,HoneycombMr2,IceCreamSandwich,IceCreamSandwichMr1,JellyBean,JellyBeanMr1,JellyBeanMr2,Kitkat,KitkatWatch,Lollipop,LollipopMr1,M,N,NMr1,O,OMr1,P,Q,R,S,Sv2,Tiramisu,UpsideDownCake,VanillaIceCream,Baklava,CANARY,CinnamonBun
+  ro.build.version.release=17
+  ro.build.version.security_patch=2026-06-05
+  ro.build.version.min_supported_target_sdk=28
+  ro.build.type=user
+  ro.build.tags=release-keys
+  ro.build.flavor=generic_system-user
+  ro.treble.enabled=true
+  ro.actionable_compatible_property.enabled=true
+  ro.apex.updatable=true
+
+### /build.prop -> ABSENT
+
+### /system_ext/build.prop -> ABSENT
+
+### /product/build.prop -> ABSENT

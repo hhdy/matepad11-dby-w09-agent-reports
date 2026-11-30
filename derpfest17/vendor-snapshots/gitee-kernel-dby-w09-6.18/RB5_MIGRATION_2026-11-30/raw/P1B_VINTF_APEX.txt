@@ -1,0 +1,300 @@
+### FULL /system/build.prop
+####################################
+# from generate-common-build-props
+# These properties identify this partition image.
+####################################
+ro.product.system.brand=Android
+ro.product.system.device=generic
+ro.product.system.manufacturer=Android
+ro.product.system.model=Generic System
+ro.product.system.name=generic_system
+ro.system.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi
+ro.system.product.cpu.abilist32=armeabi-v7a,armeabi
+ro.system.product.cpu.abilist64=arm64-v8a
+ro.system.build.date=Fri May 15 15:41:24 PDT 2026
+ro.system.build.date.utc=1778884884
+ro.system.build.fingerprint=Android/generic_system/generic:17/CP2A.260605.012/15430684:user/release-keys
+ro.system.build.id=CP2A.260605.012
+ro.system.build.uuid=ckv8i_wk8mOPPcUTP3Xm-UQgGhB0sFyo-lMmaBdyAeQ
+ro.system.build.tags=release-keys
+ro.system.build.type=user
+ro.system.build.version.incremental=15430684
+ro.system.build.version.release=17
+ro.system.build.version.release_or_codename=17
+ro.system.build.version.sdk=37
+ro.system.build.version.sdk_full=37.0
+####################################
+# from gen_build_prop.py:generate_build_info
+####################################
+# begin build properties
+ro.build.id=CP2A.260605.012
+ro.build.uuid=ckv8i_wk8mOPPcUTP3Xm-UQgGhB0sFyo-lMmaBdyAeQ
+ro.build.display.id=CP2A.260605.012
+ro.build.version.incremental=15430684
+ro.build.version.sdk=37
+ro.build.version.sdk_full=37.0
+ro.build.version.preview_sdk=0
+ro.build.version.preview_sdk_fingerprint=REL
+ro.build.version.codename=REL
+ro.build.version.all_codenames=REL
+ro.build.version.known_codenames=Base,Base11,Cupcake,Donut,Eclair,Eclair01,EclairMr1,Froyo,Gingerbread,GingerbreadMr1,Honeycomb,HoneycombMr1,HoneycombMr2,IceCreamSandwich,IceCreamSandwichMr1,JellyBean,JellyBeanMr1,JellyBeanMr2,Kitkat,KitkatWatch,Lollipop,LollipopMr1,M,N,NMr1,O,OMr1,P,Q,R,S,Sv2,Tiramisu,UpsideDownCake,VanillaIceCream,Baklava,CANARY,CinnamonBun
+ro.build.version.release=17
+ro.build.version.release_or_codename=17
+ro.build.version.release_or_preview_display=17
+ro.build.version.security_patch=2026-06-05
+ro.build.version.base_os=
+ro.build.version.min_supported_target_sdk=28
+ro.build.date=Fri May 15 15:41:24 PDT 2026
+ro.build.date.utc=1778884884
+ro.build.type=user
+ro.build.user=android-build
+ro.build.host=178f3d24da37
+ro.build.tags=release-keys
+ro.build.flavor=generic_system-user
+# ro.product.cpu.abi and ro.product.cpu.abi2 are obsolete,
+# use ro.product.cpu.abilist instead.
+ro.product.cpu.abi=arm64-v8a
+ro.product.locale=en-US
+ro.wifi.channels=
+# Do not try to parse description or thumbprint
+ro.build.description=generic_system-user 17 CP2A.260605.012 15430684 release-keys
+# end build properties
+####################################
+# from variable ADDITIONAL_SYSTEM_PROPERTIES
+####################################
+ro.treble.enabled=true
+ro.llndk.api_level=202604
+ro.actionable_compatible_property.enabled=true
+ro.postinstall.fstab.prefix=/system
+ro.secure=1
+security.perf_harden=1
+ro.adb.secure=1
+ro.allow.mock.location=0
+ro.debuggable=0
+net.bt.name=Android
+ro.force.debuggable=0
+####################################
+# from variable PRODUCT_SYSTEM_PROPERTIES
+####################################
+hwservicemanager.always_sets_disabled=true
+debug.atrace.tags.enableflags=0
+persist.traced.enable=1
+ro.surface_flinger.game_default_frame_rate_override=60
+persist.pcc.audit_mode.enabled=0
+persist.pcc.audit_mode.max_log_files=10
+persist.pcc.audit_mode.max_log_file_size_kb=10240
+persist.pcc.audit_mode.batching.enabled=1
+persist.pcc.audit_mode.batching.max_batch_size=100
+persist.pcc.audit_mode.batching.flush_time_ms=10000
+dalvik.vm.image-dex2oat-Xms=64m
+dalvik.vm.image-dex2oat-Xmx=512m
+dalvik.vm.dex2oat-Xms=64m
+dalvik.vm.dex2oat-Xmx=512m
+dalvik.vm.usejit=true
+dalvik.vm.dexopt.secondary=true
+dalvik.vm.dexopt.thermal-cutoff=2
+dalvik.vm.appimageformat=lz4
+ro.dalvik.vm.native.bridge=0
+pm.dexopt.post-boot=verify
+pm.dexopt.first-boot=verify
+pm.dexopt.boot-after-ota=verify
+pm.dexopt.boot-after-mainline-update=verify
+pm.dexopt.install=speed-profile
+pm.dexopt.install-fast=skip
+pm.dexopt.install-bulk=speed-profile
+pm.dexopt.install-bulk-secondary=verify
+pm.dexopt.install-bulk-downgraded=verify
+pm.dexopt.install-bulk-secondary-downgraded=verify
+pm.dexopt.bg-dexopt=speed-profile
+pm.dexopt.ab-ota=speed-profile
+pm.dexopt.inactive=verify
+pm.dexopt.cmdline=verify
+pm.dexopt.shared=speed
+dalvik.vm.dex2oat-resolve-startup-strings=true
+dalvik.vm.dex2oat-max-image-block-size=524288
+dalvik.vm.minidebuginfo=true
+dalvik.vm.dex2oat-minidebuginfo=true
+dalvik.vm.madvise.vdexfile.size=104857600
+dalvik.vm.madvise.odexfile.size=104857600
+dalvik.vm.usap_pool_enabled=false
+dalvik.vm.usap_refill_threshold=1
+dalvik.vm.usap_pool_size_max=3
+dalvik.vm.usap_pool_size_min=1
+dalvik.vm.usap_pool_refill_delay_ms=3000
+dalvik.vm.useartservice=true
+dalvik.vm.enable_pr_dexopt=true
+ro.cp_system_other_odex=1
+ro.apex.updatable=true
+apexd.config.compressed_apex=true
+####################################
+# from variable PRODUCT_SYSTEM_DEFAULT_PROPERTIES
+####################################
+####################################
+# Adding footer from :applied_backported_fixes
+# with path out/soong/.intermediates/build/make/backported_fixes/applied_backported_fixes/gen/applied_backported_fixes.prop
+####################################
+# The following backported fixes have been applied
+# https://issuetracker.google.com/issues/350037023 with alias 1
+# https://issuetracker.google.com/issues/385124056 with alias 4
+# https://issuetracker.google.com/issues/398591036 with alias 5
+# https://issuetracker.google.com/issues/452390376 with alias 6
+ro.build.backported_fixes.alias_bitset.long_list=114
+# end of file
+
+
+
+### LIST /system/etc/vintf -> 10 entries
+  .                                        dir        4096
+  ..                                       dir        4096
+  compatibility_matrix.202404.xml          reg       59653
+  compatibility_matrix.202504.xml          reg       60855
+  compatibility_matrix.202604.xml          reg       23111
+  compatibility_matrix.7.xml               reg      103656
+  compatibility_matrix.8.xml               reg      100159
+  compatibility_matrix.device.xml          reg         695
+  manifest                                 dir        4096
+  manifest.xml                             reg        1424
+
+### LIST /system/linkerconfig -> ABSENT
+
+### LIST /system/apex -> 40 entries
+  .                                        dir        4096
+  ..                                       dir        4096
+  com.android.adbd.capex                   reg     5738496
+  com.android.adservices.capex             reg     8753152
+  com.android.apex.cts.shim.apex           reg      360448
+  com.android.appsearch.capex              reg     2052096
+  com.android.art.capex                    reg    21422080
+  com.android.bt.capex                     reg    10981376
+  com.android.cellbroadcast.capex          reg     5902336
+  com.android.configinfrastructure.capex   reg     2658304
+  com.android.conscrypt.capex              reg     3837952
+  com.android.crashrecovery.capex          reg      258048
+  com.android.devicelock.apex              reg     6164480
+  com.android.extservices.capex            reg    10043392
+  com.android.healthfitness.apex           reg    17190912
+  com.android.i18n.apex                    reg    42889216
+  com.android.ipsec.capex                  reg      466944
+  com.android.media.capex                  reg     3420160
+  com.android.media.swcodec.capex          reg    18571264
+  com.android.mediaprovider.capex          reg    15781888
+  com.android.neuralnetworks.capex         reg     4087808
+  com.android.nfcservices.capex            reg     4182016
+  com.android.npumanager.capex             reg     4296704
+  com.android.ondevicepersonalization.capex reg     6623232
+  com.android.os.statsd.apex               reg     3772416
+  com.android.permission.capex             reg     9113600
+  com.android.profiling.capex              reg     1077248
+  com.android.resolv.capex                 reg      122880
+  com.android.rkpd.apex                    reg     1572864
+  com.android.runtime.apex                 reg    12779520
+  com.android.scheduling.capex             reg      180224
+  com.android.sdkext.apex                  reg     1380352
+  com.android.telephonycore.capex          reg     2035712
+  com.android.tethering.capex              reg    17256448
+  com.android.tzdata.apex                  reg      978944
+  com.android.uprobestats.capex            reg     1839104
+  com.android.uwb.capex                    reg     2916352
+  com.android.virt.apex                    reg    64884736
+  com.android.webapp.capex                 reg     3035136
+  com.android.wifi.capex                   reg     7421952
+
+### LIST /system/etc/init -> 40 entries
+  .                                        dir        4096
+  ..                                       dir        4096
+  aconfigd.rc                              reg        1214
+  aisealhostservice.rc                     reg         462
+  android.system.suspend-service.rc        reg         276
+  aoad.rc                                  reg         193
+  apexd.rc                                 reg        1334
+  atrace.rc                                reg       33435
+  audioserver.rc                           reg        2455
+  blank_screen.rc                          reg         113
+  bootanim.rc                              reg         185
+  bootstat.rc                              reg        4119
+  cameraserver.rc                          reg         366
+  casefolding_remover.rc                   reg         173
+  config                                   lnk          34
+  cppreopts.rc                             reg        1690
+  credstore.rc                             reg         115
+  dmesgd.rc                                reg         647
+  drmserver_dynamic.rc                     reg         154
+  dumpstate.rc                             reg         761
+  flags_health_check.rc                    reg         504
+  gatekeeperd.rc                           reg         140
+  gpuservice.rc                            reg         102
+  gsid.rc                                  reg         800
+  heapprofd.rc                             reg        2121
+  hidservice.rc                            reg         130
+  hw                                       dir        4096
+  idmap2d.rc                               reg          84
+  incidentd.rc                             reg         851
+  init-perfetto.rc                         reg        1450
+  installd.rc                              reg        4783
+  kcmdlinectrl.rc                          reg         944
+  kcmdlinemodprobe.rc                      reg         713
+  keystore2.rc                             reg         732
+  llkd.rc                                  reg        1217
+  lmkd.rc                                  reg        2851
+  logd.rc                                  reg        1006
+  lpdumpd.rc                               reg        1346
+  mdnsd.rc                                 reg         142
+  media.codeclist.generator.rc             reg         187
+
+### /system/etc/vintf/manifest.xml (1424 bytes)
+  <!--
+      Input:
+          system/libhidl/vintfdata/manifest.xml
+  -->
+  <manifest version="9.0" type="framework">
+      <hal format="aidl">
+          <name>android.frameworks.sensorservice</name>
+          <fqname>ISensorManager/default</fqname>
+      </hal>
+      <hal format="hidl" max-level="8">
+          <name>android.frameworks.sensorservice</name>
+          <transport>hwbinder</transport>
+          <fqname>@1.0::ISensorManager/default</fqname>
+      </hal>
+      <hal format="hidl" max-level="8">
+          <name>android.hidl.memory</name>
+          <transport arch="32+64">passthrough</transport>
+          <fqname>@1.0::IMapper/ashmem</fqname>
+      </hal>
+      <hal format="hidl" max-level="7">
+          <name>android.system.net.netd</name>
+          <transport>hwbinder</transport>
+          <fqname>@1.1::INetd/default</fqname>
+      </hal>
+      <hal format="hidl" max-level="7">
+          <name>android.system.wifi.keystore</name>
+          <transport>hwbinder</transport>
+          <fqname>@1.0::IKeystore/default</fqname>
+      </hal>
+      <hal format="native">
+          <name>netutils-wrapper</name>
+          <version>1.0</version>
+      </hal>
+      <system-sdk>
+          <version>29</version>
+          <version>30</version>
+          <version>31</version>
+          <version>32</version>
+          <version>33</version>
+          <version>34</version>
+
+### /system/etc/vintf/compatibility_matrix.xml -> ABSENT
+
+### STAT /system/bin/secilc -> ino=539 size=387400 mode=0o100700
+
+### STAT /system/bin/checkvintf -> ABSENT
+
+### STAT /system/bin/linkerconfig -> ABSENT
+
+### STAT /system/bin/linker64 -> ino=420 size=38 mode=0o120755
+
+### STAT /system/bin/qemu-aarch64 -> ABSENT
+
+### STAT /system/bin/init -> ino=392 size=2606296 mode=0o100755
+
+### STAT /system/etc/init/init.gsi.rc -> ABSENT

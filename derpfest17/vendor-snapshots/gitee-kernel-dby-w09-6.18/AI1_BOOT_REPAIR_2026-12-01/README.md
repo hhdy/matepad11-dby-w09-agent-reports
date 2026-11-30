@@ -351,6 +351,7 @@ fetch PARTITION OUT_FILE   Fetch a partition image from the device.
 
 ```
 README.md                              本报告
+VERIFY_TRANSCRIPT.txt                  上传后的逐文件回读校验记录（19/19）
 raw/A_FASTBOOT_READONLY.txt            fastboot 版本/--help/devices
 raw/A_DEVICE_RECHECK.txt               写报告前的二次通道确认
 raw/A_USB_ENUMERATION.txt              宿主 USB 枚举
@@ -368,6 +369,13 @@ scripts/build_candidate_d.py           Candidate D 构建脚本
 scripts/super_state.py                 已刷 super 的 LP + fstab 审计
 scripts/lp_plain.py                    通用 liblp 解析（raw / sparse）
 scripts/dl_linaro_single.sh            单连接 + 完整性校验下载
+scripts/verify_blobs.py                回读校验脚本（git blob SHA-1 + 原始字节双pass）
 ```
+
+### 上传校验方式（本轮变更）
+
+本轮回读不再用 `contents` API 取单文件，改用 `git/trees?recursive=1` 拿到每个路径的 **git blob SHA-1**，与本地 `sha1("blob <len>\0" + bytes)` 逐一比对，再把每个 blob 解码后与本地文件做一次**原始字节 diff**。19/19 全 MATCH，记录见 `VERIFY_TRANSCRIPT.txt`。
+
+原因：`contents` API 在本次回读中对 `raw/A_FASTBOOT_READONLY.txt` 返回了被 Latin-1 往返过的内容（665 B → 676 B，`解锁` 变 `è§£`），而同一路径的 **blob SHA-1 与本地完全一致**（`f1704d4a…`）。即写进仓库的字节是对的，错在读取通道。以后一律以 blob SHA 为准。
 
 **未上传**：Linaro 的 `super.img.gz`（784 MB）、展开的 sparse 镜像、RB5 vendor 切片、Candidate D 的两个镜像、任何设备 dump 与私钥。全部留在本机。

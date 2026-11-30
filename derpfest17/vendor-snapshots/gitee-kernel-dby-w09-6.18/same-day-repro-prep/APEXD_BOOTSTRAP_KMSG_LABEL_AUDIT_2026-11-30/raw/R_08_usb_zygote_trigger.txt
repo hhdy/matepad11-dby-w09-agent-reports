@@ -1,0 +1,50 @@
+== USB / zygote / boot trigger order, from the frozen image (host-only) ==
+source: /system/etc/init/hw/init.rc (sha256 8b8d9d9c2c17fcb1f907b0a369aae03632976dff8f4cf603b1d5ef83cad78225)
+
+cmd: grep -n '^on zygote-start' -A 20 init.rc
+1091:on zygote-start
+1092-    wait_for_prop odsign.verification.done 1
+1093-    start statsd
+1094-    start zygote
+1095-    start zygote_secondary
+1096-
+1097-on boot && property:ro.config.low_ram=true
+1098-    # Tweak background writeout
+1099-    write /proc/sys/vm/dirty_expire_centisecs 200
+1100-    write /proc/sys/vm/dirty_background_ratio  5
+1101-
+1102-on property:sys.boot_completed=1 && property:ro.config.batteryless=true
+1103-    # Flush data and checkpoint more aggressively to prepare sudden power cuts
+1104-    write /proc/sys/vm/dirty_expire_centisecs 200
+1105-    write /proc/sys/vm/dirty_writeback_centisecs 200
+1106-    write /proc/sys/vm/dirty_background_ratio  5
+1107-    write /dev/sys/fs/by-name/userdata/cp_interval 2
+1108-
+1109-on boot && property:suspend.disable_sync_on_suspend=true
+1110-    write /sys/power/sync_on_suspend 0
+1111-
+
+cmd: grep -n 'start adbd\|adbd' init.rc | head
+
+cmd: cat init.zygote64_32.rc
+import /system/etc/init/hw/init.zygote64.rc
+
+service zygote_secondary /system/bin/app_process32 -Xzygote /system/bin --zygote --socket-name=zygote_secondary --enable-lazy-preload
+    class main
+    priority -20
+    user root
+    group root readproc reserved_disk
+    socket zygote_secondary stream 660 root system
+    socket usap_pool_secondary stream 660 root system
+    onrestart restart zygote
+    task_profiles ProcessCapacityHigh MaxPerformance
+    # The stdio implementation for arm32/x86 stores fds in a short.
+    # This is part of the ABI, so 32Ki is the max for nofile for ilp32.
+    rlimit nofile 32768 32768
+
+cmd: grep -n 'usb\|gadget\|sys.usb' init.rc | head -12
+8:import /system/etc/init/hw/init.usb.rc
+11:import /system/etc/init/hw/init.usb.configfs.rc
+
+cmd: ls /system/etc/init/hw (from ext4 listing)
+. .. drmserver.zygote64.rc drmserver.zygote64_32.rc init.boringssl.no_zygote.rc init.boringssl.zygote32.rc init.boringssl.zygote64.rc init.boringssl.zygote64_32.rc init.rc init.usb.configfs.rc init.usb.rc init.zygote32.rc init.zygote64.rc init.zygote64_32.rc mediaserver.zygote64.rc mediaserver.zygote64_32.rc

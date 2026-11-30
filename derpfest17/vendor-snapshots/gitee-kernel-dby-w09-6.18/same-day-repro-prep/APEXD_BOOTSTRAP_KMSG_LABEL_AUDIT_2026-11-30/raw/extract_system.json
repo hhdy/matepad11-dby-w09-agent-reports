@@ -1,0 +1,469 @@
+{
+ "super": "D:/Downloads/super_a17_aosp_v35_qsee_cma.img",
+ "system_phys_byte": 61865984,
+ "system_bytes": 1904779264,
+ "fs_uuid": "1ba300ec42ef5526983543556d702d48",
+ "block_size": 4096,
+ "records": [
+  {
+   "path": "/system/bin/apexd",
+   "status": "OK",
+   "ino": 236,
+   "size": 1101776,
+   "is_dir": false,
+   "sha256": "bfeae4faa577ae3369ddb647b645ca17b74194c2e2053ff8fa41488674a9721f",
+   "extents": [
+    {
+     "lblk": 0,
+     "nblk": 55,
+     "phys_blk": 86294,
+     "uninit": false,
+     "abs_super_byte": 415326208
+    },
+    {
+     "lblk": 56,
+     "nblk": 194,
+     "phys_blk": 86349,
+     "uninit": false,
+     "abs_super_byte": 415551488
+    },
+    {
+     "lblk": 252,
+     "nblk": 5,
+     "phys_blk": 86543,
+     "uninit": false,
+     "abs_super_byte": 416346112
+    },
+    {
+     "lblk": 260,
+     "nblk": 9,
+     "phys_blk": 86548,
+     "uninit": false,
+     "abs_super_byte": 416366592
+    }
+   ]
+  },
+  {
+   "path": "/system/bin/init",
+   "status": "OK",
+   "ino": 392,
+   "size": 2606296,
+   "is_dir": false,
+   "sha256": "016f6f222a7760671655788133bb933e0afe6af769d4c8be7690b66c86b8c654",
+   "extents": [
+    {
+     "lblk": 0,
+     "nblk": 107,
+     "phys_blk": 91882,
+     "uninit": false,
+     "abs_super_byte": 438214656
+    },
+    {
+     "lblk": 108,
+     "nblk": 502,
+     "phys_blk": 91989,
+     "uninit": false,
+     "abs_super_byte": 438652928
+    },
+    {
+     "lblk": 612,
+     "nblk": 25,
+     "phys_blk": 92491,
+     "uninit": false,
+     "abs_super_byte": 440709120
+    }
+   ]
+  },
+  {
+   "path": "/system/etc/init/hw/init.rc",
+   "status": "OK",
+   "ino": 752,
+   "size": 56559,
+   "is_dir": false,
+   "sha256": "8b8d9d9c2c17fcb1f907b0a369aae03632976dff8f4cf603b1d5ef83cad78225",
+   "extents": [
+    {
+     "lblk": 0,
+     "nblk": 14,
+     "phys_blk": 101927,
+     "uninit": false,
+     "abs_super_byte": 479358976
+    }
+   ]
+  },
+  {
+   "path": "/system/etc/init/apexd.rc",
+   "status": "OK",
+   "ino": 725,
+   "size": 1334,
+   "is_dir": false,
+   "sha256": "4baae395daa83df7a35debff152cd8cdedb3bf7b9d87abb5c4ebb9fdde6fabe6",
+   "extents": [
+    {
+     "lblk": 0,
+     "nblk": 1,
+     "phys_blk": 101894,
+     "uninit": false,
+     "abs_super_byte": 479223808
+    }
+   ]
+  },
+  {
+   "path": "/system/etc/init/hw/init.usb.rc",
+   "status": "OK",
+   "ino": 754,
+   "size": 5763,
+   "is_dir": false,
+   "sha256": "0f08f29820a03ee5a145a2b91638f57f873c2cf87875e9429046a3a835ddce17",
+   "extents": [
+    {
+     "lblk": 0,
+     "nblk": 2,
+     "phys_blk": 101943,
+     "uninit": false,
+     "abs_super_byte": 479424512
+    }
+   ]
+  },
+  {
+   "path": "/system/etc/init/hw/init.zygote64_32.rc",
+   "status": "OK",
+   "ino": 757,
+   "size": 620,
+   "is_dir": false,
+   "sha256": "0efb8df56361be7c8d2f3bbc54f79ac22036a8233e07b9c7b1276a817c5c9c05",
+   "extents": [
+    {
+     "lblk": 0,
+     "nblk": 1,
+     "phys_blk": 101947,
+     "uninit": false,
+     "abs_super_byte": 479440896
+    }
+   ]
+  },
+  {
+   "path": "/system/etc/init/hw/init.zygote64.rc",
+   "status": "OK",
+   "ino": 756,
+   "size": 901,
+   "is_dir": false,
+   "sha256": "7be8fde03ec2cc4417aecf1a79163e0e4088fdff02ee6cd2426d02f91127e479",
+   "extents": [
+    {
+     "lblk": 0,
+     "nblk": 1,
+     "phys_blk": 101946,
+     "uninit": false,
+     "abs_super_byte": 479436800
+    }
+   ]
+  },
+  {
+   "path": "/system/etc/init/hw/init.zygote32.rc",
+   "status": "OK",
+   "ino": 755,
+   "size": 1048,
+   "is_dir": false,
+   "sha256": "136910f4fc5887f2af07190d34e034ba5c54c77e231b877bbb72bf0b910b4a45",
+   "extents": [
+    {
+     "lblk": 0,
+     "nblk": 1,
+     "phys_blk": 101945,
+     "uninit": false,
+     "abs_super_byte": 479432704
+    }
+   ]
+  },
+  {
+   "path": "/system/etc/selinux/plat_file_contexts",
+   "status": "OK",
+   "ino": 1030,
+   "size": 50429,
+   "is_dir": false,
+   "sha256": "5a8648bf340c742a8507a1937e02ec1e6a22baa0bc457ef39a1db90c7ad52902",
+   "extents": [
+    {
+     "lblk": 0,
+     "nblk": 13,
+     "phys_blk": 102891,
+     "uninit": false,
+     "abs_super_byte": 483307520
+    }
+   ]
+  },
+  {
+   "path": "/system/etc/selinux/plat_sepolicy.cil",
+   "status": "OK",
+   "ino": 1036,
+   "size": 3298798,
+   "is_dir": false,
+   "sha256": "0e1db6631f59fe6e180f7784cdce5bf23c013935073ea183b06b67bce00c1ff4",
+   "extents": [
+    {
+     "lblk": 0,
+     "nblk": 806,
+     "phys_blk": 102947,
+     "uninit": false,
+     "abs_super_byte": 483536896
+    }
+   ]
+  },
+  {
+   "path": "/system/etc/selinux/plat_sepolicy_vers.txt",
+   "status": "MISSING"
+  },
+  {
+   "path": "/system/etc/ueventd.rc",
+   "status": "OK",
+   "ino": 1060,
+   "size": 3834,
+   "is_dir": false,
+   "sha256": "7a26df7521ecba3b3fd66df438b4e5d1b5e8fa6fc5ea1a73c2c93eed803f985e",
+   "extents": [
+    {
+     "lblk": 0,
+     "nblk": 1,
+     "phys_blk": 103793,
+     "uninit": false,
+     "abs_super_byte": 487002112
+    }
+   ]
+  },
+  {
+   "path": "/system/etc/init",
+   "status": "DIR",
+   "entries": [
+    ".",
+    "..",
+    "aconfigd.rc",
+    "aisealhostservice.rc",
+    "android.system.suspend-service.rc",
+    "aoad.rc",
+    "apexd.rc",
+    "atrace.rc",
+    "audioserver.rc",
+    "blank_screen.rc",
+    "bootanim.rc",
+    "bootstat.rc",
+    "cameraserver.rc",
+    "casefolding_remover.rc",
+    "config",
+    "cppreopts.rc",
+    "credstore.rc",
+    "dmesgd.rc",
+    "drmserver_dynamic.rc",
+    "dumpstate.rc",
+    "flags_health_check.rc",
+    "gatekeeperd.rc",
+    "gpuservice.rc",
+    "gsid.rc",
+    "heapprofd.rc",
+    "hidservice.rc",
+    "hw",
+    "idmap2d.rc",
+    "incidentd.rc",
+    "init-perfetto.rc",
+    "installd.rc",
+    "kcmdlinectrl.rc",
+    "kcmdlinemodprobe.rc",
+    "keystore2.rc",
+    "llkd.rc",
+    "lmkd.rc",
+    "logd.rc",
+    "lpdumpd.rc",
+    "mdnsd.rc",
+    "media.codeclist.generator.rc",
+    "mediaextractor.rc",
+    "mediametrics.rc",
+    "mediaserver_dynamic.rc",
+    "misctrl.rc",
+    "mmd.rc",
+    "mtectrl.rc",
+    "netbpfload.rc",
+    "netd.rc",
+    "odsign.rc",
+    "perfetto.rc",
+    "pmgd.rc",
+    "prefetch.rc",
+    "prng_seeder.rc",
+    "recovery-persist.rc",
+    "recovery-refresh.rc",
+    "rss_hwm_reset.rc",
+    "servicemanager.rc",
+    "simpleperf.rc",
+    "snapuserd.rc",
+    "storaged.rc",
+    "surfaceflinger.rc",
+    "tombstoned.rc",
+    "traced_perf.rc",
+    "tradeinmode.rc",
+    "uncrypt.rc",
+    "update_engine.rc",
+    "update_verifier.rc",
+    "usbd.rc",
+    "virtual_camera.hal.rc",
+    "vold.rc",
+    "wifi.rc",
+    "zygote_next.rc"
+   ]
+  },
+  {
+   "path": "/system/etc/init/hw",
+   "status": "DIR",
+   "entries": [
+    ".",
+    "..",
+    "drmserver.zygote64.rc",
+    "drmserver.zygote64_32.rc",
+    "init.boringssl.no_zygote.rc",
+    "init.boringssl.zygote32.rc",
+    "init.boringssl.zygote64.rc",
+    "init.boringssl.zygote64_32.rc",
+    "init.rc",
+    "init.usb.configfs.rc",
+    "init.usb.rc",
+    "init.zygote32.rc",
+    "init.zygote64.rc",
+    "init.zygote64_32.rc",
+    "mediaserver.zygote64.rc",
+    "mediaserver.zygote64_32.rc"
+   ]
+  },
+  {
+   "path": "/system/etc/selinux",
+   "status": "DIR",
+   "entries": [
+    ".",
+    "..",
+    "bug_map",
+    "mapping",
+    "plat_file_contexts",
+    "plat_hwservice_contexts",
+    "plat_keystore2_key_contexts",
+    "plat_mac_permissions.xml",
+    "plat_property_contexts",
+    "plat_seapp_contexts",
+    "plat_sepolicy.cil",
+    "plat_sepolicy_and_mapping.sha256",
+    "plat_sepolicy_genfs_202504.cil",
+    "plat_sepolicy_genfs_202604.cil",
+    "plat_sepolicy_genfs_202704.cil",
+    "plat_service_contexts",
+    "plat_tee_service_contexts"
+   ]
+  },
+  {
+   "path": "/system/apex",
+   "status": "DIR",
+   "entries": [
+    ".",
+    "..",
+    "com.android.adbd.capex",
+    "com.android.adservices.capex",
+    "com.android.apex.cts.shim.apex",
+    "com.android.appsearch.capex",
+    "com.android.art.capex",
+    "com.android.bt.capex",
+    "com.android.cellbroadcast.capex",
+    "com.android.configinfrastructure.capex",
+    "com.android.conscrypt.capex",
+    "com.android.crashrecovery.capex",
+    "com.android.devicelock.apex",
+    "com.android.extservices.capex",
+    "com.android.healthfitness.apex",
+    "com.android.i18n.apex",
+    "com.android.ipsec.capex",
+    "com.android.media.capex",
+    "com.android.media.swcodec.capex",
+    "com.android.mediaprovider.capex",
+    "com.android.neuralnetworks.capex",
+    "com.android.nfcservices.capex",
+    "com.android.npumanager.capex",
+    "com.android.ondevicepersonalization.capex",
+    "com.android.os.statsd.apex",
+    "com.android.permission.capex",
+    "com.android.profiling.capex",
+    "com.android.resolv.capex",
+    "com.android.rkpd.apex",
+    "com.android.runtime.apex",
+    "com.android.scheduling.capex",
+    "com.android.sdkext.apex",
+    "com.android.telephonycore.capex",
+    "com.android.tethering.capex",
+    "com.android.tzdata.apex",
+    "com.android.uprobestats.capex",
+    "com.android.uwb.capex",
+    "com.android.virt.apex",
+    "com.android.webapp.capex",
+    "com.android.wifi.capex"
+   ]
+  },
+  {
+   "path": "/system/etc",
+   "status": "DIR",
+   "entries": [
+    ".",
+    "..",
+    "NOTICE.xml.gz",
+    "aconfig",
+    "aconfig_flags.pb",
+    "advanced-protection-config",
+    "apexd",
+    "audio_effects.xml",
+    "boot-image.bprof",
+    "boot-image.prof",
+    "boot-image.prof.fsv_meta",
+    "bpf",
+    "build_flags.json",
+    "cgroups.json",
+    "classpaths",
+    "compatconfig",
+    "core.protolog.pb",
+    "default-permissions",
+    "default_screenshot.png",
+    "dirty-image-objects",
+    "dirty-image-objects.fsv_meta",
+    "displayconfig",
+    "event-log-tags",
+    "font_fallback.xml",
+    "fonts.xml",
+    "fs_config_dirs",
+    "fs_config_files",
+    "fstab.postinstall",
+    "ftrace_synthetic_events.conf",
+    "gps_debug.conf",
+    "group",
+    "hosts",
+    "init",
+    "kernel",
+    "libnfc-nci.conf",
+    "linker.config.pb",
+    "llndk.libraries.txt",
+    "media_profiles_V1_0.dtd",
+    "mke2fs.conf",
+    "mkshrc",
+    "motion_predictor_config.xml",
+    "motion_predictor_model.tflite",
+    "parameter-framework",
+    "passwd",
+    "perfetto",
+    "permissions",
+    "preloaded-classes",
+    "preloaded-classes.fsv_meta",
+    "public.libraries.txt",
+    "res",
+    "sanitizer.libraries.txt",
+    "seccomp_policy",
+    "security",
+    "selinux",
+    "sysconfig",
+    "task_profiles.json",
+    "ueventd.rc",
+    "vintf",
+    "xtables.lock"
+   ]
+  }
+ ]
+}

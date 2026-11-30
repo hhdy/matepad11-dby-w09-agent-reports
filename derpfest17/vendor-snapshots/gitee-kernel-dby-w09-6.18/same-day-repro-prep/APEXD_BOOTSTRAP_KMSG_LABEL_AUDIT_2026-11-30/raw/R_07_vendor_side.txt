@@ -1,0 +1,18 @@
+== vendor (EROFS) side: file_contexts conflict check, fstab, policy artifacts ==
+vendor erofs: block_size=4096 uuid=4aa9697351ff4aec29cdbaabf2fbe346 inodes=4785 (read via WSL erofs mount, read-only, image = _apex/vendor_raw.img)
+
+fstab.qcom sha256=c3ce49a9f6320c36fb6d9e51a259f3d17615944e9ef7943ce05f600275695a13 bytes=3155
+cmd: grep -nE 'system|vendor|metadata|userdata|super' fstab.qcom | head -14
+2:# The filesystem that contains the filesystem checker binary (typically /system) can not
+11:#/dev/block/bootdevice/by-name/system         /                  ext4    ro,barrier=1                               wait,continue
+13:#/dev/block/bootdevice/by-name/vendor         /vendor            ext4    ro,barrier=1                               wait,continue
+16:/dev/block/bootdevice/by-name/userdata       /data              f2fs     noatime,nosuid,nodev,discard,fsync_mode=nobarrier,inline_data,inline_xattr     wait,check,formattable,quota,reservedsize=128M
+
+cmd: grep -nE 'avb=|verify|vbmeta' fstab.qcom   (empty = no verity flags in fstab)
+(no output above = absent)
+
+vendor_file_contexts: bytes=126008 lines=1356 kmsg_rules=0 generic_dev_rule=0
+  -> vendor 侧无 /dev/kmsg 规则、无 /dev(/.*)? 通用回退 => 不构成与 plat 的冲突
+
+precompiled_sepolicy bytes=961794 (binary policy shipped in /vendor/etc/selinux)
+vendor_sepolicy.cil bytes=1081622 kmsg_device_refs=15

@@ -1,0 +1,78 @@
+== init.rc action boundaries and apexd-bootstrap context (frozen v35 super) ==
+source: /system/etc/init/hw/init.rc  sha256=8b8d9d9c2c17fcb1f907b0a369aae03632976dff8f4cf603b1d5ef83cad78225  bytes=56559
+cmd: grep -n '^on ' init.rc | head -12
+15:on early-init
+113:on early-init && property:ro.boot.bootchart.enabled=""
+116:on init
+509:on property:sys.boot_from_charger_mode=1
+514:on firmware_mounts_complete
+518:on late-init
+551:on early-fs
+555:on post-fs
+635:on late-fs
+645:on late-fs && property:ro.kernel.version=4.19
+647:on late-fs && property:ro.kernel.version=5.4
+649:on late-fs
+
+cmd: sed -n '78,96p' init.rc
+
+    # Mount tracefs (with GID=AID_READTRACEFS)
+    mount tracefs tracefs /sys/kernel/tracing gid=3012
+
+    # Run the init_dev_config service to configure the device.
+    exec_start init_dev_config
+
+    # Fix permissions before apexd reads /metadata
+    restorecon /metadata
+
+    # Run apexd-bootstrap so that APEXes that provide critical libraries
+    # become available. Note that this is executed as exec_start to ensure that
+    # the libraries are available to the processes started after this statement.
+    exec_start apexd-bootstrap
+    perform_apex_config
+
+    # These must already exist by the time boringssl_self_test32 / boringssl_self_test64 run.
+    mkdir /dev/boringssl 0755 root root
+    mkdir /dev/boringssl/selftest 0755 root root
+
+cmd: grep -n 'logd' init.rc ; awk 'NR<=454 && /^on /{print NR": "$0}' init.rc | tail -2
+453:    # Start logd before any other services run to ensure we capture all of their logs.
+454:    start logd
+724:    start logd-reinit
+113: on early-init && property:ro.boot.bootchart.enabled=""
+116: on init
+
+cmd: sed -n '518,550p' init.rc   (late-init trigger order)
+on late-init
+    trigger early-fs
+
+    # Mount fstab in init.{$device}.rc by mount_all command. Optional parameter
+    # '--early' can be specified to skip entries with 'latemount'.
+    # /system and /vendor must be mounted by the end of the fs stage,
+    # while /data is optional.
+    trigger fs
+    trigger post-fs
+
+    # Mount fstab in init.{$device}.rc by mount_all with '--late' parameter
+    # to only mount entries with 'latemount'. This is needed if '--early' is
+    # specified in the previous mount_all command on the fs stage.
+    # With /system mounted and properties form /system + /factory available,
+    # some services can be started.
+    trigger late-fs
+
+    # Now we can mount /data. File encryption requires keymaster to decrypt
+    # /data, which in turn can only be loaded when system properties are present.
+    trigger post-fs-data
+
+    # Should be before netd, but after apex, properties and logging is available.
+    trigger load-bpf-programs
+
+    # Now we can start zygote.
+    trigger zygote-start
+
+    # Remove a file to wake up anything waiting for firmware.
+    trigger firmware_mounts_complete
+
+    trigger early-boot
+    trigger boot
+

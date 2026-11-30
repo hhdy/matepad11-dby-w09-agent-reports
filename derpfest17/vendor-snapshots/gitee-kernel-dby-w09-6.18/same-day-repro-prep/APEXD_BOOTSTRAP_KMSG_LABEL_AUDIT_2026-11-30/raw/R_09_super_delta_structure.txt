@@ -1,0 +1,32 @@
+== sparse delta structure ==
+file=4160 sha256=a59beaf7071507ec2fd1bc085f13b48667238d22319e2fb91db113fc08fe8481
+magic=0xed26ff3a version=1.0 file_hdr=28 chunk_hdr=12 blk=4096 total_blks=1878016 total_chunks=3
+expanded_bytes=7692353536   (device super physical size = 7692353536)
+chunk0 type=DONT_CARE(0xcac3) start_blk=0 out_blocks=117031 total_sz=12
+chunk1 type=RAW(0xcac1) start_blk=117031 out_blocks=1 total_sz=4108
+   data_bytes=4096 sha256=c2a97dcb09b51f881143a673159cde49717c26cd869f8bc781b883391af115c6
+   abs_super_byte=479358976
+chunk2 type=DONT_CARE(0xcac3) start_blk=117032 out_blocks=1760984 total_sz=12
+consumed=4160 file=4160 equal=True
+
+== diff: RAW block vs first 4096 bytes of frozen init.rc ==
+--- frozen_init_rc_first4k
++++ delta_raw_block
+@@ -84,8 +84,8 @@
+ 
+-    # Fix permissions before apexd reads /metadata
++    write /proc/sys/kernel/printk_ratelimit 0     
+     restorecon /metadata
+ 
+-    # Run apexd-bootstrap so that APEXes that provide critical libraries
+-    # become available. Note that this is executed as exec_start to ensure that
+-    # the libraries are available to the processes started after this statement.
++    write /proc/sys/kernel/printk_ratelimit_burst 10000                 
++    write /proc/sys/kernel/printk_devkmsg on                                   
++    write /dev/kmsg DBYDIAG_BEFORE_APEXD_BOOTSTRAP                              
+     exec_start apexd-bootstrap
+@@ -93,3 +93,3 @@
+ 
+-    # These must already exist by the time boringssl_self_test32 / boringssl_self_test64 run.
++    write /dev/kmsg DBYDIAG_AFTER_APEXD_BOOTSTRAP_CFG                                        
+     mkdir /dev/boringssl 0755 root root

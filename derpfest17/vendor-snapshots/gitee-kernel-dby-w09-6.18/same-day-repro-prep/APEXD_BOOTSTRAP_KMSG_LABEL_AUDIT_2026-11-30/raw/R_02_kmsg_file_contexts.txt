@@ -1,0 +1,23 @@
+== /dev/kmsg label chain, frozen v35 super (host-only) ==
+plat_file_contexts sha256=5a8648bf340c742a8507a1937e02ec1e6a22baa0bc457ef39a1db90c7ad52902 bytes=50429 lines=762
+
+cmd: grep -n kmsg plat_file_contexts
+104:/dev/kmsg		u:object_r:kmsg_device:s0
+105:/dev/kmsg_debug	u:object_r:kmsg_debug_device:s0
+
+cmd: grep -nE '^/dev\(/.*\)\?' plat_file_contexts   (generic fallback -> device)
+54:/dev(/.*)?		u:object_r:device:s0
+
+cmd: grep -c '^/dev' plat_file_contexts
+139
+
+vendor_file_contexts sha256=7d8b2595b7661f1fe2b2161d0e9d812f326310869a36f880150e5ba37bdcd603 bytes=126008 lines=1356
+cmd: grep -c kmsg vendor_file_contexts
+0
+cmd: grep -nE '^/dev\(/.*\)\?' vendor_file_contexts  (generic /dev fallback in vendor)
+(no output = absent)
+
+cmd: grep -n 'restorecon' init.rc | grep -c '/dev'
+0
+cmd: grep -n '/dev/kmsg' ueventd.rc | wc -l
+0

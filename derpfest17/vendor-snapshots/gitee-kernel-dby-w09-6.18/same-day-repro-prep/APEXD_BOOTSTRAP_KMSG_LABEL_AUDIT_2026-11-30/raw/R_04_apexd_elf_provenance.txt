@@ -1,0 +1,46 @@
+== apexd / init ELF provenance (extracted from frozen v35 super) ==
+extraction: lp system extent target_data=120832 sectors -> byte 61865984; ext4 block_size=4096; uuid=1ba300ec-42ef-5526-9835-43556d702d48
+
+FILE out/files/apexd
+  bytes=1101776
+  sha256=bfeae4faa577ae3369ddb647b645ca17b74194c2e2053ff8fa41488674a9721f
+  machine=0xb7 (0xb7=AArch64) sections=29
+  GNU_BUILD_ID=f4fdf5c5dd2e91e81096baff5c9ff4f2
+  soname=None
+  DT_NEEDED=apex_aidl_interface-cpp.so,libbinder.so,libutils.so,libfs_mgr.so,liblog.so,liblogwrap.so,libvintf.so,libbase.so,libcrypto.so,libcutils.so,libprotobuf-cpp-full-6.33.5.so,libziparchive.so,libselinux.so,libc++.so,libc.so,libm.so,libdl.so
+FILE out/files/init
+  bytes=2606296
+  sha256=016f6f222a7760671655788133bb933e0afe6af769d4c8be7690b66c86b8c654
+  machine=0xb7 (0xb7=AArch64) sections=32
+  GNU_BUILD_ID=37ed4b3521c306e4b312de5fd2058918
+  soname=None
+  DT_NEEDED=libbase.so,libcutils.so,libext4_utils.so,libfs_mgr.so,libgsi.so,liblog.so,liblogwrap.so,liblp.so,libprocessgroup.so,libprocessgroup_setup.so,libselinux.so,libunwindstack.so,libutils.so,libvendorsupport.so,libc++.so,libc.so,libm.so,libdl.so
+
+== apexd inode map (init.rc/apexd.rc/apexd binary abs offsets) ==
+/system/bin/apexd                        ino=236    bytes=1101776   sha256=bfeae4faa577ae3369ddb647b645ca17b74194c2e2053ff8fa41488674a9721f
+    extent lblk=0      nblk=55   phys_blk=86294    abs_super_byte=415326208
+    extent lblk=56     nblk=194  phys_blk=86349    abs_super_byte=415551488
+    extent lblk=252    nblk=5    phys_blk=86543    abs_super_byte=416346112
+    extent lblk=260    nblk=9    phys_blk=86548    abs_super_byte=416366592
+/system/bin/init                         ino=392    bytes=2606296   sha256=016f6f222a7760671655788133bb933e0afe6af769d4c8be7690b66c86b8c654
+    extent lblk=0      nblk=107  phys_blk=91882    abs_super_byte=438214656
+    extent lblk=108    nblk=502  phys_blk=91989    abs_super_byte=438652928
+    extent lblk=612    nblk=25   phys_blk=92491    abs_super_byte=440709120
+/system/etc/init/hw/init.rc              ino=752    bytes=56559     sha256=8b8d9d9c2c17fcb1f907b0a369aae03632976dff8f4cf603b1d5ef83cad78225
+    extent lblk=0      nblk=14   phys_blk=101927   abs_super_byte=479358976
+/system/etc/init/apexd.rc                ino=725    bytes=1334      sha256=4baae395daa83df7a35debff152cd8cdedb3bf7b9d87abb5c4ebb9fdde6fabe6
+    extent lblk=0      nblk=1    phys_blk=101894   abs_super_byte=479223808
+/system/etc/init/hw/init.usb.rc          ino=754    bytes=5763      sha256=0f08f29820a03ee5a145a2b91638f57f873c2cf87875e9429046a3a835ddce17
+    extent lblk=0      nblk=2    phys_blk=101943   abs_super_byte=479424512
+/system/etc/init/hw/init.zygote64_32.rc  ino=757    bytes=620       sha256=0efb8df56361be7c8d2f3bbc54f79ac22036a8233e07b9c7b1276a817c5c9c05
+    extent lblk=0      nblk=1    phys_blk=101947   abs_super_byte=479440896
+/system/etc/init/hw/init.zygote64.rc     ino=756    bytes=901       sha256=7be8fde03ec2cc4417aecf1a79163e0e4088fdff02ee6cd2426d02f91127e479
+    extent lblk=0      nblk=1    phys_blk=101946   abs_super_byte=479436800
+/system/etc/init/hw/init.zygote32.rc     ino=755    bytes=1048      sha256=136910f4fc5887f2af07190d34e034ba5c54c77e231b877bbb72bf0b910b4a45
+    extent lblk=0      nblk=1    phys_blk=101945   abs_super_byte=479432704
+/system/etc/selinux/plat_file_contexts   ino=1030   bytes=50429     sha256=5a8648bf340c742a8507a1937e02ec1e6a22baa0bc457ef39a1db90c7ad52902
+    extent lblk=0      nblk=13   phys_blk=102891   abs_super_byte=483307520
+/system/etc/selinux/plat_sepolicy.cil    ino=1036   bytes=3298798   sha256=0e1db6631f59fe6e180f7784cdce5bf23c013935073ea183b06b67bce00c1ff4
+    extent lblk=0      nblk=806  phys_blk=102947   abs_super_byte=483536896
+/system/etc/ueventd.rc                   ino=1060   bytes=3834      sha256=7a26df7521ecba3b3fd66df438b4e5d1b5e8fa6fc5ea1a73c2c93eed803f985e
+    extent lblk=0      nblk=1    phys_blk=103793   abs_super_byte=487002112

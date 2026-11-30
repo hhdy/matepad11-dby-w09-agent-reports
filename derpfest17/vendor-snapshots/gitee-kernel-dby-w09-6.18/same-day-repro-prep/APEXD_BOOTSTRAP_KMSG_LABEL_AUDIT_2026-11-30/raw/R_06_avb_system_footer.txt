@@ -1,0 +1,32 @@
+== AVB footer of the system logical partition (frozen v35 super) ==
+note: AVB structures are big-endian; the footer parsed BE gives self-consistent values
+      (original_image_size < partition size, vbmeta_offset+vbmeta_size inside the partition,
+       and magic "AVB0" is found exactly at the declared vbmeta_offset).
+
+system extent: phys_sector=120832 len_sectors=3720272 bytes=1904779264
+  abs range in super = [61865984, 1966645184)
+
+FOOTER  magic=AVBf  version=1.0
+  original_image_size = 1874632704
+  vbmeta_offset       = 1904340992
+  vbmeta_size         = 2432
+  footer_abs_in_super = 1966645184  (partition-relative 1904779200)
+  consistency: 1904340992 + 2432 = 1904343424 <= 1904779264  -> OK
+  consistency: 1874632704 <= 1904779264                        -> OK
+
+VBMETA  magic=AVB0 at abs 1966206976 (== 61865984 + 1904340992)   -> OK
+
+UNKNOWN this round:
+  - algorithm_type / flags (HASHTREE_DISABLED) / rollback_index / descriptor list.
+    The header field offsets of this image's vbmeta do not follow the layout assumed by
+    the host parser (values shifted by 4 bytes), so the numeric fields are NOT reported
+    here rather than reported wrongly. Status: BLOCKED on a corrected layout or avbtool.
+  - whether dm-verity is ENFORCED at boot (depends on vbmeta flags + bootloader state).
+    fstab.qcom carries no avb=/verify= flag and the / and /vendor entries are commented
+    out ("odm,system,vendor early-mount in kernel/arch/arm/boot/dts"), so the enforcement
+    path is not visible from fstab. Status: UNKNOWN.
+
+What IS established:
+  - the system partition carries a real AVB hashtree footer (AVBf + AVB0 + 2432-byte vbmeta),
+    i.e. verity metadata EXISTS for system. Any byte changed inside the hashed data region
+    is visible to verity if verity is enabled.

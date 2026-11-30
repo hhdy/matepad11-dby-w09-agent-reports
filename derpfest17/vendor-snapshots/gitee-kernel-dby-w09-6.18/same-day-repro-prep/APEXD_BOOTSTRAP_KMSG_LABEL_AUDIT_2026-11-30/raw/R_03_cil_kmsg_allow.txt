@@ -1,0 +1,22 @@
+== compiled CIL: kmsg_device type and apexd allowance ==
+plat_sepolicy.cil sha256=0e1db6631f59fe6e180f7784cdce5bf23c013935073ea183b06b67bce00c1ff4 bytes=3298798
+
+cmd: grep -n '^(type kmsg_device)' plat_sepolicy.cil
+1709:(type kmsg_device)
+cmd: grep -n '^(allow apexd kmsg_device' plat_sepolicy.cil
+12573:(allow apexd kmsg_device (chr_file (write lock append map open)))
+cmd: grep -n '^(allow apexd .*chr_file' plat_sepolicy.cil
+12383:(allow apexd loop_control_device (chr_file (ioctl read write getattr lock append map open watch watch_reads)))
+12418:(allow apexd dm_device (chr_file (ioctl read write getattr lock append map open watch watch_reads)))
+12573:(allow apexd kmsg_device (chr_file (write lock append map open)))
+12678:(allow apexd devpts (chr_file (read write)))
+12684:(allow apexd apexd_devpts (chr_file (ioctl read write getattr open)))
+
+cmd: grep -c kmsg_device plat_sepolicy.cil
+42
+
+== vendor sepolicy (present but not compiled here) ==
+vendor_sepolicy.cil bytes=1081622
+precompiled_sepolicy bytes=961794
+cmd: grep -c kmsg_device vendor_sepolicy.cil
+15

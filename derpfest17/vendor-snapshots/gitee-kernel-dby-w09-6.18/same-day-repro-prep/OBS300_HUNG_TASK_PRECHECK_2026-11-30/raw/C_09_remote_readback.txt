@@ -1,0 +1,39 @@
+== remote readback verification ==
+repo    : hhdy/matepad11-dby-w09-agent-reports
+branch  : derpfest17-wqsqw-v35-parity
+commit  : 15f81f72f2b3387f60cc13854d8088505bccd241
+parent  : 02ad171266b9d59cbac82cddeae9e30f5738ed2c   (taskbook commit)
+tree    : a5095f3e0436cc30343965cf8ba46dadf01bfbd6
+method  : contents API (base64) -> decode -> byte compare, plus git blob sha recomputed and
+          compared with the sha the API reports
+scope   : 3 top-level docs + 16 raw = 19 files
+
+result  : 19/19 byte-identical (local == remote), recomputed blob sha == API sha
+          ALL_MATCH
+
+blob sha list (path : blob sha : bytes):
+  BOOT_PARAMETER_OVERRIDE_AUDIT.md                         cdf0ab913df43a580a047a3cb83887060cea5379       8610 B
+  CONFIG_FINAL.txt                                         68ed1a0b8355745c529e5848a918e5c16cb55d7f       8369 B
+  OBS-300_PRECHECK_VERDICT.md                              f33970a65df154f208aa692d14c02934445bf005       7313 B
+  raw/A_01_init_init.cpp                                   920b926dcd26f3dd8661e869168d552c5db7170e      44286 B
+  raw/A_02_init_builtins.cpp                               38aed9c64c52737c2375e62dca99e6b33029fc42      47640 B
+  raw/A_03_init_service.cpp                                56300205d293d346627a20fe2158bf9992b5b023      39330 B
+  raw/C_00_device_state.txt                                91e9ee9c184a7ff7b3818e93cecfcd438af3a5a3        372 B
+  raw/C_02_config_family_lines.txt                         b2e51e62cdfe9456858ebfa3a2a3f2f9d1c8db68       2692 B
+  raw/C_03_cmdline_verbatim.txt                            e75aa409a2d5d2598a5d3b57adf96c0215134796       2228 B
+  raw/C_04_action_ordering.txt                             da4483dc851fa2b35465c84293a16cbb5e959e66      13061 B
+  raw/C_05_kernel_semantics.txt                            84625374b6cf50a36366cb13cb756f3252ebbed6       6647 B
+  raw/C_06_detection_latency_model.txt                     57e21c78a7c6cda309b1df054adad5986175dbb9       1857 B
+  raw/C_07_console_channel.txt                             47d4a11a397971934cc7d3e3ee10f1613e185330       2546 B
+  raw/C_07a_report_strings.txt                             8032f851cdf8e7da13d1e49a5f598cc78e84f33c       1342 B
+  raw/C_08_rc_sysctl_action_table.txt                      bd8dd6e1456625c7c69945537b1104118b02bbc7       3885 B
+  raw/C_10_config_full_6.18.33.txt                         e68b02790d922caf467adf6bd96346febf30a747     242064 B
+  raw/K_01_hung_task_v6.18.c                               b2c1f14b8129fc90bc614c61e2cf7286e106f485      13325 B
+  raw/S_01_system_etc_init_hw_init.rc                      5e26d127ac4aec5fd7b4a7c7c4e17460c4828638      56559 B
+  raw/S_02_vendor_init_huawei_os.rc                        c8b4bc2858656d42eab13b133b5d8ce12ab73f1b      49739 B
+
+notes:
+  - every file is LF-only (CR count 0) so the raw endpoints cannot re-encode it.
+  - the config text is a verbatim dump of the IKCONFIG segment of the flashed boot image;
+    it is plain ASCII, so no re-encoding risk either.
+  - device was in fastboot the whole round; 0 flash / 0 erase / 0 reboot / 0 adb shell.

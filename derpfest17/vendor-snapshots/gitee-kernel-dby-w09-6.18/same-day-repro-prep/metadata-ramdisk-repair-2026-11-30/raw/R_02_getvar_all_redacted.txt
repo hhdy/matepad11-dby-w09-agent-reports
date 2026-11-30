@@ -1,6 +1,6 @@
 === fastboot --version ===
 fastboot version 37.0.0-14910828
-Installed as D:\½âËøbl\assets\tools\fastboot.exe
+Installed as D:\è§£é”bl\assets\tools\fastboot.exe
 
 === devices -l ===
 W3VB***4537       fastboot

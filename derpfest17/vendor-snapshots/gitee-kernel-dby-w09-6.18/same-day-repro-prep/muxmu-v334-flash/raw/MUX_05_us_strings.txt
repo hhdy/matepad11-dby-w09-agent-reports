@@ -1,0 +1,3 @@
+STRINGS 608
+HIT '㐀\u0e00DBY-W09琊漀漀氀猀\u0600img瀔愀爀琀椀琀椀漀渀猀ఀdriver挌漀渀昀椀最\u0e00modu'
+HIT '⼀\u2000㐀⸀㈀Ḁdby-w09-4.0.bin搞戀礀ⴀ眀\u3000㤀ⴀ㐀⸀㈀'

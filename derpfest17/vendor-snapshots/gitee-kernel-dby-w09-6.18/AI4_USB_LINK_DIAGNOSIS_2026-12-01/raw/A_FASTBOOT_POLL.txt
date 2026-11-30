@@ -1,0 +1,24 @@
+### FASTBOOT ENUMERATION POLL  2026-12-01 01:39:52    
+interval=3s duration=60s
+
+t+0s fb=[]
+t+3s fb=[]
+t+6s fb=[]
+t+10s fb=[]
+t+13s fb=[]
+t+16s fb=[]
+t+19s fb=[]
+t+22s fb=[]
+t+26s fb=[]
+t+29s fb=[]
+t+32s fb=[]
+t+35s fb=[]
+t+39s fb=[]
+t+42s fb=[]
+t+45s fb=[]
+t+48s fb=[]
+t+51s fb=[]
+t+55s fb=[]
+t+58s fb=[]
+
+DONE 2026-12-01 01:40:53    

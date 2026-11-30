@@ -1,0 +1,19 @@
+### CHANNEL PROBE  2026-12-01 01:38:35    
+host: PC-20251014WLPB
+
+--- adb devices ---
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+List of devices attached
+
+
+--- fastboot devices ---
+
+--- fastboot --version ---
+fastboot version 37.0.0-14910828
+Installed as D:\½âËøbl\assets\tools\fastboot.exe
+### CHANNEL PROBE (retry after adb kill-server)  2026-12-01 01:38:43    
+
+--- attempt 1 : fastboot devices ---
+--- attempt 2 : fastboot devices ---
+--- attempt 3 : fastboot devices ---

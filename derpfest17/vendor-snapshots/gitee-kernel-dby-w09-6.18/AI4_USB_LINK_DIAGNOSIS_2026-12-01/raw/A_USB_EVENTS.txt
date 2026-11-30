@@ -1,0 +1,28 @@
+### USB / PnP DEVICE EVENTS (host, read-only)  2026-12-01 01:39:38
+
+--- Kernel-PnP + USB events mentioning our instance or the known Android VIDs, last 3 hours ---
+NONE
+
+--- USB controller / hub summary present now ---
+
+Status FriendlyName                            
+------ ------------                            
+OK     AMD USB 3.10 可扩展主机控制器 - 1.20 (Microsoft)
+OK     USB Composite Device                    
+OK     USB Composite Device                    
+OK      KM-118D                                
+OK     USB 根集线器(USB 3.0)                       
+OK     USB 根集线器(USB 3.0)                       
+OK     USB Composite Device                    
+OK     USB Composite Device                    
+OK     AMD USB 3.10 可扩展主机控制器 - 1.10 (Microsoft)
+OK     USB 根集线器(USB 3.0)                       
+OK     USB 根集线器(USB 3.0)                       
+Error  未知 USB 设备(设备描述符请求失败)                    
+OK     AMD USB 2.0 可扩展主机控制器 - 1.20 (Microsoft) 
+OK     USB Composite Device                    
+OK     AMD USB 3.10 可扩展主机控制器 - 1.20 (Microsoft)
+
+
+
+--- END ---

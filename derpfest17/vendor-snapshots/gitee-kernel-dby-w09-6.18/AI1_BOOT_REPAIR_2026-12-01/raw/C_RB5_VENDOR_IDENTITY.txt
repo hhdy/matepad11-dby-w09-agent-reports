@@ -1,0 +1,42 @@
+### Linaro RB5/db845c android15-release : what is actually inside the package
+captured 2026-12-01 01:30:17    
+
+url: https://releases.devboardsforandroid.linaro.org/android15-release/db845c-userdebug/super.img.gz
+gz bytes   : 784269226
+gz sha256  : 07eae627c16ef33c084a290d8530dac4ad7232e919f618f6d5f1824112c13341
+container  : android sparse (magic 3aff26ed)
+expanded   : 12437225472 bytes (11.583 GiB virtual)
+
+--- vendor_a slice extracted from the sparse super ---
+offset in expanded super : 612368384
+length                    : 94855168
+sha256                    : 623389ba9949b920f0aedf63606c5ea2c1a1a0a728f66a88e871cce8b9bb4f87
+filesystem                : erofs (magic e2e1f5e0 at +1024)
+
+--- /vendor/build.prop identity ---
+ro.vendor.build.date=Wed Sep  4 13:38:09 IST 2024
+ro.vendor.build.date.utc=1725437289
+ro.vendor.build.fingerprint=Android/db845c/db845c:VanillaIceCream/AP3A.240905.015.A2/eng.sumit.00000000.000000:userdebug/test-keys
+ro.vendor.build.version.release=14
+ro.vendor.build.version.release_or_codename=VanillaIceCream
+ro.vendor.build.version.sdk=35
+ro.board.platform=db845c
+ro.hardware.vulkan=freedreno
+ro.hardware.hwcomposer=drm
+ro.hardware.egl=mesa
+ro.hardware.gralloc=minigbm_msm
+
+--- top level of the extracted vendor ---
+apex bin build.prop etc firmware lib lib64 odm odm_dlkm usr 
+
+--- size comparison against the vendor currently flashed on DBY-W09 ---
+RB5/db845c vendor_a (Android 15, API 35)      : 94,855,168 B
+Huawei DBY-W09 vendor (Android 11, API 30)    : 1129033728 B  (from the v35 super LP metadata)
+ratio                                          : about 1 : 11.9
+
+Consequence for section 5: the RB5 vendor cannot be used as-is on DBY-W09.
+The DBY-W09 hardware blobs (GPU a650_*, touch nt36523-thp, camera, modem, audio, sensor)
+exist only inside the 1.13 GB Huawei vendor, so a real Candidate R needs them grafted into the
+94.8 MB RB5 vendor together with matching vendor rc/init and the DBY overlay - that build is NOT
+attempted in this round (it needs the Gitee overlay builder plus clang/lld 15.0.6).
+=== END ===

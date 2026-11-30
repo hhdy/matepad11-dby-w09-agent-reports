@@ -1,0 +1,26 @@
+### Linaro sample reproducibility check (taskbook section 5)
+captured 2026-12-01 01:28:38    
+The endpoint answers 302 to an object store; range requests MUST follow redirects (-L),
+otherwise you get a 2883-byte redirect page and a bogus mismatch (first attempt did exactly that).
+full file: 784269226 bytes
+full sha256: 07eae627c16ef33c084a290d8530dac4ad7232e919f618f6d5f1824112c13341
+
+  http=206 bytes=1048576 time=3.592038
+  range=0-1048575 len=1048576  sample_bytes=1048576
+    re-downloaded sha256=053d23e7588a5e890d5ffb6173b6a0e07e7c562c9a661049f68255bfd3b3a734
+    local slice   sha256=053d23e7588a5e890d5ffb6173b6a0e07e7c562c9a661049f68255bfd3b3a734
+    MATCH=YES
+
+  http=206 bytes=1048624 time=2.935277
+  range=392134612-393183235 len=1048624  sample_bytes=1048624
+    re-downloaded sha256=927f6f46f15032e0b3f855f47ef7185207b9e16e60f7634c42277e9c4ea90349
+    local slice   sha256=927f6f46f15032e0b3f855f47ef7185207b9e16e60f7634c42277e9c4ea90349
+    MATCH=YES
+
+  http=206 bytes=1048576 time=3.094832
+  range=783220650-784269225 len=1048576  sample_bytes=1048576
+    re-downloaded sha256=a13b5945aa20d2298f5aa47623d61eb2dc1cfd9926148d61c348a114e3055107
+    local slice   sha256=a13b5945aa20d2298f5aa47623d61eb2dc1cfd9926148d61c348a114e3055107
+    MATCH=YES
+
+=== END ===

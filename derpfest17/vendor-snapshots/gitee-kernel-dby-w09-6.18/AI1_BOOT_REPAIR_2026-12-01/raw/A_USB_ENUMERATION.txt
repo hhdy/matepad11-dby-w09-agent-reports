@@ -1,0 +1,38 @@
+### USB ENUMERATION (host, read-only)  2026-12-01 01:16:57
+host=PC-20251014WLPB
+
+--- PnpDevice matching Android/ADB/Bootloader/Fastboot/DBY/QUSB/QCOM/Qualcomm ---
+
+Status Class         FriendlyName               
+------ -----         ------------               
+OK     AudioEndpoint 耳机 (HUAWEI AM08 Hands-Free)
+OK     System        HUAWEI AM08 Hands-Free AG  
+OK     AudioEndpoint 耳机 (HUAWEI AM08)           
+OK     MEDIA         HUAWEI AM08 Hands-Free     
+OK     Bluetooth     HUAWEI AM08 Avrcp 传输       
+OK     Bluetooth     HUAWEI AM08                
+OK     MEDIA         HUAWEI AM08                
+OK     AudioEndpoint 耳机 (HUAWEI AM08)           
+OK     Bluetooth     HUAWEI AM08 Avrcp 传输       
+
+
+
+--- PnpDevice with VID_18D1 / VID_05C6 / VID_12D1 ---
+NONE
+--- all present USB entities whose name mentions serial/unknown ---
+count_usb_entities=20
+OK |  KM-118D | USB\VID_0FE6&PID_811E\KM-118D19301015
+OK | USB 根集线器(USB 3.0) | USB\ROOT_HUB30\5&13A9E439&0&0
+OK | USB 根集线器(USB 3.0) | USB\ROOT_HUB30\5&36EBE89C&0&0
+OK | USB 输入设备 | USB\VID_17EF&PID_6168&MI_00\9&27915EBB&0&0000
+OK | USB 输入设备 | USB\VID_3554&PID_FA09&MI_00\7&2147D6F7&0&0000
+OK | USB 根集线器(USB 3.0) | USB\ROOT_HUB30\7&66571A3&0&0
+OK | USB 根集线器(USB 3.0) | USB\ROOT_HUB30\5&3034B830&0&0
+Error | 未知 USB 设备(设备描述符请求失败) | USB\VID_0000&PID_0002\8&A419A0B&0&12
+OK | USB 输入设备 | USB\VID_0B05&PID_19AF&MI_02\9&DE2EAF5&0&0002
+OK | USB 输入设备 | USB\VID_17EF&PID_6168&MI_01\9&27915EBB&0&0001
+OK | AURA LED Controller | USB\VID_0B05&PID_19AF&MI_00\9&DE2EAF5&0&0000
+OK | USB 输入设备 | USB\VID_3554&PID_FA09&MI_01\7&2147D6F7&0&0001
+OK | USB 输入设备 | USB\VID_17EF&PID_6166&MI_01\9&31CCC6F&0&0001
+OK | USB 输入设备 | USB\VID_17EF&PID_6166&MI_00\9&31CCC6F&0&0000
+--- END ---

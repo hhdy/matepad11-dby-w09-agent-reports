@@ -1,0 +1,68 @@
+### Candidate D build  2026-12-01 01:25:58
+
+--- [1] boot image cmdline ---
+boot_in  size=100663296 sha256=08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446
+header   kernel=14608889 kernel_addr=0x8000 ramdisk=0 ramdisk_addr=0x5000000 second=0 tags=0x100 page=4096
+old_cmdline(410 B): earlycon=qcom_geni,0xa90000 androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 reboot=panic_warm ignore_loglevel panic=0 androidboot.selinux=permissive androidboot.force_normal_boot=1 console=tty0 regulator_ignore_unused pd_ignore_unused clk_ignore_unused nokaslr androidboot.boot_devices=soc/1d84000.ufshc androidboot.vbmeta.device_state=unlocked
+new_cmdline(409 B): earlycon=qcom_geni,0xa90000 androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 reboot=panic_warm ignore_loglevel panic=0 androidboot.selinux=enforcing androidboot.force_normal_boot=1 console=tty0 regulator_ignore_unused pd_ignore_unused clk_ignore_unused nokaslr androidboot.boot_devices=soc/1d84000.ufshc androidboot.vbmeta.device_state=unlocked
+delta_bytes=-1  (token 30 -> 29)
+boot_out size=100663296 sha256=b5d08ef9635c4cf090ce361a4be4c2db183efbec6428f3502fe82ef9a55b1721
+verify: header+payload outside cmdline field byte-identical to input  OK
+
+--- [2] ramdisk first_stage_ramdisk/fstab.qcom ---
+ramdisk_in size=2097152 sha256=3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9 page=2048 embedded_kernel=0 payload=1716471
+payload gzip=1716471 -> cpio=3758592
+cpio entries=12
+  .                                          size=0         mode=0040775
+  debug_ramdisk                              size=0         mode=0040755
+  mnt                                        size=0         mode=0040755
+  first_stage_ramdisk                        size=0         mode=0040755
+  first_stage_ramdisk/fstab.qcom             size=2824      mode=0100644
+  second_stage_resources                     size=0         mode=0040755
+  sys                                        size=0         mode=0040755
+  proc                                       size=0         mode=0040755
+  dev                                        size=0         mode=0040755
+  metadata                                   size=0         mode=0040755
+  init                                       size=3753960   mode=0100750
+  TRAILER!!!                                 size=0         mode=0000000
+
+target entry: first_stage_ramdisk/fstab.qcom  size=2824
+fstab metadata line rewritten: wait,first_stage_mount,check  ->  wait,first_stage_mount,nofail
+
+--- new fstab.qcom ---
+# DBY-W09 first-stage fstab. Entries ported verbatim from the stock dtb
+# /firmware/android/fstab (ext4/erofs pairs kept, same order, same flags).
+system                        /system        ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+system                        /system        erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+vendor                        /vendor        ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+vendor                        /vendor        erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+odm                           /odm           ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+odm                           /odm           erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+cust                          /cust          ext4   ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+cust                          /cust          erofs  ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+hw_product                    /hw_product    ext4   ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+hw_product                    /hw_product    erofs  ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+/dev/block/by-name/version    /version       ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/version    /version       erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preload    /preload       ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preload    /preload       erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preas      /preas         ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preas      /preas         erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preavs     /vendor/preavs ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preavs     /vendor/preavs erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/metadata    /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,nofail
+/dev/block/by-name/patch      /patch_hw      ext4   ro                              wait,nofail,avb_keys=/patch_avb_key,first_stage_mount
+/dev/block/by-name/patch      /patch_hw      erofs  ro                              wait,nofail,avb_keys=/patch_avb_key,first_stage_mount
+
+--- end ---
+
+cpio rebuild: 3758592 -> 3758260 bytes, re-parse verified
+recompressed payload=1716461 bytes (old 1716471)
+ramdisk_out size=2097152 sha256=62a96bdd262c06d0847aeed3d20b5df17a06e34a1475f5219361a19e9a96e56c
+verify: re-extracted fstab from produced image is the new one  OK
+verify: produced payload contains 2826 bytes' worth of fstab  OK
+
+--- [3] invariants ---
+boot partition limit   0x6000000 = 100663296 ; image 100663296 -> OK
+ramdisk partition limit 0x200000 = 2097152 ; image 2097152 -> OK
+dtb untouched: 'android,fstab' node remains in boot dtb (unused by Android 17 init)

@@ -1,0 +1,207 @@
+### AOSP SOURCE VERIFICATION : first-stage fstab source order (Android 17)
+captured 2026-12-01 01:26:09     on PC-20251014WLPB
+
+--- how the source was obtained ---
+android.googlesource.com and chromium.googlesource.com are unreachable from this host
+(direct: connect timeout after 21 s; via configured proxy 127.0.0.1:5893: CONNECT tunnel failed, 502).
+Used the Tsinghua TUNA AOSP git mirror instead; commit ids are identical to googlesource because
+it is a plain mirror of the same objects.
+
+--- refs (git ls-remote --heads https://mirrors.tuna.tsinghua.edu.cn/git/AOSP/platform/system/core.git) ---
+68be0c2c0006a0740d0b1809abe4717308f90d15	refs/heads/android16-release
+545d2487e38192a2ce25040897ced877cf6b4f53	refs/heads/android17-release
+
+--- pinned revisions used in this report ---
+platform/system/core   android17-release = 545d2487e38192a2ce25040897ced877cf6b4f53
+platform/system/fs/fs_mgr android17-release = 157112fcbaa00b6e84c63146cfde249c56cd652c
+
+=== [A] Does ReadFirstStageFstabAndroid() exist in android17-release? ===
+$ grep -rn ReadFirstStageFstab system/core/init/
+_ai3t/src_core/init/first_stage_mount_microdroid.cpp:29:static Result<Fstab> ReadFirstStageFstabMicrodroid(const std::string& cmdline) {
+_ai3t/src_core/init/first_stage_mount_microdroid.cpp:43:    Result<Fstab> fstab = ReadFirstStageFstabMicrodroid(cmdline);
+
+$ grep -rn ReadFstabFromDt system/core/   (whole tree)
+NO HITS
+
+$ grep -rn ReadFstabFromDt system/fs/fs_mgr/   (whole tree)
+NO HITS
+
+$ grep -rn 'firmware/android/fstab' (both trees)
+NO HITS
+
+=== [B] the real first-stage entry point : system/core/init/first_stage_mount_android.cpp:48-62 ===
+  48  Result<std::unique_ptr<FirstStageMount>> FirstStageMount::Create(const std::string& cmdline) {
+  49      Fstab fstab;
+  50      if (!ReadDefaultFstab(&fstab)) {
+  51          return Error() << "failed to read default fstab for first stage mount";
+  52      }
+  53  
+  54      bool data_on_userdata = false;
+  55      if (auto entry = GetEntryForMountPoint(&fstab, "/data"); entry) {
+  56          data_on_userdata = entry->blk_device == "/data/block/by-name/userdata";
+  57      }
+  58  
+  59      // Select first_stage_mount entries
+  60      std::erase_if(fstab, [](auto& entry) { return !entry.fs_mgr_flags.first_stage_mount; });
+  61      return std::make_unique<FirstStageMountAndroid>(std::move(fstab), data_on_userdata);
+  62  }
+
+=== [C] ReadDefaultFstab : system/fs/fs_mgr/libfstab/fstab.cpp:764-778 ===
+ 764  // Loads the fstab file and combines with fstab entries passed in from device tree.
+ 765  bool ReadDefaultFstab(Fstab* fstab) {
+ 766      fstab->clear();
+ 767  
+ 768      Fstab default_fstab;
+ 769      const std::string default_fstab_path = GetFstabPath();
+ 770      if (!default_fstab_path.empty() && ReadFstabFromFile(default_fstab_path, &default_fstab)) {
+ 771          fstab->insert(fstab->end(), std::make_move_iterator(default_fstab.begin()),
+ 772                        std::make_move_iterator(default_fstab.end()));
+ 773      } else {
+ 774          LINFO << __FUNCTION__ << "(): failed to find device default fstab";
+ 775      }
+ 776  
+ 777      return !fstab->empty();
+ 778  }
+
+=== [D] GetFstabPath : the actual search order, libfstab/fstab.cpp:468-490 ===
+ 461  // Return the path to the fstab file.  There may be multiple fstab files; the
+ 462  // one that is returned will be the first that exists of fstab.<fstab_suffix>,
+ 463  // fstab.<hardware>, and fstab.<hardware.platform>.  The fstab is searched for
+ 464  // in /odm/etc/ and /vendor/etc/, as well as in the locations where it may be in
+ 465  // the first stage ramdisk during early boot.  Previously, the first stage
+ 466  // ramdisk's copy of the fstab had to be located in the root directory, but now
+ 467  // the system/etc directory is supported too and is the preferred location.
+ 468  std::string GetFstabPath() {
+ 469      if (InRecovery()) {
+ 470          return GetRecoveryFstabPath();
+ 471      }
+ 472      for (const char* prop : {"fstab_suffix", "hardware", "hardware.platform"}) {
+ 473          std::string suffix;
+ 474  
+ 475          if (!fs_mgr_get_boot_config(prop, &suffix)) continue;
+ 476  
+ 477          for (const char* prefix : {// late-boot/post-boot locations
+ 478                                     "/odm/etc/fstab.", "/vendor/etc/fstab.",
+ 479                                     // early boot locations
+ 480                                     "/system/etc/fstab.", "/first_stage_ramdisk/system/etc/fstab.",
+ 481                                     "/fstab.", "/first_stage_ramdisk/fstab."}) {
+ 482              std::string fstab_path = prefix + suffix;
+ 483              if (access(fstab_path.c_str(), F_OK) == 0) {
+ 484                  return fstab_path;
+ 485              }
+ 486          }
+ 487      }
+ 488  
+ 489      return "";
+ 490  }
+
+=== [E] first-stage mount failure policy : init/first_stage_mount.cpp:370-382 ===
+ 370          Fstab::iterator end;
+ 371          if (!MountPartition(current, false /* erase_same_mounts */, &end)) {
+ 372              if (current->fs_mgr_flags.no_fail) {
+ 373                  LOG(INFO) << "Failed to mount " << current->mount_point
+ 374                            << ", ignoring mount for no_fail partition";
+ 375              } else if (current->fs_mgr_flags.formattable) {
+ 376                  LOG(INFO) << "Failed to mount " << current->mount_point
+ 377                            << ", ignoring mount for formattable partition";
+ 378              } else {
+ 379                  PLOG(ERROR) << "Failed to mount " << current->mount_point;
+ 380                  return false;
+ 381              }
+ 382          }
+
+=== [F] second-stage format branch : fs_mgr/fs_mgr.cpp:1704-1757 ===
+1704          auto formattable_entry =
+1705                  LocateFormattableEntry(fstab->data() + top_idx, fstab->data() + fstab->size());
+1706          // Mounting failed, understand why and retry.
+1707          wiped = partition_wiped(current_entry.blk_device.c_str());
+1708          if (mount_errno != EBUSY && mount_errno != EACCES &&
+1709              current_entry.fs_mgr_flags.formattable && (wiped || encryption_interrupted)) {
+1710              // current_entry and attempted_entry point at the same partition, but sometimes
+1711              // at two different lines in the fstab.  Use current_entry for formatting
+1712              // as that is the preferred one.
+1713              if (wiped)
+1714                  LERROR << __FUNCTION__ << "(): " << realpath(current_entry.blk_device)
+1715                         << " is wiped and " << current_entry.mount_point << " "
+1716                         << current_entry.fs_type << " is formattable. Format it.";
+1717              if (encryption_interrupted)
+1718                  LERROR << __FUNCTION__ << "(): " << realpath(current_entry.blk_device)
+1719                         << " was interrupted during encryption and " << current_entry.mount_point
+1720                         << " " << current_entry.fs_type << " is formattable. Format it.";
+1721  
+1722              checkpoint_manager.Revert(&current_entry);
+1723  
+1724              // EncryptInplace will be used when vdc gives an error or needs to format partitions
+1725              // other than /data
+1726              if (should_use_metadata_encryption(current_entry) &&
+1727                  current_entry.mount_point == "/data") {
+1728                  // vdc->Format requires "ro.crypto.type" to set an encryption flag
+1729                  encryptable = FS_MGR_MNTALL_DEV_IS_METADATA_ENCRYPTED;
+1730                  set_type_property(encryptable);
+1731  
+1732                  if (!call_vdc({"cryptfs", "encryptFstab", formattable_entry->blk_device,
+1733                                 formattable_entry->mount_point, "true" /* shouldFormat */,
+1734                                 formattable_entry->fs_type,
+1735                                 formattable_entry->fs_mgr_flags.is_zoned ? "true" : "false",
+1736                                 std::to_string(formattable_entry->length),
+1737                                 android::base::Join(formattable_entry->user_devices, ' '),
+1738                                 android::base::Join(formattable_entry->device_aliased, ' ')},
+1739                                nullptr)) {
+1740                      LERROR << "Encryption failed";
+1741                  } else {
+1742                      userdata_mounted = true;
+1743                      continue;
+1744                  }
+1745              }
+1746  
+1747              if (fs_mgr_do_format(*formattable_entry) == 0) {
+1748                  // Let's replay the mount actions.
+1749                  i = top_idx - 1;
+1750                  continue;
+1751              } else {
+1752                  LERROR << __FUNCTION__ << "(): Format failed. "
+1753                         << "Suggest recovery...";
+1754                  encryptable = FS_MGR_MNTALL_DEV_NEEDS_RECOVERY;
+1755                  continue;
+1756              }
+1757          }
+
+=== [G] only call site of fs_mgr_do_format in fs_mgr.cpp ===
+  _ai3t/src_fsmgr/fs_mgr.cpp:1747:            if (fs_mgr_do_format(*formattable_entry) == 0) {
+  _ai3t/src_fsmgr/fs_mgr.cpp:1747:            if (fs_mgr_do_format(*formattable_entry) == 0) {
+  _ai3t/src_fsmgr/fs_mgr_format.cpp:194:int fs_mgr_do_format(const FstabEntry& entry) {
+  _ai3t/src_fsmgr/fs_mgr_roots.cpp:128:        if (fs_mgr_do_format(*rec) != 0) {
+
+=== [H] SELinux : init/selinux.cpp permissive detection + FATAL paths ===
+ 100  
+ 101  enum EnforcingStatus { SELINUX_PERMISSIVE, SELINUX_ENFORCING };
+ 102  
+ 103  EnforcingStatus StatusFromProperty() {
+ 104      std::string value;
+ 105      if (android::fs_mgr::GetKernelCmdline("androidboot.selinux", &value) && value == "permissive") {
+ 106          return SELINUX_PERMISSIVE;
+ 107      }
+ 108      if (android::fs_mgr::GetBootconfig("androidboot.selinux", &value) && value == "permissive") {
+ 109          return SELINUX_PERMISSIVE;
+ 110      }
+ 111      return SELINUX_ENFORCING;
+ 112  }
+ 113  
+ 114  bool IsEnforcing() {
+ 115      if (ALLOW_PERMISSIVE_SELINUX) {
+ 116          return StatusFromProperty() == SELINUX_ENFORCING;
+ 117      }
+ 118      return true;
+ 119  }
+ 120  
+...
+ 646  static void LoadSelinuxPolicy(std::string& policy) {
+ 647      LOG(INFO) << "Loading SELinux policy";
+ 648  
+ 649      set_selinuxmnt("/sys/fs/selinux");
+ 650      if (security_load_policy(policy.data(), policy.size()) < 0) {
+ 651          PLOG(FATAL) << "SELinux:  Could not load policy";
+ 652      }
+ 653  }
+
+=== END ===

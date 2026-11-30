@@ -1,0 +1,5 @@
+### device re-check before writing the report  2026-12-01 01:30:12    
+--- adb devices ---
+List of devices attached
+
+--- fastboot devices ---

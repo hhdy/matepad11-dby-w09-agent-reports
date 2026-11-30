@@ -1,0 +1,46 @@
+### CANDIDATE D (host-only diagnostic build) - independent verification
+captured 2026-12-01 01:30:25    
+NOT FLASHED. Device was not reachable at build time (see raw/A_DEVICE_RECHECK.txt).
+
+--- artifacts ---
+b5d08ef9635c4cf090ce361a4be4c2db183efbec6428f3502fe82ef9a55b1721 *_ai3t/out/boot_candidateD_selinux_enforcing.img
+62a96bdd262c06d0847aeed3d20b5df17a06e34a1475f5219361a19e9a96e56c *_ai3t/out/ramdisk_candidateD_metadata_nofail.img
+-rw-r--r-- 1 Administrator 197108 100663296 Dec  1 01:25 _ai3t/out/boot_candidateD_selinux_enforcing.img
+-rw-r--r-- 1 Administrator 197108   2097152 Dec  1 01:25 _ai3t/out/ramdisk_candidateD_metadata_nofail.img
+
+--- inputs (unchanged originals) ---
+08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446 *_build/out/boot_qcom_geni_earlycon_a17_v35.img
+3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9 *_build/out/ramdisk_noformat_a17_v35.img
+
+--- partition limits read from the device on 2026-11-30 (AI2, commit 771c0b5b) ---
+boot     0x6000000 = 100663296 ; candidate boot    100663296
+ramdisk  0x200000  =   2097152 ; candidate ramdisk 2097152
+
+--- boot cmdline, before / after ---
+before (410 B):
+  earlycon=qcom_geni,0xa90000 androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 reboot=panic_warm ignore_loglevel panic=0 androidboot.selinux=permissive androidboot.force_normal_boot=1 console=tty0 regulator_ignore_unused pd_ignore_unused clk_ignore_unused nokaslr androidboot.boot_devices=soc/1d84000.ufshc androidboot.vbmeta.device_state=unlocked
+after  (409 B):
+  earlycon=qcom_geni,0xa90000 androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 reboot=panic_warm ignore_loglevel panic=0 androidboot.selinux=enforcing androidboot.force_normal_boot=1 console=tty0 regulator_ignore_unused pd_ignore_unused clk_ignore_unused nokaslr androidboot.boot_devices=soc/1d84000.ufshc androidboot.vbmeta.device_state=unlocked
+
+only difference:
+  removed token: androidboot.selinux=permissive
+  added   token: androidboot.selinux=enforcing
+  'permissive' still present anywhere in image: False
+
+--- ramdisk fstab, before / after (metadata line only) ---
+before: wait,first_stage_mount,check
+after : wait,first_stage_mount,nofail
+21:/dev/block/by-name/metadata    /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,nofail
+
+--- what was deliberately NOT touched ---
+  * dtbo partition                     : not read, not written
+  * DTB inside the boot image          : byte-identical (Android 17 init never reads
+                                         /proc/device-tree/firmware/android/fstab, see B_AOSP_SOURCE_ORDER.txt)
+  * kernel                             : byte-identical (cmdline lives in the v2 header, not in the kernel)
+  * system / vendor / odm / cust images: not rebuilt
+
+--- byte-level proof that only the cmdline field changed in the boot image ---
+  differing byte offsets: 198 of 100663296
+  span: 268 .. 473  (cmdline field is 64..575)
+  all inside cmdline field: True
+=== END ===

@@ -1,0 +1,60 @@
+### SUPER LP / SNAPSHOT STATIC AUDIT
+image=D:/Downloads/super_a17_aosp_v35_qsee_cma.img
+expanded=7516192768 bytes  sparse_segments=113
+
+--- geometry (offset 4096, LpMetadataGeometry) ---
+magic=b'gDla' struct_size=52 metadata_max_size=65536 metadata_slot_count=2 logical_block_size=4096
+
+--- metadata header (offset 12288) ---
+magic=0x414c5030 (LPA ) version=10.0 header_size=128
+tables: partitions off=0 n=4 es=52 | extents off=208 n=4 es=24 | groups off=304 n=2 es=48 | blockdev off=400 n=1 es=64
+
+--- partitions ---
+  cust             attrs=0x00000001 first_extent_index=0   num_extents=1 group_index=1
+  odm              attrs=0x00000001 first_extent_index=1   num_extents=1 group_index=1
+  system           attrs=0x00000001 first_extent_index=2   num_extents=1 group_index=1
+  vendor           attrs=0x00000001 first_extent_index=3   num_extents=1 group_index=1
+
+--- extents (sector 512 B, target_data is relative to the super partition start) ---
+  cust             ext0 num_sectors=15672      type=0 target_data=2048      source=0  -> byte offset 1048576, 8024064 bytes
+  odm              ext0 num_sectors=100768     type=0 target_data=18432     source=0  -> byte offset 9437184, 51593216 bytes
+  system           ext0 num_sectors=3720272    type=0 target_data=120832    source=0  -> byte offset 61865984, 1904779264 bytes
+  vendor           ext0 num_sectors=2205144    type=0 target_data=3842048   source=0  -> byte offset 1967128576, 1129033728 bytes
+
+--- groups ---
+  default          flags=0x00000000 maximum_size=0
+  qti_dynamic_partitions flags=0x00000000 maximum_size=7516192768
+
+--- block devices ---
+                   first_logical_sector=0 alignment=0 offset=0 size=0 (0.000 GiB)
+
+--- snapshot / COW indicators ---
+partition names: ['cust', 'odm', 'system', 'vendor']
+any name matching *-cow / *-snapshot / *_a / *_b : NONE
+group names: see above (no snapshot pseudo-group means the metadata was not produced by an OTA)
+
+NOTE: libsnapshot keeps merge state in /metadata/snapshot, not in the LP metadata.
+      LP metadata being snapshot-free only proves the super image itself is a static build.
+      The authoritative merge-state location (/metadata) is not readable in this round.
+
+--- fstab: ramdisk first stage (flashed ramdisk) ---
+   3: system                        /system        ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+   4: system                        /system        erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+   5: vendor                        /vendor        ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+   6: vendor                        /vendor        erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+  19: /dev/block/by-name/preavs     /vendor/preavs ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+  20: /dev/block/by-name/preavs     /vendor/preavs erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+  21: /dev/block/by-name/metadata   /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check
+
+--- fstab: vendor second stage (/vendor/etc/fstab.qcom of the flashed super) ---
+   9: /dev/block/bootdevice/by-name/log            /log               ext4     noatime,nosuid,nodev,noauto_da_alloc,commit=1,nodelalloc         wait,check,continue,nofail
+  16: /dev/block/bootdevice/by-name/userdata       /data              f2fs     noatime,nosuid,nodev,discard,fsync_mode=nobarrier,inline_data,inline_xattr     wait,check,formattable,quota,reservedsize=128M
+  19: /dev/block/bootdevice/by-name/cache          /cache             ext4    nosuid,nodev,noatime,barrier=1             wait,check,continue
+  20: /devices/platform/soc/msm_sdhc2/mmc_host*         /storage/sdcard1   vfat    nosuid,nodev         wait,voldmanaged=sdcard1:auto,noemulatedsd
+  21: /dev/block/bootdevice/by-name/frp            /frp               emmc    defaults                              defaults
+  22: /dev/block/bootdevice/by-name/dsp            /vendor/dsp        ext4    ro,nosuid,nodev,barrier=1                   wait
+  23: /dev/block/bootdevice/by-name/modem          /vendor/firmware_mnt          vfat    ro,shortname=lower,uid=1000,gid=1000,dmask=227,fmask=337,context=u:object_r:firmware_file:s0 wait
+  24: /dev/block/bootdevice/by-name/misc           /misc              emmc    defaults             defaults
+  25: /dev/block/bootdevice/by-name/bluetooth      /vendor/bt_firmware       vfat   ro,shortname=lower,uid=1002,gid=3002,dmask=227,fmask=337,context=u:object_r:bt_firmware_file:s0 wait
+  26: /devices/platform/soc/*.ssusb/*.dwc3/xhci-hcd.*.auto*     /storage/usbotg    vfat    nosuid,nodev         wait,voldmanaged=usbotg:auto
+  27: /dev/block/bootdevice/by-name/persist        /mnt/vendor/persist   ext4   noatime,nosuid,nodev,barrier=1           wait

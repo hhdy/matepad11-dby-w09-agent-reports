@@ -1,0 +1,15 @@
+### AI1_BOOT_REPAIR READ-ONLY PROBE  2026-12-01 01:16:41    
+host: PC-20251014WLPB
+fb: /d/Ëß£ÈîÅbl/assets/tools/fastboot.exe
+fastboot version 37.0.0-14910828
+Installed as D:\Ω‚À¯bl\assets\tools\fastboot.exe
+
+--- fastboot --help : fetch support ---
+11:                            Flash vendor_boot ramdisk, fetching the existing
+19: getvar NAME                Display given bootloader variable.
+46: snapshot-update cancel     On devices that support snapshot-based updates, cancel
+49: snapshot-update merge      On devices that support snapshot-based updates, finish
+52: fetch PARTITION OUT_FILE   Fetch a partition image from the device.
+
+--- fastboot devices ---
+

@@ -1,0 +1,44 @@
+### liblp parse of a raw super image
+file=D:/Downloads/super_rb5_a15.img container=android-sparse size=12437225472 (11.583 GiB)
+geometry magic=b'gDla' struct_size=52 metadata_max_size=65536 slot_count=3 logical_block=4096
+metadata at 12288 version=10.2 header_size=256
+partitions=12 extents=6 groups=3 block_devices=1
+
+NAME                            BYTES  ATTRS          EXTENTS
+system_a                    610869248  0x00000001    1
+system_b                            0  0x00000001    0
+vendor_a                     94855168  0x00000001    1
+vendor_b                            0  0x00000001    0
+system_ext_a                 84316160  0x00000001    1
+system_ext_b                        0  0x00000001    0
+product_a                   183599104  0x00000001    1
+product_b                           0  0x00000001    0
+system_dlkm_a                   40960  0x00000001    1
+system_dlkm_b                       0  0x00000001    0
+vendor_dlkm_a                   40960  0x00000001    1
+vendor_dlkm_b                       0  0x00000001    0
+
+--- per-partition first bytes (filesystem magic) ---
+  system_a                 off=     1048576 len=   610869248  erofs
+  system_b                 (no extents; empty slot)
+  vendor_a                 off=   612368384 len=    94855168  erofs
+  vendor_b                 (no extents; empty slot)
+  system_ext_a             off=   707788800 len=    84316160  erofs
+  system_ext_b             (no extents; empty slot)
+  product_a                off=   792723456 len=   183599104  erofs
+  product_b                (no extents; empty slot)
+  system_dlkm_a            off=   977272832 len=       40960  erofs
+  system_dlkm_b            (no extents; empty slot)
+  vendor_dlkm_a            off=   978321408 len=       40960  erofs
+  vendor_dlkm_b            (no extents; empty slot)
+
+--- groups ---
+  default                  flags=0x00000000 max_size=0
+  db_dynamic_partitions_a  flags=0x00000000 max_size=12433031168
+  db_dynamic_partitions_b  flags=0x00000000 max_size=12433031168
+
+--- block devices ---
+  <unnamed>                first_logical_sector=0 size=0 (0.000 GiB)
+
+--- names with slot suffix / snapshot markers ---
+   ['system_a', 'system_b', 'vendor_a', 'vendor_b', 'system_ext_a', 'system_ext_b', 'product_a', 'product_b', 'system_dlkm_a', 'system_dlkm_b', 'vendor_dlkm_a', 'vendor_dlkm_b']

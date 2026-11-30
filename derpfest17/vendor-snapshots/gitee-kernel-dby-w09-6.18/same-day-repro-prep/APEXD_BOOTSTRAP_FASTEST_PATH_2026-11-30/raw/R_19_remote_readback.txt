@@ -1,0 +1,36 @@
+== remote readback verification ==
+repo    : hhdy/matepad11-dby-w09-agent-reports
+branch  : derpfest17-wqsqw-v35-parity
+commit  : 2a2636b8579df18719bcb6359af0f1c086ec9521
+parent  : c966fd240c3d09c995387b43cb7ef0fb35c13f5d   (taskbook commit)
+tree    : cc10084253a76a1cc0542e8b7a3b23de1513d1e7
+method  : contents API (base64) -> decode -> byte compare, plus recompute git blob sha
+          and compare it with the sha the API reports
+scope   : 7 md + 9 raw = 16 files
+
+result  : 16/16 byte-identical (local == remote), recomputed blob sha == API sha
+          ALL_MATCH
+
+blob sha list (path : blob sha : bytes):
+  BOOT_RECOVERY_ROUTE_MATRIX.md                 f86f67b2c8086032c20fd0ad9748eae18c6e09b9   10087
+  EFFECTIVE_KMSG_RELABEL_POLICY.md              ad6a861e6b971a66c0296e18fc571af42c687ea7    9892
+  FINAL_NEXT_ACTION.md                          8726a0730b4b9fd258aac11b477a5312ca28ba78    6842
+  LOG_INFERENCE_CORRECTION.md                   0b33f3435f0e14f538af4131616a578b7d076d33    5859
+  LOOP2_AND_BOOTSTRAP_RUNTIME_CAPTURE_PLAN.md   4f7165d61e51341d99db43b0a670bbf77dc64a70    8307
+  SECOND_STAGE_INIT_IMPORT_AND_RAMDISK_LIFETIME.md  9c9cf299d2bc7a6f4009e5e6e64ff56e74c0fb73 8873
+  TARGET_APEXD_RC_AND_FD_ROUTE.md               4b8867db2538951707bd9f7c189a35732c318cfc    8852
+  raw/C_01_capture_when_adb.sh                  5aed713fe35a92ebfa243976b408cc594f745c55    1929
+  raw/R_11_cil_relabel_query.txt                324fa617052cf05125fb19b14b8b21ed09697d6a   13840
+  raw/R_12_apexd_rc_identity_and_text.txt       ca1dc650a8ab92b43630a05e8e5c27449d0d36a0    3082
+  raw/R_13_boot_ramdisk_import_facts.txt        5d5bb67521cb3cae56f1c62c200e0b3f5b49b589    5459
+  raw/R_14_init_import_and_selinux_literals.txt 020c63253ecdf0b6b17403166c3d61cd1426a803    2475
+  raw/R_15_binary_kmsg_logdw_literals.txt       cdb52cb91a2d24ac2d7fe042d08ccab975f3be5b    1030
+  raw/R_16_vbmeta_flags.txt                     3c2eabbb6ce106d2b2876c7343d443680e129eff    1563
+  raw/R_17_channel_policy_table.txt             6c4b1f8b419b6bd743272fb5a3824e05ddf7964e    1408
+  raw/R_18_loop2_payload_enumeration_reused.txt 4db8800416420dfc3fd993e8eb3e0b7168f20aaa    5733
+
+notes:
+  - every file is LF-only (CR count 0) so the raw endpoints cannot re-encode them
+  - raw/R_18 is the same blob as R_05 of the previous delivery (identical content,
+    reused intentionally: the 44-container enumeration has not changed)
+  - device was in fastboot the whole round; 0 flash / 0 erase / 0 format / 0 reboot

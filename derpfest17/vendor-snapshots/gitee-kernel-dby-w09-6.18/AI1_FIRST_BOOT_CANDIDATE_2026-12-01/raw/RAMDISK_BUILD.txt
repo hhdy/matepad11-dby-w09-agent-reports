@@ -1,0 +1,7 @@
+ramdisk: image_size=0x1a4000 sha256=611aabad21f18282c50e965f3f27899ba188d4262e7640581c2e820f53a28dde
+wrote build/CANDIDATE/ramdisk_t2_avb.img: vbmeta@0x1a4000 size=0x1cb partition=2097152
+ramdisk v0, page=2048, bytes=2097152; only fstab.qcom changed
+AVB 1.0 template/digest OK: baseline (1, 0, 1720320, 1720320, 459); T2 (1, 0, 1720320, 1720320, 459)
+== build/CANDIDATE/ramdisk_t2_avb.img footer=1.0 original=1720320 vbmeta_offset=1720320 vbmeta_size=459
+== build/CANDIDATE/ramdisk_t2_avb.img  flags=0 algorithm=0
+   hash: ramdisk image_size=1720320

@@ -1,0 +1,5 @@
+hash descriptor: name=boot image_size=16326656 alg=sha256 digest=5518083eca11540f7ee33ab0591355427aa3fac6628e88eb87f0f1f41bc3b120
+cmdline enforcing-token check: PASS
+cmdline: earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.usb swiotlb=2048 loop.max_part=7 reboot=panic_warm ignore_loglevel panic=0 androidboot.force_normal_boot=1 console=tty0 regulator_ignore_unused pd_ignore_unused clk_ignore_unused nokaslr androidboot.boot_devices=soc/1d84000.ufshc androidboot.vbmeta.device_state=unlocked
+boot sha256=69a96fa05b721f3e0bb33058446cc7d7b20f42c2b0dcaabe3f0f80e79aa04da6 bytes=100663296
+VERIFY PASS

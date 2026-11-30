@@ -1,0 +1,565 @@
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+======== HALs =========
+DM: device manifest. FM: framework manifest.
+FCM: framework compatibility matrix. DCM: device compatibility matrix.
+
+        FM               android.frameworks.cameraservice.service.ICameraService/default (@3)
+        FM               android.frameworks.cameraservice.service@2.2::ICameraService/default
+        FM               android.frameworks.devicestate.IDeviceStateService/default (@1)
+        FM               android.frameworks.location.altitude.IAltitudeService/default (@2)
+        FM               android.frameworks.sensorservice.ISensorManager/default (@1)
+        FM         DCM   android.frameworks.sensorservice@1.0::ISensorManager/default
+        FM               android.frameworks.stats.IStats/default (@2)
+        FM               android.frameworks.vibrator.IVibratorControlService/default (@1)
+             FCM         android.hardware.atrace@1.0::IAtraceDevice/default
+             FCM         android.hardware.audio.core.IConfig/default (@1)
+             FCM         android.hardware.audio.core.IConfig/default (@2)
+             FCM         android.hardware.audio.core.IConfig/default (@3)
+             FCM         android.hardware.audio.core.IConfig/default (@4)
+             FCM         android.hardware.audio.core.IModule/a2dp (@1)
+             FCM         android.hardware.audio.core.IModule/a2dp (@2)
+             FCM         android.hardware.audio.core.IModule/a2dp (@3)
+             FCM         android.hardware.audio.core.IModule/a2dp (@4)
+             FCM         android.hardware.audio.core.IModule/bluetooth (@1)
+             FCM         android.hardware.audio.core.IModule/bluetooth (@2)
+             FCM         android.hardware.audio.core.IModule/bluetooth (@3)
+             FCM         android.hardware.audio.core.IModule/bluetooth (@4)
+             FCM         android.hardware.audio.core.IModule/default (@1)
+             FCM         android.hardware.audio.core.IModule/default (@2)
+             FCM         android.hardware.audio.core.IModule/default (@3)
+             FCM         android.hardware.audio.core.IModule/default (@4)
+             FCM         android.hardware.audio.core.IModule/hearing_aid (@1)
+             FCM         android.hardware.audio.core.IModule/hearing_aid (@2)
+             FCM         android.hardware.audio.core.IModule/hearing_aid (@3)
+             FCM         android.hardware.audio.core.IModule/hearing_aid (@4)
+             FCM         android.hardware.audio.core.IModule/msd (@1)
+             FCM         android.hardware.audio.core.IModule/msd (@2)
+             FCM         android.hardware.audio.core.IModule/msd (@3)
+             FCM         android.hardware.audio.core.IModule/msd (@4)
+             FCM         android.hardware.audio.core.IModule/r_submix (@1)
+             FCM         android.hardware.audio.core.IModule/r_submix (@2)
+             FCM         android.hardware.audio.core.IModule/r_submix (@3)
+             FCM         android.hardware.audio.core.IModule/r_submix (@4)
+             FCM         android.hardware.audio.core.IModule/stub (@1)
+             FCM         android.hardware.audio.core.IModule/stub (@2)
+             FCM         android.hardware.audio.core.IModule/stub (@3)
+             FCM         android.hardware.audio.core.IModule/stub (@4)
+             FCM         android.hardware.audio.core.IModule/usb (@1)
+             FCM         android.hardware.audio.core.IModule/usb (@2)
+             FCM         android.hardware.audio.core.IModule/usb (@3)
+             FCM         android.hardware.audio.core.IModule/usb (@4)
+             FCM         android.hardware.audio.effect.IFactory/default (@1)
+             FCM         android.hardware.audio.effect.IFactory/default (@2)
+             FCM         android.hardware.audio.effect.IFactory/default (@3)
+             FCM         android.hardware.audio.effect.IFactory/default (@4)
+             FCM         android.hardware.audio.effect@6.0::IEffectsFactory/default
+   DM        FCM         android.hardware.audio.effect@7.0::IEffectsFactory/default
+             FCM         android.hardware.audio.sounddose.ISoundDoseFactory/default (@1)
+             FCM         android.hardware.audio.sounddose.ISoundDoseFactory/default (@2)
+             FCM         android.hardware.audio.sounddose.ISoundDoseFactory/default (@3)
+             FCM         android.hardware.audio@6.0::IDevicesFactory/default
+   DM        FCM         android.hardware.audio@7.0::IDevicesFactory/default
+             FCM         android.hardware.audio@7.1::IDevicesFactory/default
+             FCM         android.hardware.authsecret.IAuthSecret/default (@1)
+             FCM         android.hardware.authsecret@1.0::IAuthSecret/default
+             FCM         android.hardware.automotive.audiocontrol.IAudioControl/default (@1)
+             FCM         android.hardware.automotive.audiocontrol.IAudioControl/default (@2)
+             FCM         android.hardware.automotive.audiocontrol.IAudioControl/default (@3)
+             FCM         android.hardware.automotive.audiocontrol.IAudioControl/default (@4)
+             FCM         android.hardware.automotive.audiocontrol.IAudioControl/default (@5)
+             FCM         android.hardware.automotive.audiocontrol.IAudioControl/default (@6)
+             FCM         android.hardware.automotive.can.ICanController/default (@1)
+             FCM         android.hardware.automotive.can@1.0::ICanBus/.*
+             FCM         android.hardware.automotive.can@1.0::ICanController/.*
+             FCM         android.hardware.automotive.evs.IEvsEnumerator/[a-z]+/[0-9]+ (@1)
+             FCM         android.hardware.automotive.evs.IEvsEnumerator/[a-z]+/[0-9]+ (@2)
+             FCM         android.hardware.automotive.evs.IEvsEnumerator/default (@1)
+             FCM         android.hardware.automotive.evs@1.0::IEvsEnumerator/[a-z]+/[0-9]+
+             FCM         android.hardware.automotive.evs@1.0::IEvsEnumerator/default
+             FCM         android.hardware.automotive.evs@1.1::IEvsEnumerator/[a-z]+/[0-9]+
+             FCM         android.hardware.automotive.evs@1.1::IEvsEnumerator/default
+             FCM         android.hardware.automotive.ivn.IIvnAndroidDevice/default (@1)
+             FCM         android.hardware.automotive.occupant_awareness.IOccupantAwareness/default (@1)
+             FCM         android.hardware.automotive.remoteaccess.IRemoteAccess/default (@1)
+             FCM         android.hardware.automotive.remoteaccess.IRemoteAccess/default (@2)
+             FCM         android.hardware.automotive.vehicle.IVehicle/.* (@1)
+             FCM         android.hardware.automotive.vehicle.IVehicle/default (@1)
+             FCM         android.hardware.automotive.vehicle.IVehicle/default (@2)
+             FCM         android.hardware.automotive.vehicle.IVehicle/default (@3)
+             FCM         android.hardware.automotive.vehicle.IVehicle/default (@4)
+             FCM         android.hardware.automotive.vehicle@2.0::IVehicle/.*
+             FCM         android.hardware.biometrics.face.IFace/default (@2)
+             FCM         android.hardware.biometrics.face.IFace/default (@3)
+             FCM         android.hardware.biometrics.face.IFace/default (@4)
+             FCM         android.hardware.biometrics.face.IFace/default (@5)
+             FCM         android.hardware.biometrics.face.IFace/virtual (@3)
+             FCM         android.hardware.biometrics.face.IFace/virtual (@4)
+             FCM         android.hardware.biometrics.face.IFace/virtual (@5)
+             FCM         android.hardware.biometrics.face@1.0::IBiometricsFace/default
+             FCM         android.hardware.biometrics.fingerprint.IFingerprint/default (@2)
+             FCM         android.hardware.biometrics.fingerprint.IFingerprint/default (@3)
+             FCM         android.hardware.biometrics.fingerprint.IFingerprint/default (@4)
+             FCM         android.hardware.biometrics.fingerprint.IFingerprint/default (@5)
+             FCM         android.hardware.biometrics.fingerprint.IFingerprint/virtual (@3)
+             FCM         android.hardware.biometrics.fingerprint.IFingerprint/virtual (@4)
+             FCM         android.hardware.biometrics.fingerprint.IFingerprint/virtual (@5)
+             FCM         android.hardware.biometrics.fingerprint@2.1::IBiometricsFingerprint/default
+             FCM         android.hardware.biometrics.fingerprint@2.2::IBiometricsFingerprint/default
+             FCM         android.hardware.biometrics.fingerprint@2.3::IBiometricsFingerprint/default
+             FCM         android.hardware.bluetooth.IBluetoothHci/default (@1)
+             FCM         android.hardware.bluetooth.IBluetoothHci/hci[1-9][0-9]* (@1)
+             FCM         android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default (@2)
+             FCM         android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default (@3)
+             FCM         android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default (@4)
+             FCM         android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default (@5)
+             FCM         android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default (@6)
+             FCM         android.hardware.bluetooth.finder.IBluetoothFinder/default (@1)
+             FCM         android.hardware.bluetooth.gatt.IBluetoothGatt/default (@1)
+             FCM         android.hardware.bluetooth.lmp_event.IBluetoothLmpEvent/default (@1)
+             FCM         android.hardware.bluetooth.ranging.IBluetoothChannelSounding/default (@1)
+             FCM         android.hardware.bluetooth.ranging.IBluetoothChannelSounding/default (@2)
+             FCM         android.hardware.bluetooth.socket.IBluetoothSocket/default (@1)
+             FCM         android.hardware.bluetooth.socket.IBluetoothSocket/default (@2)
+             FCM         android.hardware.bluetooth.socket.IBluetoothSocket/lpp (@1)
+             FCM         android.hardware.bluetooth.socket.IBluetoothSocket/lpp (@2)
+             FCM         android.hardware.bluetooth@1.0::IBluetoothHci/default
+             FCM         android.hardware.bluetooth@1.1::IBluetoothHci/default
+             FCM         android.hardware.boot.IBootControl/default (@1)
+             FCM         android.hardware.boot@1.2::IBootControl/default
+             FCM         android.hardware.broadcastradio.IBroadcastRadio/.* (@1)
+             FCM         android.hardware.broadcastradio.IBroadcastRadio/.* (@2)
+             FCM         android.hardware.broadcastradio.IBroadcastRadio/.* (@3)
+             FCM         android.hardware.broadcastradio@1.0::IBroadcastRadioFactory/default
+             FCM         android.hardware.broadcastradio@1.1::IBroadcastRadioFactory/default
+             FCM         android.hardware.broadcastradio@2.0::IBroadcastRadio/.*
+             FCM         android.hardware.camera.provider.ICameraProvider/[^/]+/[0-9]+ (@1)
+             FCM         android.hardware.camera.provider.ICameraProvider/[^/]+/[0-9]+ (@2)
+             FCM         android.hardware.camera.provider.ICameraProvider/[^/]+/[0-9]+ (@3)
+             FCM         android.hardware.camera.provider.ICameraProvider/[^/]+/[0-9]+ (@4)
+             FCM         android.hardware.camera.provider@2.4::ICameraProvider/[^/]+/[0-9]+
+             FCM         android.hardware.camera.provider@2.5::ICameraProvider/[^/]+/[0-9]+
+             FCM         android.hardware.camera.provider@2.6::ICameraProvider/[^/]+/[0-9]+
+             FCM         android.hardware.camera.provider@2.7::ICameraProvider/[^/]+/[0-9]+
+             FCM         android.hardware.cas.IMediaCasService/default (@1)
+             FCM         android.hardware.cas@1.1::IMediaCasService/default
+   DM        FCM         android.hardware.cas@1.2::IMediaCasService/default
+             FCM         android.hardware.confirmationui.IConfirmationUI/default (@1)
+             FCM         android.hardware.confirmationui@1.0::IConfirmationUI/default
+             FCM         android.hardware.contexthub.IContextHub/default (@1)
+             FCM         android.hardware.contexthub.IContextHub/default (@2)
+             FCM         android.hardware.contexthub.IContextHub/default (@3)
+             FCM         android.hardware.contexthub.IContextHub/default (@4)
+             FCM         android.hardware.contexthub.IContextHub/default (@5)
+             FCM         android.hardware.drm.IDrmFactory/.* (@1)
+             FCM         android.hardware.drm.IDrmFactory/.* (@2)
+   DM                    android.hardware.drm.IDrmFactory/clearkey (@1)
+             FCM         android.hardware.drm@1.3::ICryptoFactory/.*
+             FCM         android.hardware.drm@1.3::IDrmFactory/.*
+             FCM         android.hardware.drm@1.4::ICryptoFactory/.*
+             FCM         android.hardware.drm@1.4::IDrmFactory/.*
+             FCM         android.hardware.dumpstate.IDumpstateDevice/default (@1)
+             FCM         android.hardware.gatekeeper.IGatekeeper/default (@1)
+   DM        FCM         android.hardware.gatekeeper@1.0::IGatekeeper/default
+             FCM         android.hardware.gnss.IGnss/default (@2)
+             FCM         android.hardware.gnss.IGnss/default (@3)
+             FCM         android.hardware.gnss.IGnss/default (@4)
+             FCM         android.hardware.gnss.IGnss/default (@5)
+             FCM         android.hardware.gnss.IGnss/default (@6)
+             FCM         android.hardware.gnss.IGnss/default (@7)
+             FCM         android.hardware.gnss@2.0::IGnss/default
+             FCM         android.hardware.gnss@2.1::IGnss/default
+             FCM         android.hardware.graphics.allocator.IAllocator/default (@1)
+             FCM         android.hardware.graphics.allocator.IAllocator/default (@2)
+             FCM         android.hardware.graphics.allocator.IAllocator/default (@3)
+             FCM         android.hardware.graphics.allocator@2.0::IAllocator/default
+             FCM         android.hardware.graphics.allocator@3.0::IAllocator/default
+   DM        FCM         android.hardware.graphics.allocator@4.0::IAllocator/default
+             FCM         android.hardware.graphics.composer3.IComposer/default (@1)
+             FCM         android.hardware.graphics.composer3.IComposer/default (@2)
+             FCM         android.hardware.graphics.composer3.IComposer/default (@3)
+             FCM         android.hardware.graphics.composer3.IComposer/default (@4)
+             FCM         android.hardware.graphics.composer3.IComposer/default (@5)
+             FCM         android.hardware.graphics.composer@2.1::IComposer/default
+             FCM         android.hardware.graphics.composer@2.2::IComposer/default
+   DM        FCM         android.hardware.graphics.composer@2.3::IComposer/default
+             FCM         android.hardware.graphics.composer@2.4::IComposer/default
+             FCM         android.hardware.graphics.mapper@2.1::IMapper/default
+             FCM         android.hardware.graphics.mapper@3.0::IMapper/default
+   DM        FCM         android.hardware.graphics.mapper@4.0::IMapper/default
+             FCM         android.hardware.health.IHealth/default (@1)
+             FCM         android.hardware.health.IHealth/default (@2)
+   DM        FCM         android.hardware.health.IHealth/default (@3)
+             FCM         android.hardware.health.IHealth/default (@4)
+             FCM         android.hardware.health.IHealth/default (@5)
+             FCM         android.hardware.health.storage.IStorage/default (@1)
+             FCM         android.hardware.identity.IIdentityCredentialStore/default (@1)
+             FCM         android.hardware.identity.IIdentityCredentialStore/default (@2)
+             FCM         android.hardware.identity.IIdentityCredentialStore/default (@3)
+             FCM         android.hardware.identity.IIdentityCredentialStore/default (@4)
+             FCM         android.hardware.identity.IIdentityCredentialStore/default (@5)
+             FCM         android.hardware.input.processor.IInputProcessor/default (@1)
+             FCM         android.hardware.ir.IConsumerIr/default (@1)
+   DM        FCM         android.hardware.keymaster@3.0::IKeymasterDevice/default
+             FCM         android.hardware.keymaster@4.0::IKeymasterDevice/default
+             FCM         android.hardware.keymaster@4.0::IKeymasterDevice/strongbox
+             FCM         android.hardware.keymaster@4.1::IKeymasterDevice/default
+             FCM         android.hardware.keymaster@4.1::IKeymasterDevice/strongbox
+             FCM         android.hardware.light.ILights/default (@1)
+             FCM         android.hardware.light.ILights/default (@2)
+             FCM         android.hardware.light.ILights/default (@3)
+             FCM         android.hardware.macsec.IMacsecPskPlugin/default (@1)
+             FCM         android.hardware.media.c2.IComponentStore/default[0-9]* (@1)
+             FCM         android.hardware.media.c2.IComponentStore/default[0-9]* (@2)
+        FM               android.hardware.media.c2.IComponentStore/software (@2)
+             FCM         android.hardware.media.c2.IComponentStore/vendor[0-9]*_software (@1)
+             FCM         android.hardware.media.c2.IComponentStore/vendor[0-9]*_software (@2)
+             FCM         android.hardware.media.c2@1.0::IComponentStore/default[0-9]*
+             FCM         android.hardware.media.c2@1.0::IComponentStore/software
+             FCM         android.hardware.media.c2@1.0::IComponentStore/vendor[0-9]*_software
+             FCM         android.hardware.media.c2@1.0::IConfigurable/default
+             FCM         android.hardware.media.c2@1.0::IConfigurable/software
+             FCM         android.hardware.media.c2@1.1::IComponentStore/default[0-9]*
+             FCM         android.hardware.media.c2@1.1::IComponentStore/software
+             FCM         android.hardware.media.c2@1.1::IComponentStore/vendor[0-9]*_software
+             FCM         android.hardware.media.c2@1.2::IComponentStore/default[0-9]*
+        FM   FCM         android.hardware.media.c2@1.2::IComponentStore/software
+             FCM         android.hardware.media.c2@1.2::IComponentStore/vendor[0-9]*_software
+             FCM         android.hardware.media.omx@1.0::IOmx/default
+             FCM         android.hardware.media.omx@1.0::IOmxStore/default
+             FCM         android.hardware.memtrack.IMemtrack/default (@1)
+             FCM         android.hardware.motioncontext.IMotionContext/default (@1)
+             FCM         android.hardware.net.nlinterceptor.IInterceptor/default (@1)
+             FCM         android.hardware.neuralnetworks.IDevice/.* (@1)
+             FCM         android.hardware.neuralnetworks.IDevice/.* (@2)
+             FCM         android.hardware.neuralnetworks.IDevice/.* (@3)
+             FCM         android.hardware.neuralnetworks.IDevice/.* (@4)
+             FCM         android.hardware.neuralnetworks@1.0::IDevice/.*
+             FCM         android.hardware.neuralnetworks@1.1::IDevice/.*
+             FCM         android.hardware.neuralnetworks@1.2::IDevice/.*
+             FCM         android.hardware.neuralnetworks@1.3::IDevice/.*
+             FCM         android.hardware.nfc.INfc/default (@1)
+             FCM         android.hardware.nfc.INfc/default (@2)
+             FCM         android.hardware.nfc@1.2::INfc/default
+             FCM         android.hardware.npu.IScheduling/default (@1)
+             FCM         android.hardware.oemlock.IOemLock/default (@1)
+             FCM         android.hardware.oemlock@1.0::IOemLock/default
+             FCM         android.hardware.power.IPower/default (@2)
+             FCM         android.hardware.power.IPower/default (@3)
+             FCM         android.hardware.power.IPower/default (@4)
+   DM        FCM         android.hardware.power.IPower/default (@5)
+             FCM         android.hardware.power.IPower/default (@6)
+             FCM         android.hardware.power.IPower/default (@7)
+             FCM         android.hardware.power.stats.IPowerStats/default (@1)
+   DM        FCM         android.hardware.power.stats.IPowerStats/default (@2)
+             FCM         android.hardware.radio.config.IRadioConfig/default (@1)
+             FCM         android.hardware.radio.config.IRadioConfig/default (@2)
+             FCM         android.hardware.radio.config.IRadioConfig/default (@3)
+             FCM         android.hardware.radio.config.IRadioConfig/default (@4)
+             FCM         android.hardware.radio.config.IRadioConfig/default (@5)
+             FCM         android.hardware.radio.config@1.1::IRadioConfig/default
+             FCM         android.hardware.radio.config@1.3::IRadioConfig/default
+             FCM         android.hardware.radio.data.IRadioData/slot1 (@1)
+             FCM         android.hardware.radio.data.IRadioData/slot1 (@2)
+             FCM         android.hardware.radio.data.IRadioData/slot1 (@3)
+             FCM         android.hardware.radio.data.IRadioData/slot1 (@4)
+             FCM         android.hardware.radio.data.IRadioData/slot1 (@5)
+             FCM         android.hardware.radio.data.IRadioData/slot2 (@1)
+             FCM         android.hardware.radio.data.IRadioData/slot2 (@2)
+             FCM         android.hardware.radio.data.IRadioData/slot2 (@3)
+             FCM         android.hardware.radio.data.IRadioData/slot2 (@4)
+             FCM         android.hardware.radio.data.IRadioData/slot2 (@5)
+             FCM         android.hardware.radio.data.IRadioData/slot3 (@1)
+             FCM         android.hardware.radio.data.IRadioData/slot3 (@2)
+             FCM         android.hardware.radio.data.IRadioData/slot3 (@3)
+             FCM         android.hardware.radio.data.IRadioData/slot3 (@4)
+             FCM         android.hardware.radio.data.IRadioData/slot3 (@5)
+             FCM         android.hardware.radio.ims.IRadioIms/slot1 (@1)
+             FCM         android.hardware.radio.ims.IRadioIms/slot1 (@2)
+             FCM         android.hardware.radio.ims.IRadioIms/slot1 (@3)
+             FCM         android.hardware.radio.ims.IRadioIms/slot1 (@4)
+             FCM         android.hardware.radio.ims.IRadioIms/slot2 (@1)
+             FCM         android.hardware.radio.ims.IRadioIms/slot2 (@2)
+             FCM         android.hardware.radio.ims.IRadioIms/slot2 (@3)
+             FCM         android.hardware.radio.ims.IRadioIms/slot2 (@4)
+             FCM         android.hardware.radio.ims.IRadioIms/slot3 (@1)
+             FCM         android.hardware.radio.ims.IRadioIms/slot3 (@2)
+             FCM         android.hardware.radio.ims.IRadioIms/slot3 (@3)
+             FCM         android.hardware.radio.ims.IRadioIms/slot3 (@4)
+             FCM         android.hardware.radio.ims.media.IImsMedia/default (@1)
+             FCM         android.hardware.radio.ims.media.IImsMedia/default (@2)
+             FCM         android.hardware.radio.ims.media.IImsMedia/default (@3)
+             FCM         android.hardware.radio.ims.media.IImsMedia/default (@4)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot1 (@1)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot1 (@2)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot1 (@3)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot1 (@4)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot1 (@5)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot2 (@1)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot2 (@2)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot2 (@3)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot2 (@4)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot2 (@5)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot3 (@1)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot3 (@2)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot3 (@3)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot3 (@4)
+             FCM         android.hardware.radio.messaging.IRadioMessaging/slot3 (@5)
+             FCM         android.hardware.radio.modem.IRadioModem/slot1 (@1)
+             FCM         android.hardware.radio.modem.IRadioModem/slot1 (@2)
+             FCM         android.hardware.radio.modem.IRadioModem/slot1 (@3)
+             FCM         android.hardware.radio.modem.IRadioModem/slot1 (@4)
+             FCM         android.hardware.radio.modem.IRadioModem/slot1 (@5)
+             FCM         android.hardware.radio.modem.IRadioModem/slot2 (@1)
+             FCM         android.hardware.radio.modem.IRadioModem/slot2 (@2)
+             FCM         android.hardware.radio.modem.IRadioModem/slot2 (@3)
+             FCM         android.hardware.radio.modem.IRadioModem/slot2 (@4)
+             FCM         android.hardware.radio.modem.IRadioModem/slot2 (@5)
+             FCM         android.hardware.radio.modem.IRadioModem/slot3 (@1)
+             FCM         android.hardware.radio.modem.IRadioModem/slot3 (@2)
+             FCM         android.hardware.radio.modem.IRadioModem/slot3 (@3)
+             FCM         android.hardware.radio.modem.IRadioModem/slot3 (@4)
+             FCM         android.hardware.radio.modem.IRadioModem/slot3 (@5)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot1 (@1)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot1 (@2)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot1 (@3)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot1 (@4)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot1 (@5)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot2 (@1)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot2 (@2)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot2 (@3)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot2 (@4)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot2 (@5)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot3 (@1)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot3 (@2)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot3 (@3)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot3 (@4)
+             FCM         android.hardware.radio.network.IRadioNetwork/slot3 (@5)
+             FCM         android.hardware.radio.sap.ISap/slot1 (@1)
+             FCM         android.hardware.radio.sap.ISap/slot2 (@1)
+             FCM         android.hardware.radio.sap.ISap/slot3 (@1)
+             FCM         android.hardware.radio.sim.IRadioSim/slot1 (@1)
+             FCM         android.hardware.radio.sim.IRadioSim/slot1 (@2)
+             FCM         android.hardware.radio.sim.IRadioSim/slot1 (@3)
+             FCM         android.hardware.radio.sim.IRadioSim/slot1 (@4)
+             FCM         android.hardware.radio.sim.IRadioSim/slot1 (@5)
+             FCM         android.hardware.radio.sim.IRadioSim/slot2 (@1)
+             FCM         android.hardware.radio.sim.IRadioSim/slot2 (@2)
+             FCM         android.hardware.radio.sim.IRadioSim/slot2 (@3)
+             FCM         android.hardware.radio.sim.IRadioSim/slot2 (@4)
+             FCM         android.hardware.radio.sim.IRadioSim/slot2 (@5)
+             FCM         android.hardware.radio.sim.IRadioSim/slot3 (@1)
+             FCM         android.hardware.radio.sim.IRadioSim/slot3 (@2)
+             FCM         android.hardware.radio.sim.IRadioSim/slot3 (@3)
+             FCM         android.hardware.radio.sim.IRadioSim/slot3 (@4)
+             FCM         android.hardware.radio.sim.IRadioSim/slot3 (@5)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot1 (@1)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot1 (@2)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot1 (@3)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot1 (@4)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot1 (@5)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot2 (@1)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot2 (@2)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot2 (@3)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot2 (@4)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot2 (@5)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot3 (@1)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot3 (@2)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot3 (@3)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot3 (@4)
+             FCM         android.hardware.radio.voice.IRadioVoice/slot3 (@5)
+             FCM         android.hardware.radio@1.2::ISap/slot1
+             FCM         android.hardware.radio@1.2::ISap/slot2
+             FCM         android.hardware.radio@1.6::IRadio/slot1
+             FCM         android.hardware.radio@1.6::IRadio/slot2
+             FCM         android.hardware.radio@1.6::IRadio/slot3
+             FCM         android.hardware.rebootescrow.IRebootEscrow/default (@1)
+             FCM         android.hardware.renderscript@1.0::IDevice/default
+             FCM         android.hardware.secure_element.ISecureElement/SIM[1-9][0-9]* (@1)
+             FCM         android.hardware.secure_element.ISecureElement/eSE[1-9][0-9]* (@1)
+             FCM         android.hardware.secure_element@1.0::ISecureElement/SIM[1-9][0-9]*
+             FCM         android.hardware.secure_element@1.0::ISecureElement/eSE[1-9][0-9]*
+             FCM         android.hardware.secure_element@1.1::ISecureElement/SIM[1-9][0-9]*
+             FCM         android.hardware.secure_element@1.1::ISecureElement/eSE[1-9][0-9]*
+             FCM         android.hardware.secure_element@1.2::ISecureElement/SIM[1-9][0-9]*
+             FCM         android.hardware.secure_element@1.2::ISecureElement/eSE[1-9][0-9]*
+             FCM         android.hardware.security.authgraph.IAuthGraphKeyExchange/nonsecure (@1)
+             FCM         android.hardware.security.keymint.IKeyMintDevice/default (@1)
+             FCM         android.hardware.security.keymint.IKeyMintDevice/default (@2)
+             FCM         android.hardware.security.keymint.IKeyMintDevice/default (@3)
+             FCM         android.hardware.security.keymint.IKeyMintDevice/default (@4)
+             FCM         android.hardware.security.keymint.IKeyMintDevice/default (@5)
+             FCM         android.hardware.security.keymint.IKeyMintDevice/strongbox (@1)
+             FCM         android.hardware.security.keymint.IKeyMintDevice/strongbox (@2)
+             FCM         android.hardware.security.keymint.IKeyMintDevice/strongbox (@3)
+             FCM         android.hardware.security.keymint.IKeyMintDevice/strongbox (@4)
+             FCM         android.hardware.security.keymint.IKeyMintDevice/strongbox (@5)
+             FCM         android.hardware.security.keymint.IRemotelyProvisionedComponent/default (@1)
+             FCM         android.hardware.security.keymint.IRemotelyProvisionedComponent/default (@2)
+             FCM         android.hardware.security.keymint.IRemotelyProvisionedComponent/default (@3)
+             FCM         android.hardware.security.keymint.IRemotelyProvisionedComponent/strongbox (@1)
+             FCM         android.hardware.security.keymint.IRemotelyProvisionedComponent/strongbox (@2)
+             FCM         android.hardware.security.keymint.IRemotelyProvisionedComponent/strongbox (@3)
+             FCM         android.hardware.security.keymint.IRemotelyProvisionedComponent/widevine (@1)
+             FCM         android.hardware.security.keymint.IRemotelyProvisionedComponent/widevine (@2)
+             FCM         android.hardware.security.keymint.IRemotelyProvisionedComponent/widevine (@3)
+             FCM         android.hardware.security.secretkeeper.ISecretkeeper/default (@1)
+             FCM         android.hardware.security.secretkeeper.ISecretkeeper/default (@2)
+             FCM         android.hardware.security.secretkeeper.ISecretkeeper/nonsecure (@1)
+             FCM         android.hardware.security.secretkeeper.ISecretkeeper/nonsecure (@2)
+             FCM         android.hardware.security.secureclock.ISecureClock/default (@1)
+             FCM         android.hardware.security.see.authmgr.IAuthMgrAuthorization/default (@1)
+             FCM         android.hardware.security.see.devicestate.IDeviceState/default (@1)
+             FCM         android.hardware.security.see.hwcrypto.IHwCryptoKey/default (@1)
+             FCM         android.hardware.security.see.storage.ISecureStorage/default (@1)
+             FCM         android.hardware.security.sharedsecret.ISharedSecret/.* (@1)
+             FCM         android.hardware.security.sharedsecret.ISharedSecret/default (@1)
+             FCM         android.hardware.security.sharedsecret.ISharedSecret/strongbox (@1)
+             FCM         android.hardware.security.timestamp.ITimeStamper/default (@1)
+             FCM         android.hardware.sensors.ISensors/default (@1)
+             FCM         android.hardware.sensors.ISensors/default (@2)
+             FCM         android.hardware.sensors.ISensors/default (@3)
+             FCM         android.hardware.sensors@1.0::ISensors/default
+             FCM         android.hardware.sensors@2.0::ISensors/default
+             FCM         android.hardware.sensors@2.1::ISensors/default
+             FCM         android.hardware.soundtrigger3.ISoundTriggerHw/default (@1)
+             FCM         android.hardware.soundtrigger3.ISoundTriggerHw/default (@2)
+             FCM         android.hardware.soundtrigger3.ISoundTriggerHw/default (@3)
+             FCM         android.hardware.soundtrigger3.ISoundTriggerHw/default (@4)
+             FCM         android.hardware.soundtrigger@2.3::ISoundTriggerHw/default
+             FCM         android.hardware.tetheroffload.IOffload/default (@1)
+             FCM         android.hardware.tetheroffload.config@1.0::IOffloadConfig/default
+             FCM         android.hardware.tetheroffload.control@1.1::IOffloadControl/default
+             FCM         android.hardware.thermal.IThermal/default (@1)
+             FCM         android.hardware.thermal.IThermal/default (@2)
+             FCM         android.hardware.thermal.IThermal/default (@3)
+             FCM         android.hardware.thermal@2.0::IThermal/default
+             FCM         android.hardware.threadnetwork.IThreadChip/chip[0-9]+ (@1)
+             FCM         android.hardware.tv.cec@1.0::IHdmiCec/default
+             FCM         android.hardware.tv.cec@1.1::IHdmiCec/default
+             FCM         android.hardware.tv.hdmi.cec.IHdmiCec/default (@1)
+             FCM         android.hardware.tv.hdmi.connection.IHdmiConnection/default (@1)
+             FCM         android.hardware.tv.hdmi.earc.IEArc/default (@1)
+             FCM         android.hardware.tv.input.ITvInput/default (@1)
+             FCM         android.hardware.tv.input.ITvInput/default (@2)
+             FCM         android.hardware.tv.input.ITvInput/default (@3)
+             FCM         android.hardware.tv.input@1.0::ITvInput/default
+             FCM         android.hardware.tv.mediaquality.IMediaQuality/default (@1)
+             FCM         android.hardware.tv.mediaquality.IMediaQuality/default (@2)
+             FCM         android.hardware.tv.tuner.ITuner/default (@1)
+             FCM         android.hardware.tv.tuner.ITuner/default (@2)
+             FCM         android.hardware.tv.tuner.ITuner/default (@3)
+             FCM         android.hardware.tv.tuner@1.0::ITuner/default
+             FCM         android.hardware.tv.tuner@1.1::ITuner/default
+             FCM         android.hardware.usb.IUsb/default (@1)
+             FCM         android.hardware.usb.IUsb/default (@2)
+             FCM         android.hardware.usb.IUsb/default (@3)
+             FCM         android.hardware.usb.IUsb/default (@4)
+             FCM         android.hardware.usb.gadget.IUsbGadget/default (@1)
+             FCM         android.hardware.usb.gadget.IUsbGadget/default (@2)
+             FCM         android.hardware.usb.gadget@1.0::IUsbGadget/default
+             FCM         android.hardware.usb.gadget@1.1::IUsbGadget/default
+             FCM         android.hardware.usb.gadget@1.2::IUsbGadget/default
+             FCM         android.hardware.usb@1.0::IUsb/default
+             FCM         android.hardware.usb@1.1::IUsb/default
+             FCM         android.hardware.usb@1.2::IUsb/default
+             FCM         android.hardware.usb@1.3::IUsb/default
+             FCM         android.hardware.uwb.IUwb/default (@1)
+             FCM         android.hardware.vibrator.IVibrator/default (@1)
+             FCM         android.hardware.vibrator.IVibrator/default (@2)
+             FCM         android.hardware.vibrator.IVibrator/default (@3)
+             FCM         android.hardware.vibrator.IVibrator/default (@4)
+             FCM         android.hardware.vibrator.IVibratorManager/default (@1)
+             FCM         android.hardware.vibrator.IVibratorManager/default (@2)
+             FCM         android.hardware.vibrator.IVibratorManager/default (@3)
+             FCM         android.hardware.vibrator.IVibratorManager/default (@4)
+             FCM         android.hardware.virtualization.capabilities.IVmCapabilitiesService/default (@1)
+             FCM         android.hardware.virtualization.capabilities.IVmCapabilitiesService/noop (@1)
+             FCM         android.hardware.weaver.IWeaver/default (@1)
+             FCM         android.hardware.weaver.IWeaver/default (@2)
+             FCM         android.hardware.weaver.IWeaver/default (@3)
+             FCM         android.hardware.weaver@1.0::IWeaver/default
+             FCM         android.hardware.wifi.IWifi/default (@1)
+             FCM         android.hardware.wifi.IWifi/default (@2)
+             FCM         android.hardware.wifi.IWifi/default (@3)
+             FCM         android.hardware.wifi.IWifi/default (@4)
+             FCM         android.hardware.wifi.hostapd.IHostapd/default (@1)
+             FCM         android.hardware.wifi.hostapd.IHostapd/default (@2)
+             FCM         android.hardware.wifi.hostapd.IHostapd/default (@3)
+             FCM         android.hardware.wifi.supplicant.ISupplicant/default (@1)
+             FCM         android.hardware.wifi.supplicant.ISupplicant/default (@2)
+             FCM         android.hardware.wifi.supplicant.ISupplicant/default (@3)
+             FCM         android.hardware.wifi.supplicant.ISupplicant/default (@4)
+             FCM         android.hardware.wifi.supplicant.ISupplicant/default (@5)
+             FCM         android.hardware.wifi@1.3::IWifi/default
+             FCM         android.hardware.wifi@1.4::IWifi/default
+             FCM         android.hardware.wifi@1.5::IWifi/default
+             FCM         android.hardware.wifi@1.6::IWifi/default
+                   DCM   android.hidl.allocator@1.0::IAllocator/ashmem
+                   DCM   android.hidl.manager@1.0::IServiceManager/default
+        FM         DCM   android.hidl.memory@1.0::IMapper/ashmem
+                   DCM   android.hidl.token@1.0::ITokenManager/default
+        FM               android.system.keystore2.IKeystoreService/default (@6)
+        FM               android.system.net.netd.INetd/default (@1)
+        FM               android.system.net.netd@1.1::INetd/default
+        FM               android.system.suspend.ISystemSuspend/default (@1)
+        FM               android.system.vold.IVold/default (@1)
+        FM               android.system.wifi.keystore@1.0::IKeystore/default
+             FCM         mapper@5.0/.*
+
+======== Device HAL Manifest =========
+<manifest version="9.0" type="device" target-level="7">
+    <sepolicy>
+        <version>202504</version>
+    </sepolicy>
+</manifest>
+======== Framework HAL Manifest =========
+<manifest version="9.0" type="framework">
+    <system-sdk>
+        <version>29</version>
+        <version>30</version>
+        <version>31</version>
+        <version>32</version>
+        <version>33</version>
+        <version>34</version>
+        <version>35</version>
+        <version>36</version>
+        <version>37</version>
+    </system-sdk>
+</manifest>
+======== Device Compatibility Matrix =========
+<compatibility-matrix version="9.0" type="device">
+    <system-sdk>
+        <version>35</version>
+    </system-sdk>
+</compatibility-matrix>
+======== Framework Compatibility Matrix =========
+<compatibility-matrix version="9.0" type="framework" level="7">
+    <sepolicy>
+        <kernel-sepolicy-version>30</kernel-sepolicy-version>
+        <sepolicy-version>31.0</sepolicy-version>
+        <sepolicy-version>32.0</sepolicy-version>
+        <sepolicy-version>33.0</sepolicy-version>
+        <sepolicy-version>34.0</sepolicy-version>
+        <sepolicy-version>202404</sepolicy-version>
+        <sepolicy-version>202504</sepolicy-version>
+        <sepolicy-version>202604</sepolicy-version>
+    </sepolicy>
+    <avb>
+        <vbmeta-version>1.0</vbmeta-version>
+    </avb>
+</compatibility-matrix>
+======== Runtime Info =========
+kernel = Linux/PC-20251014WLPB/6.6.114.1-microsoft-standard-WSL2/#1 SMP PREEMPT_DYNAMIC Mon Dec  1 20:46:23 UTC 2025/aarch64;0.0/0.0;kernelSepolicyVersion = 0;
+#CONFIG's loaded = 3118;
+
+======== Summary =========
+Device Manifest?    GOOD
+Device Matrix?      GOOD
+Framework Manifest? GOOD
+Framework Matrix?   GOOD
+Device HAL Manifest <==> Framework Compatibility Matrix? GOOD
+Framework HAL Manifest <==> Device Compatibility Matrix? GOOD
+Runtime info <==> Framework Compatibility Matrix?        INCOMPATIBLE, kernelSepolicyVersion = 0 but required >= 30
+VintfObject::checkCompatibility?                         INCOMPATIBLE, Runtime info and framework compatibility matrix are incompatible: kernelSepolicyVersion = 0 but required >= 30
+VintfObject::CheckDeprecation (against device manifest) (w/o hidlmetadata)? GOOD

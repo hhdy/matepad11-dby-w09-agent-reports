@@ -1,0 +1,1850 @@
+T2_START 2026-11-30T20:15:41Z
+vendor/scripts/build_t2.sh: line 3: set: pipefail: invalid option name
+T2_END rc=2 2026-11-30T20:15:41Z
+T2_START 2026-11-30T20:16:20Z
+缺少 T1 生成的输入 build/T1/gsi/fcm_requirements.txt，请先完成 T1。
+T2_END rc=2 2026-11-30T20:16:20Z
+T2_START 2026-11-30T20:17:08Z
+缺少 T1 生成的输入 build/T1/gsi/vndk/com.android.runtime/payload.img，请先完成 T1。
+T2_END rc=2 2026-11-30T20:17:08Z
+T2_START 2026-11-30T20:19:12Z
+system.img: OK
+ramdisk_initboot_a17_v2_avb.img: OK
+dbylog3-lp.bin: OK
+a650_gmu.bin: OK
+a650_sqe.fw: OK
+a650_zap.elf: OK
+Migrated LP system and T1 system are identical.
+SELinux 202504: 21 compatibility attributes; 340 concrete domains
+mkfs.erofs: unrecognized option '--mkfs-time'
+usage: [options] FILE SOURCE(s)
+Generate EROFS image (FILE) from DIRECTORY, TARBALL and/or EROFS images.  And [options] are:
+ -b#                   set block size to # (# = page size by default)
+ -d#                   set output message level to # (maximum 9)
+ -x#                   set xattr tolerance to # (< 0, disable xattrs; default 2)
+ -zX[,Y][:..]          X=compressor (Y=compression level, optional)
+                       alternative algorithms can be separated by colons(:)
+ -C#                   specify the size of compress physical cluster in bytes
+ -EX[,...]             X=extended options
+ -L volume-label       set the volume label (maximum 16)
+ -T#                   set a fixed UNIX timestamp # to all files
+ -UX                   use a given filesystem UUID
+ --all-root            make all files owned by root
+ --blobdev=X           specify an extra device X to store chunked data
+ --chunksize=#         generate chunk-based files with #-byte chunks
+ --compress-hints=X    specify a file to configure per-file compression strategy
+ --exclude-path=X      avoid including file X (X = exact literal path)
+ --exclude-regex=X     avoid including files that match X (X = regular expression)
+ --file-contexts=X     specify a file contexts file to setup selinux labels
+ --force-uid=#         set all file uids to # (# = UID)
+ --force-gid=#         set all file gids to # (# = GID)
+ --uid-offset=#        add offset # to all file uids (# = id offset)
+ --gid-offset=#        add offset # to all file gids (# = id offset)
+ --gzip                try to filter the tarball stream through gzip
+ --help                display this help and exit
+ --ignore-mtime        use build time instead of strict per-file modification time
+ --max-extent-bytes=#  set maximum decompressed extent size # in bytes
+ --preserve-mtime      keep per-file modification time strictly
+ --aufs                replace aufs special files with overlayfs metadata
+ --tar=[fi]            generate an image from tarball(s)
+ --ovlfs-strip=[01]    strip overlayfs metadata in the target image (e.g. whiteouts)
+ --quiet               quiet execution (do not write anything to standard output.)
+ --xattr-prefix=X      X=extra xattr name prefix
+ --mount-point=X       X=prefix of target fs path (default: /)
+
+Available compressors are: lz4, lz4hc, lzma, deflate, libdeflate
+mkfs.erofs 1.7.1
+T2_END rc=1 2026-11-30T20:19:22Z
+T2_START 2026-11-30T20:20:24Z
+system.img: OK
+ramdisk_initboot_a17_v2_avb.img: OK
+dbylog3-lp.bin: OK
+a650_gmu.bin: OK
+a650_sqe.fw: OK
+a650_zap.elf: OK
+Migrated LP system and T1 system are identical.
+SELinux 202504: 21 compatibility attributes; 340 concrete domains
+mkfs.erofs: unrecognized option '--workers=1'
+usage: [options] FILE SOURCE(s)
+Generate EROFS image (FILE) from DIRECTORY, TARBALL and/or EROFS images.  And [options] are:
+ -b#                   set block size to # (# = page size by default)
+ -d#                   set output message level to # (maximum 9)
+ -x#                   set xattr tolerance to # (< 0, disable xattrs; default 2)
+ -zX[,Y][:..]          X=compressor (Y=compression level, optional)
+                       alternative algorithms can be separated by colons(:)
+ -C#                   specify the size of compress physical cluster in bytes
+ -EX[,...]             X=extended options
+ -L volume-label       set the volume label (maximum 16)
+ -T#                   set a fixed UNIX timestamp # to all files
+ -UX                   use a given filesystem UUID
+ --all-root            make all files owned by root
+ --blobdev=X           specify an extra device X to store chunked data
+ --chunksize=#         generate chunk-based files with #-byte chunks
+ --compress-hints=X    specify a file to configure per-file compression strategy
+ --exclude-path=X      avoid including file X (X = exact literal path)
+ --exclude-regex=X     avoid including files that match X (X = regular expression)
+ --file-contexts=X     specify a file contexts file to setup selinux labels
+ --force-uid=#         set all file uids to # (# = UID)
+ --force-gid=#         set all file gids to # (# = GID)
+ --uid-offset=#        add offset # to all file uids (# = id offset)
+ --gid-offset=#        add offset # to all file gids (# = id offset)
+ --gzip                try to filter the tarball stream through gzip
+ --help                display this help and exit
+ --ignore-mtime        use build time instead of strict per-file modification time
+ --max-extent-bytes=#  set maximum decompressed extent size # in bytes
+ --preserve-mtime      keep per-file modification time strictly
+ --aufs                replace aufs special files with overlayfs metadata
+ --tar=[fi]            generate an image from tarball(s)
+ --ovlfs-strip=[01]    strip overlayfs metadata in the target image (e.g. whiteouts)
+ --quiet               quiet execution (do not write anything to standard output.)
+ --xattr-prefix=X      X=extra xattr name prefix
+ --mount-point=X       X=prefix of target fs path (default: /)
+
+Available compressors are: lz4, lz4hc, lzma, deflate, libdeflate
+mkfs.erofs 1.7.1
+T2_END rc=1 2026-11-30T20:20:27Z
+T2_START 2026-11-30T20:22:05Z
+system.img: OK
+ramdisk_initboot_a17_v2_avb.img: OK
+dbylog3-lp.bin: OK
+a650_gmu.bin: OK
+a650_sqe.fw: OK
+a650_zap.elf: OK
+Migrated LP system and T1 system are identical.
+SELinux 202504: 21 compatibility attributes; 340 concrete domains
+Filesystem magic number:                      0xE0F5E1E2
+Filesystem blocks:                            22995
+Filesystem inode metadata start block:        0
+Filesystem shared xattr metadata start block: 0
+Filesystem root nid:                          36
+Filesystem lz4_max_distance:                  65535
+Filesystem sb_extslots:                       0
+Filesystem inode count:                       824
+Filesystem created:                           Wed Sep  4 17:31:39 2024
+Filesystem features:                          sb_csum mtime xattr_filter 0padding 
+Filesystem UUID:                              57da1082-2aca-5dfd-b8e6-63dc5b584c37
+DEL /apex/com.android.hardware.cas.apex (file)
+DEL /apex/com.android.hardware.thermal.apex (file)
+DEL /apex/com.google.cf.health.apex (file)
+MOD /bin/[ (mtime)
+MOD /bin/acpi (mtime)
+MOD /bin/awk (mtime)
+MOD /bin/base64 (mtime)
+MOD /bin/basename (mtime)
+MOD /bin/blockdev (mtime)
+MOD /bin/boringssl_self_test32 (mtime)
+MOD /bin/boringssl_self_test64 (mtime)
+MOD /bin/brctl (mtime)
+MOD /bin/cal (mtime)
+MOD /bin/cat (mtime)
+MOD /bin/chattr (mtime)
+MOD /bin/chcon (mtime)
+MOD /bin/chgrp (mtime)
+MOD /bin/chmod (mtime)
+MOD /bin/chown (mtime)
+MOD /bin/chroot (mtime)
+MOD /bin/chrt (mtime)
+MOD /bin/cksum (mtime)
+MOD /bin/clear (mtime)
+MOD /bin/cmp (mtime)
+MOD /bin/comm (mtime)
+MOD /bin/cp (mtime)
+MOD /bin/cpio (mtime)
+MOD /bin/cut (mtime)
+MOD /bin/date (mtime)
+ADD /bin/dby_bootlog.sh (file)
+ADD /bin/dby_k1_adb_key.sh (file)
+MOD /bin/dd (mtime)
+MOD /bin/devmem (mtime)
+MOD /bin/df (mtime)
+MOD /bin/diff (mtime)
+MOD /bin/dirname (mtime)
+MOD /bin/dlkm_loader (mtime)
+MOD /bin/dmesg (mtime)
+MOD /bin/dos2unix (mtime)
+MOD /bin/du (mtime)
+MOD /bin/dumpsys (mtime)
+MOD /bin/echo (mtime)
+MOD /bin/egrep (mtime)
+MOD /bin/env (mtime)
+MOD /bin/expand (mtime)
+MOD /bin/expr (mtime)
+MOD /bin/fallocate (mtime)
+MOD /bin/false (mtime)
+MOD /bin/fgrep (mtime)
+MOD /bin/file (mtime)
+MOD /bin/find (mtime)
+MOD /bin/flock (mtime)
+MOD /bin/fmt (mtime)
+MOD /bin/free (mtime)
+MOD /bin/fsync (mtime)
+MOD /bin/getconf (mtime)
+MOD /bin/getenforce (mtime)
+MOD /bin/getevent (mtime)
+MOD /bin/getfattr (mtime)
+MOD /bin/getopt (mtime)
+MOD /bin/getprop (mtime)
+MOD /bin/gpiodetect (mtime)
+MOD /bin/gpiofind (mtime)
+MOD /bin/gpioget (mtime)
+MOD /bin/gpioinfo (mtime)
+MOD /bin/gpioset (mtime)
+MOD /bin/grep (mtime)
+MOD /bin/groups (mtime)
+MOD /bin/gunzip (mtime)
+MOD /bin/gzip (mtime)
+MOD /bin/head (mtime)
+MOD /bin/hostname (mtime)
+MOD /bin/hw/android.hardware.audio.service (mtime)
+MOD /bin/hw/android.hardware.bluetooth-service.default (mtime)
+MOD /bin/hw/android.hardware.boot@1.2-service (mtime)
+MOD /bin/hw/android.hardware.camera.provider@2.4-external-service (mtime)
+MOD /bin/hw/android.hardware.cas@1.2-service (mtime)
+MOD /bin/hw/android.hardware.drm-service.clearkey (mtime)
+MOD /bin/hw/android.hardware.gatekeeper@1.0-service.software (mtime)
+MOD /bin/hw/android.hardware.graphics.allocator@4.0-service.minigbm_msm (mtime)
+MOD /bin/hw/android.hardware.graphics.composer@2.3-service (mtime)
+MOD /bin/hw/android.hardware.keymaster@3.0-service (mtime)
+MOD /bin/hw/android.hardware.media.omx@1.0-service (mtime)
+MOD /bin/hw/android.hardware.power-service.example (mtime)
+MOD /bin/hw/android.hardware.power.stats-service.example (mtime)
+MOD /bin/hw/bdaddr (mtime)
+MOD /bin/hw/hostapd (mtime)
+MOD /bin/hw/wpa_supplicant (mtime)
+MOD /bin/hwclock (mtime)
+MOD /bin/i2cdetect (mtime)
+MOD /bin/i2cdump (mtime)
+MOD /bin/i2cget (mtime)
+MOD /bin/i2cset (mtime)
+MOD /bin/i2ctransfer (mtime)
+MOD /bin/iconv (mtime)
+MOD /bin/id (mtime)
+MOD /bin/ifconfig (mtime)
+MOD /bin/inotifyd (mtime)
+MOD /bin/insmod (mtime)
+MOD /bin/install (mtime)
+MOD /bin/ionice (mtime)
+MOD /bin/iorenice (mtime)
+MOD /bin/kill (mtime)
+MOD /bin/killall (mtime)
+MOD /bin/ln (mtime)
+MOD /bin/load_policy (mtime)
+MOD /bin/log (mtime)
+MOD /bin/logger (mtime)
+MOD /bin/logname (mtime)
+MOD /bin/logwrapper (mtime)
+MOD /bin/losetup (mtime)
+MOD /bin/ls (mtime)
+MOD /bin/lsattr (mtime)
+MOD /bin/lsmod (mtime)
+MOD /bin/lsof (mtime)
+MOD /bin/lspci (mtime)
+MOD /bin/lsusb (mtime)
+MOD /bin/md5sum (mtime)
+MOD /bin/memeater (mtime)
+MOD /bin/microcom (mtime)
+MOD /bin/mkdir (mtime)
+MOD /bin/mkfifo (mtime)
+MOD /bin/mknod (mtime)
+MOD /bin/mkswap (mtime)
+MOD /bin/mktemp (mtime)
+MOD /bin/modinfo (mtime)
+MOD /bin/modprobe (mtime)
+MOD /bin/more (mtime)
+MOD /bin/mount (mtime)
+MOD /bin/mountpoint (mtime)
+MOD /bin/mv (mtime)
+MOD /bin/nc (mtime)
+MOD /bin/netcat (mtime)
+MOD /bin/netstat (mtime)
+MOD /bin/nice (mtime)
+MOD /bin/nl (mtime)
+MOD /bin/nohup (mtime)
+MOD /bin/nproc (mtime)
+MOD /bin/nsenter (mtime)
+MOD /bin/od (mtime)
+MOD /bin/paste (mtime)
+MOD /bin/patch (mtime)
+MOD /bin/pd-mapper (mtime)
+MOD /bin/pgrep (mtime)
+MOD /bin/pidof (mtime)
+MOD /bin/pkill (mtime)
+MOD /bin/pmap (mtime)
+MOD /bin/printenv (mtime)
+MOD /bin/printf (mtime)
+MOD /bin/ps (mtime)
+MOD /bin/pwd (mtime)
+MOD /bin/qrtr-cfg (mtime)
+MOD /bin/qrtr-lookup (mtime)
+MOD /bin/qrtr-ns (mtime)
+MOD /bin/readelf (mtime)
+MOD /bin/readlink (mtime)
+MOD /bin/realpath (mtime)
+MOD /bin/renice (mtime)
+MOD /bin/restorecon (mtime)
+MOD /bin/rm (mtime)
+MOD /bin/rmdir (mtime)
+MOD /bin/rmmod (mtime)
+MOD /bin/rmtfs (mtime)
+MOD /bin/rtcwake (mtime)
+MOD /bin/runcon (mtime)
+MOD /bin/sed (mtime)
+MOD /bin/sendevent (mtime)
+MOD /bin/seq (mtime)
+MOD /bin/set_bdaddr.sh (mtime)
+MOD /bin/set_ethaddr.sh (mtime)
+MOD /bin/set_hw.sh (mtime)
+MOD /bin/set_udc.sh (mtime)
+MOD /bin/setenforce (mtime)
+MOD /bin/setfattr (mtime)
+MOD /bin/setprop (mtime)
+MOD /bin/setsid (mtime)
+MOD /bin/sh (mtime)
+MOD /bin/sha1sum (mtime)
+MOD /bin/sha224sum (mtime)
+MOD /bin/sha256sum (mtime)
+MOD /bin/sha384sum (mtime)
+MOD /bin/sha512sum (mtime)
+MOD /bin/sleep (mtime)
+MOD /bin/sort (mtime)
+MOD /bin/split (mtime)
+MOD /bin/start (mtime)
+MOD /bin/stat (mtime)
+MOD /bin/stop (mtime)
+MOD /bin/strings (mtime)
+MOD /bin/stty (mtime)
+MOD /bin/suspend_blocker (mtime)
+MOD /bin/swapoff (mtime)
+MOD /bin/swapon (mtime)
+MOD /bin/sync (mtime)
+MOD /bin/sysctl (mtime)
+MOD /bin/tac (mtime)
+MOD /bin/tail (mtime)
+MOD /bin/tar (mtime)
+MOD /bin/taskset (mtime)
+MOD /bin/tee (mtime)
+MOD /bin/test (mtime)
+MOD /bin/time (mtime)
+MOD /bin/timeout (mtime)
+MOD /bin/toolbox (mtime)
+MOD /bin/top (mtime)
+MOD /bin/touch (mtime)
+MOD /bin/toybox_vendor (mtime)
+MOD /bin/tqftpserv (mtime)
+MOD /bin/tr (mtime)
+MOD /bin/true (mtime)
+MOD /bin/truncate (mtime)
+MOD /bin/tty (mtime)
+MOD /bin/uclampset (mtime)
+MOD /bin/ulimit (mtime)
+MOD /bin/umount (mtime)
+MOD /bin/uname (mtime)
+MOD /bin/uniq (mtime)
+MOD /bin/unix2dos (mtime)
+MOD /bin/unlink (mtime)
+MOD /bin/unshare (mtime)
+MOD /bin/uptime (mtime)
+MOD /bin/usleep (mtime)
+MOD /bin/uudecode (mtime)
+MOD /bin/uuencode (mtime)
+MOD /bin/uuidgen (mtime)
+MOD /bin/vi (mtime)
+MOD /bin/vmstat (mtime)
+MOD /bin/watch (mtime)
+MOD /bin/wc (mtime)
+MOD /bin/which (mtime)
+MOD /bin/whoami (mtime)
+MOD /bin/xargs (mtime)
+MOD /bin/xxd (mtime)
+MOD /bin/yes (mtime)
+MOD /bin/zcat (mtime)
+MOD /build.prop (mtime, sha256)
+MOD /etc/NOTICE.xml.gz (mtime)
+MOD /etc/a2dp_audio_policy_configuration.xml (mtime)
+MOD /etc/a2dp_in_audio_policy_configuration.xml (mtime)
+MOD /etc/aconfig/flag.map (mtime)
+MOD /etc/aconfig/flag.val (mtime)
+MOD /etc/aconfig/package.map (mtime)
+MOD /etc/aconfig_flags.pb (mtime)
+MOD /etc/aidl/hfp/hfp_codec_capabilities.xml (mtime)
+MOD /etc/aidl/le_audio/aidl_audio_set_configurations.bfbs (mtime)
+MOD /etc/aidl/le_audio/aidl_audio_set_configurations.json (mtime)
+MOD /etc/aidl/le_audio/aidl_audio_set_scenarios.bfbs (mtime)
+MOD /etc/aidl/le_audio/aidl_audio_set_scenarios.json (mtime)
+MOD /etc/audio_effects.xml (mtime)
+MOD /etc/audio_policy_configuration.xml (mtime)
+MOD /etc/audio_policy_volumes.xml (mtime)
+MOD /etc/bluetooth_audio_policy_configuration.xml (mtime)
+MOD /etc/boringssl_self_test.no_zygote.rc (mtime)
+MOD /etc/boringssl_self_test.zygote32.rc (mtime)
+MOD /etc/boringssl_self_test.zygote64.rc (mtime)
+MOD /etc/boringssl_self_test.zygote64_32.rc (mtime)
+MOD /etc/build_flags.json (mtime)
+MOD /etc/default_volume_tables.xml (mtime)
+MOD /etc/external_camera_config.xml (mtime)
+MOD /etc/fs_config_dirs (mtime)
+MOD /etc/fs_config_files (mtime)
+DEL /etc/fstab.db845c (file)
+ADD /etc/fstab.qcom (file)
+MOD /etc/group (mtime)
+MOD /etc/init (nlink)
+MOD /etc/init/android.hardware.audio.service.rc (mtime)
+DEL /etc/init/android.hardware.boot@1.2-service.rc (file)
+DEL /etc/init/android.hardware.camera.provider@2.4-external-service.rc (file)
+MOD /etc/init/android.hardware.cas@1.2-service.rc (mtime)
+MOD /etc/init/android.hardware.drm-service.clearkey.rc (mtime)
+MOD /etc/init/android.hardware.gatekeeper@1.0-service.software.rc (mtime)
+MOD /etc/init/android.hardware.graphics.allocator@4.0-service.minigbm_msm.rc (mtime)
+MOD /etc/init/android.hardware.graphics.composer@2.3-service.rc (mtime)
+ADD /etc/init/android.hardware.health-service.cuttlefish.rc (file)
+MOD /etc/init/android.hardware.keymaster@3.0-service.rc (mtime)
+MOD /etc/init/android.hardware.media.omx@1.0-service.rc (mtime)
+DEL /etc/init/bdaddr.rc (file)
+DEL /etc/init/bluetooth-service-default.rc (file)
+MOD /etc/init/boringssl_self_test.rc (mtime)
+DEL /etc/init/dlkm_loader.rc (file)
+DEL /etc/init/ethaddr.rc (file)
+DEL /etc/init/hostapd.android.rc (file)
+ADD /etc/init/hw (dir)
+ADD /etc/init/hw/init.dby.bootlog.rc (file)
+ADD /etc/init/hw/init.dby.k1-dev.rc (file)
+ADD /etc/init/hw/init.qcom.rc (file)
+DEL /etc/init/init.db845c.rc (file)
+DEL /etc/init/init.db845c.usb.rc (file)
+DEL /etc/init/init.utils.rc (file)
+MOD /etc/init/power-default.rc (mtime)
+MOD /etc/init/power.stats-default.rc (mtime)
+MOD /etc/linker.config.pb (mtime)
+MOD /etc/media_codecs.xml (mtime)
+MOD /etc/media_codecs_google_audio.xml (mtime)
+MOD /etc/media_codecs_google_video.xml (mtime)
+MOD /etc/media_profiles_V1_0.xml (mtime)
+MOD /etc/mixer_paths.xml (mtime)
+MOD /etc/mkshrc (mtime)
+MOD /etc/passwd (mtime)
+DEL /etc/permissions/android.hardware.bluetooth.xml (file)
+DEL /etc/permissions/android.hardware.bluetooth_le.xml (file)
+DEL /etc/permissions/android.hardware.camera.front.xml (file)
+MOD /etc/permissions/android.hardware.ethernet.xml (mtime)
+MOD /etc/permissions/android.hardware.opengles.aep.xml (mtime)
+MOD /etc/permissions/android.hardware.usb.accessory.xml (mtime)
+MOD /etc/permissions/android.hardware.usb.host.xml (mtime)
+MOD /etc/permissions/android.hardware.vulkan.compute.xml (mtime)
+MOD /etc/permissions/android.hardware.vulkan.level.xml (mtime)
+MOD /etc/permissions/android.hardware.vulkan.version.xml (mtime)
+DEL /etc/permissions/android.hardware.wifi.direct.xml (file)
+DEL /etc/permissions/android.hardware.wifi.xml (file)
+MOD /etc/permissions/android.software.app_widgets.xml (mtime)
+MOD /etc/permissions/android.software.backup.xml (mtime)
+MOD /etc/permissions/android.software.cts.xml (mtime)
+MOD /etc/permissions/android.software.device_admin.xml (mtime)
+MOD /etc/permissions/android.software.opengles.deqp.level.xml (mtime)
+MOD /etc/permissions/android.software.print.xml (mtime)
+MOD /etc/permissions/android.software.voice_recognizers.xml (mtime)
+MOD /etc/permissions/android.software.vulkan.deqp.level.xml (mtime)
+MOD /etc/permissions/android.software.xml (mtime)
+MOD /etc/primary_audio_policy_configuration.xml (mtime)
+MOD /etc/r_submix_audio_policy_configuration.xml (mtime)
+MOD /etc/seccomp_policy/mediacodec.policy (mtime)
+MOD /etc/seccomp_policy/mediaswcodec.policy (mtime)
+MOD /etc/selinux/plat_pub_versioned.cil (mtime)
+MOD /etc/selinux/plat_sepolicy_vers.txt (mtime)
+MOD /etc/selinux/precompiled_sepolicy (mtime)
+MOD /etc/selinux/precompiled_sepolicy.plat_sepolicy_and_mapping.sha256 (mtime)
+MOD /etc/selinux/selinux_denial_metadata (mtime)
+MOD /etc/selinux/vendor_file_contexts (mtime, sha256)
+MOD /etc/selinux/vendor_hwservice_contexts (mtime)
+MOD /etc/selinux/vendor_keystore2_key_contexts (mtime)
+MOD /etc/selinux/vendor_mac_permissions.xml (mtime)
+MOD /etc/selinux/vendor_property_contexts (mtime)
+MOD /etc/selinux/vendor_seapp_contexts (mtime)
+MOD /etc/selinux/vendor_sepolicy.cil (mtime, sha256)
+MOD /etc/selinux/vendor_service_contexts (mtime)
+MOD /etc/selinux/vndservice_contexts (mtime)
+MOD /etc/ueventd.rc (mtime, sha256)
+MOD /etc/usb_audio_policy_configuration.xml (mtime)
+MOD /etc/vintf/compatibility_matrix.xml (mtime, sha256)
+MOD /etc/vintf/manifest.xml (mtime, sha256)
+DEL /etc/vintf/manifest/android.hardware.boot@1.2.xml (file)
+MOD /etc/vintf/manifest/android.hardware.cas@1.2-service.xml (mtime)
+MOD /etc/vintf/manifest/android.hardware.drm-service.clearkey.xml (mtime)
+MOD /etc/vintf/manifest/android.hardware.gatekeeper@1.0-service.software.xml (mtime)
+MOD /etc/vintf/manifest/android.hardware.graphics.allocator@4.0.xml (mtime)
+MOD /etc/vintf/manifest/android.hardware.graphics.mapper@4.0.xml (mtime)
+ADD /etc/vintf/manifest/android.hardware.health-service.cuttlefish.xml (file)
+MOD /etc/vintf/manifest/android.hardware.power.stats.xml (mtime)
+MOD /etc/vintf/manifest/android.hardware.power.xml (mtime)
+DEL /etc/vintf/manifest/android.hardware.wifi.hostapd.xml (file)
+DEL /etc/vintf/manifest/android.hardware.wifi.supplicant.xml (file)
+DEL /etc/vintf/manifest/bluetooth-service-default.xml (file)
+DEL /etc/vintf/manifest/bluetooth_audio.xml (file)
+MOD /etc/wifi/p2p_supplicant_overlay.conf (mtime)
+MOD /etc/wifi/wpa_supplicant.conf (mtime)
+MOD /etc/wifi/wpa_supplicant_overlay.conf (mtime)
+MOD /firmware/K2026090.mem (mtime)
+MOD /firmware/LICENSE.Lontium (mtime)
+MOD /firmware/LICENSE.QualcommAtheros_ath10k (mtime)
+MOD /firmware/LICENSE.qcom (mtime)
+MOD /firmware/LICENSE.qcom.txt (mtime)
+MOD /firmware/ath10k/WCN3990/hw1.0/board-2.bin (mtime)
+MOD /firmware/ath10k/WCN3990/hw1.0/firmware-5.bin (mtime)
+MOD /firmware/ath10k/WCN3990/hw1.0/notice.txt_wlanmdsp (mtime)
+MOD /firmware/ath11k/QCA6390/hw2.0/LICENSE.qcom.txt (mtime)
+MOD /firmware/ath11k/QCA6390/hw2.0/Notice.txt (mtime)
+MOD /firmware/ath11k/QCA6390/hw2.0/amss.bin (mtime)
+MOD /firmware/ath11k/QCA6390/hw2.0/board.bin (mtime)
+MOD /firmware/ath11k/QCA6390/hw2.0/m3.bin (mtime)
+MOD /firmware/devcfg.mbn (mtime)
+MOD /firmware/lt9611uxc_fw.bin (mtime)
+MOD /firmware/qca/NOTICE.txt (mtime)
+MOD /firmware/qca/crbtfw21.tlv (mtime)
+MOD /firmware/qca/crnv21.bin (mtime)
+MOD /firmware/qca/htbtfw20.tlv (mtime)
+MOD /firmware/qca/htnv20.bin (mtime)
+MOD /firmware/qcom/NOTICE.txt (mtime)
+MOD /firmware/qcom/a630_gmu.bin (mtime)
+MOD /firmware/qcom/a630_sqe.fw (mtime)
+MOD /firmware/qcom/a630_zap.mdt (mtime)
+MOD /firmware/qcom/a650_gmu.bin (mtime)
+MOD /firmware/qcom/a650_sqe.fw (mtime, sha256)
+MOD /firmware/qcom/sdm845/a630_zap.mbn (mtime)
+MOD /firmware/qcom/sdm845/adsp.mbn (mtime)
+MOD /firmware/qcom/sdm845/adsp.mdt (mtime)
+MOD /firmware/qcom/sdm845/adspr.jsn (mtime)
+MOD /firmware/qcom/sdm845/adspua.jsn (mtime)
+MOD /firmware/qcom/sdm845/cdsp.mbn (mtime)
+MOD /firmware/qcom/sdm845/cdsp.mdt (mtime)
+MOD /firmware/qcom/sdm845/cdspr.jsn (mtime)
+MOD /firmware/qcom/sdm845/mba.mbn (mtime)
+MOD /firmware/qcom/sdm845/modem.mbn (mtime)
+MOD /firmware/qcom/sdm845/modemuw.jsn (mtime)
+MOD /firmware/qcom/sdm845/wlanmdsp.mbn (mtime)
+MOD /firmware/qcom/sm8250 (nlink)
+MOD /firmware/qcom/sm8250/a650_zap.mbn (mtime)
+MOD /firmware/qcom/sm8250/adsp.mbn (mtime)
+MOD /firmware/qcom/sm8250/adspr.jsn (mtime)
+MOD /firmware/qcom/sm8250/adspua.jsn (mtime)
+MOD /firmware/qcom/sm8250/cdsp.mbn (mtime)
+MOD /firmware/qcom/sm8250/cdspr.jsn (mtime)
+ADD /firmware/qcom/sm8250/huawei (dir)
+ADD /firmware/qcom/sm8250/huawei/dby-w09 (dir)
+ADD /firmware/qcom/sm8250/huawei/dby-w09/a650_zap.elf (file)
+MOD /firmware/qcom/venus-5.2/venus.b00 (mtime)
+MOD /firmware/qcom/venus-5.2/venus.b01 (mtime)
+MOD /firmware/qcom/venus-5.2/venus.b02 (mtime)
+MOD /firmware/qcom/venus-5.2/venus.b03 (mtime)
+MOD /firmware/qcom/venus-5.2/venus.b04 (mtime)
+MOD /firmware/qcom/venus-5.2/venus.mbn (mtime)
+MOD /firmware/qcom/venus-5.2/venus.mdt (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.b00 (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.b01 (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.b02 (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.b03 (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.b04 (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.b05 (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.b06 (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.b07 (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.b08 (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.b09 (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.b10 (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.b19 (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.mbn (mtime)
+MOD /firmware/qcom/vpu-1.0/venus.mdt (mtime)
+MOD /lib/android.hardware.audio.common-V3-ndk.so (mtime)
+MOD /lib/android.hardware.audio.common-util.so (mtime)
+MOD /lib/android.hardware.audio.common@2.0.so (mtime)
+MOD /lib/android.hardware.audio.common@5.0.so (mtime)
+MOD /lib/android.hardware.audio.common@7.0-enums.so (mtime)
+MOD /lib/android.hardware.audio.common@7.0-util.so (mtime)
+MOD /lib/android.hardware.audio.common@7.0.so (mtime)
+MOD /lib/android.hardware.audio.effect@7.0-util.so (mtime)
+MOD /lib/android.hardware.audio.effect@7.0.so (mtime)
+MOD /lib/android.hardware.audio@7.0-util.so (mtime)
+MOD /lib/android.hardware.audio@7.0.so (mtime)
+MOD /lib/android.hardware.bluetooth.audio-V4-ndk.so (mtime)
+MOD /lib/android.hardware.bluetooth.audio-impl.so (mtime)
+MOD /lib/android.hardware.bluetooth.audio@2.0.so (mtime)
+MOD /lib/android.hardware.bluetooth.audio@2.1.so (mtime)
+MOD /lib/android.hardware.boot@1.0.so (mtime)
+MOD /lib/android.hardware.boot@1.1.so (mtime)
+MOD /lib/android.hardware.boot@1.2.so (mtime)
+MOD /lib/android.hardware.camera.common@1.0.so (mtime)
+MOD /lib/android.hardware.camera.device@1.0.so (mtime)
+MOD /lib/android.hardware.camera.device@3.2.so (mtime)
+MOD /lib/android.hardware.camera.device@3.3.so (mtime)
+MOD /lib/android.hardware.camera.device@3.4.so (mtime)
+MOD /lib/android.hardware.camera.device@3.5.so (mtime)
+MOD /lib/android.hardware.camera.device@3.6.so (mtime)
+MOD /lib/android.hardware.camera.provider@2.4-external.so (mtime)
+MOD /lib/android.hardware.camera.provider@2.4-legacy.so (mtime)
+MOD /lib/android.hardware.camera.provider@2.4.so (mtime)
+MOD /lib/android.hardware.cas.native@1.0.so (mtime)
+MOD /lib/android.hardware.cas@1.0.so (mtime)
+MOD /lib/android.hardware.cas@1.1.so (mtime)
+MOD /lib/android.hardware.cas@1.2.so (mtime)
+MOD /lib/android.hardware.common-V2-ndk.so (mtime)
+MOD /lib/android.hardware.common.fmq-V1-ndk.so (mtime)
+MOD /lib/android.hardware.graphics.allocator-V2-ndk.so (mtime)
+MOD /lib/android.hardware.graphics.allocator@2.0.so (mtime)
+MOD /lib/android.hardware.graphics.allocator@3.0.so (mtime)
+MOD /lib/android.hardware.graphics.allocator@4.0.so (mtime)
+MOD /lib/android.hardware.graphics.bufferqueue@1.0.so (mtime)
+MOD /lib/android.hardware.graphics.bufferqueue@2.0.so (mtime)
+MOD /lib/android.hardware.graphics.common-V5-ndk.so (mtime)
+MOD /lib/android.hardware.graphics.common@1.0.so (mtime)
+MOD /lib/android.hardware.graphics.common@1.1.so (mtime)
+MOD /lib/android.hardware.graphics.common@1.2.so (mtime)
+MOD /lib/android.hardware.graphics.mapper@2.0.so (mtime)
+MOD /lib/android.hardware.graphics.mapper@2.1.so (mtime)
+MOD /lib/android.hardware.graphics.mapper@3.0.so (mtime)
+MOD /lib/android.hardware.graphics.mapper@4.0.so (mtime)
+MOD /lib/android.hardware.keymaster@3.0.so (mtime)
+MOD /lib/android.hardware.media.omx@1.0.so (mtime)
+MOD /lib/android.hardware.media@1.0.so (mtime)
+MOD /lib/android.hardware.radio@1.0.so (mtime)
+MOD /lib/android.hardware.radio@1.1.so (mtime)
+MOD /lib/android.hardware.soundtrigger@2.0-core.so (mtime)
+MOD /lib/android.hardware.soundtrigger@2.0.so (mtime)
+MOD /lib/android.hardware.soundtrigger@2.1.so (mtime)
+MOD /lib/android.hardware.soundtrigger@2.2.so (mtime)
+MOD /lib/android.hardware.soundtrigger@2.3.so (mtime)
+MOD /lib/android.hidl.allocator@1.0.so (mtime)
+MOD /lib/android.hidl.memory.token@1.0.so (mtime)
+MOD /lib/android.hidl.memory@1.0.so (mtime)
+MOD /lib/android.hidl.safe_union@1.0.so (mtime)
+MOD /lib/android.hidl.token@1.0-utils.so (mtime)
+MOD /lib/android.hidl.token@1.0.so (mtime)
+MOD /lib/android.media.audio.common.types-V3-ndk.so (mtime)
+MOD /lib/android.system.suspend-V1-ndk.so (mtime)
+MOD /lib/camera.device@1.0-impl.so (mtime)
+MOD /lib/camera.device@3.2-impl.so (mtime)
+MOD /lib/camera.device@3.3-impl.so (mtime)
+MOD /lib/camera.device@3.4-external-impl.so (mtime)
+MOD /lib/camera.device@3.4-impl.so (mtime)
+MOD /lib/camera.device@3.5-external-impl.so (mtime)
+MOD /lib/camera.device@3.5-impl.so (mtime)
+MOD /lib/camera.device@3.6-external-impl.so (mtime)
+MOD /lib/dri/libgallium_dri.so (mtime)
+MOD /lib/dri/msm_dri.so (mtime)
+MOD /lib/dri/zink_dri.so (mtime)
+MOD /lib/egl/libEGL_mesa.so (mtime)
+MOD /lib/egl/libGLESv1_CM_mesa.so (mtime)
+MOD /lib/egl/libGLESv2_mesa.so (mtime)
+MOD /lib/hw/android.hardware.audio.effect@7.0-impl.so (mtime)
+MOD /lib/hw/android.hardware.audio@7.0-impl.so (mtime)
+MOD /lib/hw/android.hardware.bluetooth.audio@2.0-impl.so (mtime)
+MOD /lib/hw/android.hardware.boot@1.0-impl-1.2.so (mtime)
+MOD /lib/hw/android.hardware.camera.provider@2.4-impl.so (mtime)
+MOD /lib/hw/android.hardware.graphics.mapper@4.0-impl.minigbm_msm.so (mtime)
+MOD /lib/hw/android.hardware.keymaster@3.0-impl.so (mtime)
+MOD /lib/hw/android.hardware.soundtrigger@2.3-impl.so (mtime)
+MOD /lib/hw/android.hidl.memory@1.0-impl.so (mtime)
+MOD /lib/hw/audio.bluetooth.default.so (mtime)
+MOD /lib/hw/audio.primary.db845c.so (mtime)
+MOD /lib/hw/audio.primary.default.so (mtime)
+MOD /lib/hw/audio.r_submix.default.so (mtime)
+MOD /lib/hw/audio.usb.default.so (mtime)
+MOD /lib/hw/gralloc.default.so (mtime)
+MOD /lib/hw/gralloc.minigbm_msm.so (mtime)
+MOD /lib/hw/hwcomposer.drm.so (mtime)
+MOD /lib/hw/local_time.default.so (mtime)
+MOD /lib/hw/power.default.so (mtime)
+MOD /lib/hw/vibrator.default.so (mtime)
+MOD /lib/hw/vulkan.freedreno.so (mtime)
+MOD /lib/hw/vulkan.freedreno.so.0 (mtime)
+MOD /lib/libaconfig_storage_read_api_cc.so (mtime)
+MOD /lib/libalsautils.so (mtime)
+MOD /lib/libaudioroute.so (mtime)
+MOD /lib/libaudioutils.so (mtime)
+MOD /lib/libavservices_minijail.so (mtime)
+MOD /lib/libbase.so (mtime)
+MOD /lib/libbinder.so (mtime)
+MOD /lib/libbluetooth_audio_session.so (mtime)
+MOD /lib/libbluetooth_audio_session_aidl.so (mtime)
+MOD /lib/libc++.so (mtime)
+MOD /lib/libcamera_metadata.so (mtime)
+MOD /lib/libcap.so (mtime)
+MOD /lib/libcppbor.so (mtime)
+MOD /lib/libcppcose_rkp.so (mtime)
+MOD /lib/libcrypto.so (mtime)
+MOD /lib/libcutils.so (mtime)
+MOD /lib/libdmabufheap.so (mtime)
+MOD /lib/libdrm.so (mtime)
+MOD /lib/libeffects.so (mtime)
+MOD /lib/libeffectsconfig.so (mtime)
+MOD /lib/libexif.so (mtime)
+MOD /lib/libexpat.so (mtime)
+MOD /lib/libflatbuffers-cpp.so (mtime)
+MOD /lib/libfmq.so (mtime)
+MOD /lib/libglapi.so (mtime)
+MOD /lib/libglapi.so.0 (mtime)
+MOD /lib/libgralloctypes.so (mtime)
+MOD /lib/libhardware.so (mtime)
+MOD /lib/libhardware_legacy.so (mtime)
+MOD /lib/libhidlbase.so (mtime)
+MOD /lib/libhidlmemory.so (mtime)
+MOD /lib/libjpeg.so (mtime)
+MOD /lib/libkeymaster3device.so (mtime)
+MOD /lib/libkeymaster_messages.so (mtime)
+MOD /lib/libkeymaster_portable.so (mtime)
+MOD /lib/libmedia_helper.so (mtime)
+MOD /lib/libmedia_omx.so (mtime)
+MOD /lib/libmediautils_vendor.so (mtime)
+MOD /lib/libmemunreachable.so (mtime)
+MOD /lib/libminigbm_gralloc_msm.so (mtime)
+MOD /lib/libminijail.so (mtime)
+MOD /lib/libnbaio_mono.so (mtime)
+MOD /lib/libprotobuf-cpp-full-21.12.so (mtime)
+MOD /lib/libprotobuf-cpp-lite-21.12.so (mtime)
+MOD /lib/libpuresoftkeymasterdevice.so (mtime)
+MOD /lib/libreference-ril.so (mtime)
+MOD /lib/libril.so (mtime)
+MOD /lib/librilutils.so (mtime)
+MOD /lib/libsoft_attestation_cert.so (mtime)
+MOD /lib/libsoftkeymasterdevice.so (mtime)
+MOD /lib/libspeexresampler.so (mtime)
+MOD /lib/libstagefright_bufferqueue_helper.so (mtime)
+MOD /lib/libstagefright_foundation.so (mtime)
+MOD /lib/libstagefright_omx.so (mtime)
+MOD /lib/libstagefright_omx_utils.so (mtime)
+MOD /lib/libstagefright_xmlparser.so (mtime)
+MOD /lib/libtinyalsa.so (mtime)
+MOD /lib/libtinyxml2.so (mtime)
+MOD /lib/libui.so (mtime)
+MOD /lib/libutils.so (mtime)
+MOD /lib/libvibratorutils.so (mtime)
+MOD /lib/libwpa_client.so (mtime)
+MOD /lib/libxml2.so (mtime)
+MOD /lib/libyuv.so (mtime)
+MOD /lib/libz.so (mtime)
+MOD /lib/mediacas/libclearkeycasplugin.so (mtime)
+MOD /lib/mediadrm/libdrmclearkeyplugin.so (mtime)
+MOD /lib/modules (mtime)
+MOD /lib/server_configurable_flags.so (mtime)
+MOD /lib/soundfx/libaudiopreprocessing.so (mtime)
+MOD /lib/soundfx/libbundlewrapper.so (mtime)
+MOD /lib/soundfx/libdownmix.so (mtime)
+MOD /lib/soundfx/libdynproc.so (mtime)
+MOD /lib/soundfx/libeffectproxy.so (mtime)
+MOD /lib/soundfx/libhapticgenerator.so (mtime)
+MOD /lib/soundfx/libldnhncr.so (mtime)
+MOD /lib/soundfx/libreverbwrapper.so (mtime)
+MOD /lib/soundfx/libvisualizer.so (mtime)
+MOD /lib64/android.hardware.audio.common-V3-ndk.so (mtime)
+MOD /lib64/android.hardware.audio.common-util.so (mtime)
+MOD /lib64/android.hardware.audio.common@2.0.so (mtime)
+MOD /lib64/android.hardware.audio.common@5.0.so (mtime)
+MOD /lib64/android.hardware.audio.common@7.0-enums.so (mtime)
+MOD /lib64/android.hardware.audio.common@7.0-util.so (mtime)
+MOD /lib64/android.hardware.audio.common@7.0.so (mtime)
+MOD /lib64/android.hardware.audio.effect@7.0-util.so (mtime)
+MOD /lib64/android.hardware.audio.effect@7.0.so (mtime)
+MOD /lib64/android.hardware.audio@7.0-util.so (mtime)
+MOD /lib64/android.hardware.audio@7.0.so (mtime)
+MOD /lib64/android.hardware.bluetooth-V1-ndk.so (mtime)
+MOD /lib64/android.hardware.bluetooth.audio-V4-ndk.so (mtime)
+MOD /lib64/android.hardware.bluetooth.audio-impl.so (mtime)
+MOD /lib64/android.hardware.bluetooth.audio@2.0.so (mtime)
+MOD /lib64/android.hardware.bluetooth.audio@2.1.so (mtime)
+MOD /lib64/android.hardware.boot@1.0.so (mtime)
+MOD /lib64/android.hardware.boot@1.1.so (mtime)
+MOD /lib64/android.hardware.boot@1.2.so (mtime)
+MOD /lib64/android.hardware.camera.common@1.0.so (mtime)
+MOD /lib64/android.hardware.camera.device@1.0.so (mtime)
+MOD /lib64/android.hardware.camera.device@3.2.so (mtime)
+MOD /lib64/android.hardware.camera.device@3.3.so (mtime)
+MOD /lib64/android.hardware.camera.device@3.4.so (mtime)
+MOD /lib64/android.hardware.camera.device@3.5.so (mtime)
+MOD /lib64/android.hardware.camera.device@3.6.so (mtime)
+MOD /lib64/android.hardware.camera.provider@2.4-external.so (mtime)
+MOD /lib64/android.hardware.camera.provider@2.4-legacy.so (mtime)
+MOD /lib64/android.hardware.camera.provider@2.4.so (mtime)
+MOD /lib64/android.hardware.common-V2-ndk.so (mtime)
+MOD /lib64/android.hardware.common.fmq-V1-ndk.so (mtime)
+MOD /lib64/android.hardware.drm-V1-ndk.so (mtime)
+MOD /lib64/android.hardware.gatekeeper@1.0.so (mtime)
+MOD /lib64/android.hardware.graphics.allocator-V2-ndk.so (mtime)
+MOD /lib64/android.hardware.graphics.allocator@2.0.so (mtime)
+MOD /lib64/android.hardware.graphics.allocator@3.0.so (mtime)
+MOD /lib64/android.hardware.graphics.allocator@4.0.so (mtime)
+MOD /lib64/android.hardware.graphics.common-V5-ndk.so (mtime)
+MOD /lib64/android.hardware.graphics.common@1.0.so (mtime)
+MOD /lib64/android.hardware.graphics.common@1.1.so (mtime)
+MOD /lib64/android.hardware.graphics.common@1.2.so (mtime)
+MOD /lib64/android.hardware.graphics.composer@2.1-resources.so (mtime)
+MOD /lib64/android.hardware.graphics.composer@2.1.so (mtime)
+MOD /lib64/android.hardware.graphics.composer@2.2-resources.so (mtime)
+MOD /lib64/android.hardware.graphics.composer@2.2.so (mtime)
+MOD /lib64/android.hardware.graphics.composer@2.3.so (mtime)
+MOD /lib64/android.hardware.graphics.mapper@2.0.so (mtime)
+MOD /lib64/android.hardware.graphics.mapper@2.1.so (mtime)
+MOD /lib64/android.hardware.graphics.mapper@3.0.so (mtime)
+MOD /lib64/android.hardware.graphics.mapper@4.0.so (mtime)
+MOD /lib64/android.hardware.keymaster@3.0.so (mtime)
+MOD /lib64/android.hardware.power-V5-ndk.so (mtime)
+MOD /lib64/android.hardware.power.stats-V2-ndk.so (mtime)
+MOD /lib64/android.hardware.radio@1.0.so (mtime)
+MOD /lib64/android.hardware.radio@1.1.so (mtime)
+MOD /lib64/android.hardware.security.keymint-V1-ndk.so (mtime)
+MOD /lib64/android.hardware.security.secureclock-V1-ndk.so (mtime)
+MOD /lib64/android.hardware.soundtrigger@2.0-core.so (mtime)
+MOD /lib64/android.hardware.soundtrigger@2.0.so (mtime)
+MOD /lib64/android.hardware.soundtrigger@2.1.so (mtime)
+MOD /lib64/android.hardware.soundtrigger@2.2.so (mtime)
+MOD /lib64/android.hardware.soundtrigger@2.3.so (mtime)
+MOD /lib64/android.hardware.wifi.common-V1-ndk.so (mtime)
+MOD /lib64/android.hardware.wifi.hostapd-V2-ndk.so (mtime)
+MOD /lib64/android.hardware.wifi.supplicant-V3-ndk.so (mtime)
+MOD /lib64/android.hidl.allocator@1.0.so (mtime)
+MOD /lib64/android.hidl.memory.token@1.0.so (mtime)
+MOD /lib64/android.hidl.memory@1.0.so (mtime)
+MOD /lib64/android.hidl.safe_union@1.0.so (mtime)
+MOD /lib64/android.media.audio.common.types-V3-ndk.so (mtime)
+MOD /lib64/android.system.keystore2-V1-ndk.so (mtime)
+MOD /lib64/android.system.suspend-V1-ndk.so (mtime)
+MOD /lib64/camera.device@1.0-impl.so (mtime)
+MOD /lib64/camera.device@3.2-impl.so (mtime)
+MOD /lib64/camera.device@3.3-impl.so (mtime)
+MOD /lib64/camera.device@3.4-external-impl.so (mtime)
+MOD /lib64/camera.device@3.4-impl.so (mtime)
+MOD /lib64/camera.device@3.5-external-impl.so (mtime)
+MOD /lib64/camera.device@3.5-impl.so (mtime)
+MOD /lib64/camera.device@3.6-external-impl.so (mtime)
+MOD /lib64/dri/libgallium_dri.so (mtime)
+MOD /lib64/dri/msm_dri.so (mtime)
+MOD /lib64/dri/zink_dri.so (mtime)
+MOD /lib64/egl/libEGL_mesa.so (mtime)
+MOD /lib64/egl/libGLESv1_CM_mesa.so (mtime)
+MOD /lib64/egl/libGLESv2_mesa.so (mtime)
+MOD /lib64/hw/android.hardware.audio.effect@7.0-impl.so (mtime)
+MOD /lib64/hw/android.hardware.audio@7.0-impl.so (mtime)
+MOD /lib64/hw/android.hardware.bluetooth.audio@2.0-impl.so (mtime)
+MOD /lib64/hw/android.hardware.boot@1.0-impl-1.2.so (mtime)
+MOD /lib64/hw/android.hardware.camera.provider@2.4-impl.so (mtime)
+MOD /lib64/hw/android.hardware.graphics.mapper@4.0-impl.minigbm_msm.so (mtime)
+MOD /lib64/hw/android.hardware.keymaster@3.0-impl.so (mtime)
+MOD /lib64/hw/android.hardware.soundtrigger@2.3-impl.so (mtime)
+MOD /lib64/hw/android.hidl.memory@1.0-impl.so (mtime)
+MOD /lib64/hw/audio.bluetooth.default.so (mtime)
+MOD /lib64/hw/audio.primary.db845c.so (mtime)
+MOD /lib64/hw/audio.primary.default.so (mtime)
+MOD /lib64/hw/audio.r_submix.default.so (mtime)
+MOD /lib64/hw/audio.usb.default.so (mtime)
+MOD /lib64/hw/gralloc.default.so (mtime)
+MOD /lib64/hw/gralloc.minigbm_msm.so (mtime)
+MOD /lib64/hw/hwcomposer.drm.so (mtime)
+MOD /lib64/hw/local_time.default.so (mtime)
+MOD /lib64/hw/power.default.so (mtime)
+MOD /lib64/hw/vibrator.default.so (mtime)
+MOD /lib64/hw/vulkan.freedreno.so (mtime)
+MOD /lib64/hw/vulkan.freedreno.so.0 (mtime)
+MOD /lib64/libaconfig_storage_read_api_cc.so (mtime)
+MOD /lib64/libalsautils.so (mtime)
+MOD /lib64/libaudioroute.so (mtime)
+MOD /lib64/libaudioutils.so (mtime)
+MOD /lib64/libbase.so (mtime)
+MOD /lib64/libbinder.so (mtime)
+MOD /lib64/libbinderdebug.so (mtime)
+MOD /lib64/libbluetooth_audio_session.so (mtime)
+MOD /lib64/libbluetooth_audio_session_aidl.so (mtime)
+MOD /lib64/libc++.so (mtime)
+MOD /lib64/libcamera_metadata.so (mtime)
+MOD /lib64/libcppbor.so (mtime)
+MOD /lib64/libcppcose_rkp.so (mtime)
+MOD /lib64/libcrypto.so (mtime)
+MOD /lib64/libcutils.so (mtime)
+MOD /lib64/libdmabufheap.so (mtime)
+MOD /lib64/libdrm.so (mtime)
+MOD /lib64/libeffects.so (mtime)
+MOD /lib64/libeffectsconfig.so (mtime)
+MOD /lib64/libexif.so (mtime)
+MOD /lib64/libexpat.so (mtime)
+MOD /lib64/libflatbuffers-cpp.so (mtime)
+MOD /lib64/libfmq.so (mtime)
+MOD /lib64/libgatekeeper.so (mtime)
+MOD /lib64/libglapi.so (mtime)
+MOD /lib64/libglapi.so.0 (mtime)
+MOD /lib64/libgralloctypes.so (mtime)
+MOD /lib64/libhardware.so (mtime)
+MOD /lib64/libhardware_legacy.so (mtime)
+MOD /lib64/libhidlbase.so (mtime)
+MOD /lib64/libhidlmemory.so (mtime)
+MOD /lib64/libhwc2on1adapter.so (mtime)
+MOD /lib64/libhwc2onfbadapter.so (mtime)
+MOD /lib64/libjpeg.so (mtime)
+MOD /lib64/libkeymaster3device.so (mtime)
+MOD /lib64/libkeymaster_messages.so (mtime)
+MOD /lib64/libkeymaster_portable.so (mtime)
+MOD /lib64/libkeystore-engine-wifi-hidl.so (mtime)
+MOD /lib64/libmedia_helper.so (mtime)
+MOD /lib64/libmediautils_vendor.so (mtime)
+MOD /lib64/libmemunreachable.so (mtime)
+MOD /lib64/libminigbm_gralloc_msm.so (mtime)
+MOD /lib64/libnbaio_mono.so (mtime)
+MOD /lib64/libnl.so (mtime)
+MOD /lib64/libpower.so (mtime)
+MOD /lib64/libprocessgroup.so (mtime)
+MOD /lib64/libprotobuf-cpp-full-21.12.so (mtime)
+MOD /lib64/libprotobuf-cpp-lite-21.12.so (mtime)
+MOD /lib64/libpuresoftkeymasterdevice.so (mtime)
+MOD /lib64/libqrtr.so (mtime)
+MOD /lib64/libreference-ril.so (mtime)
+MOD /lib64/libril.so (mtime)
+MOD /lib64/librilutils.so (mtime)
+MOD /lib64/libsoft_attestation_cert.so (mtime)
+MOD /lib64/libsoftkeymasterdevice.so (mtime)
+MOD /lib64/libspeexresampler.so (mtime)
+MOD /lib64/libssl.so (mtime)
+MOD /lib64/libstagefright_foundation.so (mtime)
+MOD /lib64/libtinyalsa.so (mtime)
+MOD /lib64/libtinyxml2.so (mtime)
+MOD /lib64/libui.so (mtime)
+MOD /lib64/libutils.so (mtime)
+MOD /lib64/libvibratorutils.so (mtime)
+MOD /lib64/libwpa_client.so (mtime)
+MOD /lib64/libxml2.so (mtime)
+MOD /lib64/libyuv.so (mtime)
+MOD /lib64/libz.so (mtime)
+MOD /lib64/mediacas/libclearkeycasplugin.so (mtime)
+MOD /lib64/mediadrm/libdrmclearkeyplugin.so (mtime)
+MOD /lib64/server_configurable_flags.so (mtime)
+MOD /lib64/soundfx/libaudiopreprocessing.so (mtime)
+MOD /lib64/soundfx/libbundlewrapper.so (mtime)
+MOD /lib64/soundfx/libdownmix.so (mtime)
+MOD /lib64/soundfx/libdynproc.so (mtime)
+MOD /lib64/soundfx/libeffectproxy.so (mtime)
+MOD /lib64/soundfx/libhapticgenerator.so (mtime)
+MOD /lib64/soundfx/libldnhncr.so (mtime)
+MOD /lib64/soundfx/libreverbwrapper.so (mtime)
+MOD /lib64/soundfx/libvisualizer.so (mtime)
+MOD /odm/etc/build.prop (mtime)
+MOD /odm/etc/group (mtime)
+MOD /odm/etc/passwd (mtime)
+MOD /odm_dlkm/etc/build.prop (mtime)
+MOD /usr (nlink)
+ADD /usr/idc (dir)
+ADD /usr/idc/nt36523-thp-touch.idc (file)
+MOD /usr/keylayout/db845c.kl (mtime)
+RB5=834 vendor=824 changed=802 unexpected=761
+/bin/[: mtime
+/bin/acpi: mtime
+/bin/awk: mtime
+/bin/base64: mtime
+/bin/basename: mtime
+/bin/blockdev: mtime
+/bin/boringssl_self_test32: mtime
+/bin/boringssl_self_test64: mtime
+/bin/brctl: mtime
+/bin/cal: mtime
+/bin/cat: mtime
+/bin/chattr: mtime
+/bin/chcon: mtime
+/bin/chgrp: mtime
+/bin/chmod: mtime
+/bin/chown: mtime
+/bin/chroot: mtime
+/bin/chrt: mtime
+/bin/cksum: mtime
+/bin/clear: mtime
+/bin/cmp: mtime
+/bin/comm: mtime
+/bin/cp: mtime
+/bin/cpio: mtime
+/bin/cut: mtime
+/bin/date: mtime
+/bin/dd: mtime
+/bin/devmem: mtime
+/bin/df: mtime
+/bin/diff: mtime
+/bin/dirname: mtime
+/bin/dlkm_loader: mtime
+/bin/dmesg: mtime
+/bin/dos2unix: mtime
+/bin/du: mtime
+/bin/dumpsys: mtime
+/bin/echo: mtime
+/bin/egrep: mtime
+/bin/env: mtime
+/bin/expand: mtime
+/bin/expr: mtime
+/bin/fallocate: mtime
+/bin/false: mtime
+/bin/fgrep: mtime
+/bin/file: mtime
+/bin/find: mtime
+/bin/flock: mtime
+/bin/fmt: mtime
+/bin/free: mtime
+/bin/fsync: mtime
+/bin/getconf: mtime
+/bin/getenforce: mtime
+/bin/getevent: mtime
+/bin/getfattr: mtime
+/bin/getopt: mtime
+/bin/getprop: mtime
+/bin/gpiodetect: mtime
+/bin/gpiofind: mtime
+/bin/gpioget: mtime
+/bin/gpioinfo: mtime
+/bin/gpioset: mtime
+/bin/grep: mtime
+/bin/groups: mtime
+/bin/gunzip: mtime
+/bin/gzip: mtime
+/bin/head: mtime
+/bin/hostname: mtime
+/bin/hw/android.hardware.audio.service: mtime
+/bin/hw/android.hardware.bluetooth-service.default: mtime
+/bin/hw/android.hardware.boot@1.2-service: mtime
+/bin/hw/android.hardware.camera.provider@2.4-external-service: mtime
+/bin/hw/android.hardware.cas@1.2-service: mtime
+/bin/hw/android.hardware.drm-service.clearkey: mtime
+/bin/hw/android.hardware.gatekeeper@1.0-service.software: mtime
+/bin/hw/android.hardware.graphics.allocator@4.0-service.minigbm_msm: mtime
+/bin/hw/android.hardware.graphics.composer@2.3-service: mtime
+/bin/hw/android.hardware.keymaster@3.0-service: mtime
+/bin/hw/android.hardware.media.omx@1.0-service: mtime
+/bin/hw/android.hardware.power-service.example: mtime
+/bin/hw/android.hardware.power.stats-service.example: mtime
+/bin/hw/bdaddr: mtime
+/bin/hw/hostapd: mtime
+/bin/hw/wpa_supplicant: mtime
+/bin/hwclock: mtime
+/bin/i2cdetect: mtime
+/bin/i2cdump: mtime
+/bin/i2cget: mtime
+/bin/i2cset: mtime
+/bin/i2ctransfer: mtime
+/bin/iconv: mtime
+/bin/id: mtime
+/bin/ifconfig: mtime
+/bin/inotifyd: mtime
+/bin/insmod: mtime
+/bin/install: mtime
+/bin/ionice: mtime
+/bin/iorenice: mtime
+/bin/kill: mtime
+/bin/killall: mtime
+/bin/ln: mtime
+/bin/load_policy: mtime
+/bin/log: mtime
+/bin/logger: mtime
+/bin/logname: mtime
+/bin/logwrapper: mtime
+/bin/losetup: mtime
+/bin/ls: mtime
+/bin/lsattr: mtime
+/bin/lsmod: mtime
+/bin/lsof: mtime
+/bin/lspci: mtime
+/bin/lsusb: mtime
+/bin/md5sum: mtime
+/bin/memeater: mtime
+/bin/microcom: mtime
+/bin/mkdir: mtime
+/bin/mkfifo: mtime
+/bin/mknod: mtime
+/bin/mkswap: mtime
+/bin/mktemp: mtime
+/bin/modinfo: mtime
+/bin/modprobe: mtime
+/bin/more: mtime
+/bin/mount: mtime
+/bin/mountpoint: mtime
+/bin/mv: mtime
+/bin/nc: mtime
+/bin/netcat: mtime
+/bin/netstat: mtime
+/bin/nice: mtime
+/bin/nl: mtime
+/bin/nohup: mtime
+/bin/nproc: mtime
+/bin/nsenter: mtime
+/bin/od: mtime
+/bin/paste: mtime
+/bin/patch: mtime
+/bin/pd-mapper: mtime
+/bin/pgrep: mtime
+/bin/pidof: mtime
+/bin/pkill: mtime
+/bin/pmap: mtime
+/bin/printenv: mtime
+/bin/printf: mtime
+/bin/ps: mtime
+/bin/pwd: mtime
+/bin/qrtr-cfg: mtime
+/bin/qrtr-lookup: mtime
+/bin/qrtr-ns: mtime
+/bin/readelf: mtime
+/bin/readlink: mtime
+/bin/realpath: mtime
+/bin/renice: mtime
+/bin/restorecon: mtime
+/bin/rm: mtime
+/bin/rmdir: mtime
+/bin/rmmod: mtime
+/bin/rmtfs: mtime
+/bin/rtcwake: mtime
+/bin/runcon: mtime
+/bin/sed: mtime
+/bin/sendevent: mtime
+/bin/seq: mtime
+/bin/set_bdaddr.sh: mtime
+/bin/set_ethaddr.sh: mtime
+/bin/set_hw.sh: mtime
+/bin/set_udc.sh: mtime
+/bin/setenforce: mtime
+/bin/setfattr: mtime
+/bin/setprop: mtime
+/bin/setsid: mtime
+/bin/sh: mtime
+/bin/sha1sum: mtime
+/bin/sha224sum: mtime
+/bin/sha256sum: mtime
+/bin/sha384sum: mtime
+/bin/sha512sum: mtime
+/bin/sleep: mtime
+/bin/sort: mtime
+/bin/split: mtime
+/bin/start: mtime
+/bin/stat: mtime
+/bin/stop: mtime
+/bin/strings: mtime
+/bin/stty: mtime
+/bin/suspend_blocker: mtime
+/bin/swapoff: mtime
+/bin/swapon: mtime
+/bin/sync: mtime
+/bin/sysctl: mtime
+/bin/tac: mtime
+/bin/tail: mtime
+/bin/tar: mtime
+/bin/taskset: mtime
+/bin/tee: mtime
+/bin/test: mtime
+/bin/time: mtime
+/bin/timeout: mtime
+/bin/toolbox: mtime
+/bin/top: mtime
+/bin/touch: mtime
+/bin/toybox_vendor: mtime
+/bin/tqftpserv: mtime
+/bin/tr: mtime
+/bin/true: mtime
+/bin/truncate: mtime
+/bin/tty: mtime
+/bin/uclampset: mtime
+/bin/ulimit: mtime
+/bin/umount: mtime
+/bin/uname: mtime
+/bin/uniq: mtime
+/bin/unix2dos: mtime
+/bin/unlink: mtime
+/bin/unshare: mtime
+/bin/uptime: mtime
+/bin/usleep: mtime
+/bin/uudecode: mtime
+/bin/uuencode: mtime
+/bin/uuidgen: mtime
+/bin/vi: mtime
+/bin/vmstat: mtime
+/bin/watch: mtime
+/bin/wc: mtime
+/bin/which: mtime
+/bin/whoami: mtime
+/bin/xargs: mtime
+/bin/xxd: mtime
+/bin/yes: mtime
+/bin/zcat: mtime
+/build.prop: mtime
+/etc/NOTICE.xml.gz: mtime
+/etc/a2dp_audio_policy_configuration.xml: mtime
+/etc/a2dp_in_audio_policy_configuration.xml: mtime
+/etc/aconfig/flag.map: mtime
+/etc/aconfig/flag.val: mtime
+/etc/aconfig/package.map: mtime
+/etc/aconfig_flags.pb: mtime
+/etc/aidl/hfp/hfp_codec_capabilities.xml: mtime
+/etc/aidl/le_audio/aidl_audio_set_configurations.bfbs: mtime
+/etc/aidl/le_audio/aidl_audio_set_configurations.json: mtime
+/etc/aidl/le_audio/aidl_audio_set_scenarios.bfbs: mtime
+/etc/aidl/le_audio/aidl_audio_set_scenarios.json: mtime
+/etc/audio_effects.xml: mtime
+/etc/audio_policy_configuration.xml: mtime
+/etc/audio_policy_volumes.xml: mtime
+/etc/bluetooth_audio_policy_configuration.xml: mtime
+/etc/boringssl_self_test.no_zygote.rc: mtime
+/etc/boringssl_self_test.zygote32.rc: mtime
+/etc/boringssl_self_test.zygote64.rc: mtime
+/etc/boringssl_self_test.zygote64_32.rc: mtime
+/etc/build_flags.json: mtime
+/etc/default_volume_tables.xml: mtime
+/etc/external_camera_config.xml: mtime
+/etc/fs_config_dirs: mtime
+/etc/fs_config_files: mtime
+/etc/group: mtime
+/etc/init/android.hardware.audio.service.rc: mtime
+/etc/init/android.hardware.cas@1.2-service.rc: mtime
+/etc/init/android.hardware.drm-service.clearkey.rc: mtime
+/etc/init/android.hardware.gatekeeper@1.0-service.software.rc: mtime
+/etc/init/android.hardware.graphics.allocator@4.0-service.minigbm_msm.rc: mtime
+/etc/init/android.hardware.graphics.composer@2.3-service.rc: mtime
+/etc/init/android.hardware.keymaster@3.0-service.rc: mtime
+/etc/init/android.hardware.media.omx@1.0-service.rc: mtime
+/etc/init/boringssl_self_test.rc: mtime
+/etc/init/power-default.rc: mtime
+/etc/init/power.stats-default.rc: mtime
+/etc/linker.config.pb: mtime
+/etc/media_codecs.xml: mtime
+/etc/media_codecs_google_audio.xml: mtime
+/etc/media_codecs_google_video.xml: mtime
+/etc/media_profiles_V1_0.xml: mtime
+/etc/mixer_paths.xml: mtime
+/etc/mkshrc: mtime
+/etc/passwd: mtime
+/etc/permissions/android.hardware.ethernet.xml: mtime
+/etc/permissions/android.hardware.opengles.aep.xml: mtime
+/etc/permissions/android.hardware.usb.accessory.xml: mtime
+/etc/permissions/android.hardware.usb.host.xml: mtime
+/etc/permissions/android.hardware.vulkan.compute.xml: mtime
+/etc/permissions/android.hardware.vulkan.level.xml: mtime
+/etc/permissions/android.hardware.vulkan.version.xml: mtime
+/etc/permissions/android.software.app_widgets.xml: mtime
+/etc/permissions/android.software.backup.xml: mtime
+/etc/permissions/android.software.cts.xml: mtime
+/etc/permissions/android.software.device_admin.xml: mtime
+/etc/permissions/android.software.opengles.deqp.level.xml: mtime
+/etc/permissions/android.software.print.xml: mtime
+/etc/permissions/android.software.voice_recognizers.xml: mtime
+/etc/permissions/android.software.vulkan.deqp.level.xml: mtime
+/etc/permissions/android.software.xml: mtime
+/etc/primary_audio_policy_configuration.xml: mtime
+/etc/r_submix_audio_policy_configuration.xml: mtime
+/etc/seccomp_policy/mediacodec.policy: mtime
+/etc/seccomp_policy/mediaswcodec.policy: mtime
+/etc/selinux/plat_pub_versioned.cil: mtime
+/etc/selinux/plat_sepolicy_vers.txt: mtime
+/etc/selinux/precompiled_sepolicy: mtime
+/etc/selinux/precompiled_sepolicy.plat_sepolicy_and_mapping.sha256: mtime
+/etc/selinux/selinux_denial_metadata: mtime
+/etc/selinux/vendor_file_contexts: mtime
+/etc/selinux/vendor_hwservice_contexts: mtime
+/etc/selinux/vendor_keystore2_key_contexts: mtime
+/etc/selinux/vendor_mac_permissions.xml: mtime
+/etc/selinux/vendor_property_contexts: mtime
+/etc/selinux/vendor_seapp_contexts: mtime
+/etc/selinux/vendor_sepolicy.cil: mtime
+/etc/selinux/vendor_service_contexts: mtime
+/etc/selinux/vndservice_contexts: mtime
+/etc/ueventd.rc: mtime
+/etc/usb_audio_policy_configuration.xml: mtime
+/etc/vintf/compatibility_matrix.xml: mtime
+/etc/vintf/manifest.xml: mtime
+/etc/vintf/manifest/android.hardware.cas@1.2-service.xml: mtime
+/etc/vintf/manifest/android.hardware.drm-service.clearkey.xml: mtime
+/etc/vintf/manifest/android.hardware.gatekeeper@1.0-service.software.xml: mtime
+/etc/vintf/manifest/android.hardware.graphics.allocator@4.0.xml: mtime
+/etc/vintf/manifest/android.hardware.graphics.mapper@4.0.xml: mtime
+/etc/vintf/manifest/android.hardware.power.stats.xml: mtime
+/etc/vintf/manifest/android.hardware.power.xml: mtime
+/etc/wifi/p2p_supplicant_overlay.conf: mtime
+/etc/wifi/wpa_supplicant.conf: mtime
+/etc/wifi/wpa_supplicant_overlay.conf: mtime
+/firmware/K2026090.mem: mtime
+/firmware/LICENSE.Lontium: mtime
+/firmware/LICENSE.QualcommAtheros_ath10k: mtime
+/firmware/LICENSE.qcom: mtime
+/firmware/LICENSE.qcom.txt: mtime
+/firmware/ath10k/WCN3990/hw1.0/board-2.bin: mtime
+/firmware/ath10k/WCN3990/hw1.0/firmware-5.bin: mtime
+/firmware/ath10k/WCN3990/hw1.0/notice.txt_wlanmdsp: mtime
+/firmware/ath11k/QCA6390/hw2.0/LICENSE.qcom.txt: mtime
+/firmware/ath11k/QCA6390/hw2.0/Notice.txt: mtime
+/firmware/ath11k/QCA6390/hw2.0/amss.bin: mtime
+/firmware/ath11k/QCA6390/hw2.0/board.bin: mtime
+/firmware/ath11k/QCA6390/hw2.0/m3.bin: mtime
+/firmware/devcfg.mbn: mtime
+/firmware/lt9611uxc_fw.bin: mtime
+/firmware/qca/NOTICE.txt: mtime
+/firmware/qca/crbtfw21.tlv: mtime
+/firmware/qca/crnv21.bin: mtime
+/firmware/qca/htbtfw20.tlv: mtime
+/firmware/qca/htnv20.bin: mtime
+/firmware/qcom/NOTICE.txt: mtime
+/firmware/qcom/a630_gmu.bin: mtime
+/firmware/qcom/a630_sqe.fw: mtime
+/firmware/qcom/a630_zap.mdt: mtime
+/firmware/qcom/a650_gmu.bin: mtime
+/firmware/qcom/a650_sqe.fw: mtime
+/firmware/qcom/sdm845/a630_zap.mbn: mtime
+/firmware/qcom/sdm845/adsp.mbn: mtime
+/firmware/qcom/sdm845/adsp.mdt: mtime
+/firmware/qcom/sdm845/adspr.jsn: mtime
+/firmware/qcom/sdm845/adspua.jsn: mtime
+/firmware/qcom/sdm845/cdsp.mbn: mtime
+/firmware/qcom/sdm845/cdsp.mdt: mtime
+/firmware/qcom/sdm845/cdspr.jsn: mtime
+/firmware/qcom/sdm845/mba.mbn: mtime
+/firmware/qcom/sdm845/modem.mbn: mtime
+/firmware/qcom/sdm845/modemuw.jsn: mtime
+/firmware/qcom/sdm845/wlanmdsp.mbn: mtime
+/firmware/qcom/sm8250/a650_zap.mbn: mtime
+/firmware/qcom/sm8250/adsp.mbn: mtime
+/firmware/qcom/sm8250/adspr.jsn: mtime
+/firmware/qcom/sm8250/adspua.jsn: mtime
+/firmware/qcom/sm8250/cdsp.mbn: mtime
+/firmware/qcom/sm8250/cdspr.jsn: mtime
+/firmware/qcom/venus-5.2/venus.b00: mtime
+/firmware/qcom/venus-5.2/venus.b01: mtime
+/firmware/qcom/venus-5.2/venus.b02: mtime
+/firmware/qcom/venus-5.2/venus.b03: mtime
+/firmware/qcom/venus-5.2/venus.b04: mtime
+/firmware/qcom/venus-5.2/venus.mbn: mtime
+/firmware/qcom/venus-5.2/venus.mdt: mtime
+/firmware/qcom/vpu-1.0/venus.b00: mtime
+/firmware/qcom/vpu-1.0/venus.b01: mtime
+/firmware/qcom/vpu-1.0/venus.b02: mtime
+/firmware/qcom/vpu-1.0/venus.b03: mtime
+/firmware/qcom/vpu-1.0/venus.b04: mtime
+/firmware/qcom/vpu-1.0/venus.b05: mtime
+/firmware/qcom/vpu-1.0/venus.b06: mtime
+/firmware/qcom/vpu-1.0/venus.b07: mtime
+/firmware/qcom/vpu-1.0/venus.b08: mtime
+/firmware/qcom/vpu-1.0/venus.b09: mtime
+/firmware/qcom/vpu-1.0/venus.b10: mtime
+/firmware/qcom/vpu-1.0/venus.b19: mtime
+/firmware/qcom/vpu-1.0/venus.mbn: mtime
+/firmware/qcom/vpu-1.0/venus.mdt: mtime
+/lib/android.hardware.audio.common-V3-ndk.so: mtime
+/lib/android.hardware.audio.common-util.so: mtime
+/lib/android.hardware.audio.common@2.0.so: mtime
+/lib/android.hardware.audio.common@5.0.so: mtime
+/lib/android.hardware.audio.common@7.0-enums.so: mtime
+/lib/android.hardware.audio.common@7.0-util.so: mtime
+/lib/android.hardware.audio.common@7.0.so: mtime
+/lib/android.hardware.audio.effect@7.0-util.so: mtime
+/lib/android.hardware.audio.effect@7.0.so: mtime
+/lib/android.hardware.audio@7.0-util.so: mtime
+/lib/android.hardware.audio@7.0.so: mtime
+/lib/android.hardware.bluetooth.audio-V4-ndk.so: mtime
+/lib/android.hardware.bluetooth.audio-impl.so: mtime
+/lib/android.hardware.bluetooth.audio@2.0.so: mtime
+/lib/android.hardware.bluetooth.audio@2.1.so: mtime
+/lib/android.hardware.boot@1.0.so: mtime
+/lib/android.hardware.boot@1.1.so: mtime
+/lib/android.hardware.boot@1.2.so: mtime
+/lib/android.hardware.camera.common@1.0.so: mtime
+/lib/android.hardware.camera.device@1.0.so: mtime
+/lib/android.hardware.camera.device@3.2.so: mtime
+/lib/android.hardware.camera.device@3.3.so: mtime
+/lib/android.hardware.camera.device@3.4.so: mtime
+/lib/android.hardware.camera.device@3.5.so: mtime
+/lib/android.hardware.camera.device@3.6.so: mtime
+/lib/android.hardware.camera.provider@2.4-external.so: mtime
+/lib/android.hardware.camera.provider@2.4-legacy.so: mtime
+/lib/android.hardware.camera.provider@2.4.so: mtime
+/lib/android.hardware.cas.native@1.0.so: mtime
+/lib/android.hardware.cas@1.0.so: mtime
+/lib/android.hardware.cas@1.1.so: mtime
+/lib/android.hardware.cas@1.2.so: mtime
+/lib/android.hardware.common-V2-ndk.so: mtime
+/lib/android.hardware.common.fmq-V1-ndk.so: mtime
+/lib/android.hardware.graphics.allocator-V2-ndk.so: mtime
+/lib/android.hardware.graphics.allocator@2.0.so: mtime
+/lib/android.hardware.graphics.allocator@3.0.so: mtime
+/lib/android.hardware.graphics.allocator@4.0.so: mtime
+/lib/android.hardware.graphics.bufferqueue@1.0.so: mtime
+/lib/android.hardware.graphics.bufferqueue@2.0.so: mtime
+/lib/android.hardware.graphics.common-V5-ndk.so: mtime
+/lib/android.hardware.graphics.common@1.0.so: mtime
+/lib/android.hardware.graphics.common@1.1.so: mtime
+/lib/android.hardware.graphics.common@1.2.so: mtime
+/lib/android.hardware.graphics.mapper@2.0.so: mtime
+/lib/android.hardware.graphics.mapper@2.1.so: mtime
+/lib/android.hardware.graphics.mapper@3.0.so: mtime
+/lib/android.hardware.graphics.mapper@4.0.so: mtime
+/lib/android.hardware.keymaster@3.0.so: mtime
+/lib/android.hardware.media.omx@1.0.so: mtime
+/lib/android.hardware.media@1.0.so: mtime
+/lib/android.hardware.radio@1.0.so: mtime
+/lib/android.hardware.radio@1.1.so: mtime
+/lib/android.hardware.soundtrigger@2.0-core.so: mtime
+/lib/android.hardware.soundtrigger@2.0.so: mtime
+/lib/android.hardware.soundtrigger@2.1.so: mtime
+/lib/android.hardware.soundtrigger@2.2.so: mtime
+/lib/android.hardware.soundtrigger@2.3.so: mtime
+/lib/android.hidl.allocator@1.0.so: mtime
+/lib/android.hidl.memory.token@1.0.so: mtime
+/lib/android.hidl.memory@1.0.so: mtime
+/lib/android.hidl.safe_union@1.0.so: mtime
+/lib/android.hidl.token@1.0-utils.so: mtime
+/lib/android.hidl.token@1.0.so: mtime
+/lib/android.media.audio.common.types-V3-ndk.so: mtime
+/lib/android.system.suspend-V1-ndk.so: mtime
+/lib/camera.device@1.0-impl.so: mtime
+/lib/camera.device@3.2-impl.so: mtime
+/lib/camera.device@3.3-impl.so: mtime
+/lib/camera.device@3.4-external-impl.so: mtime
+/lib/camera.device@3.4-impl.so: mtime
+/lib/camera.device@3.5-external-impl.so: mtime
+/lib/camera.device@3.5-impl.so: mtime
+/lib/camera.device@3.6-external-impl.so: mtime
+/lib/dri/libgallium_dri.so: mtime
+/lib/dri/msm_dri.so: mtime
+/lib/dri/zink_dri.so: mtime
+/lib/egl/libEGL_mesa.so: mtime
+/lib/egl/libGLESv1_CM_mesa.so: mtime
+/lib/egl/libGLESv2_mesa.so: mtime
+/lib/hw/android.hardware.audio.effect@7.0-impl.so: mtime
+/lib/hw/android.hardware.audio@7.0-impl.so: mtime
+/lib/hw/android.hardware.bluetooth.audio@2.0-impl.so: mtime
+/lib/hw/android.hardware.boot@1.0-impl-1.2.so: mtime
+/lib/hw/android.hardware.camera.provider@2.4-impl.so: mtime
+/lib/hw/android.hardware.graphics.mapper@4.0-impl.minigbm_msm.so: mtime
+/lib/hw/android.hardware.keymaster@3.0-impl.so: mtime
+/lib/hw/android.hardware.soundtrigger@2.3-impl.so: mtime
+/lib/hw/android.hidl.memory@1.0-impl.so: mtime
+/lib/hw/audio.bluetooth.default.so: mtime
+/lib/hw/audio.primary.db845c.so: mtime
+/lib/hw/audio.primary.default.so: mtime
+/lib/hw/audio.r_submix.default.so: mtime
+/lib/hw/audio.usb.default.so: mtime
+/lib/hw/gralloc.default.so: mtime
+/lib/hw/gralloc.minigbm_msm.so: mtime
+/lib/hw/hwcomposer.drm.so: mtime
+/lib/hw/local_time.default.so: mtime
+/lib/hw/power.default.so: mtime
+/lib/hw/vibrator.default.so: mtime
+/lib/hw/vulkan.freedreno.so: mtime
+/lib/hw/vulkan.freedreno.so.0: mtime
+/lib/libaconfig_storage_read_api_cc.so: mtime
+/lib/libalsautils.so: mtime
+/lib/libaudioroute.so: mtime
+/lib/libaudioutils.so: mtime
+/lib/libavservices_minijail.so: mtime
+/lib/libbase.so: mtime
+/lib/libbinder.so: mtime
+/lib/libbluetooth_audio_session.so: mtime
+/lib/libbluetooth_audio_session_aidl.so: mtime
+/lib/libc++.so: mtime
+/lib/libcamera_metadata.so: mtime
+/lib/libcap.so: mtime
+/lib/libcppbor.so: mtime
+/lib/libcppcose_rkp.so: mtime
+/lib/libcrypto.so: mtime
+/lib/libcutils.so: mtime
+/lib/libdmabufheap.so: mtime
+/lib/libdrm.so: mtime
+/lib/libeffects.so: mtime
+/lib/libeffectsconfig.so: mtime
+/lib/libexif.so: mtime
+/lib/libexpat.so: mtime
+/lib/libflatbuffers-cpp.so: mtime
+/lib/libfmq.so: mtime
+/lib/libglapi.so: mtime
+/lib/libglapi.so.0: mtime
+/lib/libgralloctypes.so: mtime
+/lib/libhardware.so: mtime
+/lib/libhardware_legacy.so: mtime
+/lib/libhidlbase.so: mtime
+/lib/libhidlmemory.so: mtime
+/lib/libjpeg.so: mtime
+/lib/libkeymaster3device.so: mtime
+/lib/libkeymaster_messages.so: mtime
+/lib/libkeymaster_portable.so: mtime
+/lib/libmedia_helper.so: mtime
+/lib/libmedia_omx.so: mtime
+/lib/libmediautils_vendor.so: mtime
+/lib/libmemunreachable.so: mtime
+/lib/libminigbm_gralloc_msm.so: mtime
+/lib/libminijail.so: mtime
+/lib/libnbaio_mono.so: mtime
+/lib/libprotobuf-cpp-full-21.12.so: mtime
+/lib/libprotobuf-cpp-lite-21.12.so: mtime
+/lib/libpuresoftkeymasterdevice.so: mtime
+/lib/libreference-ril.so: mtime
+/lib/libril.so: mtime
+/lib/librilutils.so: mtime
+/lib/libsoft_attestation_cert.so: mtime
+/lib/libsoftkeymasterdevice.so: mtime
+/lib/libspeexresampler.so: mtime
+/lib/libstagefright_bufferqueue_helper.so: mtime
+/lib/libstagefright_foundation.so: mtime
+/lib/libstagefright_omx.so: mtime
+/lib/libstagefright_omx_utils.so: mtime
+/lib/libstagefright_xmlparser.so: mtime
+/lib/libtinyalsa.so: mtime
+/lib/libtinyxml2.so: mtime
+/lib/libui.so: mtime
+/lib/libutils.so: mtime
+/lib/libvibratorutils.so: mtime
+/lib/libwpa_client.so: mtime
+/lib/libxml2.so: mtime
+/lib/libyuv.so: mtime
+/lib/libz.so: mtime
+/lib/mediacas/libclearkeycasplugin.so: mtime
+/lib/mediadrm/libdrmclearkeyplugin.so: mtime
+/lib/modules: mtime
+/lib/server_configurable_flags.so: mtime
+/lib/soundfx/libaudiopreprocessing.so: mtime
+/lib/soundfx/libbundlewrapper.so: mtime
+/lib/soundfx/libdownmix.so: mtime
+/lib/soundfx/libdynproc.so: mtime
+/lib/soundfx/libeffectproxy.so: mtime
+/lib/soundfx/libhapticgenerator.so: mtime
+/lib/soundfx/libldnhncr.so: mtime
+/lib/soundfx/libreverbwrapper.so: mtime
+/lib/soundfx/libvisualizer.so: mtime
+/lib64/android.hardware.audio.common-V3-ndk.so: mtime
+/lib64/android.hardware.audio.common-util.so: mtime
+/lib64/android.hardware.audio.common@2.0.so: mtime
+/lib64/android.hardware.audio.common@5.0.so: mtime
+/lib64/android.hardware.audio.common@7.0-enums.so: mtime
+/lib64/android.hardware.audio.common@7.0-util.so: mtime
+/lib64/android.hardware.audio.common@7.0.so: mtime
+/lib64/android.hardware.audio.effect@7.0-util.so: mtime
+/lib64/android.hardware.audio.effect@7.0.so: mtime
+/lib64/android.hardware.audio@7.0-util.so: mtime
+/lib64/android.hardware.audio@7.0.so: mtime
+/lib64/android.hardware.bluetooth-V1-ndk.so: mtime
+/lib64/android.hardware.bluetooth.audio-V4-ndk.so: mtime
+/lib64/android.hardware.bluetooth.audio-impl.so: mtime
+/lib64/android.hardware.bluetooth.audio@2.0.so: mtime
+/lib64/android.hardware.bluetooth.audio@2.1.so: mtime
+/lib64/android.hardware.boot@1.0.so: mtime
+/lib64/android.hardware.boot@1.1.so: mtime
+/lib64/android.hardware.boot@1.2.so: mtime
+/lib64/android.hardware.camera.common@1.0.so: mtime
+/lib64/android.hardware.camera.device@1.0.so: mtime
+/lib64/android.hardware.camera.device@3.2.so: mtime
+/lib64/android.hardware.camera.device@3.3.so: mtime
+/lib64/android.hardware.camera.device@3.4.so: mtime
+/lib64/android.hardware.camera.device@3.5.so: mtime
+/lib64/android.hardware.camera.device@3.6.so: mtime
+/lib64/android.hardware.camera.provider@2.4-external.so: mtime
+/lib64/android.hardware.camera.provider@2.4-legacy.so: mtime
+/lib64/android.hardware.camera.provider@2.4.so: mtime
+/lib64/android.hardware.common-V2-ndk.so: mtime
+/lib64/android.hardware.common.fmq-V1-ndk.so: mtime
+/lib64/android.hardware.drm-V1-ndk.so: mtime
+/lib64/android.hardware.gatekeeper@1.0.so: mtime
+/lib64/android.hardware.graphics.allocator-V2-ndk.so: mtime
+/lib64/android.hardware.graphics.allocator@2.0.so: mtime
+/lib64/android.hardware.graphics.allocator@3.0.so: mtime
+/lib64/android.hardware.graphics.allocator@4.0.so: mtime
+/lib64/android.hardware.graphics.common-V5-ndk.so: mtime
+/lib64/android.hardware.graphics.common@1.0.so: mtime
+/lib64/android.hardware.graphics.common@1.1.so: mtime
+/lib64/android.hardware.graphics.common@1.2.so: mtime
+/lib64/android.hardware.graphics.composer@2.1-resources.so: mtime
+/lib64/android.hardware.graphics.composer@2.1.so: mtime
+/lib64/android.hardware.graphics.composer@2.2-resources.so: mtime
+/lib64/android.hardware.graphics.composer@2.2.so: mtime
+/lib64/android.hardware.graphics.composer@2.3.so: mtime
+/lib64/android.hardware.graphics.mapper@2.0.so: mtime
+/lib64/android.hardware.graphics.mapper@2.1.so: mtime
+/lib64/android.hardware.graphics.mapper@3.0.so: mtime
+/lib64/android.hardware.graphics.mapper@4.0.so: mtime
+/lib64/android.hardware.keymaster@3.0.so: mtime
+/lib64/android.hardware.power-V5-ndk.so: mtime
+/lib64/android.hardware.power.stats-V2-ndk.so: mtime
+/lib64/android.hardware.radio@1.0.so: mtime
+/lib64/android.hardware.radio@1.1.so: mtime
+/lib64/android.hardware.security.keymint-V1-ndk.so: mtime
+/lib64/android.hardware.security.secureclock-V1-ndk.so: mtime
+/lib64/android.hardware.soundtrigger@2.0-core.so: mtime
+/lib64/android.hardware.soundtrigger@2.0.so: mtime
+/lib64/android.hardware.soundtrigger@2.1.so: mtime
+/lib64/android.hardware.soundtrigger@2.2.so: mtime
+/lib64/android.hardware.soundtrigger@2.3.so: mtime
+/lib64/android.hardware.wifi.common-V1-ndk.so: mtime
+/lib64/android.hardware.wifi.hostapd-V2-ndk.so: mtime
+/lib64/android.hardware.wifi.supplicant-V3-ndk.so: mtime
+/lib64/android.hidl.allocator@1.0.so: mtime
+/lib64/android.hidl.memory.token@1.0.so: mtime
+/lib64/android.hidl.memory@1.0.so: mtime
+/lib64/android.hidl.safe_union@1.0.so: mtime
+/lib64/android.media.audio.common.types-V3-ndk.so: mtime
+/lib64/android.system.keystore2-V1-ndk.so: mtime
+/lib64/android.system.suspend-V1-ndk.so: mtime
+/lib64/camera.device@1.0-impl.so: mtime
+/lib64/camera.device@3.2-impl.so: mtime
+/lib64/camera.device@3.3-impl.so: mtime
+/lib64/camera.device@3.4-external-impl.so: mtime
+/lib64/camera.device@3.4-impl.so: mtime
+/lib64/camera.device@3.5-external-impl.so: mtime
+/lib64/camera.device@3.5-impl.so: mtime
+/lib64/camera.device@3.6-external-impl.so: mtime
+/lib64/dri/libgallium_dri.so: mtime
+/lib64/dri/msm_dri.so: mtime
+/lib64/dri/zink_dri.so: mtime
+/lib64/egl/libEGL_mesa.so: mtime
+/lib64/egl/libGLESv1_CM_mesa.so: mtime
+/lib64/egl/libGLESv2_mesa.so: mtime
+/lib64/hw/android.hardware.audio.effect@7.0-impl.so: mtime
+/lib64/hw/android.hardware.audio@7.0-impl.so: mtime
+/lib64/hw/android.hardware.bluetooth.audio@2.0-impl.so: mtime
+/lib64/hw/android.hardware.boot@1.0-impl-1.2.so: mtime
+/lib64/hw/android.hardware.camera.provider@2.4-impl.so: mtime
+/lib64/hw/android.hardware.graphics.mapper@4.0-impl.minigbm_msm.so: mtime
+/lib64/hw/android.hardware.keymaster@3.0-impl.so: mtime
+/lib64/hw/android.hardware.soundtrigger@2.3-impl.so: mtime
+/lib64/hw/android.hidl.memory@1.0-impl.so: mtime
+/lib64/hw/audio.bluetooth.default.so: mtime
+/lib64/hw/audio.primary.db845c.so: mtime
+/lib64/hw/audio.primary.default.so: mtime
+/lib64/hw/audio.r_submix.default.so: mtime
+/lib64/hw/audio.usb.default.so: mtime
+/lib64/hw/gralloc.default.so: mtime
+/lib64/hw/gralloc.minigbm_msm.so: mtime
+/lib64/hw/hwcomposer.drm.so: mtime
+/lib64/hw/local_time.default.so: mtime
+/lib64/hw/power.default.so: mtime
+/lib64/hw/vibrator.default.so: mtime
+/lib64/hw/vulkan.freedreno.so: mtime
+/lib64/hw/vulkan.freedreno.so.0: mtime
+/lib64/libaconfig_storage_read_api_cc.so: mtime
+/lib64/libalsautils.so: mtime
+/lib64/libaudioroute.so: mtime
+/lib64/libaudioutils.so: mtime
+/lib64/libbase.so: mtime
+/lib64/libbinder.so: mtime
+/lib64/libbinderdebug.so: mtime
+/lib64/libbluetooth_audio_session.so: mtime
+/lib64/libbluetooth_audio_session_aidl.so: mtime
+/lib64/libc++.so: mtime
+/lib64/libcamera_metadata.so: mtime
+/lib64/libcppbor.so: mtime
+/lib64/libcppcose_rkp.so: mtime
+/lib64/libcrypto.so: mtime
+/lib64/libcutils.so: mtime
+/lib64/libdmabufheap.so: mtime
+/lib64/libdrm.so: mtime
+/lib64/libeffects.so: mtime
+/lib64/libeffectsconfig.so: mtime
+/lib64/libexif.so: mtime
+/lib64/libexpat.so: mtime
+/lib64/libflatbuffers-cpp.so: mtime
+/lib64/libfmq.so: mtime
+/lib64/libgatekeeper.so: mtime
+/lib64/libglapi.so: mtime
+/lib64/libglapi.so.0: mtime
+/lib64/libgralloctypes.so: mtime
+/lib64/libhardware.so: mtime
+/lib64/libhardware_legacy.so: mtime
+/lib64/libhidlbase.so: mtime
+/lib64/libhidlmemory.so: mtime
+/lib64/libhwc2on1adapter.so: mtime
+/lib64/libhwc2onfbadapter.so: mtime
+/lib64/libjpeg.so: mtime
+/lib64/libkeymaster3device.so: mtime
+/lib64/libkeymaster_messages.so: mtime
+/lib64/libkeymaster_portable.so: mtime
+/lib64/libkeystore-engine-wifi-hidl.so: mtime
+/lib64/libmedia_helper.so: mtime
+/lib64/libmediautils_vendor.so: mtime
+/lib64/libmemunreachable.so: mtime
+/lib64/libminigbm_gralloc_msm.so: mtime
+/lib64/libnbaio_mono.so: mtime
+/lib64/libnl.so: mtime
+/lib64/libpower.so: mtime
+/lib64/libprocessgroup.so: mtime
+/lib64/libprotobuf-cpp-full-21.12.so: mtime
+/lib64/libprotobuf-cpp-lite-21.12.so: mtime
+/lib64/libpuresoftkeymasterdevice.so: mtime
+/lib64/libqrtr.so: mtime
+/lib64/libreference-ril.so: mtime
+/lib64/libril.so: mtime
+/lib64/librilutils.so: mtime
+/lib64/libsoft_attestation_cert.so: mtime
+/lib64/libsoftkeymasterdevice.so: mtime
+/lib64/libspeexresampler.so: mtime
+/lib64/libssl.so: mtime
+/lib64/libstagefright_foundation.so: mtime
+/lib64/libtinyalsa.so: mtime
+/lib64/libtinyxml2.so: mtime
+/lib64/libui.so: mtime
+/lib64/libutils.so: mtime
+/lib64/libvibratorutils.so: mtime
+/lib64/libwpa_client.so: mtime
+/lib64/libxml2.so: mtime
+/lib64/libyuv.so: mtime
+/lib64/libz.so: mtime
+/lib64/mediacas/libclearkeycasplugin.so: mtime
+/lib64/mediadrm/libdrmclearkeyplugin.so: mtime
+/lib64/server_configurable_flags.so: mtime
+/lib64/soundfx/libaudiopreprocessing.so: mtime
+/lib64/soundfx/libbundlewrapper.so: mtime
+/lib64/soundfx/libdownmix.so: mtime
+/lib64/soundfx/libdynproc.so: mtime
+/lib64/soundfx/libeffectproxy.so: mtime
+/lib64/soundfx/libhapticgenerator.so: mtime
+/lib64/soundfx/libldnhncr.so: mtime
+/lib64/soundfx/libreverbwrapper.so: mtime
+/lib64/soundfx/libvisualizer.so: mtime
+/odm/etc/build.prop: mtime
+/odm/etc/group: mtime
+/odm/etc/passwd: mtime
+/odm_dlkm/etc/build.prop: mtime
+/usr/keylayout/db845c.kl: mtime
+T2_END rc=1 2026-11-30T20:22:11Z
+T2_START 2026-11-30T20:23:29Z
+system.img: OK
+ramdisk_initboot_a17_v2_avb.img: OK
+dbylog3-lp.bin: OK
+a650_gmu.bin: OK
+a650_sqe.fw: OK
+a650_zap.elf: OK
+Migrated LP system and T1 system are identical.
+SELinux 202504: 21 compatibility attributes; 340 concrete domains
+Filesystem magic number:                      0xE0F5E1E2
+Filesystem blocks:                            23001
+Filesystem inode metadata start block:        0
+Filesystem shared xattr metadata start block: 0
+Filesystem root nid:                          36
+Filesystem lz4_max_distance:                  65535
+Filesystem sb_extslots:                       0
+Filesystem inode count:                       824
+Filesystem created:                           Tue Dec  1 04:23:32 2026
+Filesystem features:                          sb_csum mtime xattr_filter 0padding 
+Filesystem UUID:                              57da1082-2aca-5dfd-b8e6-63dc5b584c37
+DEL /apex/com.android.hardware.cas.apex (file)
+DEL /apex/com.android.hardware.thermal.apex (file)
+DEL /apex/com.google.cf.health.apex (file)
+ADD /bin/dby_bootlog.sh (file)
+ADD /bin/dby_k1_adb_key.sh (file)
+MOD /build.prop (sha256)
+DEL /etc/fstab.db845c (file)
+ADD /etc/fstab.qcom (file)
+MOD /etc/init (nlink)
+DEL /etc/init/android.hardware.boot@1.2-service.rc (file)
+DEL /etc/init/android.hardware.camera.provider@2.4-external-service.rc (file)
+ADD /etc/init/android.hardware.health-service.cuttlefish.rc (file)
+DEL /etc/init/bdaddr.rc (file)
+DEL /etc/init/bluetooth-service-default.rc (file)
+DEL /etc/init/dlkm_loader.rc (file)
+DEL /etc/init/ethaddr.rc (file)
+DEL /etc/init/hostapd.android.rc (file)
+ADD /etc/init/hw (dir)
+ADD /etc/init/hw/init.dby.bootlog.rc (file)
+ADD /etc/init/hw/init.dby.k1-dev.rc (file)
+ADD /etc/init/hw/init.qcom.rc (file)
+DEL /etc/init/init.db845c.rc (file)
+DEL /etc/init/init.db845c.usb.rc (file)
+DEL /etc/init/init.utils.rc (file)
+DEL /etc/permissions/android.hardware.bluetooth.xml (file)
+DEL /etc/permissions/android.hardware.bluetooth_le.xml (file)
+DEL /etc/permissions/android.hardware.camera.front.xml (file)
+DEL /etc/permissions/android.hardware.wifi.direct.xml (file)
+DEL /etc/permissions/android.hardware.wifi.xml (file)
+MOD /etc/selinux/vendor_file_contexts (sha256)
+MOD /etc/selinux/vendor_sepolicy.cil (sha256)
+MOD /etc/ueventd.rc (sha256)
+MOD /etc/vintf/compatibility_matrix.xml (sha256)
+MOD /etc/vintf/manifest.xml (sha256)
+DEL /etc/vintf/manifest/android.hardware.boot@1.2.xml (file)
+ADD /etc/vintf/manifest/android.hardware.health-service.cuttlefish.xml (file)
+DEL /etc/vintf/manifest/android.hardware.wifi.hostapd.xml (file)
+DEL /etc/vintf/manifest/android.hardware.wifi.supplicant.xml (file)
+DEL /etc/vintf/manifest/bluetooth-service-default.xml (file)
+DEL /etc/vintf/manifest/bluetooth_audio.xml (file)
+MOD /firmware/qcom/a650_sqe.fw (sha256)
+MOD /firmware/qcom/sm8250 (nlink)
+ADD /firmware/qcom/sm8250/huawei (dir)
+ADD /firmware/qcom/sm8250/huawei/dby-w09 (dir)
+ADD /firmware/qcom/sm8250/huawei/dby-w09/a650_zap.elf (file)
+MOD /usr (nlink)
+ADD /usr/idc (dir)
+ADD /usr/idc/nt36523-thp-touch.idc (file)
+RB5=834 vendor=824 changed=48 unexpected=0
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+A17 /system/bin/secilc: split policy v30 compiled
+A17 /system/bin/secilc: split policy v33 compiled
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+/home/kerneldev/aosp-kernel/t2root/build/T2/work/vendor/after/bin/dby_bootlog.sh[12]: syntax error: unexpected 'done'
+T2_END rc=1 2026-11-30T20:23:56Z
+T2_START 2026-11-30T20:24:41Z
+system.img: OK
+ramdisk_initboot_a17_v2_avb.img: OK
+dbylog3-lp.bin: OK
+a650_gmu.bin: OK
+a650_sqe.fw: OK
+a650_zap.elf: OK
+Migrated LP system and T1 system are identical.
+SELinux 202504: 21 compatibility attributes; 340 concrete domains
+Filesystem magic number:                      0xE0F5E1E2
+Filesystem blocks:                            23001
+Filesystem inode metadata start block:        0
+Filesystem shared xattr metadata start block: 0
+Filesystem root nid:                          36
+Filesystem lz4_max_distance:                  65535
+Filesystem sb_extslots:                       0
+Filesystem inode count:                       824
+Filesystem created:                           Tue Dec  1 04:24:45 2026
+Filesystem features:                          sb_csum mtime xattr_filter 0padding 
+Filesystem UUID:                              57da1082-2aca-5dfd-b8e6-63dc5b584c37
+DEL /apex/com.android.hardware.cas.apex (file)
+DEL /apex/com.android.hardware.thermal.apex (file)
+DEL /apex/com.google.cf.health.apex (file)
+ADD /bin/dby_bootlog.sh (file)
+ADD /bin/dby_k1_adb_key.sh (file)
+MOD /build.prop (sha256)
+DEL /etc/fstab.db845c (file)
+ADD /etc/fstab.qcom (file)
+MOD /etc/init (nlink)
+DEL /etc/init/android.hardware.boot@1.2-service.rc (file)
+DEL /etc/init/android.hardware.camera.provider@2.4-external-service.rc (file)
+ADD /etc/init/android.hardware.health-service.cuttlefish.rc (file)
+DEL /etc/init/bdaddr.rc (file)
+DEL /etc/init/bluetooth-service-default.rc (file)
+DEL /etc/init/dlkm_loader.rc (file)
+DEL /etc/init/ethaddr.rc (file)
+DEL /etc/init/hostapd.android.rc (file)
+ADD /etc/init/hw (dir)
+ADD /etc/init/hw/init.dby.bootlog.rc (file)
+ADD /etc/init/hw/init.dby.k1-dev.rc (file)
+ADD /etc/init/hw/init.qcom.rc (file)
+DEL /etc/init/init.db845c.rc (file)
+DEL /etc/init/init.db845c.usb.rc (file)
+DEL /etc/init/init.utils.rc (file)
+DEL /etc/permissions/android.hardware.bluetooth.xml (file)
+DEL /etc/permissions/android.hardware.bluetooth_le.xml (file)
+DEL /etc/permissions/android.hardware.camera.front.xml (file)
+DEL /etc/permissions/android.hardware.wifi.direct.xml (file)
+DEL /etc/permissions/android.hardware.wifi.xml (file)
+MOD /etc/selinux/vendor_file_contexts (sha256)
+MOD /etc/selinux/vendor_sepolicy.cil (sha256)
+MOD /etc/ueventd.rc (sha256)
+MOD /etc/vintf/compatibility_matrix.xml (sha256)
+MOD /etc/vintf/manifest.xml (sha256)
+DEL /etc/vintf/manifest/android.hardware.boot@1.2.xml (file)
+ADD /etc/vintf/manifest/android.hardware.health-service.cuttlefish.xml (file)
+DEL /etc/vintf/manifest/android.hardware.wifi.hostapd.xml (file)
+DEL /etc/vintf/manifest/android.hardware.wifi.supplicant.xml (file)
+DEL /etc/vintf/manifest/bluetooth-service-default.xml (file)
+DEL /etc/vintf/manifest/bluetooth_audio.xml (file)
+MOD /firmware/qcom/a650_sqe.fw (sha256)
+MOD /firmware/qcom/sm8250 (nlink)
+ADD /firmware/qcom/sm8250/huawei (dir)
+ADD /firmware/qcom/sm8250/huawei/dby-w09 (dir)
+ADD /firmware/qcom/sm8250/huawei/dby-w09/a650_zap.elf (file)
+MOD /usr (nlink)
+ADD /usr/idc (dir)
+ADD /usr/idc/nt36523-thp-touch.idc (file)
+RB5=834 vendor=824 changed=48 unexpected=0
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+A17 /system/bin/secilc: split policy v30 compiled
+A17 /system/bin/secilc: split policy v33 compiled
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+/home/kerneldev/aosp-kernel/t2root/build/T2/work/vendor/after/bin/sh: /home/kerneldev/aosp-kernel/t2root/build/T2/work/vendor/after/bin/dby_usbserial.sh: No such file or directory
+T2_END rc=127 2026-11-30T20:25:08Z

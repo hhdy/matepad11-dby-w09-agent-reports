@@ -1,0 +1,134 @@
+K1_START 2026-11-30T20:26:20Z
+system.img: OK
+ramdisk_initboot_a17_v2_avb.img: OK
+dbylog3-lp.bin: OK
+a650_gmu.bin: OK
+a650_sqe.fw: OK
+a650_zap.elf: OK
+Migrated LP system and T1 system are identical.
+SELinux 202504: 21 compatibility attributes; 340 concrete domains
+Filesystem magic number:                      0xE0F5E1E2
+Filesystem blocks:                            23025
+Filesystem inode metadata start block:        0
+Filesystem shared xattr metadata start block: 0
+Filesystem root nid:                          36
+Filesystem lz4_max_distance:                  65535
+Filesystem sb_extslots:                       0
+Filesystem inode count:                       828
+Filesystem created:                           Tue Dec  1 04:26:22 2026
+Filesystem features:                          sb_csum mtime xattr_filter 0padding 
+Filesystem UUID:                              57da1082-2aca-5dfd-b8e6-63dc5b584c37
+DEL /apex/com.android.hardware.cas.apex (file)
+DEL /apex/com.android.hardware.thermal.apex (file)
+DEL /apex/com.google.cf.health.apex (file)
+ADD /bin/dby_bootlog.sh (file)
+ADD /bin/dby_k1_adb_key.sh (file)
+MOD /build.prop (sha256)
+MOD /etc (nlink)
+ADD /etc/dby-k1 (dir)
+ADD /etc/dby-k1/adbkey.pub (file)
+DEL /etc/fstab.db845c (file)
+ADD /etc/fstab.qcom (file)
+MOD /etc/init (nlink)
+DEL /etc/init/android.hardware.boot@1.2-service.rc (file)
+DEL /etc/init/android.hardware.camera.provider@2.4-external-service.rc (file)
+ADD /etc/init/android.hardware.health-service.cuttlefish.rc (file)
+DEL /etc/init/bdaddr.rc (file)
+DEL /etc/init/bluetooth-service-default.rc (file)
+DEL /etc/init/dlkm_loader.rc (file)
+DEL /etc/init/ethaddr.rc (file)
+DEL /etc/init/hostapd.android.rc (file)
+ADD /etc/init/hw (dir)
+ADD /etc/init/hw/init.dby.bootlog.rc (file)
+ADD /etc/init/hw/init.dby.k1-dev.rc (file)
+ADD /etc/init/hw/init.qcom.rc (file)
+DEL /etc/init/init.db845c.rc (file)
+DEL /etc/init/init.db845c.usb.rc (file)
+DEL /etc/init/init.utils.rc (file)
+DEL /etc/permissions/android.hardware.bluetooth.xml (file)
+DEL /etc/permissions/android.hardware.bluetooth_le.xml (file)
+DEL /etc/permissions/android.hardware.camera.front.xml (file)
+DEL /etc/permissions/android.hardware.wifi.direct.xml (file)
+DEL /etc/permissions/android.hardware.wifi.xml (file)
+MOD /etc/selinux/vendor_file_contexts (sha256)
+MOD /etc/selinux/vendor_sepolicy.cil (sha256)
+MOD /etc/ueventd.rc (sha256)
+MOD /etc/vintf/compatibility_matrix.xml (sha256)
+MOD /etc/vintf/manifest.xml (sha256)
+DEL /etc/vintf/manifest/android.hardware.boot@1.2.xml (file)
+ADD /etc/vintf/manifest/android.hardware.health-service.cuttlefish.xml (file)
+DEL /etc/vintf/manifest/android.hardware.wifi.hostapd.xml (file)
+DEL /etc/vintf/manifest/android.hardware.wifi.supplicant.xml (file)
+DEL /etc/vintf/manifest/bluetooth-service-default.xml (file)
+DEL /etc/vintf/manifest/bluetooth_audio.xml (file)
+MOD /firmware (nlink)
+ADD /firmware/novatek (dir)
+ADD /firmware/novatek/nt36523-thp.bin (file)
+MOD /firmware/qcom/a650_sqe.fw (sha256)
+MOD /firmware/qcom/sm8250 (nlink)
+ADD /firmware/qcom/sm8250/huawei (dir)
+ADD /firmware/qcom/sm8250/huawei/dby-w09 (dir)
+ADD /firmware/qcom/sm8250/huawei/dby-w09/a650_zap.elf (file)
+MOD /usr (nlink)
+ADD /usr/idc (dir)
+ADD /usr/idc/nt36523-thp-touch.idc (file)
+RB5=834 vendor=828 changed=54 unexpected=0
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+A17 /system/bin/secilc: split policy v30 compiled
+A17 /system/bin/secilc: split policy v33 compiled
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+RB5 sh syntax, RB5/A17 toybox applets and A17 logcat rotation options: OK
+VNDK: vendor=34, GSI guard bypassed by import selection, matching APEX present. Runtime namespace pending.
+O: T2 device matrix → A17 framework manifests and System SDK.
+match       hidl android.frameworks.sensorservice
+match       hidl android.hidl.allocator
+match       hidl android.hidl.manager
+match       hidl android.hidl.memory
+match       hidl android.hidl.token
+SDK required=['35'] available=['29', '30', '31', '32', '33', '34', '35', '36', '37']
+O: Kernel target-level 202604, gpufix 6.18.33 >= listed 6.18.0; no configs in that row.
+U: libvintf compatibility, matrix merge, APEX activation and runtime registration.
+LP 10.0 super: 7516192768 bytes, end of payload=2000621568
+raw_bytes=7516192768
+geometry=primary+backup checksum OK; metadata_max_size=65536; metadata_slot_count=2; logical_block_size=4096
+slot=0 primary=7a53447580451e1c6595b9524d287c63f8b33088b725338053c3285b71111197 backup=7a53447580451e1c6595b9524d287c63f8b33088b725338053c3285b71111197
+metadata_version=10.0; header_flags=0x0 -
+device super size=7516192768 first_logical_sector=2048 alignment=1048576 alignment_offset=0 flags=0x0 -
+group default max_size=0 flags=0x0 -
+group qti_dynamic_partitions max_size=7516192768 flags=0x0 -
+partition system group=qti_dynamic_partitions slot_suffix=- bytes=1904779264 attrs=0x1 readonly
+  extent sectors=3720272 type=0 target=2048 source=0
+partition vendor group=qti_dynamic_partitions slot_suffix=- bytes=94310400 attrs=0x1 readonly
+  extent sectors=184200 type=0 target=3723264 source=0
+slot=1 primary=7a53447580451e1c6595b9524d287c63f8b33088b725338053c3285b71111197 backup=7a53447580451e1c6595b9524d287c63f8b33088b725338053c3285b71111197
+metadata_version=10.0; header_flags=0x0 -
+device super size=7516192768 first_logical_sector=2048 alignment=1048576 alignment_offset=0 flags=0x0 -
+group default max_size=0 flags=0x0 -
+group qti_dynamic_partitions max_size=7516192768 flags=0x0 -
+partition system group=qti_dynamic_partitions slot_suffix=- bytes=1904779264 attrs=0x1 readonly
+  extent sectors=3720272 type=0 target=2048 source=0
+partition vendor group=qti_dynamic_partitions slot_suffix=- bytes=94310400 attrs=0x1 readonly
+  extent sectors=184200 type=0 target=3723264 source=0
+system: 1904779264 bytes at 1048576; identical to input sha256=c0f4a0552b460dec69d62cd074b644b176cf05cef6ea0cce6ca81f20987dbb0e
+vendor: 94310400 bytes at 1906311168; identical to input sha256=f5dd8d0f89b860cada56db324eaf29b37b5bdb1a1cc7934a9eb0bbff01fae777
+blocks 1835008 chunks 61 active 488433
+raw size 7516192768
+Sparse → raw full-image byte comparison: OK
+K1 build and offline checks completed: build/K1/out
+K1_END rc=0 2026-11-30T20:27:01Z

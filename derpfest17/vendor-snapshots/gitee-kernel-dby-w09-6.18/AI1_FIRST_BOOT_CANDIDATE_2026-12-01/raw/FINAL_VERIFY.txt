@@ -1,0 +1,70 @@
+# FINAL VERIFY 2026-11-30T20:28:31Z
+## LP super verify
+raw_bytes=7516192768
+geometry=primary+backup checksum OK; metadata_max_size=65536; metadata_slot_count=2; logical_block_size=4096
+slot=0 primary=7a53447580451e1c6595b9524d287c63f8b33088b725338053c3285b71111197 backup=7a53447580451e1c6595b9524d287c63f8b33088b725338053c3285b71111197
+metadata_version=10.0; header_flags=0x0 -
+device super size=7516192768 first_logical_sector=2048 alignment=1048576 alignment_offset=0 flags=0x0 -
+group default max_size=0 flags=0x0 -
+group qti_dynamic_partitions max_size=7516192768 flags=0x0 -
+partition system group=qti_dynamic_partitions slot_suffix=- bytes=1904779264 attrs=0x1 readonly
+  extent sectors=3720272 type=0 target=2048 source=0
+partition vendor group=qti_dynamic_partitions slot_suffix=- bytes=94310400 attrs=0x1 readonly
+  extent sectors=184200 type=0 target=3723264 source=0
+slot=1 primary=7a53447580451e1c6595b9524d287c63f8b33088b725338053c3285b71111197 backup=7a53447580451e1c6595b9524d287c63f8b33088b725338053c3285b71111197
+metadata_version=10.0; header_flags=0x0 -
+device super size=7516192768 first_logical_sector=2048 alignment=1048576 alignment_offset=0 flags=0x0 -
+group default max_size=0 flags=0x0 -
+group qti_dynamic_partitions max_size=7516192768 flags=0x0 -
+partition system group=qti_dynamic_partitions slot_suffix=- bytes=1904779264 attrs=0x1 readonly
+  extent sectors=3720272 type=0 target=2048 source=0
+partition vendor group=qti_dynamic_partitions slot_suffix=- bytes=94310400 attrs=0x1 readonly
+  extent sectors=184200 type=0 target=3723264 source=0
+system: 1904779264 bytes at 1048576; identical to input sha256=c0f4a0552b460dec69d62cd074b644b176cf05cef6ea0cce6ca81f20987dbb0e
+vendor: 94310400 bytes at 1906311168; identical to input sha256=f5dd8d0f89b860cada56db324eaf29b37b5bdb1a1cc7934a9eb0bbff01fae777
+## EROFS vendor superblock
+Filesystem magic number:                      0xE0F5E1E2
+Filesystem blocks:                            23025
+Filesystem inode metadata start block:        0
+Filesystem shared xattr metadata start block: 0
+Filesystem root nid:                          36
+Filesystem lz4_max_distance:                  65535
+Filesystem sb_extslots:                       0
+Filesystem inode count:                       828
+Filesystem created:                           Tue Dec  1 04:26:22 2026
+Filesystem features:                          sb_csum mtime xattr_filter 0padding 
+Filesystem UUID:                              57da1082-2aca-5dfd-b8e6-63dc5b584c37
+## EROFS vendor fsck
+<E> erofs: --[no-]preserve[-owner/-perms] must be used together with --extract=X
+usage: [options] IMAGE
+
+Check erofs filesystem compatibility and integrity of IMAGE, and [options] are:
+ -V                     print the version number of fsck.erofs and exit
+ -d#                    set output message level to # (maximum 9)
+ -p                     print total compression ratio of all files
+ --device=X             specify an extra device to be used together
+ --extract[=X]          check if all files are well encoded, optionally extract to X
+ --help                 display this help and exit
+
+Extraction options (--extract=X is required):
+ --force                allow extracting to root
+ --overwrite            overwrite files that already exist
+ --preserve             extract with the same ownership and permissions as on the filesystem
+                        (default for superuser)
+ --preserve-owner       extract with the same ownership as on the filesystem
+ --preserve-perms       extract with the same permissions as on the filesystem
+ --no-preserve          extract as yourself and apply user's umask on permissions
+                        (default for ordinary users)
+ --no-preserve-owner    extract as yourself
+ --no-preserve-perms    apply user's umask when extracting permissions
+
+Supported algorithms are: lz4, lz4hc, lzma, deflate, libdeflate
+## VINTF static
+match       hidl android.hidl.token
+SDK required=['35'] available=['29', '30', '31', '32', '33', '34', '35', '36', '37']
+O: Kernel target-level 202604, gpufix 6.18.33 >= listed 6.18.0; no configs in that row.
+U: libvintf compatibility, matrix merge, APEX activation and runtime registration.
+## image sizes
+/home/kerneldev/aosp-kernel/t2root/build/K1/out/super_k1.img 2000622328
+/home/kerneldev/aosp-kernel/t2root/build/CANDIDATE/ramdisk_t2_avb.img 2097152
+/home/kerneldev/aosp-kernel/k1root/build/K1/out_notouch/boot_k1_no_touch_enforcing.img 100663296

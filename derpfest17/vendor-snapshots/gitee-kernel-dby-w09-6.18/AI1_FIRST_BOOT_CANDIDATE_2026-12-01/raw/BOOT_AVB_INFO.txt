@@ -1,0 +1,3 @@
+== /home/kerneldev/aosp-kernel/k1root/build/K1/out_notouch/boot_k1_no_touch_enforcing.img footer=1.0 original=16326656 vbmeta_offset=16326656 vbmeta_size=456
+== /home/kerneldev/aosp-kernel/k1root/build/K1/out_notouch/boot_k1_no_touch_enforcing.img  flags=0 algorithm=0
+   hash: boot image_size=16326656

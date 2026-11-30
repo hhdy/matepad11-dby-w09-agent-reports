@@ -1,0 +1,29 @@
+# fastboot 2026-11-30T20:16:35Z
+fastboot version 33.0.3-8952118
+Installed as D:\workbuddy\2026-11-23-22-29-12\_ai6t\tools\platform-tools\fastboot.exe
+## devices
+<SERIAL_REDACTED>	fastboot
+## getvar product
+product: kona
+Finished. Total time: 0.004s
+## getvar version-bootloader
+version-bootloader: 
+Finished. Total time: 0.002s
+## getvar version-baseband
+version-baseband: 
+Finished. Total time: 0.001s
+## getvar unlocked
+unlocked: yes
+Finished. Total time: 0.001s
+## getvar max-download-size
+max-download-size: 805306368
+Finished. Total time: 0.004s
+## getvar current-slot
+getvar:current-slot                                FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+## getvar partition-size:super
+partition-size:super:  0x1CA800000
+Finished. Total time: 0.002s
+## getvar battery-level
+getvar:battery-level                               FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s

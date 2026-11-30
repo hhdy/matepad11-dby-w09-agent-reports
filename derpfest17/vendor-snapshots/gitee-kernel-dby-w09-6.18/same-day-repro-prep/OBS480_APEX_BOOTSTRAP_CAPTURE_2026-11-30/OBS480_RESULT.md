@@ -15,7 +15,11 @@ Host clock reference: 2026-11-30, UTC+0800
 operator at t+406 s**, so this round did **not** complete the required 480 s
 window. Within the window that was actually observed:
 
-- kernel log output stopped advancing at **t_kernel 30.503 s** (last captured line);
+- kernel log output stopped advancing at **t_kernel 30.821794 s** (last captured
+  line: `EXT4-fs (loop2): mounted filesystem 7415b2c1-... ro without journal`);
+- by video position **1:00** (t_kernel ~53 s) the screen still showed that same
+  bottom line, i.e. **~22 s of zero console scroll**, and the operator states
+  no further lines appeared at any point up to the key recovery;
 - **zero** `INFO: task ... blocked for more than N seconds`, zero
   `watchdog: BUG`, zero `soft lockup`, zero `rcu ... stall` lines appeared on
   screen up to that point;
@@ -93,7 +97,8 @@ timestamps are the `[  xx.xxxxxx]` column, not the camera watermark.
 | F4 | ~22.6 s | `SELinux: policy load`, `init: init second stage started!`, `Overriding previous property 'ro.secure' with new value '0'` |
 | F5 | 23.147 s | burst of `audit: type=1107 ... avc: denied { set } for property=ro.bootimage/ro.build/ro.ril.libpath/persist.rild...` |
 | F2 | ~28 s | `apexd: Started as binder service 'bootstrap'`, `apexd-bootstrap: Scanning /apex for pre-installed APEXes`, multiple `Found pre-installed APEX /system/apex/com.android.*.capex`, `loop0..loop4 detected capacity change`, last line `EXT4-fs (loop2): mounted filesystem 7415b2c1-... ro without journal` |
-| F3 | 30.503 s | continued `Found pre-installed APEX` lines, repeated `avc: denied { write } ... comm="ueventd" name="/dev/dtafs"`, last line `audit: type=1400 audit(30.503:105)` |
+| F3 | 30.503 s | continued `Found pre-installed APEX` lines, repeated `avc: denied { write } ... comm="ueventd" name="/dev/dtafs"`, line `audit: type=1400 audit(30.503:105)` |
+| F6 | 30.821794 s (video 1:00) | `loop6/5/4/3/1: detected capacity change`, `erofs (device loop3): mounted with root inode @ nid 39`, **last line** `EXT4-fs (loop2): mounted filesystem 7415b2c1-9bfa-5e4b-ae3e-90e3ae42082b ro without journal. Quota mode: none.` - unchanged at video 1:00 |
 
 Video-clock to kernel-clock offset is about **+7 s** (video 30 s == kernel
 23.1 s, consistent with the bootloader stage before the kernel console starts).
@@ -114,20 +119,27 @@ Video-clock to kernel-clock offset is about **+7 s** (video 30 s == kernel
 
 Supported (direct evidence):
 
-- The kernel reached at least t=30.503 s and apexd-bootstrap was actively
-  scanning/mounting pre-installed APEX packages at that point.
-- After 30.503 s no further kernel console output was captured **within the
-  frames supplied** (the last frame available is F3; see section 6 for the gap).
+- The kernel reached at least t=30.821794 s and apexd-bootstrap had, by then,
+  started as binder service `bootstrap`, scanned `/apex`, found the
+  pre-installed `.capex` packages, created loop1..loop6 and mounted the
+  extracted images (`erofs (loop3)`, `EXT4-fs (loop2)`).
+- At video position 1:00 (t_kernel ~53 s) the screen bottom line was still that
+  same 30.821794 mount line, so the console had not scrolled for ~22 s.
+- No further kernel console output appeared in any frame, and the operator
+  states none appeared at any point up to the key recovery at t+406 s.
 - adb/USB never came up: no adbd enumeration, and the host saw no Android
   composite device between 19:33:54 and 19:40:40.
 - The device did not self-reset into fastboot; the operator forced it.
 
 Inferred but not proven:
 
-- The console likely froze at or shortly after 30.5 s. The `EXT4-fs (loop2):
-  mounted ...` line is the last mount success visible, which is consistent with
-  a stall inside the APEX mount/activate loop, but no syscall-level evidence was
-  captured.
+- The console froze at or shortly after t_kernel 30.82 s, at the boundary
+  between "loop devices mounted" and "APEX activated / bind-mounted". The
+  `EXT4-fs (loop2): mounted ...` line is the last mount success visible and the
+  subsequent activate/verify stage produced nothing, which places the stall
+  immediately after per-package image mounting. No syscall-level evidence was
+  captured, so this remains an inference from the transcript position, not a
+  proven syscall state.
 
 ---
 
@@ -135,12 +147,11 @@ Inferred but not proven:
 
 1. **Window shortened.** 406 s observed, 480 s required. The missing 74 s is
    larger than half a hung-task scan period.
-2. **Last-frame gap.** The latest frame supplied corresponds to kernel 30.503 s
-   (~video 0:37). Frames for video 0:40 through 6:46 were not provided, so the
-   statement "nothing printed after 30.5 s" is **supported only to the extent
-   that the operator has not supplied later frames**. Until a tail frame is
-   supplied this must be read as "no output captured after 30.5 s", not "no
-   output occurred".
+2. **Frame coverage vs operator statement.** The latest frame (F6) is video
+   1:00 = kernel 30.821794 s, and it already shows ~22 s of zero scroll. Frames
+   for video 1:00 through 6:46 were not supplied, so "nothing printed after
+   30.82 s" is **OPERATOR-ATTESTED** for that interval rather than
+   frame-proven. It must not be upgraded to frame evidence in later citations.
 3. **Console-lock alternative.** Absence of a hung-task report does not by
    itself exclude a D-state task. If `console_lock` was held by a wedged task,
    every later `printk` (including the hung-task report, which is plain

@@ -1,9 +1,17 @@
 ### SCREEN_FRAME_MANIFEST
-source: WeChat temp (operator-supplied frames extracted from continuous video)
-phone watermark on frames: 2026.11.30 19:31 (phone clock, ~183 s behind host clock)
+source: WeChat temp (operator-supplied frames extracted from the continuous video)
+phone watermark on all frames: 2026.11.30 19:31 (camera clock, ~183 s behind host clock)
+NOTE: watermark is not a valid time base; kernel bracket timestamps are authoritative.
 
-seq  file                                                 bytes    sha256
-1    0328b60160a8b985320a71d2866b1841.jpg    753761  bdff6e2d97c6bbfa498a5fc351ecb25adc6cb446e0466209675249073233916b
-2    454afd55d7342fa0c137e473c8f7ea56.jpg    772961  ce50a52d5952842abfe8f39a96892bb7e922ed49b515aeb51df6d3f4022048e8
-3    ec5ffeee2bd664f9e950b40dc86af17e.jpg    861810  8426fae435ffc6cef600bf5f163a5ec079c2b77b814f35f458cfb39ea6656aee
-4    7502e195bb2a015d2249ffc4f3a23290.jpg    808475  81236cf26780aae4886fefa44cb70716868378c499ce860b7894a3e20f03e3d8
+seq  file                                                 bytes    sha256                                                            t_kernel
+1    0328b60160a8b985320a71d2866b1841.jpg    753761  bdff6e2d97c6bbfa498a5fc351ecb25adc6cb446e0466209675249073233916b   5.3-7.0 s
+2    454afd55d7342fa0c137e473c8f7ea56.jpg    772961  ce50a52d5952842abfe8f39a96892bb7e922ed49b515aeb51df6d3f4022048e8   ~28 s
+3    ec5ffeee2bd664f9e950b40dc86af17e.jpg    861810  8426fae435ffc6cef600bf5f163a5ec079c2b77b814f35f458cfb39ea6656aee   30.503 s
+4    7502e195bb2a015d2249ffc4f3a23290.jpg    808475  81236cf26780aae4886fefa44cb70716868378c499ce860b7894a3e20f03e3d8   ~22.6 s
+5    21600b196ab4308888f4e4e35b68c6cf.jpg    828441  e26936aa3ed95f85a2604b82d00fccb281b8600a39fc13609c3b526dee9e43b5   23.147 s
+6    284cf29aeb62a0718d7d8b1531b1bb35.jpg   2602551  f6065accc9414fe59ea132781474e82a9c92520bebe353a93e848b4574f510aa   30.821794 s (video ~1:00)
+
+Frame 6 is the newest evidence and supersedes frames 3 and 2 as the latest
+screen state: at video position ~1:00 the bottom line is still
+`EXT4-fs (loop2): mounted filesystem 7415b2c1-... ro without journal`.
+That is kernel 30.821794 s, i.e. ~22 s of zero console scroll by video 1:00.

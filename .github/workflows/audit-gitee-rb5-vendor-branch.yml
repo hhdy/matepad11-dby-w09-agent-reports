@@ -43,9 +43,9 @@ jobs:
           rev = "refs/remotes/origin/real-device-rb5-vendor"
           raw = subprocess.check_output(["git", "-C", str(repo), "ls-tree", "-rlz", rev])
           rb5 = {}
-          for rec in raw.split(b"\\0"):
+          for rec in raw.split(b"\0"):
               if not rec: continue
-              meta, name = rec.split(b"\\t", 1)
+              meta, name = rec.split(b"\t", 1)
               mode, kind, oid, size = meta.decode("ascii").split()
               rb5[name.decode("utf-8", "replace")] = (oid, int(size), mode)
 
@@ -54,7 +54,7 @@ jobs:
               raise SystemExit("Missing prior master file manifest; cannot compare safely")
           master = {}
           for line in base_file.read_text(encoding="utf-8", errors="replace").splitlines()[1:]:
-              cols = line.split("\\t", 2)
+              cols = line.split("\t", 2)
               if len(cols) == 3:
                   size, oid, name = cols
                   master[name] = (oid, int(size), "")
@@ -93,10 +93,10 @@ jobs:
               "- Next step is to selectively fetch and inspect the branch's boot/ramdisk/vendor/super/DTB/log files, then validate real-device success evidence.",
               ""
           ]
-          (out / "GITEE_REAL_DEVICE_RB5_VENDOR_BRANCH_AUDIT.md").write_text("\\n".join(lines), encoding="utf-8")
+          (out / "GITEE_REAL_DEVICE_RB5_VENDOR_BRANCH_AUDIT.md").write_text("\n".join(lines), encoding="utf-8")
           (out / "GITEE_REAL_DEVICE_RB5_VENDOR_BRANCH_FILELIST.tsv").write_text(
-              "size_bytes\\tblob_sha\\tpath\\n" +
-              "".join(f"{size}\\t{oid}\\t{name}\\n" for name,(oid,size,mode) in sorted(rb5.items())),
+              "size_bytes\tblob_sha\tpath\\n" +
+              "".join(f"{size}\t{oid}\t{name}\\n" for name,(oid,size,mode) in sorted(rb5.items())),
               encoding="utf-8")
           (out / "LATEST_GITEE_REMOTE_REFS.txt").write_text(Path("/tmp/gitee-all-refs.txt").read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
           print(f"rb5_files={len(rb5)} added={len(added)} removed={len(removed)} changed={len(changed)}")
@@ -111,3 +111,5 @@ jobs:
           git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_REAL_DEVICE_RB5_VENDOR_BRANCH_AUDIT.md derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_REAL_DEVICE_RB5_VENDOR_BRANCH_FILELIST.tsv derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/LATEST_GITEE_REMOTE_REFS.txt
           git commit -m "Audit Gitee real-device RB5 vendor branch against v35 master"
           git push origin HEAD:derpfest17-r14-port
+
+# Fix Python literal escaping in branch-tree and TSV parsing.

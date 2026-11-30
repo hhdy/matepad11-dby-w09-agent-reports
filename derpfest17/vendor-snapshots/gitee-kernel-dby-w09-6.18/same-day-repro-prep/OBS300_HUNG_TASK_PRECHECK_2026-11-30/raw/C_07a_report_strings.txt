@@ -1,0 +1,15 @@
+== detector report strings, verbatim from the flashed kernel Image ==
+Image bytes=67108864 sha256=755b61def1090a71bfa8d925b4c4520aedba7b489483fb52f472d8712816f1d7
+note: the leading byte 0x01 + digit is the printk level tag KERN_<level>
+
+  hung_task report (pr_err)      count=1  offset=29438021  b'\x013INFO: task %s:%d blocked for more than %ld seconds.\n'
+  hung_task: disables message    count=1  offset=29485317  b'\x013"echo 0 > /proc/sys/kernel/hung_task_timeout_secs" disables this message.\n'
+  hung_task: suppress notice     count=1  offset=28962120  b'\x016Future hung task reports are suppressed, see sysctl kernel.hung_task_warning'
+  blocker: mutex owner known     count=1  offset=29916945  b'blocked on a mutex likely owned by task'
+  blocker: owner not found       count=1  offset=29872324  b'\x013INFO: task %s:%d is blocked on a mutex, but the owner is not found.\n'
+  soft lockup (pr_emerg)         count=1  offset=29724460  b'\x010watchdog: BUG: soft lockup - CPU#%d stuck for %us! [%s:%d]\n'
+  RCU stall (pr_err)             count=1  offset=28768622  b'\x013rcu: INFO: %s detected stalls on CPUs/tasks:\n'
+
+level map: 0 = KERN_EMERG, 3 = KERN_ERR, 6 = KERN_INFO.
+every report above is at level 0 or 3, i.e. always more important than
+CONFIG_CONSOLE_LOGLEVEL_DEFAULT=7, so none of them needs ignore_loglevel to reach tty0.

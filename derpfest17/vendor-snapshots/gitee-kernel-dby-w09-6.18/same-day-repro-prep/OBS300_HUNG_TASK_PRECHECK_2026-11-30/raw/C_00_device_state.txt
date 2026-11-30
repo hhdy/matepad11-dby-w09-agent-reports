@@ -1,0 +1,13 @@
+== device state at audit time (host side only) ==
+local_time=2026-11-30 19:24:21    
+cmd: fastboot devices
+W3VBB2*********7	 fastboot
+cmd: adb devices
+List of devices attached
+
+
+writes performed this round: 0
+  fastboot flash/erase/boot : 0
+  fastboot reboot           : 0
+  adb shell                 : 0
+note: serial masked; device left exactly as found (fastboot mode).

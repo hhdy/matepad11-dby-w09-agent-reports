@@ -1,0 +1,1066 @@
+on early-boot
+    # Support legacy paths
+    #symlink /sdcard /mnt/sdcard
+    #symlink /storage/sdcard0 /sdcard
+    symlink /storage/self/primary /storage/sdcard0
+
+on early-boot
+    # Update dm-verity state and set partition.*.verified properties
+    verity_update_state
+    #update user hota update state in oeminfo, and enture oeminfo_nvm has been working already
+    # 1: hota first boot start
+    # 0: hota first boot end
+    write /dev/kmsg " user_hota_update_oem first boot start++"
+    user_hota_update_oem 1
+    write /dev/kmsg " user_hota_update_oem first boot start--"
+
+on early-boot
+    start hwemerffu
+#on boot
+#    start hw_diag_server
+
+on early-fs
+    wait /dev/block/by-name/oeminfo
+    start oeminfo_nvm
+
+service libqmi_oem_main /vendor/bin/libqmi_oem_main
+    class main
+    seclabel u:r:libqmi_oem_main:s0
+
+# set primary sd directory
+service preparesdservice /system/bin/vdc volume storagetosd
+   class main
+   disabled
+   oneshot
+
+on property:persist.sys.primarysd=*
+   start preparesdservice
+
+service storage_info /vendor/bin/storage_info
+    restart_period 600
+    user root
+    group system wakelock
+
+on init
+
+    write /sys/module/hw_nve/parameters/nve /dev/block/by-name/nvme
+    chmod 0640 /sys/devices/soc0/serial_number
+
+# add for dmd
+    chmod 0660 /dev/dsm
+    chown system vendor_dsm /dev/dsm
+
+# add for power engine
+    mkdir /dev/frz
+    mount cgroup none /dev/frz freezer
+    chmod 0775 /dev/frz
+    chown root root /dev/frz/cgroup.procs
+
+    restorecon      /sys/kernel/set_hmp_thresholds/policy
+    restorecon      /sys/class/graphics/fb0/lcd_cabc_mode
+    restorecon      /sys/class/leds/torch/flash_thermal_protect
+    restorecon      /sys/class/hw_power/charger/charge_data/iin_thermal
+    restorecon      /sys/devices/qcom,huawei_charger/iin_thermal
+
+    mkdir /dev/frz/aware_frozen
+    chmod 0770 /dev/frz/aware_frozen
+    chown root root /dev/frz/aware_frozen
+
+    #add for zrhung huawei_hung_task
+    write /sys/kernel/hungtask/monitorlist "whitelist,system_server,surfaceflinger,init,allocator@1.0-s,composer-servic,light@2.0-servi,power@1.0-servi,sensors@2.1-ser,suspend@1.0-ser,displayenginese,tp@1.0-service"
+    write /sys/kernel/hungtask/enable "on"
+    chown system system /sys/kernel/hungtask/userlist
+
+#cpuset config begin
+    # Create cgroup mount points for process groups
+    mkdir /dev/cpuctl
+    mount cgroup none /dev/cpuctl cpu
+    chown system system /dev/cpuctl
+    chown system system /dev/cpuctl/tasks
+    chmod 0666 /dev/cpuctl/tasks
+    write /dev/cpuctl/cpu.shares 1024
+    write /dev/cpuctl/cpu.rt_runtime_us 800000
+    write /dev/cpuctl/cpu.rt_period_us 1000000
+
+    mkdir /dev/cpuctl/limit
+    chown system system /dev/cpuctl/limit/tasks
+    chmod 0644 /dev/cpuctl/limit/tasks
+    # 5.0 %
+    write /dev/cpuctl/limit/cpu.shares 52
+    write /dev/cpuctl/limit/cpu.rt_runtime_us 800000
+    write /dev/cpuctl/limit/cpu.rt_period_us 1000000
+
+    # sets up initial cpusets for ActivityManager
+    mkdir /dev/cpuset
+    mount cgroup none /dev/cpuset cpuset,cpuset_noprefix
+    mount cgroup none /dev/cpuset remount cpuset,blkio,cpuset_noprefix
+
+    # this ensures that the cpusets are present and usable, but the device's
+    # init.rc must actually set the correct cpus
+    mkdir /dev/cpuset/foreground
+    write /dev/cpuset/foreground/cpus 0-7
+    write /dev/cpuset/foreground/mems 0
+    mkdir /dev/cpuset/foreground/boost
+    write /dev/cpuset/foreground/boost/cpus 0-7
+    write /dev/cpuset/foreground/boost/mems 0
+    mkdir /dev/cpuset/background
+    write /dev/cpuset/background/cpus 0-3
+    write /dev/cpuset/background/mems 0
+
+    # system-background is for system tasks that should only run on
+    # little cores, not on bigs
+    # to be used only by init, so don't change system-bg permissions
+    mkdir /dev/cpuset/system-background
+    write /dev/cpuset/system-background/cpus 0-3
+    write /dev/cpuset/system-background/mems 0
+
+    mkdir /dev/cpuset/top-app
+    write /dev/cpuset/top-app/cpus 0-7
+    write /dev/cpuset/top-app/mems 0
+
+    # change permissions for all cpusets we'll touch at runtime
+    chown system system /dev/cpuset
+    chown system system /dev/cpuset/foreground
+    chown system system /dev/cpuset/foreground/boost
+    chown system system /dev/cpuset/background
+    chown system system /dev/cpuset/system-background
+    chown system system /dev/cpuset/top-app
+    chown system system /dev/cpuset/tasks
+    chown system system /dev/cpuset/foreground/tasks
+    chown system system /dev/cpuset/foreground/boost/tasks
+    chown system system /dev/cpuset/background/tasks
+    chown system system /dev/cpuset/system-background/tasks
+    chown system system /dev/cpuset/top-app/tasks
+
+    # set system-background to 0775 so SurfaceFlinger can touch it
+    chmod 0775 /dev/cpuset/system-background
+
+    chmod 0664 /dev/cpuset/foreground/tasks
+    chmod 0664 /dev/cpuset/foreground/boost/tasks
+    chmod 0664 /dev/cpuset/background/tasks
+    chmod 0664 /dev/cpuset/system-background/tasks
+    chmod 0664 /dev/cpuset/top-app/tasks
+    chmod 0664 /dev/cpuset/tasks
+
+    # vip is for vip tasks
+    mkdir /dev/cpuset/vip
+    write /dev/cpuset/vip/cpus 0-7
+    write /dev/cpuset/vip/mems 0
+    chown system system /dev/cpuset/vip
+    chown system system /dev/cpuset/vip/tasks
+    chmod 0664 /dev/cpuset/vip/tasks
+#cpuset config end
+
+#Added for qosctrl begin
+    chown system system /dev/iaware_qos_ctrl
+    chmod 660 /dev/iaware_qos_ctrl
+#Added for qosctrl end
+
+#add for antenna cable detect
+    chmod 0660 /sys/class/antenna_cable/detect/state
+    chown system radio /sys/class/antenna_cable/detect/state
+
+# sets up initial workingset cgroup
+    mkdir /dev/workingset
+    mount cgroup none /dev/workingset nodev noexec nosuid workingset
+    mkdir /dev/workingset/monitor0
+    mkdir /dev/workingset/monitor1
+
+    chmod 0600 /dev/workingset/tasks
+    chmod 0600 /dev/workingset/monitor0/tasks
+    chmod 0600 /dev/workingset/monitor1/tasks
+    chmod 0600 /dev/workingset/cgroup.procs
+    chmod 0600 /dev/workingset/monitor0/cgroup.procs
+    chmod 0600 /dev/workingset/monitor1/cgroup.procs
+    chmod 0600 /dev/workingset/monitor0/workingset.state
+    chmod 0600 /dev/workingset/monitor1/workingset.state
+    chmod 0600 /dev/workingset/monitor0/workingset.data
+    chmod 0600 /dev/workingset/monitor1/workingset.data
+
+#add for smartgc begin
+    chown root system /proc/memstatscene
+#add for smartgc end
+
+# Modify wb node group
+    chown root system /sys/bus/scsi/devices/host0/scsi_host/host0/wb_permanent_disable
+
+# Modify dev/memcg hyperhold node group
+    chown root system /dev/memcg/memory.anon_refault_snapshot_min_interval
+    chown root system /dev/memcg/memory.app_score
+    chown root system /dev/memcg/memory.area_anon_refault_threshold
+    chown root system /dev/memcg/memory.avail_buffers
+    chown root system /dev/memcg/memory.buffer_ratio_params
+    chown root system /dev/memcg/memory.compress_ratio
+    chown root system /dev/memcg/memory.ec_app_start
+    chown root system /dev/memcg/memory.empty_round_check_threshold
+    chown root system /dev/memcg/memory.empty_round_skip_interval
+    chown root system /dev/memcg/memory.force_swapin
+    chown root system /dev/memcg/memory.max_skip_interval
+    chown root system /dev/memcg/memory.zram_critical_threshold
+    chown root system /dev/memcg/memory.name
+    chown root system /dev/memcg/memory.psi_health_info
+    chown root system /dev/memcg/memory.score_list
+    chown root system /dev/memcg/memory.soft_limit_in_bytes
+    chown root system /dev/memcg/memory.stat
+    chown root system /dev/memcg/memory.swappiness
+    chown root system /dev/memcg/memory.total_info_per_app
+    chown root system /dev/memcg/memory.ub_ufs2zram_ratio
+    chown root system /dev/memcg/memory.zram_wm_ratio
+    chown root system /dev/memcg/memory.zswapd_memcgs_param
+    chown root system /dev/memcg/memory.zswapd_pressure
+    chown root system /dev/memcg/memory.zswapd_presure_show
+    chown root system /dev/memcg/memory.zswapd_pid
+    chown root system /dev/memcg/memory.zswapd_single_memcg_param
+    chown root system /dev/memcg/memory.zswapd_max_reclaim_size
+    chown root system /dev/memcg/memory.force_shrink_anon
+    chown root system /dev/memcg/memory.eswap_stat
+    chown root system /dev/memcg/memory.active_app_info_list
+    chown root system /dev/memcg/memory.hp_swappiness
+    chown root system /dev/memcg/memory.swap_full_ratio
+    chown root system /dev/memcg/memory.zswapd_drop_caches_enable
+    chown root system /sys/block/zram0/hyperhold_enable
+    chown root system /sys/block/zram0/ramturbo_enable
+    chown root system /sys/block/zram0/hyperhold_report
+    chown root system /sys/block/zram0/hyperhold_cache
+    chown root system /proc/reclaimacct
+    chown root system /proc/alloc_acct
+    chmod 0660 /dev/memcg/memory.anon_refault_snapshot_min_interval
+    chmod 0660 /dev/memcg/memory.app_score
+    chmod 0660 /dev/memcg/memory.area_anon_refault_threshold
+    chmod 0660 /dev/memcg/memory.avail_buffers
+    chmod 0660 /dev/memcg/memory.buffer_ratio_params
+    chmod 0660 /dev/memcg/memory.compress_ratio
+    chmod 0660 /dev/memcg/memory.ec_app_start
+    chmod 0660 /dev/memcg/memory.empty_round_check_threshold
+    chmod 0660 /dev/memcg/memory.empty_round_skip_interval
+    chmod 0660 /dev/memcg/memory.force_swapin
+    chmod 0660 /dev/memcg/memory.max_skip_interval
+    chmod 0660 /dev/memcg/memory.zram_critical_threshold
+    chmod 0660 /dev/memcg/memory.name
+    chmod 0660 /dev/memcg/memory.psi_health_info
+    chmod 0660 /dev/memcg/memory.score_list
+    chmod 0660 /dev/memcg/memory.soft_limit_in_bytes
+    chmod 0660 /dev/memcg/memory.stat
+    chmod 0660 /dev/memcg/memory.swappiness
+    chmod 0660 /dev/memcg/memory.total_info_per_app
+    chmod 0660 /dev/memcg/memory.ub_ufs2zram_ratio
+    chmod 0660 /dev/memcg/memory.zram_wm_ratio
+    chmod 0660 /dev/memcg/memory.zswapd_memcgs_param
+    chmod 0660 /dev/memcg/memory.zswapd_pressure
+    chmod 0660 /dev/memcg/memory.zswapd_presure_show
+    chmod 0660 /dev/memcg/memory.zswapd_pid
+    chmod 0660 /dev/memcg/memory.zswapd_single_memcg_param
+    chmod 0660 /dev/memcg/memory.zswapd_max_reclaim_size
+    chmod 0660 /dev/memcg/memory.force_shrink_anon
+    chmod 0660 /dev/memcg/memory.eswap_stat
+    chmod 0660 /dev/memcg/memory.active_app_info_list
+    chmod 0660 /dev/memcg/memory.hp_swappiness
+    chmod 0660 /dev/memcg/memory.swap_full_ratio
+    chmod 0660 /dev/memcg/memory.zswapd_drop_caches_enable
+    chmod 0660 /sys/block/zram0/hyperhold_enable
+    chmod 0660 /sys/block/zram0/ramturbo_enable
+    chmod 0440 /sys/block/zram0/hyperhold_report
+    chmod 0660 /sys/block/zram0/hyperhold_cache
+    chmod 0660 /proc/reclaimacct
+    chmod 0660 /proc/alloc_acct
+    chown root system /proc/sys/vm/enable_stop_page_referencing
+    chmod 0660 /proc/sys/vm/enable_stop_page_referencing
+
+# Modify zram dedup node group
+    chown system system /sys/block/zram0/dedup_enable
+    chmod 0660 /sys/block/zram0/dedup_enable
+
+#RAM turbo
+    chown root system /dev/memcg/memory.force_shrink_all
+    chown root system /dev/memcg/memory.force_shrink_all_by_reclaim
+    chown root system /dev/memcg/memory.all_active_swapout
+    chown root system /dev/memcg/memory.swapout_bg_tasks
+    chown root system /proc/parad/enable
+    chown root system /dev/memcg/memory.enable_zram_anon_comp
+    chmod 0660 /dev/memcg/memory.force_shrink_all
+    chmod 0660 /dev/memcg/memory.force_shrink_all_by_reclaim
+    chmod 0660 /dev/memcg/memory.all_active_swapout
+    chmod 0660 /dev/memcg/memory.swapout_bg_tasks
+    chmod 0660 /sys/block/zram0/async_enable
+    chmod 0660 /proc/parad/enable
+    chmod 0660 /dev/memcg/memory.enable_zram_anon_comp
+
+# sets up initial protectLru memcg
+    mkdir /dev/memcg/protect_lru_1
+    mkdir /dev/memcg/protect_lru_2
+    mkdir /dev/memcg/protect_lru_3
+    chmod 0400 /dev/memcg/protect_lru_1
+    chmod 0400 /dev/memcg/protect_lru_2
+    chmod 0400 /dev/memcg/protect_lru_3
+
+# hwgtm driver for global task manager
+    chown root root /dev/hwgtm_manager
+    chmod 0644 /dev/hwgtm_manager
+    chown root root /dev/hwgtm_client
+    chmod 0644 /dev/hwgtm_client
+
+service usb_update_sh /vendor/bin/sh /vendor/etc/usb_update_daemon.sh
+    class main
+    disabled
+    seclabel u:r:usb_update:s0
+
+on property:ro.logsystem.usertype=3 && property:ro.vendor.final_release=false
+    echo 0 > /sys/kernel/debug/tracing/tracing_on
+    echo 90000 > /sys/kernel/debug/tracing/buffer_size_kb
+    echo "" > /sys/kernel/debug/tracing/set_event
+    echo "" > /sys/kernel/debug/tracing/trace
+    echo 1 > /sys/kernel/debug/tracing/events/sched/sched_wakeup/enable
+    echo 1 > /sys/kernel/debug/tracing/events/sched/sched_switch/enable
+    echo 1 > /sys/kernel/debug/tracing/events/preemptirq/preempt_enable/enable
+    echo 1 > /sys/kernel/debug/tracing/events/preemptirq/preempt_disable/enable
+    echo 1 > /sys/kernel/debug/tracing/tracing_on
+
+on property:sys.boot_completed=1
+    setprop ro.odm.boot_completed 1
+
+service teecd /vendor/bin/teecd
+    class core
+    user root
+    group root readproc
+    seclabel u:r:tee:s0
+
+on fs
+    restorecon /log
+    chmod 775 /log
+    chown root system /log
+
+#on property:persist.sys.huawei.debug.on=1
+#    setprop systeminfo.enable true
+
+#service systeminfo /system/bin/systeminfo
+#    class main
+#    disabled
+#    seclabel u:r:systeminfo:s0
+#    oneshot
+
+#on property:systeminfo.enable=true
+#    start systeminfo
+
+#on property:systeminfo.enable=false
+#    stop systeminfo
+
+service ddrtest /vendor/bin/do_ddrtest
+    user root
+    disabled
+    oneshot
+
+service stop_ddrtest /vendor/bin/do_ddrtest
+    user root
+    disabled
+    oneshot
+
+service thermal-daemon /vendor/bin/thermal-daemon
+    class main
+    user system
+    group system
+    seclabel u:r:thermal-daemon:s0
+
+service fcs /vendor/bin/fcs
+    class main
+    disabled
+
+service fmd /vendor/bin/fmd
+    class main
+    user root
+    group system log
+    seclabel u:r:fmdserver:s0
+
+on property:sys.wifitest.service=start
+    stop commu_server
+    start fcs
+
+on property:vendor.debug.rt.ddr.test=1
+    stop ddrtest
+    start ddrtest
+on property:vendor.debug.rt.ddr.test=2
+    start ddrtest
+on property:vendor.debug.rt.ddr.test=3
+    start ddrtest
+on property:vendor.debug.rt.ddr.test=4
+    start stop_ddrtest
+on property:vendor.debug.rt.ddr.test=5
+    stop ddrtest
+    start ddrtest
+on property:vendor.debug.rt.ddr.test=6
+    start ddrtest
+
+on early-boot
+    setprop persist.sys.hyperhold.firstboot 1
+    setprop persist.sys.hyperhold.swapout.enable 0
+    setprop persist.sys.hw_mc.mm.ramturbo.ctrl_switch false
+
+
+on boot && property:persist.sys.hyperhold.swapout.enable.cfg=true
+    setprop persist.sys.hyperhold.swapout.enable 1
+    setprop persist.sys.hyperhold.permanently.closed 0
+
+on boot && property:persist.hw_mc.mm.ramturbo_enable=true
+    setprop persist.sys.hw_mc.mm.ramturbo.ctrl_switch true
+
+on boot
+    chmod 0660 /dev/hwlog_tag
+    chown system system /dev/hwlog_tag
+    chown system system /dev/hw_bfm
+    chmod 0660 /dev/hw_bfm
+
+on property:ro.boot.vendor.ddrsize=4 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram2240m
+    write /sys/block/zram0/hyperhold_enable 0
+    setprop persist.sys.hyperhold.permanently.closed 1
+    setprop persist.sys.hyperhold.firstboot 0
+    write /sys/block/zram0/use_dedup 1
+    write /sys/block/zram0/noncompress_enable 1
+
+on property:ro.boot.vendor.ddrsize=4 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram4096m
+    write /sys/block/zram0/hyperhold_enable 1
+    setprop persist.sys.hyperhold.permanently.closed 0
+    setprop persist.sys.hyperhold.firstboot 0
+    update_hyperhold_key
+
+on property:ro.boot.vendor.ddrsize=4 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram2240m
+    write /sys/block/zram0/hyperhold_enable 0
+    setprop persist.sys.hyperhold.permanently.closed 1
+    setprop persist.sys.hyperhold.firstboot 0
+    write /sys/block/zram0/use_dedup 1
+    write /sys/block/zram0/noncompress_enable 1
+
+on property:ro.boot.vendor.ddrsize=4 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram2240m
+    write /sys/block/zram0/hyperhold_enable 0
+    setprop persist.sys.hyperhold.permanently.closed 1
+    setprop persist.sys.hyperhold.firstboot 0
+    write /sys/block/zram0/use_dedup 1
+    write /sys/block/zram0/noncompress_enable 1
+
+on property:ro.boot.vendor.ddrsize=6 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram2800m
+    write /sys/block/zram0/hyperhold_enable 0
+    setprop persist.sys.hyperhold.permanently.closed 1
+    setprop persist.sys.hyperhold.firstboot 0
+    write /sys/block/zram0/use_dedup 1
+    write /sys/block/zram0/noncompress_enable 1
+
+on property:ro.boot.vendor.ddrsize=6 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram6144m
+    write /sys/block/zram0/hyperhold_enable 1
+    setprop persist.sys.hyperhold.permanently.closed 0
+    setprop persist.sys.hyperhold.firstboot 0
+    update_hyperhold_key
+
+on property:ro.boot.vendor.ddrsize=6 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram2800m
+    write /sys/block/zram0/hyperhold_enable 0
+    setprop persist.sys.hyperhold.permanently.closed 1
+    setprop persist.sys.hyperhold.firstboot 0
+    write /sys/block/zram0/use_dedup 1
+    write /sys/block/zram0/noncompress_enable 1
+
+on property:ro.boot.vendor.ddrsize=6 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram2800m
+    write /sys/block/zram0/hyperhold_enable 0
+    setprop persist.sys.hyperhold.permanently.closed 1
+    setprop persist.sys.hyperhold.firstboot 0
+    write /sys/block/zram0/use_dedup 1
+    write /sys/block/zram0/noncompress_enable 1
+
+on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram4096m
+    write /sys/block/zram0/hyperhold_enable 0
+    setprop persist.sys.hyperhold.permanently.closed 1
+    setprop persist.sys.hyperhold.firstboot 0
+    write /sys/block/zram0/use_dedup 1
+    write /sys/block/zram0/noncompress_enable 1
+
+on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1 && property:persist.sys.hw_mc.mm.ramturbo.ctrl_switch=false && property:ro.product.name=CTR-AL00
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram8192m
+    write /sys/block/zram0/hyperhold_enable 1
+    setprop persist.sys.hyperhold.permanently.closed 0
+    setprop persist.sys.hyperhold.firstboot 0
+    update_hyperhold_key
+    update_hyperhold_ux_switch_key
+
+on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1 && property:persist.sys.hw_mc.mm.ramturbo.ctrl_switch=true && property:ro.product.name=CTR-AL00
+    write /sys/block/zram0/comp_algorithm lz4kd
+    write /sys/block/zram0/async_enable 0
+    swapon_all /vendor/etc/fstab.zram6144m
+    write /sys/block/zram0/hyperhold_enable 1
+    write /sys/block/zram0/ramturbo_enable 1
+    write /proc/sys/vm/enable_stop_page_referencing 1
+    write /proc/parad/enable 0
+    write /dev/memcg/memory.hp_swappiness 100
+    write /dev/memcg/memory.hp_dr_swappiness 60
+    write /dev/memcg/memory.enable_zram_anon_comp 0
+    write /dev/memcg/memory.zswapd_drop_caches_enable 1
+    setprop persist.sys.hyperhold.permanently.closed 0
+    setprop persist.sys.hyperhold.firstboot 0
+    update_hyperhold_key
+    update_hyperhold_ux_switch_key
+
+on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1 && property:persist.sys.hw_mc.mm.ramturbo.ctrl_switch=false
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram8192m
+    write /sys/block/zram0/hyperhold_enable 1
+    setprop persist.sys.hyperhold.permanently.closed 0
+    setprop persist.sys.hyperhold.firstboot 0
+    update_hyperhold_key
+
+on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1 && property:persist.sys.hw_mc.mm.ramturbo.ctrl_switch=true
+    write /sys/block/zram0/comp_algorithm lz4kd
+    write /sys/block/zram0/async_enable 0
+    swapon_all /vendor/etc/fstab.zram6144m
+    write /sys/block/zram0/hyperhold_enable 1
+    write /sys/block/zram0/ramturbo_enable 1
+    write /proc/sys/vm/enable_stop_page_referencing 1
+    write /proc/parad/enable 0
+    write /dev/memcg/memory.hp_swappiness 100
+    write /dev/memcg/memory.hp_dr_swappiness 60
+    write /dev/memcg/memory.enable_zram_anon_comp 0
+    write /dev/memcg/memory.zswapd_drop_caches_enable 1
+    setprop persist.sys.hyperhold.permanently.closed 0
+    setprop persist.sys.hyperhold.firstboot 0
+    update_hyperhold_key
+
+on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram4096m
+    write /sys/block/zram0/hyperhold_enable 0
+    setprop persist.sys.hyperhold.permanently.closed 1
+    setprop persist.sys.hyperhold.firstboot 0
+    write /sys/block/zram0/use_dedup 1
+    write /sys/block/zram0/noncompress_enable 1
+
+on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram4096m
+    write /sys/block/zram0/hyperhold_enable 0
+    setprop persist.sys.hyperhold.permanently.closed 1
+    setprop persist.sys.hyperhold.firstboot 0
+    write /sys/block/zram0/use_dedup 1
+    write /sys/block/zram0/noncompress_enable 1
+
+on property:ro.boot.vendor.ddrsize=12 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram4096m
+    write /sys/block/zram0/hyperhold_enable 0
+    setprop persist.sys.hyperhold.permanently.closed 1
+    setprop persist.sys.hyperhold.firstboot 0
+    write /sys/block/zram0/use_dedup 1
+    write /sys/block/zram0/noncompress_enable 1
+
+on property:ro.boot.vendor.ddrsize=12 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1 && property:persist.sys.hw_mc.mm.ramturbo.ctrl_switch=false
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram8192m
+    write /sys/block/zram0/hyperhold_enable 1
+    setprop persist.sys.hyperhold.permanently.closed 0
+    setprop persist.sys.hyperhold.firstboot 0
+    update_hyperhold_key
+
+on property:ro.boot.vendor.ddrsize=12 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1 && property:persist.sys.hw_mc.mm.ramturbo.ctrl_switch=true
+    write /sys/block/zram0/comp_algorithm lz4kd
+    write /sys/block/zram0/async_enable 0
+    swapon_all /vendor/etc/fstab.zram6144m
+    write /sys/block/zram0/hyperhold_enable 1
+    write /sys/block/zram0/ramturbo_enable 1
+    write /proc/sys/vm/enable_stop_page_referencing 1
+    write /proc/parad/enable 0
+    write /dev/memcg/memory.hp_swappiness 100
+    write /dev/memcg/memory.hp_dr_swappiness 60
+    write /dev/memcg/memory.enable_zram_anon_comp 0
+    write /dev/memcg/memory.zswapd_drop_caches_enable 1
+    setprop persist.sys.hyperhold.permanently.closed 0
+    setprop persist.sys.hyperhold.firstboot 0
+    update_hyperhold_key
+
+on property:ro.boot.vendor.ddrsize=12 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram4096m
+    write /sys/block/zram0/hyperhold_enable 0
+    setprop persist.sys.hyperhold.permanently.closed 1
+    setprop persist.sys.hyperhold.firstboot 0
+    write /sys/block/zram0/use_dedup 1
+    write /sys/block/zram0/noncompress_enable 1
+
+on property:ro.boot.vendor.ddrsize=12 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1
+    write /sys/block/zram0/comp_algorithm lz4
+    write /sys/block/zram0/dedup_enable 1
+    swapon_all /vendor/etc/fstab.zram4096m
+    write /sys/block/zram0/hyperhold_enable 0
+    setprop persist.sys.hyperhold.permanently.closed 1
+    setprop persist.sys.hyperhold.firstboot 0
+    write /sys/block/zram0/use_dedup 1
+    write /sys/block/zram0/noncompress_enable 1
+
+on property:vendor.hw_mc.mm.ramturbo.spr.cfg=true
+    write /proc/sys/vm/enable_stop_page_referencing 1
+
+on late-fs
+    #change nve device visit permission
+    wait /dev/nve0
+    chmod 0770 /dev/nve0
+    chown root system /dev/nve0
+
+on post-fs
+    chown system system /proc/uid_iostats/show_uid_iostats
+    chmod 0440 /proc/uid_iostats/show_uid_iostats
+    chown system system /proc/uid_iostats/uid_iomonitor_list
+    chmod 0660 /proc/uid_iostats/uid_iomonitor_list
+    chown system system /proc/uid_iostats/remove_uid_list
+    chmod 0660 /proc/uid_iostats/remove_uid_list
+
+    chown system system /proc/sys/kernel/sched_upmigrate
+    chmod 0664 /proc/sys/kernel/sched_upmigrate
+    chown system system /proc/sys/kernel/sched_downmigrate
+    chmod 0664 /proc/sys/kernel/sched_downmigrate
+
+    chmod 0664 /vendor/etc/usb_update_daemon.sh
+
+    setprop persist.sys.hyperhold.rom.open 0
+
+service rf_test_srv /vendor/bin/rf_test_srv
+    class core
+    user root
+    oneshot
+    disabled
+
+service hw_fsck_msdos /sbin/fsck_msdos_s
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:hw_fsck_sbin:s0
+
+on property:ro.runmode=factory
+    start rf_test_srv
+    start fmd
+    start hw_diag_server
+
+on early-init
+    mkdir /log 0775 system log
+    chmod 0222 /sys/kernel/debug/tracing/trace_marker
+    chmod 0222 /sys/kernel/tracing/trace_marker
+
+on post-fs-data
+    chmod 0664 /sys/class/hw_power/charger/charge_data/iin_thermal
+    chown system system /sys/class/hw_power/charger/charge_data/iin_thermal
+    chmod 0664 /sys/class/hw_power/charger/charge_data/iin_runningtest
+    chown system system /sys/class/hw_power/charger/charge_data/iin_runningtest
+    chmod 0664 /sys/class/hw_power/charger/charge_data/iin_rt_current
+    chown system system /sys/class/hw_power/charger/charge_data/iin_rt_current
+    chmod 0664 /sys/class/hw_power/charger/charge_data/enable_hiz
+    chown system system /sys/class/hw_power/charger/charge_data/enable_hiz
+    chmod 0664 /sys/class/hw_power/charger/charge_data/shutdown_watchdog
+    chown system system /sys/class/hw_power/charger/charge_data/shutdown_watchdog
+    chmod 0664 /sys/class/hw_power/charger/charge_data/enable_charger
+    chown system system /sys/class/hw_power/charger/charge_data/enable_charger
+    chmod 0664 /sys/class/hw_power/charger/charge_data/factory_diag
+    chown system system /sys/class/hw_power/charger/charge_data/factory_diag
+    chmod 0660 /sys/class/hw_power/charger/charge_data/update_volt_now
+    chown system system /sys/class/hw_power/charger/charge_data/update_volt_now
+    chmod 0664 /sys/class/hw_power/adapter/test_result
+    chown system system /sys/class/hw_power/adapter/test_result
+    chmod 0444 /sys/class/hw_power/adapter/fcp_support
+    chown system system /sys/class/hw_power/adapter/fcp_support
+    chmod 0660 /sys/class/hw_power/charger/charge_data/ichg_ratio
+    chown system system /sys/class/hw_power/charger/charge_data/ichg_ratio
+    chmod 0660 /sys/class/hw_power/charger/charge_data/vterm_dec
+    chown system system /sys/class/hw_power/charger/charge_data/vterm_dec
+    chmod 0660 /sys/class/hw_power/charger/charge_data/thermal_reason
+    chown system system /sys/class/hw_power/charger/charge_data/thermal_reason
+    chmod 0660 /sys/class/hw_power/interface/enable_charger
+    chown system system /sys/class/hw_power/interface/enable_charger
+    chmod 0660 /sys/class/hw_power/interface/ichg_limit
+    chown system system /sys/class/hw_power/interface/ichg_limit
+    chmod 0660 /sys/class/hw_power/interface/ichg_ratio
+    chown system system /sys/class/hw_power/interface/ichg_ratio
+    chmod 0660 /sys/class/hw_power/interface/vterm_dec
+    chown system system /sys/class/hw_power/interface/vterm_dec
+    chmod 0660 /sys/class/hw_power/interface/enable_debug
+    chown system system /sys/class/hw_power/interface/enable_debug
+    chmod 0660 /sys/class/hw_power/interface/adap_volt
+    chown system system /sys/class/hw_power/interface/adap_volt
+    chmod 0660 /sys/class/hw_power/interface/wl_thermal_ctrl
+    chown system system /sys/class/hw_power/interface/wl_thermal_ctrl
+    chmod 0220 /sys/class/hw_power/interface/iin_thermal
+    chown system system /sys/class/hw_power/interface/iin_thermal
+    chmod 0220 /sys/class/hw_power/interface/iin_thermal_all
+    chown system system /sys/class/hw_power/interface/iin_thermal_all
+    chmod 0660 /sys/class/hw_power/interface/ichg_thermal
+    chown system system /sys/class/hw_power/interface/ichg_thermal
+    chmod 0440 /sys/class/hw_power/interface/ibus
+    chown system system /sys/class/hw_power/interface/ibus
+    chmod 0440 /sys/class/hw_power/interface/vbus
+    chown system system /sys/class/hw_power/interface/vbus
+    chmod 0660 /sys/class/hw_power/interface/rt_test_time
+    chown system system /sys/class/hw_power/interface/rt_test_time
+    chmod 0660 /sys/class/hw_power/interface/adapter_protocol
+    chown system system /sys/class/hw_power/interface/adapter_protocol
+    chmod 0660 /sys/class/hw_power/interface/rt_test_result
+    chown system system /sys/class/hw_power/interface/rt_test_result
+    chmod 0220 /sys/class/hw_power/interface/rtb_success
+    chown system system /sys/class/hw_power/interface/rtb_success
+    chmod 0440 /sys/class/hw_power/charger/direct_charge_turbo/turbo_support
+    chown system system /sys/class/hw_power/charger/direct_charge_turbo/turbo_support
+    chmod 0660 /sys/class/hw_power/charger/direct_charge_turbo/turbo_charge_status
+    chown system system /sys/class/hw_power/charger/direct_charge_turbo/turbo_charge_status
+    chmod 0660 /sys/class/hw_power/charger/direct_charger_sc4/set_resistance_threshold
+    chown system system /sys/class/hw_power/charger/direct_charger_sc4/set_resistance_threshold
+    chmod 0660 /sys/class/hw_power/charger/direct_charger_sc4/set_chargetype_priority
+    chown system system /sys/class/hw_power/charger/direct_charger_sc4/set_chargetype_priority
+    chmod 0660 /sys/class/hw_power/charger/direct_charger_sc4/iin_thermal
+    chown system system /sys/class/hw_power/charger/direct_charger_sc4/iin_thermal
+    chmod 0660 /sys/class/hw_power/charger/direct_charger_sc4/thermal_reason
+    chown system system /sys/class/hw_power/charger/direct_charger_sc4/thermal_reason
+    chmod 0660 /sys/class/hw_power/charger/direct_charger_sc4/iin_thermal_ichg_control
+    chown system system /sys/class/hw_power/charger/direct_charger_sc4/iin_thermal_ichg_control
+    chmod 0660 /sys/class/hw_power/charger/direct_charger_sc4/ichg_control_enable
+    chown system system /sys/class/hw_power/charger/direct_charger_sc4/ichg_control_enable
+    chmod 0440 /sys/class/hw_power/charger/direct_charger_sc4/sc_state
+    chown system system /sys/class/hw_power/charger/direct_charger_sc4/sc_state
+    chmod 0660 /sys/class/hw_power/charger/direct_charger_sc/set_resistance_threshold
+    chown system system /sys/class/hw_power/charger/direct_charger_sc/set_resistance_threshold
+    chmod 0660 /sys/class/hw_power/charger/direct_charger_sc/set_chargetype_priority
+    chown system system /sys/class/hw_power/charger/direct_charger_sc/set_chargetype_priority
+    chmod 0660 /sys/class/hw_power/charger/direct_charger_sc/iin_thermal
+    chown system system /sys/class/hw_power/charger/direct_charger_sc/iin_thermal
+    chmod 0660 /sys/class/hw_power/charger/direct_charger_sc/thermal_reason
+    chown system system /sys/class/hw_power/charger/direct_charger_sc/thermal_reason
+    chmod 0660 /sys/class/hw_power/charger/direct_charger_sc/iin_thermal_ichg_control
+    chown system system /sys/class/hw_power/charger/direct_charger_sc/iin_thermal_ichg_control
+    chmod 0660 /sys/class/hw_power/charger/direct_charger_sc/ichg_control_enable
+    chown system system /sys/class/hw_power/charger/direct_charger_sc/ichg_control_enable
+    chmod 0440 /sys/class/hw_power/charger/direct_charger_sc/sc_state
+    chown system system /sys/class/hw_power/charger/direct_charger_sc/sc_state
+    chmod 0660 /sys/class/hw_power/charger/direct_charger/iin_thermal
+    chown system system /sys/class/hw_power/charger/direct_charger/iin_thermal
+    chmod 0660 /sys/class/hw_power/charger/direct_charger/thermal_reason
+    chown system system /sys/class/hw_power/charger/direct_charger/thermal_reason
+    chmod 0660 /sys/class/hw_power/charger/direct_charger/iin_thermal_ichg_control
+    chown system system /sys/class/hw_power/charger/direct_charger/iin_thermal_ichg_control
+    chmod 0660 /sys/class/hw_power/charger/direct_charger/ichg_control_enable
+    chown system system /sys/class/hw_power/charger/direct_charger/ichg_control_enable
+    chmod 0222 /sys/class/hw_power/soc_decimal/start
+    chown system system /sys/class/hw_power/soc_decimal/start
+    chmod 0444 /sys/class/hw_power/soc_decimal/soc
+    chown system system /sys/class/hw_power/soc_decimal/soc
+    chmod 0444 /sys/class/hw_power/power_ui/cable_type
+    chown system system /sys/class/hw_power/power_ui/cable_type
+    chmod 0444 /sys/class/hw_power/power_ui/icon_type
+    chown system system /sys/class/hw_power/power_ui/icon_type
+    chmod 0444 /sys/class/hw_power/power_ui/max_power
+    chown system system /sys/class/hw_power/power_ui/max_power
+    chmod 0444 /sys/class/hw_power/power_ui/inner_max_power
+    chown system system /sys/class/hw_power/power_ui/inner_max_power
+    chmod 0444 /sys/class/hw_power/power_ui/wl_off_pos
+    chown system system /sys/class/hw_power/power_ui/wl_off_pos
+    chmod 0444 /sys/class/hw_power/power_ui/wl_fan_status
+    chown system system /sys/class/hw_power/power_ui/wl_fan_status
+    chmod 0444 /sys/class/hw_power/power_ui/wl_cover_status
+    chown system system /sys/class/hw_power/power_ui/wl_cover_status
+    chmod 0444 /sys/class/hw_power/power_ui/water_status
+    chown system system /sys/class/hw_power/power_ui/water_status
+    chmod 0444 /sys/class/hw_power/power_ui/heating_status
+    chown system system /sys/class/hw_power/power_ui/heating_status
+    chmod 0444 /sys/class/hw_power/lga_ck/status
+    chown system system /sys/class/hw_power/lga_ck/status
+    chmod 0440 /sys/devices/platform/huawei_ptst/wlc_mmi/result
+    chown system system /sys/devices/platform/huawei_ptst/wlc_mmi/result
+    chmod 0440 /sys/devices/platform/huawei_ptst/wlc_mmi/timeout
+    chown system system /sys/devices/platform/huawei_ptst/wlc_mmi/timeout
+    chmod 0660 /sys/devices/platform/huawei_ptst/wlc_mmi/start
+    chown system system /sys/devices/platform/huawei_ptst/wlc_mmi/start
+    chmod 0660 /sys/devices/platform/huawei_ptst/dc_mmi/test_status
+    chown system system /sys/devices/platform/huawei_ptst/dc_mmi/test_status
+    chmod 0660 /sys/devices/platform/huawei_ptst/dc_mmi/protocol_type
+    chown system system /sys/devices/platform/huawei_ptst/dc_mmi/protocol_type
+    chmod 0444 sys/kernel/debug/power_debug/sc/total_ibus
+    chown system system sys/kernel/debug/power_debug/sc/total_ibus
+    chmod 0444 sys/kernel/debug/power_debug/sc/main_ibus
+    chown system system sys/kernel/debug/power_debug/sc/main_ibus
+    chmod 0444 sys/kernel/debug/power_debug/sc/main_vbus
+    chown system system sys/kernel/debug/power_debug/sc/main_vbus
+    chmod 0444 sys/kernel/debug/power_debug/sc/main_vout
+    chown system system sys/kernel/debug/power_debug/sc/main_vout
+    chmod 0444 sys/kernel/debug/power_debug/sc/main_ibat
+    chown system system sys/kernel/debug/power_debug/sc/main_ibat
+    chmod 0444 sys/kernel/debug/power_debug/sc/main_vbat
+    chown system system sys/kernel/debug/power_debug/sc/main_vbat
+    chmod 0444 sys/kernel/debug/power_debug/sc/main_ic_temp
+    chown system system sys/kernel/debug/power_debug/sc/main_ic_temp
+    chmod 0444 sys/kernel/debug/power_debug/sc/main_ic_id
+    chown system system sys/kernel/debug/power_debug/sc/main_ic_id
+    chmod 0444 sys/kernel/debug/power_debug/sc/main_ic_name
+    chown system system sys/kernel/debug/power_debug/sc/main_ic_name
+    chmod 0444 sys/kernel/debug/power_debug/sc/aux_ibus
+    chown system system sys/kernel/debug/power_debug/sc/aux_ibus
+    chmod 0444 sys/kernel/debug/power_debug/sc/aux_vbus
+    chown system system sys/kernel/debug/power_debug/sc/aux_vbus
+    chmod 0444 sys/kernel/debug/power_debug/sc/aux_vout
+    chown system system sys/kernel/debug/power_debug/sc/aux_vout
+    chmod 0444 sys/kernel/debug/power_debug/sc/aux_ibat
+    chown system system sys/kernel/debug/power_debug/sc/aux_ibat
+    chmod 0444 sys/kernel/debug/power_debug/sc/aux_vbat
+    chown system system sys/kernel/debug/power_debug/sc/aux_vbat
+    chmod 0444 sys/kernel/debug/power_debug/sc/aux_ic_temp
+    chown system system sys/kernel/debug/power_debug/sc/aux_ic_temp
+    chmod 0444 sys/kernel/debug/power_debug/sc/aux_ic_id
+    chown system system sys/kernel/debug/power_debug/sc/aux_ic_id
+    chmod 0444 sys/kernel/debug/power_debug/sc/aux_ic_name
+    chown system system sys/kernel/debug/power_debug/sc/aux_ic_name
+    chmod 0444 sys/class/hw_power/adapter/adapter_type
+    chown system system sys/class/hw_power/adapter/adapter_type
+    chmod 0444 sys/kernel/debug/power_debug/sc/tadapt
+    chown system system sys/kernel/debug/power_debug/sc/tadapt
+    chmod 0444 sys/kernel/debug/power_debug/sc/vadapt
+    chown system system sys/kernel/debug/power_debug/sc/vadapt
+    chmod 0444 sys/kernel/debug/power_debug/sc/tusb
+    chown system system sys/kernel/debug/power_debug/sc/tusb
+    chmod 0444 sys/kernel/debug/power_debug/lvc/ibus
+    chown system system sys/kernel/debug/power_debug/lvc/ibus
+    chmod 0444 sys/kernel/debug/power_debug/lvc/vbus
+    chown system system sys/kernel/debug/power_debug/lvc/vbus
+    chmod 0444 sys/kernel/debug/power_debug/lvc/ibat
+    chown system system sys/kernel/debug/power_debug/lvc/ibat
+    chmod 0444 sys/kernel/debug/power_debug/lvc/vbat
+    chown system system sys/kernel/debug/power_debug/lvc/vbat
+    chmod 0444 sys/kernel/debug/power_debug/lvc/ic_id
+    chown system system sys/kernel/debug/power_debug/lvc/ic_id
+    chmod 0444 sys/kernel/debug/power_debug/lvc/ic_name
+    chown system system sys/kernel/debug/power_debug/lvc/ic_name
+    chmod 0444 sys/kernel/debug/power_debug/lvc/vadapt
+    chown system system sys/kernel/debug/power_debug/lvc/vadapt
+    chmod 0220 sys/kernel/debug/power_debug/power_glink/set_reg_value
+    chown system system sys/kernel/debug/power_debug/power_glink/set_reg_value
+    chmod 0660 sys/kernel/debug/power_debug/power_glink/get_reg_value
+    chown system system sys/kernel/debug/power_debug/power_glink/get_reg_value
+    chmod 0660 sys/class/hw_power/ship_mode/work_mode
+    chown system system sys/class/hw_power/ship_mode/work_mode
+    chmod 0220 /sys/class/hw_power/charger/charge_mode_tst/start
+    chown system system /sys/class/hw_power/charger/charge_mode_tst/start
+    chmod 0440 /sys/class/hw_power/charger/charge_mode_tst/result
+    chown system system /sys/class/hw_power/charger/charge_mode_tst/result
+    chmod 0440 /sys/class/hw_power/low_power/support_ecm
+    chown system system /sys/class/hw_power/low_power/support_ecm
+    chmod 0660 sys/class/hw_power/low_power/trigger_ecm
+    chown system system sys/class/hw_power/low_power/trigger_ecm
+    chmod 0660 /sys/class/hw_power/charger/wireless_sc/iin_thermal
+    chown system system /sys/class/hw_power/charger/wireless_sc/iin_thermal
+    chmod 0660 /sys/class/hw_power/charger/wireless_charger/vrect
+    chown system system /sys/class/hw_power/charger/wireless_charger/vrect
+    chmod 0660 /sys/class/hw_power/charger/wireless_charger/vout
+    chown system system /sys/class/hw_power/charger/wireless_charger/vout
+    chmod 0660 /sys/class/hw_power/charger/wireless_charger/iout
+    chown system system /sys/class/hw_power/charger/wireless_charger/iout
+    chmod 0440 /sys/class/hw_power/charger/wireless_charger/tx_adaptor_type
+    chown system system /sys/class/hw_power/charger/wireless_charger/tx_adaptor_type
+    chmod 0660 /sys/class/hw_power/charger/wireless_charger/program_otp
+    chown system system /sys/class/hw_power/charger/wireless_charger/program_otp
+    chmod 0660 /sys/class/hw_power/charger/wireless_charger/en_enable
+    chown system system /sys/class/hw_power/charger/wireless_charger/en_enable
+    chmod 0440 /sys/class/hw_power/charger/wireless_charger/wireless_succ
+    chown system system /sys/class/hw_power/charger/wireless_charger/wireless_succ
+    chmod 0440 /sys/class/hw_power/charger/wireless_charger/normal_chrg_succ
+    chown system system /sys/class/hw_power/charger/wireless_charger/normal_chrg_succ
+    chmod 0440 /sys/class/hw_power/charger/wireless_charger/fast_chrg_succ
+    chown system system /sys/class/hw_power/charger/wireless_charger/fast_chrg_succ
+    chmod 0660 /sys/class/hw_power/charger/wireless_charger/fod_coef
+    chown system system /sys/class/hw_power/charger/wireless_charger/fod_coef
+    chmod 0660 /sys/class/hw_power/charger/wireless_charger/interference_setting
+    chown system system /sys/class/hw_power/charger/wireless_charger/interference_setting
+    chmod 0660 /sys/class/hw_power/charger/wireless_charger/rx_support_mode
+    chown system system /sys/class/hw_power/charger/wireless_charger/rx_support_mode
+    chmod 0660 /sys/class/hw_power/charger/wireless_charger/thermal_ctrl
+    chown system system /sys/class/hw_power/charger/wireless_charger/thermal_ctrl
+    chmod 0660 /sys/class/hw_power/charger/wireless_tx/tx_open
+    chown system system /sys/class/hw_power/charger/wireless_tx/tx_open
+    chmod 0660 /sys/class/hw_power/charger/wireless_aux_tx/tx_open
+    chown system system /sys/class/hw_power/charger/wireless_aux_tx/tx_open
+    chmod 0440 /sys/class/hw_power/charger/wireless_tx/tx_status
+    chown system system /sys/class/hw_power/charger/wireless_tx/tx_status
+    chmod 0440 /sys/class/hw_power/charger/wireless_tx/tx_iin_avg
+    chown system system /sys/class/hw_power/charger/wireless_tx/tx_iin_avg
+    chmod 0444 /sys/class/hw_power/wireless/tx_bd_info
+    chown system system /sys/class/hw_power/wireless/tx_bd_info
+    chmod 0644 /sys/module/reclaim_acct/parameters/reclaimacct_disable
+    write /sys/module/reclaim_acct/parameters/reclaimacct_disable 0
+    chmod 0644 /sys/module/alloc_acct/parameters/alloc_acct_disable
+    write /sys/module/alloc_acct/parameters/alloc_acct_disable 0
+    chmod 0220 /sys/class/hw_power/lightstrap/control
+    chown system system /sys/class/hw_power/lightstrap/control
+    chmod 0440 /sys/class/hw_power/lightstrap/check_ver
+    chown system system /sys/class/hw_power/lightstrap/check_ver
+    chmod 0660 /sys/devices/platform/huawei_pogopin_sw/chage_open
+    chown system system /sys/devices/platform/huawei_pogopin_sw/chage_open
+    chmod 0220 /sys/devices/platform/huawei_pogopin_sw/bt_mac_addr
+    chown system system /sys/devices/platform/huawei_pogopin_sw/bt_mac_addr
+    chmod 0440 sys/devices/virtual/hw_accessory/monitor/dev
+    chown system system sys/devices/virtual/hw_accessory/monitor/dev
+
+    #run this shell for setting cpuset of 8917
+    chmod 0110 /init.huawei.cpu_set.sh
+    exec u:r:vendor_qti_init_shell:s0 -- /init.huawei.cpu_set.sh
+
+
+    mkdir /data/update 0770 system cache
+    restorecon /data/update
+
+    mkdir /data/share 0770 media_rw media_rw
+    chown media_rw media_rw /data/share
+    restorecon_recursive /data/share
+
+    #camera
+    mkdir /data/vendor/camera
+    chown system camera /data/vendor/camera
+    chmod 770 /data/vendor/camera
+
+    mkdir /data/cota
+    chmod 0775 /data/cota
+    chown system system /data/cota
+    restorecon_recursive /data/cota
+
+    mkdir /data/cota/cloud
+    chmod 0770 /data/cota/cloud
+    chown system system /data/cota/cloud
+    restorecon_recursive /data/cota/cloud
+
+    chown system system /sys/class/kgsl/kgsl-3d0/max_gpuclk
+    chmod 0664 /sys/class/kgsl/kgsl-3d0/max_gpuclk
+    chown system system /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
+    chmod 0664 /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
+    chown system system /sys/class/kgsl/kgsl-3d0/devfreq/min_freq
+    chmod 0664 /sys/class/kgsl/kgsl-3d0/devfreq/min_freq
+
+    mkdir /log/storage
+    chmod 0770 /log/storage
+    chown root system /log/storage
+    restorecon_recursive /log/storage
+    start storage_info
+#xcollie
+    mkdir /data/vendor/log/reliability
+    chmod 0775 /data/vendor/log/reliability
+    chown root system /data/vendor/log/reliability
+
+    mkdir /data/vendor/log/reliability/xcollie
+    chown system log /data/vendor/log/reliability/xcollie
+    chmod 2775 /data/vendor/log/reliability/xcollie
+    restorecon_recursive /data/vendor/log/reliability/xcollie
+
+
+    chmod 0222 /dev/irctrl
+    chown system system /dev/irctrl
+
+# RAM Turbo
+on post-fs-data && property:persist.hw_mc.mm.ramturbo_enable=true
+    setprop persist.sys.hyperhold.rom.open 1
+    mkdir /data/vendor/hyperhold 0600 root root
+    setprop vendor.hw_mc.mm.ramturbo.filespace.cfg true
+    setprop vendor.hw_mc.mm.ramturbo.filespace.size 3072
+
+# for cartier
+on post-fs-data && property:ro.product.name=CTR-AL00
+    setprop persist.sys.hyperhold.rom.open 1
+    mkdir /data/vendor/hyperhold 0600 root root
+    setprop vendor.hw_mc.mm.ramturbo.filespace.cfg true
+    setprop vendor.hw_mc.mm.ramturbo.filespace.size 3072
+
+# for julia
+on post-fs-data && property:ro.product.board=JLNQ
+    swapon_all /vendor/etc/fstab.enableswap
+    write /sys/block/zram0/dedup_enable 1
+
+service defragd /system/vendor/bin/defragd
+    class late_start
+
+on property:init.svc.zygote=stopped
+    stop defragd
+
+on property:init.svc.zygote=running && property:sys.userdata_is_ready=1
+    start defragd
+
+on nonencrypted
+    trigger data_ready
+
+on data_ready
+    exec u:r:blkcginit:s0 root root -- /vendor/bin/sh /vendor/etc/blkcg_init.sh 0 0
+
+on property:init.svc.per_mgr=running
+    start per_proxy
+
+on property:sys.shutdown.requested=*
+    stop per_proxy
+
+## Dubai daemon definition
+service dubaid /system/bin/dubaid
+    class main
+    user root
+    group system
+
+service hw_diag_server /vendor/bin/hw_diag_server
+    class main
+    user root
+    group system vendor_qti_diag drmrpc camera nfc
+    disabled
+    seclabel u:r:test_diag:s0
+
+service oeminfo_nvm /vendor/bin/oeminfo_nvm_server
+    class core
+    group system readproc root
+    critical
+    ioprio rt 4
+    seclabel u:r:oeminfo_nvm:s0
+
+service libqmi_oem_main /vendor/bin/libqmi_oem_main
+    class main
+    seclabel u:r:libqmi_oem_main:s0
+
+on property:odm.diag.erase.modemst12=true
+    exec u:r:cust:s0 root root -- /system/bin/dd if=/dev/zero of=/dev/block/bootdevice/by-name/modemst1
+    exec u:r:cust:s0 root root -- /system/bin/dd if=/dev/zero of=/dev/block/bootdevice/by-name/modemst2
+    setprop odm.diag.erase.modemst12 false
+
+on property:diag.format.log=true
+    exec u:r:cust:s0 root root -- /system/bin/newfs_msdos -F 32 -c 1 /dev/block/bootdevice/by-name/log
+    setprop diag.format.log false
+
+on property:persist.sys.huawei.debug.on=*
+    write /proc/sys/kernel/sysrq ${persist.sys.huawei.debug.on}
+
+## set value once on boot
+on boot
+    write /sys/kernel/dload/dload_mode both
+    write /sys/kernel/dload/emmc_dload 1
+
+on property:sys.boot_completed=1
+    write /proc/self/reclaim file

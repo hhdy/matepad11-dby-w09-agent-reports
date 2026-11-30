@@ -1,0 +1,42 @@
+== can the detector output reach tty0 on this build ==
+
+the report strings themselves are enumerated in C_07a_report_strings.txt (7/7 present in the Image,
+hung_task at KERN_ERR, soft lockup at KERN_EMERG, RCU stall at KERN_ERR).
+
+--- console plumbing actually compiled in (line numbers refer to C_10_config_full_6.18.33.txt) ---
+  line 263   CONFIG_PRINTK=y
+  line 8492  CONFIG_PRINTK_TIME=y
+  line 8493  CONFIG_PRINTK_CALLER=y
+  line 3044  CONFIG_VT=y
+  line 3046  CONFIG_VT_CONSOLE=y
+  line 4920  CONFIG_FRAMEBUFFER_CONSOLE=y
+  line 4922  CONFIG_FRAMEBUFFER_CONSOLE_DETECT_PRIMARY=y
+  line 4917  CONFIG_DUMMY_CONSOLE=y
+  line 8495  CONFIG_CONSOLE_LOGLEVEL_DEFAULT=7
+  line 8497  CONFIG_MESSAGE_LOGLEVEL_DEFAULT=4
+  line 582   CONFIG_CMDLINE=""
+  line 8665  CONFIG_STACKTRACE=y
+  line 8522  CONFIG_FRAME_POINTER=y
+  line 8505  CONFIG_DEBUG_KERNEL=y
+
+  VT + VT_CONSOLE + FRAMEBUFFER_CONSOLE + DUMMY_CONSOLE are all y, so tty0 exists as a console.
+  CONFIG_CMDLINE="" and no CONFIG_CMDLINE_EXTEND / CONFIG_CMDLINE_FORCE in the file at all ->
+  the kernel neither appends nor forces a console of its own; the only console= is the one in the
+  boot image cmdline, i.e. console=tty0.
+
+--- what could still swallow the output, checked one by one ---
+  1. printk ratelimit: not used in any of these report paths. raw/hung_task_v6.18.c prints the
+     report with a bare pr_err (line 247) and calls no ratelimit helper. The 'N output lines
+     suppressed' seen earlier in this project is init's own log ratelimit, a different mechanism.
+  2. loglevel: every report is level 0 or 3, both above CONFIG_CONSOLE_LOGLEVEL_DEFAULT=7, and the
+     cmdline also carries ignore_loglevel, so messages would print even at low levels.
+  3. serial console: the cmdline has no console=ttyMSM0, so there is no serial console on this boot.
+     The screen is not merely the best channel, it is the only human-visible one.
+  4. sysrq: 'write /proc/sys/kernel/sysrq 0' is at init.rc:21, inside 'on early-init', so it runs
+     before the hang; MAGIC_SYSRQ_SERIAL_SEQUENCE is empty; there is no sysrq escape hatch here.
+
+--- residual uncertainty, stated rather than papered over ---
+  the bootloader can append tokens to the cmdline and that cannot be read from the host.
+  it cannot invalidate the conclusion: printk broadcasts to every registered console, so an extra
+  console= cannot remove tty0. And the channel is already proven empirically - the screen has been
+  showing this exact kernel's printk (timestamped, level-tagged) since the first boot of this image.

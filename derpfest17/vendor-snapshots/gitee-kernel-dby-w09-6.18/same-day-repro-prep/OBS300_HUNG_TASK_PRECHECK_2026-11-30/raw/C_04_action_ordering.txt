@@ -1,0 +1,219 @@
+== action ordering: which trigger owns each detector-suppression write ==
+inputs (all extracted from the frozen v35 super / vendor image, host-only):
+  A out/rc_system/_system_etc_init_hw_init.rc bytes=56559  sha256=8b8d9d9c2c17fcb1f907b0a369aae03632976dff8f4cf603b1d5ef83cad78225
+  B out/vendor_rc/init.huawei.os.rc    bytes=49739  sha256=b290578f598bbaf16d22ff36ac49d86198b533aa6d633bcea9462a108a14545a
+  C out/rc_system/_system_etc_init_llkd.rc bytes=1217   sha256=915ed69cf1cca279e4a0a8ce03d9b79fd4e274f688cd07d47bdb85e13e93a5c3
+
+--- A: every 'on ' header with its line number ---
+     15  on early-init
+    113  on early-init && property:ro.boot.bootchart.enabled=""
+    116  on init
+    509  on property:sys.boot_from_charger_mode=1
+    514  on firmware_mounts_complete
+    518  on late-init
+    551  on early-fs
+    555  on post-fs
+    635  on late-fs
+
+--- A: lines 84-96 (the early-init block that runs apexd-bootstrap) ---
+     84  
+     85      # Fix permissions before apexd reads /metadata
+     86      restorecon /metadata
+     87  
+     88      # Run apexd-bootstrap so that APEXes that provide critical libraries
+     89      # become available. Note that this is executed as exec_start to ensure that
+     90      # the libraries are available to the processes started after this statement.
+     91      exec_start apexd-bootstrap
+     92      perform_apex_config
+     93  
+     94      # These must already exist by the time boringssl_self_test32 / boringssl_self_test64 run.
+     95      mkdir /dev/boringssl 0755 root root
+     96      mkdir /dev/boringssl/selftest 0755 root root
+
+--- A: lines 116-122 (start of 'on init') and 284-289 (the suppression write) ---
+    116  on init
+    117      sysclktz 0
+    118  
+    119      # Mix device-specific information into the entropy pool
+    120      copy /proc/cmdline /dev/urandom
+    121      copy /proc/bootconfig /dev/urandom
+    122  
+    284      symlink /mnt/user/0/primary /mnt/runtime/default/self/primary
+    285  
+    286      write /proc/sys/kernel/panic_on_oops 1
+    287      write /proc/sys/kernel/hung_task_timeout_secs 0
+    288      write /proc/cpu/alignment 4
+    289  
+
+  -> 'exec_start apexd-bootstrap' is inside the action that begins at line 15 ('on early-init').
+  -> 'write /proc/sys/kernel/hung_task_timeout_secs 0' is inside the action that begins at
+     line 116 ('on init'), i.e. AFTER early-init in the trigger sequence.
+
+--- B: 'on ' headers in vendor init.huawei.os.rc ---
+      1  on early-boot
+      7  on early-boot
+     17  on early-boot
+     22  on early-fs
+     26  service libqmi_oem_main /vendor/bin/libqmi_oem_main
+     31  service preparesdservice /system/bin/vdc volume storagetosd
+     36  on property:persist.sys.primarysd=*
+     39  service storage_info /vendor/bin/storage_info
+     44  on init
+    302  service usb_update_sh /vendor/bin/sh /vendor/etc/usb_update_daemon.sh
+    307  on property:ro.logsystem.usertype=3 && property:ro.vendor.final_release=false
+    318  on property:sys.boot_completed=1
+    321  service teecd /vendor/bin/teecd
+    327  on fs
+    347  service ddrtest /vendor/bin/do_ddrtest
+    352  service stop_ddrtest /vendor/bin/do_ddrtest
+    357  service thermal-daemon /vendor/bin/thermal-daemon
+    363  service fcs /vendor/bin/fcs
+    367  service fmd /vendor/bin/fmd
+    373  on property:sys.wifitest.service=start
+    377  on property:vendor.debug.rt.ddr.test=1
+    380  on property:vendor.debug.rt.ddr.test=2
+    382  on property:vendor.debug.rt.ddr.test=3
+    384  on property:vendor.debug.rt.ddr.test=4
+    386  on property:vendor.debug.rt.ddr.test=5
+    389  on property:vendor.debug.rt.ddr.test=6
+    392  on early-boot
+    398  on boot && property:persist.sys.hyperhold.swapout.enable.cfg=true
+    402  on boot && property:persist.hw_mc.mm.ramturbo_enable=true
+    405  on boot
+    411  on property:ro.boot.vendor.ddrsize=4 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    421  on property:ro.boot.vendor.ddrsize=4 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1
+    430  on property:ro.boot.vendor.ddrsize=4 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    440  on property:ro.boot.vendor.ddrsize=4 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1
+    450  on property:ro.boot.vendor.ddrsize=6 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    460  on property:ro.boot.vendor.ddrsize=6 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1
+    469  on property:ro.boot.vendor.ddrsize=6 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    479  on property:ro.boot.vendor.ddrsize=6 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1
+    489  on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    499  on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1 && property:persist.sys.hw_mc.mm.ramturbo.ctrl_switch=false && property:ro.product.name=CTR-AL00
+    509  on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1 && property:persist.sys.hw_mc.mm.ramturbo.ctrl_switch=true && property:ro.product.name=CTR-AL00
+    526  on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1 && property:persist.sys.hw_mc.mm.ramturbo.ctrl_switch=false
+    535  on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1 && property:persist.sys.hw_mc.mm.ramturbo.ctrl_switch=true
+    551  on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    561  on property:ro.boot.vendor.ddrsize=8 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1
+    571  on property:ro.boot.vendor.ddrsize=12 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    581  on property:ro.boot.vendor.ddrsize=12 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1 && property:persist.sys.hw_mc.mm.ramturbo.ctrl_switch=false
+    590  on property:ro.boot.vendor.ddrsize=12 && property:persist.sys.hyperhold.rom.open=1 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1 && property:persist.sys.hw_mc.mm.ramturbo.ctrl_switch=true
+    606  on property:ro.boot.vendor.ddrsize=12 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=0 && property:persist.sys.hyperhold.firstboot=1
+    616  on property:ro.boot.vendor.ddrsize=12 && property:persist.sys.hyperhold.rom.open=0 && property:persist.sys.hyperhold.swapout.enable=1 && property:persist.sys.hyperhold.firstboot=1
+    626  on property:vendor.hw_mc.mm.ramturbo.spr.cfg=true
+    629  on late-fs
+    635  on post-fs
+    652  service rf_test_srv /vendor/bin/rf_test_srv
+    658  service hw_fsck_msdos /sbin/fsck_msdos_s
+    665  on property:ro.runmode=factory
+    670  on early-init
+    675  on post-fs-data
+    985  on post-fs-data && property:persist.hw_mc.mm.ramturbo_enable=true
+    992  on post-fs-data && property:ro.product.name=CTR-AL00
+    999  on post-fs-data && property:ro.product.board=JLNQ
+   1003  service defragd /system/vendor/bin/defragd
+   1006  on property:init.svc.zygote=stopped
+   1009  on property:init.svc.zygote=running && property:sys.userdata_is_ready=1
+   1012  on nonencrypted
+   1015  on data_ready
+   1018  on property:init.svc.per_mgr=running
+   1021  on property:sys.shutdown.requested=*
+   1025  service dubaid /system/bin/dubaid
+   1030  service hw_diag_server /vendor/bin/hw_diag_server
+   1037  service oeminfo_nvm /vendor/bin/oeminfo_nvm_server
+   1044  service libqmi_oem_main /vendor/bin/libqmi_oem_main
+   1048  on property:odm.diag.erase.modemst12=true
+   1053  on property:diag.format.log=true
+   1057  on property:persist.sys.huawei.debug.on=*
+   1061  on boot
+   1065  on property:sys.boot_completed=1
+
+--- B: lines 66-72 (Huawei zrhung hungtask enable) ---
+     66      chmod 0770 /dev/frz/aware_frozen
+     67      chown root root /dev/frz/aware_frozen
+     68  
+     69      #add for zrhung huawei_hung_task
+     70      write /sys/kernel/hungtask/monitorlist "whitelist,system_server,surfaceflinger,init,allocator@1.0-s,composer-servic,light@2.0-servi,power@1.0-servi,sensors@2.1-ser,suspend@1.0-ser,displayenginese,tp@1.0-service"
+     71      write /sys/kernel/hungtask/enable "on"
+     72      chown system system /sys/kernel/hungtask/userlist
+
+  -> the zrhung enable lives in the same 'on init' action (starts at line 44), so it is subject
+     to exactly the same ordering argument.
+
+--- C: llkd.rc in full ---
+      1  # eng default for ro.llk.enable and ro.khungtask.enable
+      2  on property:ro.debuggable=*
+      3      setprop llk.enable ${ro.llk.enable:-0}
+      4      setprop khungtask.enable ${ro.khungtask.enable:-0}
+      5  
+      6  on property:ro.llk.enable=true
+      7      setprop llk.enable true
+      8  
+      9  on property:llk.enable=1
+     10      setprop llk.enable true
+     11  
+     12  on property:llk.enable=0
+     13      setprop llk.enable false
+     14  
+     15  on property:ro.khungtask.enable=true
+     16      setprop khungtask.enable true
+     17  
+     18  on property:khungtask.enable=1
+     19      setprop khungtask.enable true
+     20  
+     21  on property:khungtask.enable=0
+     22      setprop khungtask.enable false
+     23  
+     24  # Configure [khungtaskd]
+     25  on property:khungtask.enable=true
+     26      write /proc/sys/kernel/hung_task_timeout_secs ${ro.khungtask.timeout:-720}
+     27      write /proc/sys/kernel/hung_task_warnings 65535
+     28      write /proc/sys/kernel/hung_task_check_count 65535
+     29      write /proc/sys/kernel/hung_task_panic 1
+     30  
+     31  on property:khungtask.enable=false
+     32      write /proc/sys/kernel/hung_task_panic 0
+     33  
+     34  on property:llk.enable=true
+     35      start llkd-${ro.debuggable:-0}
+     36  
+     37  service llkd-0 /system/bin/llkd
+     38      class late_start
+     39      disabled
+     40      user llkd
+     41      group llkd readproc
+     42      capabilities KILL IPC_LOCK
+     43      file /dev/kmsg w
+     44      file /proc/sysrq-trigger w
+     45      task_profiles ServiceCapacityLow
+
+  -> khungtask.enable derives from ro.khungtask.enable with default 0; neither ro.khungtask.enable
+     nor ro.llk.enable exists in /system/build.prop or in any /vendor/*.prop of this image,
+     so the 720 s / warnings 65535 / panic 1 block never executes.
+
+--- upstream semantics of the two builtins involved ---
+  init.cpp (aosp-mirror/platform_system_core@main), trigger queue order:
+   1109  am.QueueEventTrigger("early-init");
+   1128  am.QueueEventTrigger("init");
+   1135  am.QueueEventTrigger("late-init");
+
+  builtins.cpp: exec_start -> do_exec_start -> Service::ExecStart:
+    269  static Result<void> do_exec_start(const BuiltinArguments& args) {
+    270      Service* service = ServiceList::GetInstance().FindService(args[1]);
+    271      if (!service) {
+    272          return Error() << "Service not found";
+    273      }
+    274  
+    275      if (auto result = service->ExecStart(); !result.ok()) {
+    276          return Error() << "Could not start exec service: " << result.error();
+    277      }
+    278  
+    279      return {};
+    280  }
+    281  
+    282  static Result<void> do_export(const BuiltinArguments& args) {
+  service.cpp (Service::ExecStart, tail):
+    451  << (!seclabel_.empty() ? seclabel_ : "default") << ") started; waiting...";
+
+  -> ExecStart marks the service SVC_EXEC/oneshot and init blocks the action queue until that pid
+     is reaped, so no command queued after 'early-init' can run while apexd-bootstrap is alive.

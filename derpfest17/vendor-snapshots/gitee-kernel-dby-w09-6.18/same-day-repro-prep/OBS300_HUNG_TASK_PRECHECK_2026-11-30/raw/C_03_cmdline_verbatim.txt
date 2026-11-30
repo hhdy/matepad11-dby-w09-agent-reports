@@ -1,0 +1,52 @@
+== cmdline of the currently flashed boot image (verbatim) ==
+boot sha256 = 08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446
+header v2, kernel_size=14608889, ramdisk_size=32768, page_size=4096
+
+cmdline (offset 64, 410 bytes):
+    earlycon=qcom_geni,0xa90000
+    androidboot.hardware=qcom
+    androidboot.memcg=1
+    androidboot.usbcontroller=a600000.dwc3
+    swiotlb=2048
+    loop.max_part=7
+    reboot=panic_warm
+    ignore_loglevel
+    panic=0
+    androidboot.selinux=permissive
+    androidboot.force_normal_boot=1
+    console=tty0
+    regulator_ignore_unused
+    pd_ignore_unused
+    clk_ignore_unused
+    nokaslr
+    androidboot.boot_devices=soc/1d84000.ufshc
+    androidboot.vbmeta.device_state=unlocked
+
+extra_cmdline (offset 608) = ' androidboot.veritymode=enforcing'
+
+== tokens that could change the detector or its output ==
+    hung_task_timeout_secs         ABSENT
+    hung_task_check_interval_secs  ABSENT
+    hung_task_warnings             ABSENT
+    hung_task_panic                ABSENT
+    watchdog_thresh                ABSENT
+    softlockup_panic               ABSENT
+    panic_on_warn                  ABSENT
+    rcu_cpu_stall_timeout          ABSENT
+    console=                       ['console=tty0']
+    ignore_loglevel                ['ignore_loglevel']
+    loglevel                       ['ignore_loglevel']
+    earlycon                       ['earlycon=qcom_geni,0xa90000']
+    panic=                         ['panic=0']
+    oops=                          ABSENT
+    androidboot.init_rc            ABSENT
+    bootconfig                     ABSENT
+
+reading:
+  - no hung_task_* / watchdog_thresh / softlockup_panic / panic_on_warn / rcu_cpu_stall_timeout
+    token exists, so no boot-parameter override of the detector is in play.
+  - panic=0 -> panic_timeout=0, i.e. a panic does NOT auto-reboot; the message stays on screen.
+  - console=tty0 and ignore_loglevel present -> console_loglevel irrelevant, every level prints.
+  - 'androidboot.init_rc' absent -> the init rc override hook is not engaged (matches the
+    earlier finding that init's only rc literal is /system/etc/init/hw/init.rc).
+  note: 'androidboot.veritymode=enforcing' sits in extra_cmdline (offset 608), not in cmdline.

@@ -1,0 +1,28 @@
+== detection latency model for this specific failure ==
+observed: apexd-bootstrap payloads mounted 34.916-35.227 s, no completion line after that.
+assume  : the task entered TASK_UNINTERRUPTIBLE at T_b = 35 s and never switched again.
+          T_k = khungtaskd start = subsys_initcall, before /init -> T_k well below 5 s.
+
+scan k occurs at  T_k + 120*k   (interval == timeout == 120 s, one scan per interval)
+
+scan   wall time      blocked-at-scan (real)     what the code does report?
+------------------------------------------------------------------------------
+1      T_k+120        85 s > 120 s               switch_count changed -> arm timer at now, return false no
+2      T_k+240        205 s > 120 s              timer deadline = scan1+120 = now -> borderline maybe (jitter)
+3      T_k+360        325 s > 120 s              now > deadline -> task_is_hung() true YES
+4      T_k+480        445 s > 120 s              now > deadline -> task_is_hung() true YES
+
+with T_k = 2 s the concrete numbers are 122 s / 242 s / 362 s / 482 s.
+the 'blocked for more than N seconds' text printed at scan 2 would read ~120, at scan 3 ~240.
+
+consequence for OBS-300:
+  a 300 s window covers scan 2 (242 s) only, and scan 2 is exactly the jitter-dependent case.
+  the first ROBUST opportunity is scan 3 at ~362 s. A 300 s window is therefore one scan short.
+  recommended window: >= 480 s from the moment of 'fastboot reboot', with photos at
+  60 / 120 / 180 / 240 / 300 / 360 / 420 / 480 s (or a continuous video).
+
+if nothing appears in 480 s, the negative conclusion is still bounded:
+  - only TASK_UNINTERRUPTIBLE is covered (see C_05 point 5);
+  - a task that never switched context is skipped by lines 113-114;
+  - after 10 reports the detector goes quiet (line 264);
+  - the detector is suspended across system suspend (hungtask_pm_notify), not relevant here.

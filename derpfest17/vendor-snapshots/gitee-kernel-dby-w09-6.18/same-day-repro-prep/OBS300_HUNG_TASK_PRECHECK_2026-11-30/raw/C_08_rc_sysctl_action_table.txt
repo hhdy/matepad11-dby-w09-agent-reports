@@ -1,0 +1,30 @@
+files scanned: 5
+total sysctl-ish writes found: 27
+
+system_etc/init/atrace.rc                      :10    [on late-init]              write /proc/sys/kernel/sched_schedstats 1
+system_etc/init/hw_init.rc                     :21    [on early-init] EARLY        write /proc/sys/kernel/sysrq 0
+system_etc/init/hw_init.rc                     :26    [on early-init] EARLY        write /proc/sys/kernel/modprobe \n
+system_etc/init/hw_init.rc                     :286   [on init] INIT         write /proc/sys/kernel/panic_on_oops 1
+system_etc/init/hw_init.rc                     :287   [on init] INIT         write /proc/sys/kernel/hung_task_timeout_secs 0
+system_etc/init/hw_init.rc                     :294   [on init] INIT         write /proc/sys/kernel/sched_tunable_scaling 0
+system_etc/init/hw_init.rc                     :295   [on init] INIT         write /proc/sys/kernel/sched_latency_ns 10000000
+system_etc/init/hw_init.rc                     :296   [on init] INIT         write /proc/sys/kernel/sched_wakeup_granularity_ns 2000000
+system_etc/init/hw_init.rc                     :297   [on init] INIT         write /proc/sys/kernel/sched_child_runs_first 0
+system_etc/init/hw_init.rc                     :299   [on init] INIT         write /proc/sys/kernel/randomize_va_space 2
+system_etc/init/hw_init.rc                     :300   [on init] INIT         write /proc/sys/kernel/kptr_restrict 2
+system_etc/init/init-perfetto.rc               :7     [on load-bpf-programs]              write /proc/sys/kernel/perf_event_paranoid -1
+system_etc/init/init-perfetto.rc               :14    [on property:security.perf_harden=0]              write /proc/sys/kernel/perf_event_max_sample_rate ${debug.perf_event_max_sample_rate:-1000
+system_etc/init/init-perfetto.rc               :15    [on property:security.perf_harden=0]              write /proc/sys/kernel/perf_cpu_time_max_percent ${debug.perf_cpu_time_max_percent:-25}
+system_etc/init/init-perfetto.rc               :16    [on property:security.perf_harden=0]              write /proc/sys/kernel/perf_event_mlock_kb ${debug.perf_event_mlock_kb:-516}
+system_etc/init/init-perfetto.rc               :20    [on property:security.perf_harden=1]              write /proc/sys/kernel/perf_event_max_sample_rate 100000
+system_etc/init/init-perfetto.rc               :21    [on property:security.perf_harden=1]              write /proc/sys/kernel/perf_cpu_time_max_percent 25
+system_etc/init/init-perfetto.rc               :22    [on property:security.perf_harden=1]              write /proc/sys/kernel/perf_event_mlock_kb 516
+system_etc/init/init-perfetto.rc               :27    [on property:security.lower_kptr_re]              write /proc/sys/kernel/kptr_restrict 0
+system_etc/init/init-perfetto.rc               :30    [on property:security.lower_kptr_re]              write /proc/sys/kernel/kptr_restrict 2
+system_etc/init/llkd.rc                        :26    [on property:khungtask.enable=true]              write /proc/sys/kernel/hung_task_timeout_secs ${ro.khungtask.timeout:-720}
+system_etc/init/llkd.rc                        :27    [on property:khungtask.enable=true]              write /proc/sys/kernel/hung_task_warnings 65535
+system_etc/init/llkd.rc                        :28    [on property:khungtask.enable=true]              write /proc/sys/kernel/hung_task_check_count 65535
+system_etc/init/llkd.rc                        :29    [on property:khungtask.enable=true]              write /proc/sys/kernel/hung_task_panic 1
+system_etc/init/llkd.rc                        :32    [on property:khungtask.enable=false]              write /proc/sys/kernel/hung_task_panic 0
+system_etc/init/netbpfload.rc                  :43    [on load-bpf-programs]              write /proc/sys/kernel/kptr_restrict 1
+system_etc/init/netbpfload.rc                  :55    [on load-bpf-programs]              write /proc/sys/kernel/kptr_restrict 2

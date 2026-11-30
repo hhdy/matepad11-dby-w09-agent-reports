@@ -50,9 +50,9 @@ jobs:
           def tree_map(rev):
               raw_tree = subprocess.check_output(["git", "-C", str(repo), "ls-tree", "-rlz", rev])
               result = {}
-              for rec in raw_tree.split(b"\\0"):
+              for rec in raw_tree.split(b"\0"):
                   if not rec: continue
-                  meta, name = rec.split(b"\\t", 1)
+                  meta, name = rec.split(b"\t", 1)
                   mode, kind, oid, size = meta.decode("ascii").split()
                   result[name.decode("utf-8", "replace")] = (oid, int(size))
               return result
@@ -86,10 +86,10 @@ jobs:
           largest_rb5 = sorted(rb5_tree.items(), key=lambda item: item[1][1], reverse=True)[:40]
           rb5_lines += ["", "## Largest RB5 branch blobs"]
           rb5_lines += [f"- {size:,} B | {oid} | {name}" for name,(oid,size) in largest_rb5]
-          (out / "GITEE_REAL_DEVICE_RB5_VENDOR_BRANCH_AUDIT.md").write_text("\\n".join(rb5_lines) + "\\n", encoding="utf-8")
+          (out / "GITEE_REAL_DEVICE_RB5_VENDOR_BRANCH_AUDIT.md").write_text("\n".join(rb5_lines) + "\n", encoding="utf-8")
           (out / "GITEE_REAL_DEVICE_RB5_VENDOR_BRANCH_FILELIST.tsv").write_text(
-              "size_bytes\\tblob_sha\\tpath\\n" +
-              "".join(f"{size}\\t{oid}\\t{name}\\n" for name,(oid,size) in sorted(rb5_tree.items())),
+              "size_bytes\tblob_sha\tpath\n" +
+              "".join(f"{size}\t{oid}\t{name}\n" for name,(oid,size) in sorted(rb5_tree.items())),
               encoding="utf-8"
           )
           raw = subprocess.check_output(["git", "-C", str(repo), "ls-tree", "-rlz", "HEAD"])
@@ -202,3 +202,5 @@ jobs:
 # Enumerate Gitee master, topic branches and tags instead of assuming the default branch contains the latest boot.
 
 # Compare the RB5-vendor topic branch against master at path/blob level.
+
+# Correct escape sequences in the generated Python branch-inventory script.

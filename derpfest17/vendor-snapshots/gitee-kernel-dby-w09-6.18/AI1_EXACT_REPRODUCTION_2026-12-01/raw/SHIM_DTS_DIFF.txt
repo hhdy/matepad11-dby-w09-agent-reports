@@ -1,0 +1,48 @@
+8c8
+< 	compatible = "qcom,kona";
+---
+> 	compatible = "huawei,dby-w09\0qcom,sm8250\0qcom,kona";
+1034a1035,1040
+> 		regulator@88e7000 {
+> 			phandle = <0x13f>;
+> 			reg = <0x00 0x88e7000 0x00 0x84>;
+> 			compatible = "qcom,sm8250-refgen-regulator";
+> 		};
+> 
+2655c2661
+< 				firmware-name = "qcom/sm8250/a650_zap.mdt";
+---
+> 				firmware-name = "qcom/sm8250/huawei/dby-w09/a650_zap.elf";
+4159a4166
+> 			resets = <0xe1 0x00>;
+4264c4271
+< 				status = "okay";
+---
+> 				status = "disabled";
+4318a4326
+> 				refgen-supply = <0x13f>;
+4384c4392,4393
+< 					compatible = "huawei,dby-w09-190-20d\0novatek,nt36523";
+---
+> 					esd-gpios = <0x3b 0x87 0x00 0x3b 0x88 0x00>;
+> 					compatible = "huawei,dby-w09-nt36523\0novatek,nt36523";
+4434a4444
+> 				refgen-supply = <0x13f>;
+7506a7517,7519
+> 		regulator-boot-on = [00];
+> 		enable-active-high = [00];
+> 		gpios = <0x3b 0x06 0x00>;
+7512d7524
+< 		enable-gpios = <0x3b 0x06 0x00>;
+7517a7530,7532
+> 		regulator-boot-on = [00];
+> 		enable-active-high = [00];
+> 		gpios = <0x3b 0x0b 0x00>;
+7523d7537
+< 		enable-gpios = <0x3b 0x0b 0x00>;
+7528a7543,7545
+> 		regulator-boot-on = [00];
+> 		enable-active-high = [00];
+> 		gpios = <0x3b 0x0c 0x00>;
+7534d7550
+< 		enable-gpios = <0x3b 0x0c 0x00>;

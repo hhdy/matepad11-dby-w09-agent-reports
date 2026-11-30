@@ -1,0 +1,47 @@
+### taskbook NEXT_EXECUTION section1 read-only checklist (fastboot 33.0.3) 2026-11-30T18:48:47Z
+
+W3VBB21724204537	fastboot
+
+== getvar product
+getvar:product                                     FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.013s
+
+== getvar partition-size:boot
+getvar:partition-size:boot                         FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+
+== getvar partition-size:ramdisk
+getvar:partition-size:ramdisk                      FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+
+== getvar partition-size:super
+getvar:partition-size:super                        FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.004s
+
+== getvar partition-size:metadata
+getvar:partition-size:metadata                     FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+
+== getvar partition-size:userdata
+partition-size:userdata:  0x1AAA000000
+Finished. Total time: 0.002s
+
+== getvar battery-voltage
+getvar:battery-voltage                             FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+
+END 2026-11-30T18:48:48Z
+### round 2 18:49:08
+product -> getvar:product                                     FAILED (remote: 'GetVar Variable Not found')
+partition-size:ramdisk -> getvar:partition-size:ramdisk                      FAILED (remote: 'GetVar Variable Not found')
+partition-size:boot -> getvar:partition-size:boot                         FAILED (remote: 'GetVar Variable Not found')
+partition-size:metadata -> getvar:partition-size:metadata                     FAILED (remote: 'GetVar Variable Not found')
+battery-voltage -> getvar:battery-voltage                             FAILED (remote: 'GetVar Variable Not found')
+
+### round 3 18:49:08
+product -> getvar:product                                     FAILED (remote: 'GetVar Variable Not found')
+partition-size:ramdisk -> getvar:partition-size:ramdisk                      FAILED (remote: 'GetVar Variable Not found')
+partition-size:boot -> getvar:partition-size:boot                         FAILED (remote: 'GetVar Variable Not found')
+partition-size:metadata -> getvar:partition-size:metadata                     FAILED (remote: 'GetVar Variable Not found')
+battery-voltage -> getvar:battery-voltage                             FAILED (remote: 'GetVar Variable Not found')
+

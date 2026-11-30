@@ -1,0 +1,15 @@
+### Stage K source composition record 2026-11-30T19:15:43Z
+baseline: pristine f35dd806 (tree 9ebdbddc..., forged commit 5408d78c, byte-identity proven via tree hash)
+private source (0001-0008,0010) restored from Gitee master ZIP kernel-port:
+  tracked-changes.patch (22 tracked files, applied clean on pristine)
+  kernel-changes.tar.gz (1808 source files extracted, artifacts .o/.cmd/.a/.dtb filtered)
+author snapshot S0 = 859d515b (tracked+overlay composed)
+public patches 0009,0011-0018: CR-stripped (files had CRLF), then:
+  0013/0014/0015/0016/0017/0018 apply clean
+  0011: 3way, dsi_host=S0(ours)==0011-final, panel=patch(theirs, newer superset)
+  0012: 3way, both=patch(theirs, superset of S0 subset)
+private re-split generated: patches_private/000{1..8}.patch + 0010.patch (topics documented in headers)
+GOLDEN VALIDATION (fresh clone, git am in order):
+  0001-0008+0009+0010+0011-0015 => repro_tree de3a6b0e69565dc9c00d60a183efbf6974c3bbc9 (15 patches, clean)
+  +0016+0017+0018 => k1_tree 56d4c9f39a148ad0fcb8797f8d9742e29f52ec76 (18 patches, clean)
+  composed-tree diff vs k1_tree: only drivers/ufs/core/ufshcd.c (composed had lost 0009 in an aborted am; k1_tree is authoritative)

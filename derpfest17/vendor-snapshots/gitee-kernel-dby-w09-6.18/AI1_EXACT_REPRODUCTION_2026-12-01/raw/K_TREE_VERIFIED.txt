@@ -1,0 +1,6 @@
+### Stage K baseline tree verification 2026-11-30T18:53:33Z
+source: gh-proxy tarball aosp-mirror/kernel_common archive f35dd806 (262,304,931 B, sha256 5fcc77ae960b847cac1a0ce386d30e0ca7ca36a69fdcc0c6866a2663524dea46, gzip PASS)
+commit tree (upstream, via commits API): 9ebdbddc51cf4214aefe8d1d5d5a970995a0fcc0
+local: WSL ~/aosp-kernel/tree_f35dd806, 91753 files, git add -A (autocrlf=false) + git add -f Documentation/.renames.txt (.gitignore:13 '.*' was eating it; upstream tracks it)
+write-tree => 9ebdbddc51cf4214aefe8d1d5d5a970995a0fcc0 TREE_MATCH=YES
+method note: direct git fetch abandoned (2GB pack @ ~30KB/s); tarball+tree-hash proves byte identity of all tracked files

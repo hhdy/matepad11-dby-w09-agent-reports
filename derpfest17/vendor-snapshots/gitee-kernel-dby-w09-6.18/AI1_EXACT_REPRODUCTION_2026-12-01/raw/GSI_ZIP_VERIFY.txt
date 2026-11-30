@@ -1,0 +1,10 @@
+### GSI zip verify 2026-11-30T19:45:35Z
+file: /d/Downloads/aosp_arm64-exp-CP2A.260605.012-15430684-8e545e1e.zip
+official sha256 (from release notes page): 8e545e1e1e977c3b43b4e54a3af463f3e7d1c3177b120e772138334e15f48f75
+8e545e1e1e977c3b43b4e54a3af463f3e7d1c3177b120e772138334e15f48f75 */d/Downloads/aosp_arm64-exp-CP2A.260605.012-15430684-8e545e1e.zip
+match: YES
+
+### system.img
+c0f4a0552b460dec69d62cd074b644b176cf05cef6ea0cce6ca81f20987dbb0e *_ai6t/repro/build/T1/gsi/system.img
+expected: c0f4a0552b460dec69d62cd074b644b176cf05cef6ea0cce6ca81f20987dbb0e (README/P1_SYSTEM_IDENTITY)
+match: YES

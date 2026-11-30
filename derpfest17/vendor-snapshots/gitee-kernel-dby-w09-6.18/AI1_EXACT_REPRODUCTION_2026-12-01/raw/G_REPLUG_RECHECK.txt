@@ -1,0 +1,34 @@
+### device recheck after replug 2026-11-30T18:43:14Z
+W3VBB21724204537	 fastboot
+--- getvar ---
+product: product: kona
+Finished. Total time: 0.003s
+serialno: serialno: 3e815a6f
+Finished. Total time: 0.002s
+unlocked: getvar:unlocked                                    FAILED (remote: 'unknown command')
+Finished. Total time: 0.001s
+secure: getvar:secure                                      FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+current-slot: getvar:current-slot                                FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.005s
+partition-size:ramdisk: getvar:partition-size:ramdisk                      FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+partition-size:boot: getvar:partition-size:boot                         FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+partition-size:super: getvar:partition-size:super                        FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+partition-type:userdata: getvar:partition-type:userdata                     FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+partition-type:metadata: partition-type:metadata: ext4
+Finished. Total time: 0.003s
+battery-voltage: getvar:battery-voltage                             FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+max-download-size: getvar:max-download-size                           FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+EXIT=0
+
+### analysis
+- channel restored after physical replug; every getvar answered in ~3ms, no 121
+- readable set CHANGED vs pre-stall (B_GETVAR_ALL.txt): now only product/serialno/partition-type:metadata
+- partition-size:*, unlocked, secure, current-slot, max-download-size, battery-voltage -> GetVar Variable Not found
+- interpretation: ABL getvar surface may differ per boot path (key-combo fastboot vs reboot bootloader); no write attempted this round per taskbook

@@ -1,0 +1,36 @@
+BUILD_START 2026-11-30T19:42:41Z
+make: Entering directory '/home/kerneldev/aosp-kernel/k1root/build/kernel/src'
+make[1]: Entering directory '/home/kerneldev/aosp-kernel/k1root/build/kernel/out'
+  GEN     Makefile
+#
+# No change to .config
+#
+make[1]: Leaving directory '/home/kerneldev/aosp-kernel/k1root/build/kernel/out'
+make: Leaving directory '/home/kerneldev/aosp-kernel/k1root/build/kernel/src'
+make: Entering directory '/home/kerneldev/aosp-kernel/k1root/build/kernel/src'
+make[1]: Entering directory '/home/kerneldev/aosp-kernel/k1root/build/kernel/out'
+  SYNC    include/config/auto.conf.cmd
+  GEN     Makefile
+make[1]: Leaving directory '/home/kerneldev/aosp-kernel/k1root/build/kernel/out'
+make: Leaving directory '/home/kerneldev/aosp-kernel/k1root/build/kernel/src'
+make: Entering directory '/home/kerneldev/aosp-kernel/k1root/build/kernel/src'
+make[1]: Entering directory '/home/kerneldev/aosp-kernel/k1root/build/kernel/out'
+  GEN     Makefile
+  CALL    /home/kerneldev/aosp-kernel/k1root/build/kernel/src/scripts/checksyscalls.sh
+"TARGET_PRODUCT != msmnile"
+make[1]: Leaving directory '/home/kerneldev/aosp-kernel/k1root/build/kernel/out'
+make: Leaving directory '/home/kerneldev/aosp-kernel/k1root/build/kernel/src'
+D7: shim DTB 与模板存在代际差异（diff 存档 gpufix-shim.rebuilt.dts vs shim_embedded.dts），按仓库脚本版本打包
+primary_entry        0x1bfa068
+__enable_mmu         0x1bfa518
+__primary_switch     0x1bfa588
+record_mmu_state     0x1c0a538
+dby_dt_fixup_init    0x1c3fa48
+payload end 0x21bd808, image_size 0x2070000, blob 0x4000000
+kernel 14714348 content end 0xfa1000
+boot: image_size=0xfa1000 sha256=58f6202c5d7187d0c712cb3c5ad6ef3e01718182b4b751ba6057c65ec424f7e5
+wrote /home/kerneldev/aosp-kernel/k1root/build/K1/out/boot-nuufo6pe/boot.img: vbmeta@0xfa1000 size=0x1c8 partition=100663296
+D7: shim DTB replaced: template 131825B -> new 131825B (vintage drift, see report)
+v2 boot readback OK: page=4096, shim=67108864, FDT=131825, header DTB=1664243
+AVB 1.0 readback OK: gpufix (16281600, 16281600, 456); output (16388096, 16388096, 456)
+BUILD_END rc=0 2026-11-30T19:43:15Z

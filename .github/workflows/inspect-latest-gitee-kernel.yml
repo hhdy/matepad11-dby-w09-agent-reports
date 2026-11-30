@@ -143,3 +143,5 @@ jobs:
           git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/LATEST_SOURCE_INVENTORY.md derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/LATEST_SOURCE_FILELIST.tsv
           git commit -m "Inventory latest Gitee DBY-W09 kernel repository"
           git push origin HEAD:derpfest17-r14-port
+
+# Refresh trigger: verify the current Gitee master after the maintainer's system-boot update (2026-11-30).

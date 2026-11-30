@@ -1,0 +1,69 @@
+GEOMETRY {"csum_ok": true, "logical_block_size": 4096, "metadata_max_size": 65536, "metadata_slot_count": 2, "offset": 4096, "struct_size": 52}
+METADATA hdr_csum_ok=True tables_csum_ok=True
+BDEV super first_logical_sector=2048 size=7516192768
+PART cust     extents=1 sectors=15672 size=8024064 B (7.7 MiB) start_sector=2048 byte=1048576 ttype=0
+PART hw_product extents=1 sectors=5520136 size=2826309632 B (2695.4 MiB) start_sector=18432 byte=9437184 ttype=0
+PART odm      extents=1 sectors=100768 size=51593216 B (49.2 MiB) start_sector=5539840 byte=2836398080 ttype=0
+PART system   extents=1 sectors=6262816 size=3206561792 B (3058.0 MiB) start_sector=5642240 byte=2888826880 ttype=0
+PART vendor   extents=1 sectors=1996168 size=1022038016 B (974.7 MiB) start_sector=11907072 byte=6096420864 ttype=0
+
+VENDOR_SHA256=205e3f15b3c44a2a3b267639b07d197f408699f73ac5339e3f45ef6abaee429a size=1022038016
+
+=== vendor : EROFS blk=4096 uuid=4aa9697351ff4aec29cdbaabf2fbe346 ===
+  /firmware entries=38
+    .                            868 B  63b8c996d188e1c22b8a6be6ecbefa0e6308e8c1c9bb5360971692eaf1178fe4
+    ..                           426 B  c1553b4fbbfd7bba1e63959a39e92096550740a3446d23c83707ff4d161d640c
+    [dir] CAMERA_ICP.elf
+    [dir] a615_zap.b00
+    [dir] a615_zap.b01
+    [dir] a615_zap.b02
+    [dir] a615_zap.elf
+    [dir] a615_zap.mdt
+    [dir] a619_gmu.bin
+    [dir] a620_zap.b00
+    [dir] a620_zap.b01
+    [dir] a620_zap.b02
+    [dir] a620_zap.elf
+    [dir] a620_zap.mdt
+    [dir] a630_sqe.fw
+    [dir] a650_gmu.bin
+    [dir] a650_sqe.fw
+    [dir] a650_zap.b00
+    [dir] a650_zap.b01
+    [dir] a650_zap.b02
+    [dir] a650_zap.elf
+    [dir] a650_zap.mdt
+    [dir] ipa_fws.b00
+    [dir] ipa_fws.b01
+    [dir] ipa_fws.b02
+    [dir] ipa_fws.b03
+    [dir] ipa_fws.b04
+    [dir] ipa_fws.elf
+    [dir] ipa_fws.mdt
+    [dir] ipa_uc.b00
+    [dir] ipa_uc.b01
+    [dir] ipa_uc.b02
+    [dir] ipa_uc.elf
+    [dir] ipa_uc.mdt
+    [dir] ufs_emer_fw.bin
+    wigig                         48 B  413603f29ef2a87e5835ad539c7e0556facf5f575a4ba7b2528c632986c58ea2
+    wlan                          46 B  abc1ce6c66017b7375e4a56aa585d2af8165781dbed95a081f874047480cfd47
+    wlanmdsp.otaupdate            34 B  65078e4e7855427c5b1440813c4abe584454373b65f76179fe43f7905abd2bd7
+=== odm : EROFS blk=4096 uuid=4aa9697351ff4aec29cdbaabf2fbe346 ===
+  /firmware: ABSENT
+=== cust : EROFS blk=4096 uuid=4aa9697351ff4aec29cdbaabf2fbe346 ===
+  /firmware: ABSENT
+
+PROBE /firmware/a650_gmu.bin                   ERROR datalayout=3 nid=18135415 size=41548
+PROBE /firmware/a650_gmu.bin                   ABSENT
+PROBE /firmware/a650_sqe.fw                    ERROR datalayout=3 nid=18135419 size=31632
+PROBE /firmware/a650_sqe.fw                    ABSENT
+PROBE /firmware/a650_zap.b00                         148 B  4490bd0faab1b0c5406e498a89f4fb7f6c18094b07f718f0c71b0dee341a81c2
+PROBE /firmware/a650_zap.b01                        6968 B  cd9b0d42af763bc6d089dae737e2a3479a44f4d59b49a0b0180c6f4ace7cb054
+PROBE /firmware/a650_zap.b02                        1676 B  a415e5452fa8f597670a6e51010e97bfabca7d20fbce8044caed64d9d5873113
+PROBE /firmware/a650_zap.elf                   ERROR datalayout=3 nid=18137196 size=13964
+PROBE /firmware/a650_zap.elf                   ABSENT
+PROBE /firmware/a650_zap.mdt                        7116 B  f6d49881b8f0c643800407150ff2f351076d74ed2d1e35c85b8edb90d96b7718
+PROBE /firmware/nt36523-thp.bin                ABSENT
+PROBE /firmware/thp.bin                        ABSENT
+PROBE /firmware/thp_plan.bin                   ABSENT

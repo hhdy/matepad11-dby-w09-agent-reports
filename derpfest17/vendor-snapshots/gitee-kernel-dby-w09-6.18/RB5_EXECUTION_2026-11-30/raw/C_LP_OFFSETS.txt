@@ -1,0 +1,8 @@
+GEOMETRY {"csum_ok": true, "logical_block_size": 4096, "metadata_max_size": 65536, "metadata_slot_count": 2, "offset": 4096, "struct_size": 52}
+METADATA hdr_csum_ok=True tables_csum_ok=True
+BDEV super first_logical_sector=2048 size=7516192768
+PART cust     extents=1 sectors=15672 size=8024064 B (7.7 MiB) start_sector=2048 byte=1048576 ttype=0
+PART hw_product extents=1 sectors=5520136 size=2826309632 B (2695.4 MiB) start_sector=18432 byte=9437184 ttype=0
+PART odm      extents=1 sectors=100768 size=51593216 B (49.2 MiB) start_sector=5539840 byte=2836398080 ttype=0
+PART system   extents=1 sectors=6262816 size=3206561792 B (3058.0 MiB) start_sector=5642240 byte=2888826880 ttype=0
+PART vendor   extents=1 sectors=1996168 size=1022038016 B (974.7 MiB) start_sector=11907072 byte=6096420864 ttype=0

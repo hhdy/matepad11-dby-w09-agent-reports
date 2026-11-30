@@ -1,0 +1,37 @@
+### odm (offset sector 5539840, 100768 sectors)
+etc
+hw_odm
+lib
+lib64
+lost+found
+testfile.bin
+
+### cust (offset sector 2048, 15672 sectors)
+cota
+cotalite
+ecota
+etc
+global
+hw
+
+### global search: thp / nt36523 / touch firmware anywhere in vendor+odm+cust
+/tmp/vendor_x/lib64/thp_project_id_match_rules.xml
+/tmp/vendor_x/lib64/libthpsys.so
+/tmp/vendor_x/lib64/hw/hw_touchscreen.default.so
+/tmp/vendor_x/lib64/libitouchmanager.so
+/tmp/vendor_x/lib64/libthpinterface.so
+/tmp/vendor_x/lib64/libthplog.so
+/tmp/vendor_x/lib64/libthp_v3.so
+/tmp/vendor_x/lib64/libthpothers.so
+/tmp/vendor_x/lib64/libthp.so
+/tmp/vendor_x/lib/libthpsys.so
+/tmp/vendor_x/lib/hw/hw_touchscreen.default.so
+/tmp/vendor_x/lib/libitouchmanager.so
+/tmp/vendor_x/lib/libthpinterface.so
+/tmp/vendor_x/bin/touch
+/tmp/vendor_x/bin/aptouch_daemon
+/tmp/vendor_x/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml
+/tmp/vendor_x/etc/init/aptouch_daemon.rc
+
+### any .bin under vendor etc/firmware
+/tmp/vendor_x/firmware

@@ -79,3 +79,6 @@
 
 主报告：`reports/DBY_W09_PRE_FLASH_CLOSURE_REPORT_2026-11-30.md`（分支内）；
 下一轮最小只读补证清单：`artifacts/preflash/minimal_readonly_capture_list.md`。
+
+**最终汇总报告（自包含，含全部交付物内容）**：`hhdy/matepad11-dby-w09-woa@issue2/pre-flash-closure` @ `b519ee4a673214062b5898cd5a245b0fcf7d4d2c` →
+`reports/DBY_W09_PREFLASH_FINAL_CONSOLIDATED_REPORT_2026-11-30.md`

@@ -1,0 +1,169 @@
+### SOURCE EVIDENCE : first-stage mount failure policy + wiped detection (Android 17)
+captured 2026-12-01 01:45:34    
+platform/system/core      android17-release = 545d2487e38192a2ce25040897ced877cf6b4f53
+platform/system/fs/fs_mgr android17-release = 157112fcbaa00b6e84c63146cfde249c56cd652c
+note: libcutils was added to the sparse checkout this round to resolve partition_wiped().
+
+=== [1] init/first_stage_mount.cpp : /system is mounted alone and is fatal ===
+   285	    });
+   286	
+   287	    if (system_partition == fstab_.end()) return true;
+   288	
+   289	    SaveRamdiskPathToSnapuserd();
+   290	
+   291	    if (!MountPartition(system_partition, false /* erase_same_mounts */)) {
+   292	        PLOG(ERROR) << "Failed to mount /system";
+   293	        return false;
+   294	    }
+   295	    if (!AllowVerityCheckAtMostOnce() && fs_mgr_verity_is_check_at_most_once(*system_partition)) {
+   296	        LOG(ERROR) << "check_at_most_once forbidden on external media";
+   297	        return false;
+   298	    }
+   299	
+   300	    SwitchRoot("/system");
+
+=== [2] init/first_stage_mount.cpp : no_fail and formattable are EQUIVALENT here ===
+   349	    for (auto current = fstab_.begin(); current != fstab_.end();) {
+   350	        // We've already mounted /system above.
+   351	        if (current->mount_point == "/system") {
+   352	            ++current;
+   353	            continue;
+   354	        }
+   355	
+   356	        // Handle overlayfs entries later.
+   357	        if (current->fs_type == "overlay") {
+   358	            ++current;
+   359	            continue;
+   360	        }
+   361	
+   362	        // Skip raw partition entries such as boot, dtbo, etc.
+   363	        // Having emmc fstab entries allows us to probe current->vbmeta_partition
+   364	        // in InitDevices() when they are AVB chained partitions.
+   365	        if (current->fs_type == "emmc") {
+   366	            ++current;
+   367	            continue;
+   368	        }
+   369	
+   370	        Fstab::iterator end;
+   371	        if (!MountPartition(current, false /* erase_same_mounts */, &end)) {
+   372	            if (current->fs_mgr_flags.no_fail) {
+   373	                LOG(INFO) << "Failed to mount " << current->mount_point
+   374	                          << ", ignoring mount for no_fail partition";
+   375	            } else if (current->fs_mgr_flags.formattable) {
+   376	                LOG(INFO) << "Failed to mount " << current->mount_point
+   377	                          << ", ignoring mount for formattable partition";
+   378	            } else {
+   379	                PLOG(ERROR) << "Failed to mount " << current->mount_point;
+   380	                return false;
+   381	            }
+   382	        }
+   383	        current = end;
+   384	    }
+   385	
+   386	    MountOverlays();
+   387	
+   388	    return true;
+   389	}
+
+=== [3] init/first_stage_mount.cpp : MountPartition itself (line 186) ===
+   186	bool FirstStageMount::MountPartition(const Fstab::iterator& begin, bool erase_same_mounts,
+   187	                                     Fstab::iterator* end) {
+   188	    // Sets end to begin + 1, so we can just return on failure below.
+   189	    if (end) {
+   190	        *end = begin + 1;
+   191	    }
+   192	
+   193	    if (!fs_mgr_create_canonical_mount_point(begin->mount_point)) {
+   194	        return false;
+   195	    }
+   196	
+   197	    if (begin->fs_mgr_flags.logical) {
+   198	        if (!fs_mgr_update_logical_partition(&(*begin))) {
+   199	            return false;
+   200	        }
+   201	        if (!block_dev_init_.InitDmDevice(begin->blk_device)) {
+   202	            return false;
+   203	        }
+   204	    }
+   205	    if (!SetUpDmVerity(&(*begin))) {
+   206	        PLOG(ERROR) << "Failed to setup verity for '" << begin->mount_point << "'";
+   207	        return false;
+   208	    }
+   209	
+   210	    bool mounted = (fs_mgr_do_mount_one(*begin) == 0);
+
+=== [4] libcutils/partition_utils.cpp : partition_wiped() reads only the first 4096 bytes ===
+    18	
+    19	#include <fcntl.h>
+    20	#include <sys/ioctl.h>
+    21	#include <sys/mount.h> /* for BLKGETSIZE */
+    22	#include <sys/stat.h>
+    23	#include <sys/types.h>
+    24	#include <unistd.h>
+    25	
+    26	#include <cutils/properties.h>
+    27	
+    28	static int only_one_char(uint8_t *buf, int len, uint8_t c)
+    29	{
+    30	    int i, ret;
+    31	
+    32	    ret = 1;
+    33	    for (i=0; i<len; i++) {
+    34	        if (buf[i] != c) {
+    35	            ret = 0;
+    36	            break;
+    37	        }
+    38	    }
+    39	    return ret;
+    40	}
+    41	
+    42	int partition_wiped(const char* source) {
+    43	    uint8_t buf[4096];
+    44	    int fd, ret;
+    45	
+    46	    if ((fd = open(source, O_RDONLY)) < 0) {
+    47	        return 0;
+    48	    }
+    49	
+    50	    ret = read(fd, buf, sizeof(buf));
+    51	    close(fd);
+    52	
+    53	    if (ret != sizeof(buf)) {
+    54	        return 0;
+    55	    }
+    56	
+    57	    /* Check for all zeros */
+    58	    if (only_one_char(buf, sizeof(buf), 0)) {
+    59	       return 1;
+    60	    }
+    61	
+    62	    /* Check for all ones */
+    63	    if (only_one_char(buf, sizeof(buf), 0xff)) {
+    64	       return 1;
+    65	    }
+    66	
+    67	    return 0;
+    68	}
+
+=== [5] fs_mgr/fs_mgr.cpp : the ONLY place that formats, and only when wiped && formattable ===
+  1704	        auto formattable_entry =
+  1705	                LocateFormattableEntry(fstab->data() + top_idx, fstab->data() + fstab->size());
+  1706	        // Mounting failed, understand why and retry.
+  1707	        wiped = partition_wiped(current_entry.blk_device.c_str());
+  1708	        if (mount_errno != EBUSY && mount_errno != EACCES &&
+  1709	            current_entry.fs_mgr_flags.formattable && (wiped || encryption_interrupted)) {
+  1710	            // current_entry and attempted_entry point at the same partition, but sometimes
+  1711	            // at two different lines in the fstab.  Use current_entry for formatting
+  1712	            // as that is the preferred one.
+  1713	            if (wiped)
+  1714	                LERROR << __FUNCTION__ << "(): " << realpath(current_entry.blk_device)
+  1715	                       << " is wiped and " << current_entry.mount_point << " "
+  1716	                       << current_entry.fs_type << " is formattable. Format it.";
+  1717	            if (encryption_interrupted)
+  1718	                LERROR << __FUNCTION__ << "(): " << realpath(current_entry.blk_device)
+  1719	                       << " was interrupted during encryption and " << current_entry.mount_point
+  1720	                       << " " << current_entry.fs_type << " is formattable. Format it.";
+  1721	
+  1722	            checkpoint_manager.Revert(&current_entry);
+
+=== END ===

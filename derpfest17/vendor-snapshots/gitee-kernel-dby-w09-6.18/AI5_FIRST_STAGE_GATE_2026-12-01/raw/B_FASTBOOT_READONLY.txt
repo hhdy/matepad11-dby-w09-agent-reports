@@ -1,0 +1,102 @@
+### FASTBOOT READ-ONLY PROBE  2026-12-01 01:43:03    
+tool: /d/解锁bl/assets/tools/fastboot.exe  (fastboot version 37.0.0-14910828)
+
+--- fetch support in --help ---
+11:                            Flash vendor_boot ramdisk, fetching the existing
+46: snapshot-update cancel     On devices that support snapshot-based updates, cancel
+49: snapshot-update merge      On devices that support snapshot-based updates, finish
+52: fetch PARTITION OUT_FILE   Fetch a partition image from the device.
+
+--- devices ---
+W3VBB21724204537	 fastboot
+
+--- getvar product ---
+product: kona
+Finished. Total time: 0.003s
+--- getvar serialno ---
+serialno: 3e815a6f
+Finished. Total time: 0.002s
+--- getvar version ---
+getvar:version                                     FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+--- getvar unlocked ---
+unlocked: yes
+Finished. Total time: 0.002s
+--- getvar secure ---
+secure: yes
+Finished. Total time: 0.002s
+--- getvar current-slot ---
+getvar:current-slot                                FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+--- getvar max-download-size ---
+max-download-size: 805306368
+Finished. Total time: 0.002s
+--- getvar battery-voltage ---
+battery-voltage: 4263
+Finished. Total time: 0.002s
+--- getvar off-mode-charge ---
+off-mode-charge: 0
+Finished. Total time: 0.001s
+--- getvar partition-size:boot ---
+partition-size:boot:  0x6000000
+Finished. Total time: 0.002s
+--- getvar partition-size:ramdisk ---
+partition-size:ramdisk:  0x200000
+Finished. Total time: 0.004s
+--- getvar partition-size:super ---
+partition-size:super:  0x1CA800000
+Finished. Total time: 0.003s
+--- getvar partition-size:metadata ---
+partition-size:metadata:  0x1000000
+Finished. Total time: 0.003s
+--- getvar partition-size:userdata ---
+partition-size:userdata:  0x1AAA000000
+Finished. Total time: 0.003s
+--- getvar partition-type:userdata ---
+partition-type:userdata: f2fs
+Finished. Total time: 0.003s
+--- getvar partition-type:metadata ---
+partition-type:metadata: ext4
+Finished. Total time: 0.003s
+--- getvar partition-type:cache ---
+partition-type:cache: ext4
+Finished. Total time: 0.003s
+--- getvar partition-type:super ---
+partition-type:super: raw
+Finished. Total time: 0.003s
+--- getvar is-logical:system ---
+getvar:is-logical:system                           FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+--- getvar is-logical:vendor ---
+getvar:is-logical:vendor                           FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+--- getvar has-slot:boot ---
+getvar:has-slot:boot                               FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+--- getvar has-slot:super ---
+getvar:has-slot:super                              FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.006s
+--- getvar slot-count ---
+getvar:slot-count                                  FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+--- getvar partition-size:misc ---
+partition-size:misc:  0x200000
+Finished. Total time: 0.004s
+--- getvar partition-size:dtbo ---
+getvar:partition-size:dtbo                         FAILED (remote: 'unknown command')
+Finished. Total time: 0.001s
+--- getvar partition-size:vbmeta ---
+getvar:partition-size:vbmeta                       FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+--- getvar partition-size:cache ---
+getvar:partition-size:cache                        FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+--- getvar partition-size:odm ---
+getvar:partition-size:odm                          FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+--- getvar partition-size:vendor ---
+getvar:partition-size:vendor                       FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+--- getvar partition-size:system ---
+getvar:partition-size:system                       FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s

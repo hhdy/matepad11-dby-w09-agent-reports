@@ -1,0 +1,53 @@
+### v35 super logical-partition inventory vs first-stage fstab requirements
+captured 2026-12-01 01:45:29    
+image: D:/Downloads/super_a17_aosp_v35_qsee_cma.img (sparse, expands to 7,516,192,768 B)
+
+IMAGE super_a17_aosp_v35_qsee_cma.img expanded=7516192768 bytes segments=113
+GEOMETRY magic=b'gDla' struct_size=52 metadata_max_size=65536 slots=2 logical_block=4096
+METADATA at 12288 magic=0x414c5030 version=10.0 header_size=128
+tables: partitions off=0 n=4 es=52 | extents off=208 n=4 es=24 | groups off=304 n=2 es=48 | blockdev off=400 n=1 es=64
+
+PARTITION                SIZE      ATTRS EXT    FS         FIRST_EXTENT_TARGET_DATA
+cust                  8024064          1 1      ?e2e1f5e0  2048
+odm                  51593216          1 1      ?e2e1f5e0  18432
+system             1904779264          1 1      ext4       120832
+vendor             1129033728          1 1      ?e2e1f5e0  3842048
+
+
+===== system (ext4, 1904779264 B) =====
+not erofs / parse fail: AssertionError('0x1180')
+
+===== vendor (?e2e1f5e0, 1129033728 B) =====
+
+--- first-stage fstab (currently flashed ramdisk 3318a38f) vs super contents ---
+SRC                          MOUNT          FS     FLAGS                                      VERDICT
+system                       /system        ext4   wait,logical,avb=vbmeta,first_stage_mount  OK (in super)
+system                       /system        erofs  wait,logical,avb=vbmeta,first_stage_mount  OK (in super)
+vendor                       /vendor        ext4   wait,logical,avb=vbmeta,first_stage_mount  OK (in super)
+vendor                       /vendor        erofs  wait,logical,avb=vbmeta,first_stage_mount  OK (in super)
+odm                          /odm           ext4   wait,logical,avb=vbmeta,first_stage_mount  OK (in super)
+odm                          /odm           erofs  wait,logical,avb=vbmeta,first_stage_mount  OK (in super)
+cust                         /cust          ext4   wait,nofail,logical,avb=vbmeta,first_stage_mount OK (in super)
+cust                         /cust          erofs  wait,nofail,logical,avb=vbmeta,first_stage_mount OK (in super)
+hw_product                   /hw_product    ext4   wait,nofail,logical,avb=vbmeta,first_stage_mount MISSING but nofail -> tolerated
+hw_product                   /hw_product    erofs  wait,nofail,logical,avb=vbmeta,first_stage_mount MISSING but nofail -> tolerated
+version                      /version       ext4   wait,nofail,avb=vbmeta,first_stage_mount   physical by-name (not in super)
+version                      /version       erofs  wait,nofail,avb=vbmeta,first_stage_mount   physical by-name (not in super)
+preload                      /preload       ext4   wait,nofail,avb=vbmeta,first_stage_mount   physical by-name (not in super)
+preload                      /preload       erofs  wait,nofail,avb=vbmeta,first_stage_mount   physical by-name (not in super)
+preas                        /preas         ext4   wait,nofail,avb=vbmeta,first_stage_mount   physical by-name (not in super)
+preas                        /preas         erofs  wait,nofail,avb=vbmeta,first_stage_mount   physical by-name (not in super)
+preavs                       /vendor/preavs ext4   wait,nofail,avb=vbmeta,first_stage_mount   physical by-name (not in super)
+preavs                       /vendor/preavs erofs  wait,nofail,avb=vbmeta,first_stage_mount   physical by-name (not in super)
+metadata                     /metadata      ext4   wait,first_stage_mount,check               physical by-name (not in super)
+patch                        /patch_hw      ext4   wait,nofail,avb_keys=/patch_avb_key,first_stage_mount physical by-name (not in super)
+patch                        /patch_hw      erofs  wait,nofail,avb_keys=/patch_avb_key,first_stage_mount physical by-name (not in super)
+
+FATAL candidates (no nofail, no formattable):
+   /system        ext4   wait,logical,avb=vbmeta,first_stage_mount
+   /system        erofs  wait,logical,avb=vbmeta,first_stage_mount
+   /vendor        ext4   wait,logical,avb=vbmeta,first_stage_mount
+   /vendor        erofs  wait,logical,avb=vbmeta,first_stage_mount
+   /odm           ext4   wait,logical,avb=vbmeta,first_stage_mount
+   /odm           erofs  wait,logical,avb=vbmeta,first_stage_mount
+   /metadata      ext4   wait,first_stage_mount,check

@@ -1,0 +1,19 @@
+### extra getvar probes (READ-ONLY)  2026-12-01 01:43:34    
+
+version-bootloader:          getvar:version-bootloader                          FAILED (remote: 'GetVar Variable Not found') 
+version-baseband:            getvar:version-baseband                            FAILED (remote: 'GetVar Variable Not found') 
+snapshot-update-status:      getvar:snapshot-update-status                      FAILED (remote: 'GetVar Variable Not found') 
+super-partition-name:        getvar:super-partition-name                        FAILED (remote: 'GetVar Variable Not found') 
+hw-revision:                 getvar:hw-revision                                 FAILED (remote: 'GetVar Variable Not found') 
+variant:                     getvar:variant                                     FAILED (remote: 'GetVar Variable Not found') 
+cpuid:                       getvar:cpuid                                       FAILED (remote: 'GetVar Variable Not found') 
+secure-boot:                 getvar:secure-boot                                 FAILED (remote: 'GetVar Variable Not found') 
+bootloader-version:          getvar:bootloader-version                          FAILED (remote: 'GetVar Variable Not found') 
+battery-status:              getvar:battery-status                              FAILED (remote: 'GetVar Variable Not found') 
+battery-soc-ok:              battery-soc-ok: yes 
+slot-successful:a:           getvar:slot-successful:a                           FAILED (remote: 'unknown command') 
+slot-unbootable:a:           getvar:slot-unbootable:a                           FAILED (remote: 'GetVar Variable Not found') 
+is-userspace:                getvar:is-userspace                                FAILED (remote: 'GetVar Variable Not found') 
+wiped:                       getvar:wiped                                       FAILED (remote: 'GetVar Variable Not found') 
+bootconfig:                  getvar:bootconfig                                  FAILED (remote: 'GetVar Variable Not found') 
+ddr-size:                    getvar:ddr-size                                    FAILED (remote: 'unknown command') 

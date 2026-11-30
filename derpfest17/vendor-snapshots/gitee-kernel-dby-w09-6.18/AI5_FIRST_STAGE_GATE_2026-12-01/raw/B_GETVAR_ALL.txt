@@ -1,0 +1,12 @@
+### getvar all + oem probes (READ-ONLY)  2026-12-01 01:43:28    
+
+=== getvar all ===
+getvar:all                                         FAILED (remote: 'GetVar Variable Not found')
+
+=== oem help ===
+FAILED (remote: 'unknown command')
+fastboot: error: Command failed
+
+=== oem device-info ===
+FAILED (remote: 'unknown command')
+fastboot: error: Command failed

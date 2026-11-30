@@ -1,0 +1,15 @@
+### RECHECK  2026-12-01 01:42:53    
+
+--- fastboot devices (x3) ---
+W3VBB21724204537	 fastboot
+  [attempt 1 done]
+W3VBB21724204537	 fastboot
+  [attempt 2 done]
+W3VBB21724204537	 fastboot
+  [attempt 3 done]
+
+--- adb devices ---
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+List of devices attached
+

@@ -1,0 +1,16 @@
+### FASTBOOT FETCH (READ-ONLY export)  2026-12-01 01:43:20    
+note: 'fetch PARTITION OUT_FILE' reads the partition from the device to the host.
+      It does not write to the device.
+
+=== fetch metadata -> _ai4t/dump/metadata.img ===
+fastboot: error: Unable to get max-fetch-size. Device does not support fetch command.
+rc=0
+
+=== fetch misc -> _ai4t/dump/misc.img ===
+fastboot: error: Unable to get max-fetch-size. Device does not support fetch command.
+rc=0
+
+=== local files ===
+total 0
+-rw-r--r-- 1 Administrator 197108 0 Dec  1 01:43 metadata.img
+-rw-r--r-- 1 Administrator 197108 0 Dec  1 01:43 misc.img

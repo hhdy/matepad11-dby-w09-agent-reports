@@ -62,3 +62,20 @@
 | Gate 总判定 | **NO-GO 不变**（G3/G8 仍 BLOCKED，G7 PARTIAL；本轮未刷入、未重启、未写设备） |
 
 完整报告：`reports/DBY_W09_ISSUE2_12GB_MEMORY_ADAPTATION_2026-11-30.md`（woa 仓独立分支）。
+
+## Issue #2 / Pre-flash Closure（2026-11-30 09:0x CST，独立分支）
+
+分支：`hhdy/matepad11-dby-w09-woa@issue2/pre-flash-closure`，commit `d418dd50a6a4548e0b75e3ebb77293135635e6a5`。
+
+| 项 | 结果 |
+|---|---|
+| 内存表 P1 | bootfail_mem（2 KiB no-map）从 Conv RAM 隔离：HLOS 7 起点 0xB0400000→0xB0410000；checker 升级 FAIL 级，11/11 负例矩阵 PASS |
+| BDS P1 | ReadyToBoot 信号移至 LoadImage 成功后，消除回退二次信号（BmBoot.c:2008-2013）；事件各 ≤1 次 |
+| 只读采集 | 双 LUN GPT primary+backup（CRC 全 PASS，65 分区，**0 个 EFI System 分区**）；10 分区 SHA；3 份 vbmeta dump |
+| AVB | 设备 vbmeta Flags=3（HASHTREE+VERIFICATION 双关闭，原厂状态）；13 chain descriptors；4 镜像设备 vs 本地 SHA 逐字节一致 |
+| G8 备份 | abl/boot/dtbo/vbmeta/xbl 五分区旧 dump 与当前设备 SHA 一致 = 有效备份；dry-run PASS，execute 阻断 |
+| AARCH64 构建 | **PASS**：exit=0，2,233 行，PREFLASH_PATCH_SET=1；fd `f7ae7e79…dbbaad`，img `2b594507…f206a` |
+| Gate 总判定 | **NO-GO 不变**：G5 NOT TESTED（无 EFI 运行时）、G4 PARTIAL（无 ESP）、G8 PARTIAL；全程未刷入、未写设备、未重启 |
+
+主报告：`reports/DBY_W09_PRE_FLASH_CLOSURE_REPORT_2026-11-30.md`（分支内）；
+下一轮最小只读补证清单：`artifacts/preflash/minimal_readonly_capture_list.md`。

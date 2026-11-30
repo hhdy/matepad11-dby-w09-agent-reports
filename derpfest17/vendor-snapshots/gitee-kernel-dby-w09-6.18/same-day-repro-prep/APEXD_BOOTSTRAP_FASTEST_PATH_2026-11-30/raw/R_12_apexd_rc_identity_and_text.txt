@@ -1,0 +1,69 @@
+== /system/etc/init/apexd.rc  (frozen v35 super, host extract) ==
+extraction: system ext4 @ phys_sector=120832 (abs byte 61865984), uuid 1ba300ec-42ef-5526-9835-43556d702d48
+bytes=1334  sha256=4baae395daa83df7a35debff152cd8cdedb3bf7b9d87abb5c4ebb9fdde6fabe6
+taskbook 3.1 expected: bytes=1334 sha256=4baae395daa83df7a35debff152cd8cdedb3bf7b9d87abb5c4ebb9fdde6fabe6
+match=True
+
+--- full text (verbatim, LF) ---
+service apexd /system/bin/apexd
+    interface aidl apexservice
+    class core
+    user root
+    group system
+    oneshot
+    disabled # does not start with the core class
+    reboot_on_failure reboot,apexd-failed
+    # CAP_CHOWN, CAP_DAC_OVERRIDE, CAP_DAC_READ_SEARCH required for apexdata snapshot & restore
+    # CAP_SYS_ADMIN is required to access device-mapper and to use mount syscall
+    capabilities CHOWN DAC_OVERRIDE DAC_READ_SEARCH FOWNER SYS_ADMIN MKNOD
+
+service apexd-bootstrap /system/bin/apexd --bootstrap
+    user root
+    group system
+    oneshot
+    disabled
+    reboot_on_failure reboot,bootloader,bootstrap-apexd-failed
+    # CAP_SYS_ADMIN is required to access device-mapper and to use mount syscall
+    # apexd-bootstrap doesn't manage apexdata snapshot & restore, hence no need for other capabilities.
+    capabilities SYS_ADMIN MKNOD
+
+service apexd-snapshotde /system/bin/apexd --snapshotde
+    user root
+    group system
+    oneshot
+    disabled
+    # CAP_CHOWN, CAP_DAC_OVERRIDE, CAP_DAC_READ_SEARCH required for apexdata snapshot & restore
+    # apexd-snapshotde doesn't mount APEXes, hence no need for SYS_ADMIN capability
+    capabilities CHOWN DAC_OVERRIDE DAC_READ_SEARCH FOWNER
+
+on property:apexd.debug.lsof=*
+    exec u:r:su:s0 root root -- /system/bin/sh /system/bin/apexd-lsof.sh ${apexd.debug.lsof}
+
+--- option inventory: every token in each service stanza ---
+SERVICE apexd
+   apexd              interface aidl apexservice
+   apexd              class core
+   apexd              user root
+   apexd              group system
+   apexd              oneshot
+   apexd              disabled # does not start with the core class
+   apexd              reboot_on_failure reboot,apexd-failed
+   apexd              capabilities CHOWN DAC_OVERRIDE DAC_READ_SEARCH FOWNER SYS_ADMIN MKNOD
+SERVICE apexd-bootstrap
+   apexd-bootstrap    user root
+   apexd-bootstrap    group system
+   apexd-bootstrap    oneshot
+   apexd-bootstrap    disabled
+   apexd-bootstrap    reboot_on_failure reboot,bootloader,bootstrap-apexd-failed
+   apexd-bootstrap    capabilities SYS_ADMIN MKNOD
+SERVICE apexd-snapshotde
+   apexd-snapshotde   user root
+   apexd-snapshotde   group system
+   apexd-snapshotde   oneshot
+   apexd-snapshotde   disabled
+   apexd-snapshotde   capabilities CHOWN DAC_OVERRIDE DAC_READ_SEARCH FOWNER
+   apexd-snapshotde   on property:apexd.debug.lsof=*
+   apexd-snapshotde   exec u:r:su:s0 root root -- /system/bin/sh /system/bin/apexd-lsof.sh ${apexd.debug.lsof}
+
+absent in every stanza: console / stdio_to_kmsg / file / socket / env / seclabel / priority / rlimit
+=> no explicit FD is created or inherited; init applies the default service stdio.

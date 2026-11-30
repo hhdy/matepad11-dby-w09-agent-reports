@@ -1,0 +1,213 @@
+== merged CIL evaluation of the /dev/kmsg relabel closed loop ==
+inputs:
+  plat_sepolicy.cil        bytes=3298798 sha256=0e1db6631f59fe6e180f7784cdce5bf23c013935073ea183b06b67bce00c1ff4
+  vendor_sepolicy.cil      bytes=1081622 sha256=22b31254511311089fd18e9f99c4fc1937f88b8ca9c6b216118f7a20bc50503d
+  system_ext_sepolicy.cil  bytes=1 sha256=01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+  product_sepolicy.cil     bytes=1 sha256=01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+  note: /system/system_ext/etc/selinux/system_ext_sepolicy.cil and /system/product/etc/selinux/product_sepolicy.cil are 1-byte stubs (newline only);
+        the real merged policy for this image is plat + vendor only.
+
+parse: types=3321  attributes=1916  allow_rules=21710  classes=88  (0.1s)
+expand: fixpoint reached (0.3s)
+
+--- attribute membership (transitive) ---
+  init         in_types=True  attrs(621)=base_typeattr_1000 base_typeattr_1003 base_typeattr_1004 base_typeattr_1006 base_typeattr_1009 base_typeattr_1010 base_typeattr_1011 base_typeattr_1014 base_typeattr_1015 base_typeattr_1016 base_typeattr_1017 base_typeattr_1018 base_typeattr_1020 base_typeattr_1022 ...
+  apexd        in_types=True  attrs(757)=base_typeattr_1000 base_typeattr_1003 base_typeattr_1004 base_typeattr_1006 base_typeattr_1009 base_typeattr_1010 base_typeattr_1011 base_typeattr_1014 base_typeattr_1015 base_typeattr_1016 base_typeattr_1017 base_typeattr_1018 base_typeattr_1019 base_typeattr_1020 ...
+  device       in_types=True  attrs(77)=base_typeattr_1004 base_typeattr_1010 base_typeattr_1015 base_typeattr_1018 base_typeattr_1021 base_typeattr_1026 base_typeattr_1030 base_typeattr_1039 base_typeattr_1055 base_typeattr_1064 base_typeattr_1065 base_typeattr_1074 base_typeattr_1080 base_typeattr_1087 ...
+  kmsg_device  in_types=True  attrs(60)=base_typeattr_1004 base_typeattr_1010 base_typeattr_1015 base_typeattr_1018 base_typeattr_1026 base_typeattr_1030 base_typeattr_1039 base_typeattr_1055 base_typeattr_1064 base_typeattr_1065 base_typeattr_1080 base_typeattr_1087 base_typeattr_1092 base_typeattr_1097 ...
+  ueventd      in_types=True  attrs(753)=base_typeattr_1000 base_typeattr_1003 base_typeattr_1004 base_typeattr_1006 base_typeattr_1009 base_typeattr_1010 base_typeattr_1011 base_typeattr_1014 base_typeattr_1015 base_typeattr_1016 base_typeattr_1017 base_typeattr_1018 base_typeattr_1019 base_typeattr_1020 ...
+  logd         in_types=True  attrs(778)=base_typeattr_1000 base_typeattr_1003 base_typeattr_1004 base_typeattr_1006 base_typeattr_1009 base_typeattr_1010 base_typeattr_1011 base_typeattr_1014 base_typeattr_1015 base_typeattr_1016 base_typeattr_1017 base_typeattr_1018 base_typeattr_1019 base_typeattr_1020 ...
+
+--- Q1: does init have chr_file relabelfrom 'device' ? ---
+  allow_rules matching = 0
+  VERDICT: NO (not allowed by merged CIL)
+
+--- Q2: does init have chr_file relabelto 'kmsg_device' ? ---
+  allow_rules matching = 1
+    allow init kmsg_device:chr_file:getattr,relabelto,write
+  VERDICT: YES (allowed)
+
+--- Q3: every rule that names kmsg_device as target (any source) ---
+  target=kmsg_device class=chr_file rules=25
+    allow aconfigd                     kmsg_device:chr_file:write
+    allow aconfigd_mainline            kmsg_device:chr_file:write
+    allow apexd                        kmsg_device:chr_file:append,lock,map,open,write
+    allow bpfloader                    kmsg_device:chr_file:append,lock,map,open,write
+    allow charger_type                 kmsg_device:chr_file:append,getattr,ioctl,lock,map,open,read,watch,watch_reads,write
+    allow hal_health_server            kmsg_device:chr_file:append,getattr,lock,map,open,write
+    allow init                         kmsg_device:chr_file:getattr,relabelto,write
+    allow init                         kmsg_device:chr_file:open,read
+    allow kernel                       kmsg_device:chr_file:relabelto
+    allow kernel                       kmsg_device:chr_file:write
+    allow linkerconfig                 kmsg_device:chr_file:append,lock,map,open,write
+    allow llkd                         kmsg_device:chr_file:append,lock,map,open,write
+    allow logd                         kmsg_device:chr_file:append,getattr,lock,map,open,write
+    allow servicemanager               kmsg_device:chr_file:append,getattr,ioctl,lock,map,open,read,watch,watch_reads,write
+    allow slideshow                    kmsg_device:chr_file:append,getattr,ioctl,lock,map,open,read,watch,watch_reads,write
+    allow snapuserd                    kmsg_device:chr_file:append,getattr,ioctl,lock,map,open,read,watch,watch_reads,write
+    allow traced_probes                kmsg_device:chr_file:write
+    allow ueventd                      kmsg_device:chr_file:append,getattr,ioctl,lock,map,open,read,watch,watch_reads,write
+    allow update_engine                kmsg_device:chr_file:append,getattr,lock,map,open,write
+    allow update_verifier              kmsg_device:chr_file:append,getattr,lock,map,open,write
+  target=kmsg_device class=file rules=0
+  target=kmsg_device class=dir rules=0
+
+--- Q4: what can init do to 'device' at all ---
+  init -> device:chr_file relabelfrom  DENIED
+  init -> device:chr_file relabelto    DENIED
+  init -> device:chr_file write        DENIED
+  init -> device:chr_file open         DENIED
+  init -> device:chr_file read         DENIED
+  init -> device:chr_file getattr      DENIED
+  init -> device:chr_file setattr      ALLOWED
+
+--- Q5: consistency check against the runtime AVC in the photo ---
+  apexd -> device:chr_file write      DENIED
+  apexd -> device:chr_file open       DENIED
+  apexd -> device:chr_file read       DENIED
+  apexd -> kmsg_device:chr_file write      ALLOWED   (rules: 1)
+  apexd -> kmsg_device:chr_file open       ALLOWED   (rules: 1)
+
+--- Q6: ueventd relabel capability (who is supposed to label /dev nodes) ---
+  ueventd from=device relabelfrom DENIED | to=kmsg_device DENIED
+  ueventd from=device relabelto   DENIED | to=kmsg_device DENIED
+
+--- Q7: generic /dev label per file_contexts (text, for cross-reference) ---
+55:/dev/adf[0-9]*		u:object_r:graphics_device:s0
+56:/dev/adf-interface[0-9]*\.[0-9]*	u:object_r:graphics_device:s0
+57:/dev/adf-overlay-engine[0-9]*\.[0-9]*	u:object_r:graphics_device:s0
+58:/dev/ashmem		u:object_r:ashmem_device:s0
+59:/dev/ashmem(.*)?	u:object_r:ashmem_libcutils_device:s0
+60:/dev/audio.*		u:object_r:audio_device:s0
+61:/dev/binder		u:object_r:binder_device:s0
+62:/dev/block(/.*)?	u:object_r:block_device:s0
+63:/dev/block/by-name/zoned_device	u:object_r:zoned_block_device:s0
+64:/dev/block/mapper/.*\.apex	u:object_r:apex_dm_device:s0
+65:/dev/block/dm-[0-9]+	u:object_r:dm_device:s0
+66:/dev/block/ublkb[0-9]+	u:object_r:ublk_block_device:s0
+67:/dev/block/loop[0-9]*	u:object_r:loop_device:s0
+68:/dev/block/vd[a-z][0-9]*  u:object_r:vd_device:s0
+69:/dev/block/vold/.+	u:object_r:vold_device:s0
+70:/dev/block/ram[0-9]*	u:object_r:ram_device:s0
+71:/dev/block/zram[0-9]*	u:object_r:ram_device:s0
+72:/dev/boringssl/selftest(/.*)?	u:object_r:boringssl_self_test_marker:s0
+73:/dev/bus/usb(.*)?       u:object_r:usb_device:s0
+74:/dev/console		u:object_r:console_device:s0
+75:/dev/cpu_variant:.*     u:object_r:dev_cpu_variant:s0
+76:/dev/dma_heap(/.*)?     u:object_r:dmabuf_heap_device:s0
+77:/dev/dma_heap/system    u:object_r:dmabuf_system_heap_device:s0
+78:/dev/dma_heap/system-uncached    u:object_r:dmabuf_system_heap_device:s0
+79:/dev/dma_heap/system-secure(.*)	 u:object_r:dmabuf_system_secure_heap_device:s0
+80:/dev/dm-user(/.*)?	u:object_r:dm_user_device:s0
+81:/dev/ublk-control	u:object_r:ublk_control_device:s0
+82:/dev/device-mapper	u:object_r:dm_device:s0
+83:/dev/eac		u:object_r:audio_device:s0
+84:/dev/event-log-tags     u:object_r:runtime_event_log_tags_file:s0
+85:/dev/cgroup_info(/.*)?  u:object_r:cgroup_rc_file:s0
+86:/dev/fscklogs(/.*)?	u:object_r:fscklogs:s0
+87:/dev/fuse		u:object_r:fuse_device:s0
+88:/dev/gnss[0-9]+		u:object_r:gnss_device:s0
+89:/dev/graphics(/.*)?	u:object_r:graphics_device:s0
+90:/dev/hidraw[0-9]+	u:object_r:hidraw_device:s0
+91:/dev/hw_random		u:object_r:hw_random_device:s0
+92:/dev/hwbinder		u:object_r:hwbinder_device:s0
+93:/dev/input(/.*)?	u:object_r:input_device:s0
+94:/dev/iio:device[0-9]+   u:object_r:iio_device:s0
+95:/dev/keychord   u:object_r:keychord_device:s0
+96:/dev/loop-control	u:object_r:loop_control_device:s0
+97:/dev/modem.*		u:object_r:radio_device:s0
+98:/dev/mtp_usb		u:object_r:mtp_device:s0
+99:/dev/pmsg0		u:object_r:pmsg_device:s0
+100:/dev/pn544		u:object_r:nfc_device:s0
+101:/dev/port		u:object_r:port_device:s0
+102:/dev/ptmx		u:object_r:ptmx_device:s0
+103:/dev/pvrsrvkm		u:object_r:gpu_device:s0
+104:/dev/kmsg		u:object_r:kmsg_device:s0
+105:/dev/kmsg_debug	u:object_r:kmsg_debug_device:s0
+106:/dev/kvm		u:object_r:kvm_device:s0
+107:/dev/null		u:object_r:null_device:s0
+108:/dev/nvhdcp1		u:object_r:video_device:s0
+109:/dev/random		u:object_r:random_device:s0
+110:/dev/rpmsg-omx[0-9]	u:object_r:rpmsg_device:s0
+111:/dev/rproc_user	u:object_r:rpmsg_device:s0
+112:/dev/rtc[0-9]      u:object_r:rtc_device:s0
+113:/dev/snd(/.*)?		u:object_r:audio_device:s0
+114:/dev/socket(/.*)?	u:object_r:socket_device:s0
+115:/dev/socket/adbd	u:object_r:adbd_socket:s0
+116:/dev/socket/aconfigd_mainline	u:object_r:aconfigd_mainline_socket:s0
+117:/dev/socket/aconfigd_system	u:object_r:aconfigd_socket:s0
+118:/dev/socket/dnsproxyd	u:object_r:dnsproxyd_socket:s0
+119:/dev/socket/dumpstate	u:object_r:dumpstate_socket:s0
+120:/dev/socket/fwmarkd	u:object_r:fwmarkd_socket:s0
+121:/dev/socket/lmkd        u:object_r:lmkd_socket:s0
+122:/dev/socket/logd	u:object_r:logd_socket:s0
+123:/dev/socket/logdr	u:object_r:logdr_socket:s0
+124:/dev/socket/logdw	u:object_r:logdw_socket:s0
+125:/dev/socket/statsdw	u:object_r:statsdw_socket:s0
+126:/dev/socket/mdns	u:object_r:mdns_socket:s0
+127:/dev/socket/mdnsd	u:object_r:mdnsd_socket:s0
+128:/dev/socket/ot-daemon(/.*)?  u:object_r:ot_daemon_socket:s0
+129:/dev/socket/pdx/system/buffer_hub	u:object_r:pdx_bufferhub_dir:s0
+130:/dev/socket/pdx/system/buffer_hub/client	u:object_r:pdx_bufferhub_client_endpoint_socket:s0
+131:/dev/socket/pdx/system/performance	u:object_r:pdx_performance_dir:s0
+132:/dev/socket/pdx/system/performance/client	u:object_r:pdx_performance_client_endpoint_socket:s0
+133:/dev/socket/pdx/system/vr/display	u:object_r:pdx_display_dir:s0
+134:/dev/socket/pdx/system/vr/display/client	u:object_r:pdx_display_client_endpoint_socket:s0
+135:/dev/socket/pdx/system/vr/display/manager	u:object_r:pdx_display_manager_endpoint_socket:s0
+136:/dev/socket/pdx/system/vr/display/screenshot	u:object_r:pdx_display_screenshot_endpoint_socket:s0
+137:/dev/socket/pdx/system/vr/display/vsync	u:object_r:pdx_display_vsync_endpoint_socket:s0
+138:/dev/socket/prng_seeder	u:object_r:prng_seeder_socket:s0
+139:/dev/socket/property_service	u:object_r:property_socket:s0
+140:/dev/socket/property_service_for_system  u:object_r:property_socket:s0
+141:/dev/socket/recovery    u:object_r:recovery_socket:s0
+142:/dev/socket/rild	u:object_r:rild_socket:s0
+143:/dev/socket/rild-debug	u:object_r:rild_debug_socket:s0
+144:/dev/socket/snapuserd u:object_r:snapuserd_socket:s0
+145:/dev/socket/snapuserd_proxy u:object_r:snapuserd_proxy_socket:s0
+146:/dev/socket/tombstoned_crash u:object_r:tombstoned_crash_socket:s0
+147:/dev/socket/tombstoned_java_trace u:object_r:tombstoned_java_trace_socket:s0
+148:/dev/socket/tombstoned_intercept u:object_r:tombstoned_intercept_socket:s0
+149:/dev/socket/traced_consumer	u:object_r:traced_consumer_socket:s0
+150:/dev/socket/traced_perf	u:object_r:traced_perf_socket:s0
+151:/dev/socket/traced_producer	u:object_r:traced_producer_socket:s0
+152:/dev/socket/heapprofd	u:object_r:heapprofd_socket:s0
+153:/dev/socket/uncrypt	u:object_r:uncrypt_socket:s0
+154:/dev/socket/wpa_eth[0-9] u:object_r:wpa_socket:s0
+155:/dev/socket/wpa_wlan[0-9] u:object_r:wpa_socket:s0
+156:/dev/socket/zygote	u:object_r:zygote_socket:s0
+157:/dev/socket/zygote_secondary	u:object_r:zygote_socket:s0
+158:/dev/socket/zygote_next	u:object_r:zygote_next_socket:s0
+159:/dev/socket/usap_pool_primary	u:object_r:zygote_socket:s0
+160:/dev/socket/usap_pool_secondary	u:object_r:zygote_socket:s0
+161:/dev/spdif_out.*	u:object_r:audio_device:s0
+162:/dev/sys/block/by-name/rootdisk(/.*)?	u:object_r:rootdisk_sysdev:s0
+163:/dev/sys/block/by-name/userdata(/.*)?	u:object_r:userdata_sysdev:s0
+164:/dev/sys/fs/by-name/userdata(/.*)?	u:object_r:userdata_sysdev:s0
+165:/dev/tty		u:object_r:owntty_device:s0
+166:/dev/tty[0-9]*		u:object_r:tty_device:s0
+167:/dev/ttyS[0-9]*		u:object_r:serial_device:s0
+168:/dev/ttyUSB[0-9]*	u:object_r:usb_serial_device:s0
+169:/dev/ttyACM[0-9]*	u:object_r:usb_serial_device:s0
+170:/dev/tun		u:object_r:tun_device:s0
+171:/dev/udmabuf		u:object_r:udmabuf_device:s0
+172:/dev/ublkc[0-9]+	u:object_r:ublk_control_device:s0
+173:/dev/uhid		u:object_r:uhid_device:s0
+174:/dev/uinput		u:object_r:uhid_device:s0
+175:/dev/uio[0-9]*		u:object_r:uio_device:s0
+176:/dev/urandom		u:object_r:random_device:s0
+177:/dev/usb_accessory	u:object_r:usbaccessory_device:s0
+178:/dev/usb-ffs/aoa/ep1	u:object_r:usbaccessory_device:s0
+179:/dev/usb-ffs/aoa/ep2	u:object_r:usbaccessory_device:s0
+180:/dev/v4l-touch[0-9]*	u:object_r:input_device:s0
+181:/dev/vfio(/.*)?		u:object_r:vfio_device:s0
+182:/dev/vhost-vsock	u:object_r:kvm_device:s0
+183:/dev/video[0-9]*	u:object_r:video_device:s0
+184:/dev/vndbinder		u:object_r:vndbinder_device:s0
+185:/dev/watchdog		u:object_r:watchdog_device:s0
+186:/dev/wrapfd		u:object_r:wrapfd_device:s0
+187:/dev/xt_qtaguid	u:object_r:qtaguid_device:s0
+188:/dev/zero		u:object_r:zero_device:s0
+189:/dev/__properties__ u:object_r:properties_device:s0
+190:/dev/__properties__/appcompat_override u:object_r:properties_device:s0
+191:/dev/__properties__/property_info   u:object_r:property_info:s0
+192:/dev/__properties__/appcompat_override/property_info   u:object_r:property_info:s0

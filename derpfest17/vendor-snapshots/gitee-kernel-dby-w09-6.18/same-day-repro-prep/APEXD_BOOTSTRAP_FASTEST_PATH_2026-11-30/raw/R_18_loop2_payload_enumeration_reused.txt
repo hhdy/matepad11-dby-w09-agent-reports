@@ -1,0 +1,64 @@
+== every APEX/CAPEX payload size in the frozen v35 super (host-only) ==
+loop2 observed capacity = 24680 sectors = 12636160 B
+system ext4: phys_sector=120832 base_byte=61865984 uuid=1ba300ec42ef5526983543556d702d48
+
+-- /system/apex --
+com.android.adbd.capex                       capex  container=  5738496 payload= 11927552 sectors=  23296 
+com.android.adservices.capex                 capex  container=  8753152 payload= 22323200 sectors=  43600 
+com.android.apex.cts.shim.apex               apex   container=   360448 payload=   274432 sectors=    536 
+com.android.appsearch.capex                  capex  container=  2052096 payload=  4452352 sectors=   8696 
+com.android.art.capex                        capex  container= 21422080 payload= 45682688 sectors=  89224 
+com.android.bt.capex                         capex  container= 10981376 payload= 26025984 sectors=  50832 
+com.android.cellbroadcast.capex              capex  container=  5902336 payload= 22769664 sectors=  44472 
+com.android.configinfrastructure.capex       capex  container=  2658304 payload=  5853184 sectors=  11432 
+com.android.conscrypt.capex                  capex  container=  3837952 payload=  8433664 sectors=  16472 
+com.android.crashrecovery.capex              capex  container=   258048 payload=   380928 sectors=    744 
+com.android.devicelock.apex                  apex   container=  6164480 payload=  6004736 sectors=  11728 
+com.android.extservices.capex                capex  container= 10043392 payload= 24662016 sectors=  48168 
+com.android.healthfitness.apex               apex   container= 17190912 payload= 17031168 sectors=  33264 
+com.android.i18n.apex                        apex   container= 42889216 payload= 42741760 sectors=  83480 
+com.android.ipsec.capex                      capex  container=   466944 payload=   901120 sectors=   1760 
+com.android.media.capex                      capex  container=  3420160 payload=  7700480 sectors=  15040 
+com.android.media.swcodec.capex              capex  container= 18571264 payload= 41308160 sectors=  80680 
+com.android.mediaprovider.capex              capex  container= 15781888 payload= 34492416 sectors=  67368 
+com.android.neuralnetworks.capex             capex  container=  4087808 payload=  8339456 sectors=  16288 
+com.android.nfcservices.capex                capex  container=  4182016 payload= 10219520 sectors=  19960 
+com.android.npumanager.capex                 capex  container=  4296704 payload= 10559488 sectors=  20624 
+com.android.ondevicepersonalization.capex    capex  container=  6623232 payload= 14905344 sectors=  29112 
+com.android.os.statsd.apex                   apex   container=  3772416 payload=  3571712 sectors=   6976 
+com.android.permission.capex                 capex  container=  9113600 payload= 29118464 sectors=  56872 
+com.android.profiling.capex                  capex  container=  1077248 payload=  2486272 sectors=   4856 
+com.android.resolv.capex                     capex  container=   122880 payload=   270336 sectors=    528 
+com.android.rkpd.apex                        apex   container=  1572864 payload=  1409024 sectors=   2752 
+com.android.runtime.apex                     apex   container= 12779520 payload= 12640256 sectors=  24688 
+com.android.scheduling.capex                 capex  container=   180224 payload=   274432 sectors=    536 
+com.android.sdkext.apex                      apex   container=  1380352 payload=  1212416 sectors=   2368 
+com.android.telephonycore.capex              capex  container=  2035712 payload=  5025792 sectors=   9816 
+com.android.tethering.capex                  capex  container= 17256448 payload= 36610048 sectors=  71504 
+com.android.tzdata.apex                      apex   container=   978944 payload=   872448 sectors=   1704 
+com.android.uprobestats.capex                capex  container=  1839104 payload=  4112384 sectors=   8032 
+com.android.uwb.capex                        capex  container=  2916352 payload=  6995968 sectors=  13664 
+com.android.virt.apex                        apex   container= 64884736 payload= 64622592 sectors= 126216 
+com.android.webapp.capex                     capex  container=  3035136 payload=  6090752 sectors=  11896 
+com.android.wifi.capex                       capex  container=  7421952 payload= 19181568 sectors=  37464 
+-- /system/system_ext/apex --
+com.android.compos.apex                      apex   container=  4976640 payload=  4804608 sectors=   9384 
+com.android.hardware.biometrics.fingerprint.virtual.apex apex   container=   827392 payload=   684032 sectors=   1336 
+com.android.vndk.v31.apex                    apex   container= 41930752 payload= 41771008 sectors=  81584 
+com.android.vndk.v32.apex                    apex   container= 42033152 payload= 41873408 sectors=  81784 
+com.android.vndk.v33.apex                    apex   container= 47575040 payload= 47411200 sectors=  92600 
+com.android.vndk.v34.apex                    apex   container= 42340352 payload= 42168320 sectors=  82360 
+
+== exact-match search ==
+containers enumerated = 44
+exact match for 12636160 B : NONE
+  nearest  com.android.runtime.apex                      12640256 B  delta=+4096 B (+8 sectors)
+  nearest  com.android.adbd.capex                        11927552 B  delta=-708608 B (-1384 sectors)
+  nearest  com.android.npumanager.capex                  10559488 B  delta=-2076672 B (-4056 sectors)
+  nearest  com.android.ondevicepersonalization.capex     14905344 B  delta=+2269184 B (+4432 sectors)
+
+== com.android.runtime payload ext4 geometry ==
+  payload_file_bytes=12640256  s_blocks_count=3059  block_size=4096  fs_bytes=12529664
+  payload_file - fs_bytes = 110592 B
+  loop2 capacity vs payload_file = -4096 B
+  loop2 capacity vs fs_bytes     = +106496 B

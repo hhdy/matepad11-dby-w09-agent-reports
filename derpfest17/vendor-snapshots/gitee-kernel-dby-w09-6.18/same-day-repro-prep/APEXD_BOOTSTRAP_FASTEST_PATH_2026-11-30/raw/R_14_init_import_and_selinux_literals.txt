@@ -1,0 +1,43 @@
+== target /system/bin/init : literals that decide the rc import path and the SELinux mode ==
+file sha256=016f6f222a7760671655788133bb933e0afe6af769d4c8be7690b66c86b8c654 bytes=2606296
+cmd: python3 -c 'count occurrences of each literal in the ELF'
+
+  /system/etc/init/hw/init.rc              count=1
+      @145339   '/system/etc/init/hw/init.rc'
+  ro.boot.init_rc                          count=1
+      @166597   'ro.boot.init_rc'
+  /first_stage_ramdisk/fstab.              count=1
+      @65228    '/first_stage_ramdisk/fstab.'
+  /first_stage_ramdisk/system/etc/fstab.   count=1
+      @157049   '/first_stage_ramdisk/system/etc/fstab.'
+  first_stage_ramdisk                      count=2
+      @65229    '/first_stage_ramdisk/fstab.'
+      @157050   '/first_stage_ramdisk/system/etc/fstab.'
+  ro.boot.force_normal_boot                count=1
+      @163105   'ro.boot.force_normal_boot'
+  ro.boot.selinux                          count=0
+  enforcing                                count=0
+  stdio_to_kmsg                            count=3
+      @111713   'stdio_to_kmsg'
+      @122687   "'console' and 'stdio_to_kmsg' are mutually exclusive"
+      @159622   "'stdio_to_kmsg' and 'console' are mutually exclusive"
+  /dev/kmsg                                count=3
+      @141834   '/dev/kmsg_debug'
+      @163425   '/dev/kmsg'
+      @184691   '/dev/kmsg'
+  /dev/kmsg_debug                          count=1
+      @141834   '/dev/kmsg_debug'
+  /dev/socket/logdw                        count=0
+
+interpretation:
+  - the only rc path literal in the ELF is /system/etc/init/hw/init.rc  -> second-stage default entry
+  - ro.boot.init_rc literal exists (override hook) but the flashed cmdline/extra_cmdline carry no
+    androidboot.init_rc token, so the hook is not engaged
+  - the only ramdisk paths the ELF can build are /first_stage_ramdisk/fstab.<name> and
+    /first_stage_ramdisk/system/etc/fstab.<name>  -> first stage reads fstab from the ramdisk, never rc
+  - no '/first_stage_ramdisk/init.rc' or '/init.rc' literal exists anywhere in the ELF
+  - no 'ro.boot.selinux' and no 'enforcing' literal exists -> the runtime 'permissive' override branch
+    is compiled out (ALLOW_PERMISSIVE_SELINUX=0), i.e. androidboot.selinux=permissive in the cmdline
+    has no effect and init keeps SELinux enforcing
+  - init itself holds /dev/kmsg and /dev/kmsg_debug literals (KernelLogger / stdio_to_kmsg support)
+    but init holds no /dev/socket/logdw literal (that path lives in liblog.so)

@@ -1,0 +1,33 @@
+== device vbmeta partition dump (read earlier from the running device, NOT written this round) ==
+file=_nd30/dev/vbmeta.bin bytes=1048576 sha256=e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d
+layout: AvbVBMetaImageHeader is big-endian, 256 bytes, followed by the authentication block
+
+  magic                      b'AVB0'
+  required_major             1
+  required_minor             0
+  auth_block_size            320
+  aux_block_size             9280
+  algorithm_type             1
+  hash_offset                0
+  hash_size                  32
+  signature_offset           32
+  signature_size             256
+  pubkey_offset              8744
+  pubkey_size                520
+  pubkey_metadata_offset     9264
+  pubkey_metadata_size       0
+  descriptors_offset         0
+  descriptors_size           8744
+  rollback_index             0
+  flags                      3
+  rollback_index_location    0
+
+  flags=3 -> AVB_VBMETA_IMAGE_FLAGS_HASHTREE_DISABLED(1) | VERIFICATION_DISABLED(2)
+  => dm-verity is switched off for the chain partitions described by this vbmeta
+  release_string='avbtool 1.1.0'
+
+cross-check: the first-stage fstab shipped in the ramdisk marks every logical partition with
+'avb=vbmeta', so fs_mgr does consult this vbmeta; with flags=3 it will not create dm-verity.
+what is NOT proven: that the bootloader/libavb honours flags on this HOS-derived chain, and
+that fs_mgr's verity state machine accepts 'androidboot.veritymode=enforcing' together with a
+disabled vbmeta. Treat 'no verity on /system' as INFERRED, not VERIFIED.

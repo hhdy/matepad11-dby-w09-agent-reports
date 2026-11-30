@@ -1,0 +1,21 @@
+== candidate output channels for an early-init marker, evaluated against the merged CIL ==
+policy: plat_sepolicy.cil + vendor_sepolicy.cil (system_ext/product CIL are 1-byte stubs)
+
+src    -> target type          class              permissions (Y = allow rule found)
+init   -> console_device       chr_file       open=Y write=Y ioctl=Y
+init   -> kmsg_device          chr_file       open=Y write=Y getattr=Y
+init   -> device               chr_file       open=n write=n relabelfrom=n setattr=Y
+init   -> kmsg_debug_device    chr_file       open=n write=n
+apexd  -> console_device       chr_file       open=n write=n
+apexd  -> kmsg_device          chr_file       open=Y write=Y
+apexd  -> device               chr_file       open=n write=n
+
+reading:
+  - init CAN open/write /dev/console (type console_device) -> a marker written with
+    'write /dev/console ...' reaches tty0 (cmdline console=tty0 + ignore_loglevel) i.e. the screen.
+  - init CANNOT write /dev/kmsg while the node carries the generic 'device' label; the write rule
+    exists only for kmsg_device, and init has no relabelfrom on device:chr_file, so it cannot fix
+    the label itself.
+  - nobody except init can reach /dev/console: apexd is denied open/write on console_device.
+  - /dev/kmsg_debug (stdio_to_kmsg target) is denied to both init and apexd in this policy,
+    so 'stdio_to_kmsg' would be a no-op even if it were added to apexd.rc.

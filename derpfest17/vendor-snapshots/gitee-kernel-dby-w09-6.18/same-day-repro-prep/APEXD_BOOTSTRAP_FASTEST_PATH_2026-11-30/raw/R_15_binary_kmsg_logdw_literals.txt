@@ -1,0 +1,12 @@
+== who can open /dev/kmsg or the logd socket: literal counts per binary ==
+
+binary         /dev/kmsg            kmsg                 /dev/socket/logdw    logdw                /dev/kmsg_debug     
+apexd          0                    0                    0                    0                    0                   
+init           3                    6                    0                    0                    1                   
+liblog.so      0                    0                    1                    1                    0                   
+liblogwrap.so  0                    0                    0                    0                    0                   
+
+apexd DT_NEEDED includes liblog.so and liblogwrap.so (read from .dynamic of the frozen ELF).
+liblog.so contains exactly one /dev/socket/logdw literal and zero /dev/kmsg literals.
+=> no component of the apexd process can open /dev/kmsg by path; there is no inherited FD either
+   because the target apexd.rc defines no 'file' option for apexd-bootstrap.

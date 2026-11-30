@@ -1,0 +1,59 @@
+== v35 boot image (the one currently flashed) ==
+file=D:/workbuddy/2026-11-23-22-29-12/_build/out/boot_qcom_geni_earlycon_a17_v35.img bytes=100663296 sha256=08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446
+header_version=2 page_size=4096 kernel_size=14608889 ramdisk_size=0 second_size=0 tags_addr=0x100
+cmdline='earlycon=qcom_geni,0xa90000 androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 reboot=panic_warm ignore_loglevel panic=0 androidboot.selinux=permissive androidboot.force_normal_boot=1 console=tty0 regulator_ignore_unused pd_ignore_unused clk_ignore_unused nokaslr androidboot.boot_devices=soc/1d84000.ufshc androidboot.vbmeta.device_state=unlocked'
+extra_cmdline=' androidboot.veritymode=enforcing'
+note: ramdisk_size=0 -> kernel-only boot (matches the group owner's statement)
+note: no 'androidboot.init_rc=' token in cmdline or extra_cmdline
+note: 'androidboot.selinux=permissive' and 'androidboot.veritymode=enforcing' present in cmdline
+note: 'androidboot.force_normal_boot=1' present; 'console=tty0' + 'ignore_loglevel' present
+
+== ramdisk partition image ==
+file=D:/workbuddy/2026-11-23-22-29-12/_build/out/ramdisk_noformat_a17_v35.img bytes=2097152 sha256=3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9
+container=Android boot image header_v0 kernel_size=0 ramdisk_size=1716471 page_size=2048
+
+ramdisk blob bytes=1716471 magic=b'\x1f\x8b\x08\x00' (gzip)
+uncompressed cpio bytes=3758592 magic=b'070701'
+cpio entries=12:
+   .                                          size=0        mode=40775
+   debug_ramdisk                              size=0        mode=40755
+   mnt                                        size=0        mode=40755
+   first_stage_ramdisk                        size=0        mode=40755
+   first_stage_ramdisk/fstab.qcom             size=2824     mode=100644
+   second_stage_resources                     size=0        mode=40755
+   sys                                        size=0        mode=40755
+   proc                                       size=0        mode=40755
+   dev                                        size=0        mode=40755
+   metadata                                   size=0        mode=40755
+   init                                       size=3753960  mode=100750
+   TRAILER!!!                                 size=0        mode=0
+
+rc files in ramdisk: 0
+
+== first_stage_ramdisk/fstab.qcom (verbatim) ==
+bytes=2824 sha256=1db12e7c6836a33f9c99f08e03105e56ba4e54b4c85b229e057336760bd6a64d
+# DBY-W09 first-stage fstab. Entries ported verbatim from the stock dtb
+# /firmware/android/fstab (ext4/erofs pairs kept, same order, same flags).
+system                        /system        ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+system                        /system        erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+vendor                        /vendor        ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+vendor                        /vendor        erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+odm                           /odm           ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+odm                           /odm           erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+cust                          /cust          ext4   ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+cust                          /cust          erofs  ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+hw_product                    /hw_product    ext4   ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+hw_product                    /hw_product    erofs  ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+/dev/block/by-name/version    /version       ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/version    /version       erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preload    /preload       ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preload    /preload       erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preas      /preas         ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preas      /preas         erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preavs     /vendor/preavs ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preavs     /vendor/preavs erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/metadata   /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check
+/dev/block/by-name/patch      /patch_hw      ext4   ro                              wait,nofail,avb_keys=/patch_avb_key,first_stage_mount
+/dev/block/by-name/patch      /patch_hw      erofs  ro                              wait,nofail,avb_keys=/patch_avb_key,first_stage_mount
+
+note: every logical partition entry carries 'avb=vbmeta' -> fs_mgr consults the vbmeta chain

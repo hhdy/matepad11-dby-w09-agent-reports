@@ -1,0 +1,21 @@
+== remote readback verification (2026-11-30 18:12) ==
+repo   : hhdy/matepad11-dby-w09-agent-reports
+branch : derpfest17-wqsqw-v35-parity
+commit : 05d3ffd5728742e2f23af8bb97d82423f221638d
+parent : 23145de18c89c5ec238f7f4a5b9f132e066bb585
+tree   : 39f5319491bdbc8c5e518252e9ae394c1907be8c
+method : contents API (base64) -> decode -> byte compare + git blob sha recompute
+base   : derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/same-day-repro-prep/apex-bootstrap-watch300-verdict-2026-11-30
+
+file                                          local    remote  blob_sha                                 result
+HANDOFF_EXTERNAL_DIAGNOSIS.md                  7516     7516  ea20e6506db2086a4765ed8cae52ac506ea6fae5  OK
+WATCH300_VERDICT.md                           10815    10815  d151239dd296d2160b02321b81d55355765ebb9c  OK
+raw/W_01_adb_watch_300s.txt                     196      196  ab39289328ff5f4fff65529fce01465b6745bfda  OK
+raw/W_02_rollback_material_verify.txt           620      620  3da6eea8454f10ff8834c20c01154a905a21fd69  OK
+raw/W_03_flash_super_diag_initrc.txt            572      572  3a77fc46868097967eef0b561f583c8d7451c17d  OK
+raw/W_04_diag_marker_absence_check.txt          792      792  24f9dac6a19b1e4c290280235a6cc8c7ab1db8ae  OK
+
+summary: 6/6 byte-identical (local == remote), blob sha recomputed matches API .sha for all
+result : ALL_MATCH
+note   : all files are LF-only (CR count = 0) to avoid the GBK->UTF-8 re-encoding
+         that raw endpoints apply to non-UTF-8 evidence (see R_02 history).

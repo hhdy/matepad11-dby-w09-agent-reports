@@ -84,4 +84,8 @@ jobs:
           git config user.email "41898282+hhdy@users.noreply.github.com"
           git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_RB5_REAL_DEVICE_RECIPE_REVIEW.md
           git commit -m "Review RB5 real-device recipe and vendor build pipeline"
+          git fetch origin derpfest17-r14-port
+          git rebase origin/derpfest17-r14-port
           git push origin HEAD:derpfest17-r14-port
+
+# Rebase before push to tolerate concurrent audit report commits.

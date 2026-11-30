@@ -46,15 +46,15 @@
 
 已知构建机候选路径（执行时必须重新确认存在，不能盲信旧路径）：
 
-- boot：`D:\\workbuddy\\2026-11-23-22-29-12\\_build\\out\\boot_qcom_geni_earlycon_a17_v35.img`
-- ramdisk：`D:\\workbuddy\\2026-11-23-22-29-12\\_build\\out\\ramdisk_noformat_a17_v35.img`
-- super：`D:\\Downloads\\super_a17_aosp_v35_qsee_cma.img`
+- boot：`D:\workbuddy\2026-11-23-22-29-12\_build\out\boot_qcom_geni_earlycon_a17_v35.img`
+- ramdisk：`D:\workbuddy\2026-11-23-22-29-12\_build\out\ramdisk_noformat_a17_v35.img`
+- super：`D:\Downloads\super_a17_aosp_v35_qsee_cma.img`
 
 如果路径发生变化，从构建报告和先前任务产物中定位同一文件，再以 SHA-256 和字节数确认；不得用同名但哈希不同的文件替代。
 
 建议为工具箱建立独立暂存目录，例如：
 
-`D:\\Downloads\\MUXMU_V334_V35_STAGING\\`
+`D:\Downloads\MUXMU_V334_V35_STAGING\`
 
 暂存目录只放本任务三个候选文件。允许复制文件；若为了单分区 UI 需要，可将 super 的暂存副本命名为 `super.img`，但复制/改名后必须重新核验哈希与大小。不要把原厂 HarmonyOS 镜像放进该暂存目录。
 

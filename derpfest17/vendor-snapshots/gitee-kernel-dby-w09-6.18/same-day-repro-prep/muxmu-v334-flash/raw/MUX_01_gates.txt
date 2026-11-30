@@ -1,0 +1,46 @@
+### 2026-11-30T05:46:03.459367Z  MUXMU P0 GATES (read-only)
+== local files ==
+TOOLKIT_EXE 1450514e9eec01ba8748b9e2b6b64138ed02bfe870f045a2770a23a77b87f5c3 1140736
+TOOLKIT_FASTBOOT dd55fef77ab2753b6423f37f39d91cb00ce53ab4539a2431577f07c4abcaa32a 2199704
+TOOLKIT_ADB 957e46b8615f7af5b7292a2ddabe98d2e61940c3fb2b0545756507f080613e71 8485016
+BACKUP_SUPER 4c08967dd6664c7018f5f9d018d31f8a506e6e0f07963da677fbab061cb043bb 7692353536
+CAND_SUPER e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73 3025839616
+CAND_BOOT 08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446 100663296
+CAND_RAMDISK 3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9 2097152
+== ADB devices ==
+List of devices attached
+<REDACTED_SERIAL>       device product:DBY-W09 model:DBY_W09 device:HWDBY transport_id:<REDACTED>
+== identity ==
+ro.product.device = HWDBY
+ro.product.model = DBY-W09
+ro.build.version.sdk = 31
+ro.build.version.incremental = 104.3.0.196C00
+ro.boot.verifiedbootstate = orange
+ro.boot.flash.locked = 0
+ro.boot.dtbo_idx = 2
+sys.boot_completed = 1
+ro.build.fingerprint = HUAWEI/DBY-W09/HWDBY:12/HUAWEIDBY-W09/104.3.0.196C00:user/release-keys
+== battery ==
+Current Battery Service state:
+  AC powered: false
+  USB powered: true
+  Wireless powered: false
+  Max charging current: 500000
+  Max charging voltage: 5000000
+  Charge counter: 6459161
+  status: 2
+  health: 2
+  present: true
+  level: 94
+  scale: 100
+  voltage: 4246
+  temperature: 282
+  technology: Li-ion
+== su + partitions ==
+su: uid=0(root) gid=0(root) groups=0(root) context=u:r:ksu:s0
+readlink -f /dev/block/by-name/super => /dev/block/sda37
+blockdev --getsize64 /dev/block/by-name/super => 7692353536
+blockdev --getsize64 /dev/block/by-name/boot => 100663296
+blockdev --getsize64 /dev/block/by-name/ramdisk => 2097152
+blockdev --getsize64 /dev/block/by-name/dtbo => 25165824
+sha256sum /dev/block/sde12 => e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d  /dev/block/sde12

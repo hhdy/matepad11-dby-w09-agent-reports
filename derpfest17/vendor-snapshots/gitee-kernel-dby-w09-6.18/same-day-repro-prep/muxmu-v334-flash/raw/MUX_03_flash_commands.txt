@@ -1,0 +1,16 @@
+### 2026-11-30T05:47:55.857729Z  MUXMU CONTINUED FLASH (toolkit fastboot, NO -S)
+FASTBOOT=D:/解锁bl/assets/tools/fastboot.exe
+fastboot devices: <REDACTED_SERIAL>       fastboot
+========================================================================
+TARGET partition=super file=D:/Downloads/super_a17_aosp_v35_qsee_cma.img
+EXPECT sha256=e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73 bytes=3025839616
+ACTUAL sha256=e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73 bytes=3025839616
+CMD D:/解锁bl/assets/tools/fastboot.exe flash super D:/Downloads/super_a17_aosp_v35_qsee_cma.img
+RC=1
+Warning: skip copying super image avb footer due to sparse image.
+Sending 'super' (2954921 KB)                       FAILED (remote: 'Requested download size is more than max allowed
+')
+fastboot: error: Command failed
+STOP: super flash failed; no retry, no next partition, no reboot
+FLASH_RESULT=BLOCKED_FAILED
+SESSION_END 2026-11-30T05:47:59.478665Z

@@ -1,0 +1,16 @@
+PRE-WRITE STATE  2026-11-30T09:13:22Z / 2026-11-30 17:13:22    
+serial_raw: W3VB***4537 (redacted as W3VB***4537 in deliverables)
+serialno_var: 3e81***6f (redacted)
+product: kona   unlocked: yes   secure: yes   is-userspace: no
+partition-size:ramdisk: 0x200000 (2097152)
+partition-size:metadata: 0x1000000 (16777216)
+battery-voltage: 4241..4242 mV   battery-soc-ok: yes   (SOC percent not exposed)
+toolkit_fastboot: D:/解锁bl/assets/tools/fastboot.exe
+toolkit_fastboot_sha256: dd55fef77ab2753b6423f37f39d91cb00ce53ab4539a2431577f07c4abcaa32a
+toolkit_fastboot_size: 2199704
+fastboot_version: 37.0.0-14910828
+target_file: D:/Downloads/ramdisk_initboot_a17_v2.img
+target_sha256: 73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172
+target_size: 2097152
+size_match: EXACT
+readback: READBACK_UNAVAILABLE (no fastboot fetch/readback on this bootloader)

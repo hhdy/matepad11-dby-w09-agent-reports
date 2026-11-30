@@ -1,0 +1,6 @@
+$ fastboot -s W3VB***4537 flash ramdisk D:/Downloads/ramdisk_initboot_a17_v2.img
+run_at=2026-11-30 17:13:25    
+Sending 'ramdisk' (2048 KB)                        OKAY [  0.060s]
+Writing 'ramdisk'                                  OKAY [  0.026s]
+Finished. Total time: 0.101s
+EXIT_CODE=0

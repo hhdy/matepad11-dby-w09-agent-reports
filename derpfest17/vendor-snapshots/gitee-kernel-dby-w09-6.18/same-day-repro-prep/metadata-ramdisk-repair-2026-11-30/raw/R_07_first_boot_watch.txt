@@ -1,0 +1,7 @@
+watch_start=2026-11-30 17:13:42
+[t+0s] adb state='none'
+[t+45s] adb state='none'
+[t+90s] adb state='none'
+[t+150s] adb state='none'
+[t+182s] window expired, adb never reached 'device' state
+watch_end=2026-11-30 17:16:44

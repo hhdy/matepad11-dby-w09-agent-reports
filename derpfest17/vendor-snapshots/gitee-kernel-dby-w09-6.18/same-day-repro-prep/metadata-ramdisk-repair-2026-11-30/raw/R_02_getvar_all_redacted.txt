@@ -1,0 +1,50 @@
+=== fastboot --version ===
+fastboot version 37.0.0-14910828
+Installed as D:\½âËøbl\assets\tools\fastboot.exe
+
+=== devices -l ===
+W3VB***4537       fastboot
+
+=== getvar product ===
+product: kona
+Finished. Total time: 0.003s
+
+=== getvar unlocked ===
+unlocked: yes
+Finished. Total time: 0.002s
+
+=== getvar secure ===
+secure: yes
+Finished. Total time: 0.002s
+
+=== getvar is-userspace ===
+is-userspace: no
+Finished. Total time: 0.002s
+
+=== getvar current-slot ===
+getvar:current-slot                                FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+
+=== getvar slot-count ===
+getvar:slot-count                                  FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+
+=== getvar battery-voltage ===
+battery-voltage: 4242
+Finished. Total time: 0.002s
+
+=== getvar partition-size:ramdisk ===
+partition-size:ramdisk:  0x200000
+Finished. Total time: 0.002s
+
+=== getvar partition-size:metadata ===
+partition-size:metadata:  0x1000000
+Finished. Total time: 0.002s
+
+=== getvar partition-size:boot ===
+partition-size:boot:  0x6000000
+Finished. Total time: 0.002s
+
+=== getvar partition-size:super ===
+partition-size:super:  0x1CA800000
+Finished. Total time: 0.002s

@@ -1,0 +1,140 @@
+SCREEN TRANSCRIPTION — first boot after ramdisk(v2) flash
+Source: user photo 2f57c93f5fa297168f5df3717f4674a5.jpg (2260x3688), received 2026-11-30 17:15:23 +08
+Method: host-side crop into 3/8 vertical bands, 2.2x LANCZOS upscale, read-only.
+NOTE: readings marked [?] are visually degraded by reflection / highlight bar.
+
+Line 1 = topmost visible line. Timestamps are kernel monotonic seconds.
+
+21.676821  init: (libfs_mgr) Created logical partition [super?] on device /dev/block/dm-0      [? first word obscured by highlight bar]
+21.706821  init: (libfs_mgr) Created logical partition ... on device /dev/block/dm-0          [?]
+21.707961  qcom-rpmpd 1000000.rsc:power-controller: sync_state() pending due to 1f300000.gmu
+21.912110  T10 qcom-rpmpd 1000000.rsc:power-controller: sync_state() pending due to [a]0000.remoteproc
+21.924533  T10 qcom-rpmpd 1000000.rsc:power-controller: sync_state() pending due to ac0000.display-subsystem
+21.936941  T10 qcom-rpmpd 1000000.rsc:power-controller: sync_state() pending due to ad0000.block-controller
+21.945258  T10 qcom-rpmpd 1000000.rsc:power-controller: sync_state() pending due to abf0000.block-controller
+21.961149  T10 qcom-rpmpd 1000000.rsc:power-controller: sync_state() pending due to a00000.video-codec
+21.967651  T10 qcom-rpmpd 1000000.rsc:power-controller: sync_state() pending due to ac0000.remoteproc
+21.7[?]    random: crng init done
+21.710[?]  gcc-sm8250 1000000.clock-controller: sync_state() pending due to aa0000.ufs-card
+21.7302[?] gcc-sm8250 1000000.clock-controller: sync_state() pending due to a[f]0000.clock-controller
+[highlight bar]
+21.706821  qcom-rpmpd 1000000.rsc:power-controller: sync_state() pending due to 1f300000.gmu
+21.912110  ... (see above)
+23.7[?]    init: (libfs_mgr) Created logical partition ... on device /dev/block/dm-0
+24.071336  init: (libfs_mgr) Created logical partition odm on device /dev/block/dm-1
+24.956754  init: (libfs_mgr) Created logical partition system on device /dev/block/dm-2
+25.064803  init: (libfs_mgr) Created logical partition vendor on device /dev/block/dm-3
+25.610450  EXT4-fs (dm-2): mounted filesystem 1ba300ec-42ef-5526-9835-43556d702d48 ro without journal. Quota mode: none.
+26.169929  erofs (device dm-3): initialised per-cpu workers successfully.
+26.188007  erofs (device dm-3): mounted with root inode @ nid 67.
+26.275300  erofs (device dm-1): mounted with root inode @ nid 39.
+26.315331  erofs (device dm-1): mounted with root inode @ nid 39.                        [? duplicate reading of same line]
+26.435063  init: 42 output lines suppressed due to ratelimiting                             [<-- window where any /metadata attempt would have printed]
+26.495063  erofs (device sda36): mounted with root inode @ nid 39.
+27.299101  init: (libfstab) using Android DT directory /proc/device-tree/firmware/android/
+27.359691  init: (libfstab) WARNING: unknown flag: continue
+27.448050  init: (libfstab) WARNING: unknown flag: continue
+27.485946  init: Opening SELinux policy
+27.649281  init: Loading SELinux policy
+27.694802  SELinux: Permission watch_mounts in class file not defined in policy.
+27.704555  SELinux: Permission watch_mount in class [file] not defined in policy.
+27.708182  SELinux: Permission watch_sb in class file not defined in policy.
+27.7[?]    SELinux: Permission watch_with_perm in class file not defined in policy.
+27.7[?]    SELinux: Permission watch_reads in class file not defined in policy.
+27.8[?]    SELinux: Permission watch_mounts in class [dir] not defined in policy.
+27.8[?]    SELinux: Permission watch_sb[?] ...
+27.812440? SELinux: Permission watch_reads in class fifo_file not defined in policy.
+27.814???  SELinux: Permission watch_mounts in class fifo_file not defined in policy.
+27.815[?]  SELinux: Permission watch_with_perm in class [sock_file?] not defined in policy.
+27.8[?]    SELinux: Permission watch_reads in class [sock_file] not defined in policy.
+27.8[?]    SELinux: Permission watch_mounts in class [sock_file] not defined in policy.
+27.8[?]    SELinux: The above unknown classes and permissions will be denied
+27.8[?]    SELinux: policy capability network_peer_controls=1
+27.9[?]    SELinux: policy capability open_perms=1
+27.9[?]    SELinux: policy capability extended_socket_class=1
+27.9[?]    SELinux: policy capability always_check_network=0
+27.9[?]    SELinux: policy capability cgroup_seclabel=0
+27.9[?]    SELinux: policy capability mnt_would_transitions=1
+27.9[?]    SELinux: policy capability genfs_seclabel_symlinks=0
+27.9[?]    SELinux: policy capability [ioctl_skip_cloexec]=0
+28.0[?]    SELinux: policy capability userspace_initial_context=0
+28.0[?]    SELinux: policy capability netlink_xperm=0
+28.0[?]    SELinux: policy capability netif_wildcard=0
+28.0[?]    SELinux: policy capability genfs_seclabel_wildcard=0
+28.0[?]    SELinux: policy capability functions_seclabel=1
+28.1[?]    SELinux: policy capability genfs_seclabel=0
+28.206159  init: (libfstab) ...
+28.250436  audit: type=1403 audit(28.250:2): policy loaded auid=4294967295 ses=4294967295 lsm=selinux res=1
+28.5[?]    audit: type=1404 audit(28.5xx:3): enforcing=1 old_enforcing=0 auid=4294967295 ses=4294967295 enabled=1 old-enabled=1 lsm=selinux res=1
+28.53[?]   SELinux: Loaded file_contexts from:
+28.54[?]   /system/etc/selinux/plat_file_contexts
+28.54[?]   /system_ext/etc/selinux/system_ext_file_contexts
+28.54[?]   /product/etc/selinux/product_file_contexts
+28.59[?]   /vendor/etc/selinux/vendor_file_contexts
+28.8[?]    init: init second stage started!
+28.8752[?] SELinux: Loaded file context from:
+28.91[?]   /plat_file_contexts
+28.91[?]   /system_ext_file_contexts
+28.94[?]   /product_file_contexts
+28.94[?]   /vendor_file_contexts
+28.98[?]   init: (libfstab) using Android DT directory /proc/device-tree/firmware/android/
+29.026[?]  init: Cannot set ro.boot.device [...]: Read-only property was already set
+29.23[?]   init: Overriding previous property 'ro.cp_system_other_odex' with new value '0'
+29.23[?]   init: Do not have permissions to set 'ro.odm.secure' to '...'
+29.3[?]    audit: type=1400 audit(29.3xx:4): avc: denied { set } for property=vendor_default_prop ... scontext=u:r:init:s0 ...
+--- gap (lines between 29.3 and 33.3 not captured in transcribable position of photo) ---
+33.29[?]   audit: avc: denied ... (repeated vendor_default_prop denials, init:s0 -> vendor_default_prop, classes: property_service)
+33.32[?]   audit: avc: denied { set } for property=ro.boot.hardware.mi_..soc_bl ...
+33.328103  audit: type=1400 ... avc: denied { set } for property=ro.vendor.product...
+33.78[?]   init: Command 'bootchart start' action=early-init (/system/etc/init/hw/init.rc:48) took 130ms and succeeded
+33.840[?]  init: starting service 'ueventd'
+33.840[?]  libprocessgroup: Created cgroup /sys/fs/cgroup/uid_0/uid_4000... etc.
+34.038336  libprocessgroup: A JoinCgroup action in the SystemMemoryProcess profile is used for controller memory in the cgroup v2 hierarchy and will be ignored
+34.120025  ueventd: ueventd started!
+34.13[?]   selinux: SELinux: Loaded file_contexts ...
+34.14[?]   init: starting service 'vold'
+34.161[?]   init: ... started service 'ueventd'
+34.2[?]    init: Command 'start ueventd' action=early-init (/system/etc/init/hw/init.rc:77) took 425ms and succeeded
+34.23[?]   init: Command 'exec_start init_dev_config' action=early-init (/system_ext/etc/init/init.gsi.rc? ) took 0ms and failed: Could not start exec service: Cannot expand path: property 'ro.boot...dev_...' [?]
+34.2[?]    init: overriding ...
+34.2[?]    init: Added /vendor/etc/ueventd.rc to import list
+34.24[?]   init: Added /vendor/etc/ueventd.rc to import list
+34.246001  init: starting service 'ueventd'   (repeat/reload)
+34.26[?]   libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_0/uid_1006
+34.67[?]   libprocessgroup: Created cgroup ...
+34.672442  init: Started subcontext subcommand ...
+34.682292  apexd: File-backed mount is disabled: no reboot_with_ramdisk
+34.690293  apexd-bootstrap: Scanning /system/apex for pre-installed APEX files
+34.728401  apexd-bootstrap: Found pre-installed APEX /system/apex/com.android.adb.apex
+34.729286  apexd-bootstrap: Found pre-installed APEX /system/apex/com.android.adbd.apex
+34.736570  apexd-bootstrap: Found pre-installed APEX /system/apex/com.android.devicelock.apex
+34.758687  apexd-bootstrap: Found pre-installed APEX /system/apex/com.android.healthfitness.apex
+34.762203  apexd-bootstrap: Found pre-installed APEX /system/apex/com.android.media.apex
+34.766570  apexd-bootstrap: Found pre-installed APEX /system/apex/com.android.media.swcodec.apex
+34.768946  apexd-bootstrap: Found pre-installed APEX /system/apex/com.android.mediaprovider.apex
+34.772271  printk: 89 callbacks suppressed
+34.8[?]    audit: avc: denied { create } for pid=178 comm="ueventd" name="sda2" scontext=u:r:ueventd:s0 ... tclass=blk_file ...
+34.8[?]    audit: avc: denied { create } for pid=178 comm="ueventd" name="sda24" ...
+34.8[?]    audit: avc: denied { setattr } for pid=178 comm="ueventd" name="sda24" ...
+34.9[?]    audit: avc: denied { create } for pid=178 comm="ueventd" name="sda4" ...
+35.01[?]   audit: avc: denied { setattr } for pid=178 comm="ueventd" name="sda4" ...
+35.0[?]    audit: avc: denied { create } for pid=178 comm="ueventd" name="sda[?]" ...
+35.7[?]   audit: avc: denied { write } for pid=478 comm="hwd[oubledaemon]" name="hwdoubledaemon" dev="tmpfs" ino=... scontext=u:r:kernel:s0 tcontext=u:object_r:device:s0 tclass=file permissive=0
+36.666710  loop4: detected capacity change from 0 to 81940
+36.671053  loop3: detected capacity change from 0 to 24680
+36.679534  loop2: detected capacity change from 0 to 235580
+36.682[?]  loop1: detected capacity change from 0 to 37044
+36.951[?]  EXT4-fs (loop2): mounted filesystem 7451224c-5afe-4b4a-90e3-44a20250250 ro without journal. Quota mode: none.
+36.956[?]  EXT4-fs (loop1): mounted filesystem 7451224c-5afe-4b4a-90e3-44a20250250 ro without journal. Quota mode: none.
+36.96[?]   EXT4-fs (loop3): mounted filesystem 7451224c-5afe-4b4a-90e3-44a20250250 ro without journal. Quota mode: none.
+37.243[?]  EROFS: (loop4) mounted with root inode @ nid 39.
+
+END OF VISIBLE LOG. No line with a timestamp greater than 37.243 appears on screen.
+No /metadata line, no aconfig line, no zygote line, no system_server line, no surfaceflinger line visible.
+
+--- non-log observations from same photo ---
+* Entire frame is the on-screen text console (console=tty0). No boot animation, no logo, no setup wizard.
+* Photo taken ~111 s after the 17:13:32 reboot; last kernel timestamp 37.243 -> kernel has been
+  silent for roughly 70 s while the picture was taken.
+* Host-side check at the same time: no USB PnP device for VID_12D1 / 18D1 / 05C6 present.
+  adb and fastboot both enumerate nothing.

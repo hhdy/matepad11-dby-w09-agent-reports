@@ -1,0 +1,6 @@
+=== post-write re-enumeration ===
+W3VB***4537       fastboot
+--- partition-size:ramdisk
+partition-size:ramdisk:  0x200000
+--- battery-voltage
+battery-voltage: 4242

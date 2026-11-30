@@ -1,0 +1,53 @@
+FLASH COMMAND LOG (serial redacted)
+================================================================================
+Executed by: WorkBuddy Agent on host, 2026-11-30 17:13:25 (+08)
+Tool:        D:\解锁bl\assets\tools\fastboot.exe   (MuxMu toolkit bundled)
+Tool SHA256: dd55fef77ab2753b6423f37f39d91cb00ce53ab4539a2431577f07c4abcaa32a
+Tool size:   2199704 B
+Version:     fastboot version 37.0.0-14910828
+Target file: D:\Downloads\ramdisk_initboot_a17_v2.img
+Target SHA256: 73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172
+Target size: 2097152 B
+Partition:   ramdisk  (partition-size 0x200000)
+Partitions touched: ramdisk ONLY (1 of 1)
+Reboot issued: one, after OKAY (see tail of this file)
+================================================================================
+
+--- COMMAND AS ISSUED (serial masked) ---
+fastboot -s W3VB***4537 flash ramdisk D:/Downloads/ramdisk_initboot_a17_v2.img
+
+--- RAW OUTPUT (verbatim, serial not present in output) ---
+Sending 'ramdisk' (2048 KB)                        OKAY [  0.060s]
+Writing 'ramdisk'                                  OKAY [  0.026s]
+Finished. Total time: 0.101s
+
+--- EXIT CODE ---
+0
+
+--- POST-WRITE RE-ENUMERATION (read-only) ---
+$ fastboot devices -l
+W3VB***4537            fastboot
+
+$ fastboot getvar partition-size:ramdisk
+partition-size:ramdisk:  0x200000
+
+$ fastboot getvar battery-voltage
+battery-voltage: 4242
+
+--- REBOOT (single, after success) ---
+$ fastboot -s W3VB***4537 reboot
+Rebooting                                          OKAY [  0.001s]
+Finished. Total time: 0.001s
+EXIT_CODE=0
+
+================================================================================
+Notes
+--------------------------------------------------------------------------------
+* No -S (uppercase sparse) argument was used. 2 MiB single image needs no chunking.
+* No erase / format / mkfs / fsck / fastboot -w / factory reset was executed.
+* No partition other than 'ramdisk' was written.
+* No retry was performed: the single attempt returned OKAY with exit code 0.
+* Device stayed enumerated as 'fastboot' between flash and reboot (no re-enumeration,
+  no capacity change).
+* fastboot erase metadata was NOT repeated (taskbook §6 forbids; the 16:15 OKAY
+  record from the previous session stands).

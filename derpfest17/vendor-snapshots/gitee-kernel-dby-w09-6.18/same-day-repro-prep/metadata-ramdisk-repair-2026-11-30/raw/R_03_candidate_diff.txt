@@ -1,0 +1,30 @@
+v2 cpio_bytes=3758592 entries=12
+nf cpio_bytes=3758592 entries=12
+
+== entry set diff ==
+  only v2 : none
+  only nf : none
+  content differs:
+    first_stage_ramdisk/fstab.qcom                 v2=2836B nf=2824B  v2_sha=aaa920e038f4fa167a04eb3f
+  identical: 11 entries
+
+== fstab.qcom unified diff (noformat -> v2) ==
+  --- noformat
+  +++ v2
+  @@ -21 +21 @@
+  -/dev/block/by-name/metadata   /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check
+  +/dev/block/by-name/metadata   /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check,formattable
+
+== v2 full cpio listing ==
+  .                                              mode=40775 size=0
+  TRAILER!!!                                     mode=0 size=0
+  debug_ramdisk                                  mode=40755 size=0
+  dev                                            mode=40755 size=0
+  first_stage_ramdisk                            mode=40755 size=0
+  first_stage_ramdisk/fstab.qcom                 mode=100644 size=2836
+  init                                           mode=100750 size=3753960
+  metadata                                       mode=40755 size=0
+  mnt                                            mode=40755 size=0
+  proc                                           mode=40755 size=0
+  second_stage_resources                         mode=40755 size=0
+  sys                                            mode=40755 size=0

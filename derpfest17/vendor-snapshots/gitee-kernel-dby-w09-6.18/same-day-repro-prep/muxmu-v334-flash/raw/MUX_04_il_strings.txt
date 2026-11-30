@@ -1,0 +1,2 @@
+user_strings iter err 'UserStringHeap' object is not iterable
+USER_STRING_COUNT 0

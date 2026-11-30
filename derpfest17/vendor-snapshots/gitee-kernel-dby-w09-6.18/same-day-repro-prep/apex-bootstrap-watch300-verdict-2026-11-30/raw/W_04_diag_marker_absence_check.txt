@@ -1,0 +1,16 @@
+== diagnostic marker absence check (2026-11-30 18:07) ==
+source: apex-bootstrap-post-patch-2026-11-30/raw/S_01_screen_transcription.txt
+cmd1: grep -c DBYDIAG <source>
+  -> 2
+cmd2: grep -nE 'DBYDIAG|printk_ratelimit|ratelimit_burst' <source>
+  116:  * No "DBYDIAG_BEFORE_APEXD_BOOTSTRAP" marker (injected at init.rc line 90)
+  117:  * No "DBYDIAG_AFTER_APEXD_BOOTSTRAP_CFG" marker (line 94; would only appear if
+cmd3: grep -cE 'lines suppressed' <source>
+  -> 1
+cmd4: wc -l <source>
+  -> 122
+
+verdict: 0 occurrences of DBYDIAG_BEFORE_APEXD_BOOTSTRAP / DBYDIAG_AFTER_APEXD_BOOTSTRAP_CFG
+         as log entities; the 2 grep hits are the negative statements at
+         lines 116-117 of the transcription. 'lines suppressed' still present.
+         => init.rc diagnostic patch NOT DEMONSTRATED.

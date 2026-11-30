@@ -1,0 +1,7 @@
+== stock rollback material re-verification (2026-11-30 17:52:29) ==
+  boot.bin                                       100663296 B  7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8  OK
+  ramdisk.bin                                    2097152 B  4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb  OK
+  overlay manifest: pieces=31 piece_limit=251658240 expanded=7692353536 input_sha256=4c08967dd6664c7018f5f9d018d31f8a506e6e0f07963da677fbab061cb043bb equivalence=PASS
+  pieces on disk = 31  total bytes = 7692355496
+  per-piece hash verification against manifest:
+    verified=31 mismatched=0

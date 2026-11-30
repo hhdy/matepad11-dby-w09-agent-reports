@@ -1,0 +1,12 @@
+$ fastboot -s W3VBB21724204537 flash super super_diag_initrc.sparse.img
+run_at=2026-11-30 17:51:57    
+file_bytes=4160  sha256=a59beaf7071507ec2fd1bc085f13b48667238d22319e2fb91db113fc08fe8481
+Warning: skip copying super image avb footer due to sparse image.
+Sending 'super' (4 KB)                             OKAY [  0.006s]
+Writing 'super'                                    OKAY [  0.002s]
+Finished. Total time: 0.023s
+EXIT_CODE=0
+=== single reboot 17:52:02 ===
+Rebooting                                          OKAY [  0.001s]
+Finished. Total time: 0.001s
+EXIT_CODE=0

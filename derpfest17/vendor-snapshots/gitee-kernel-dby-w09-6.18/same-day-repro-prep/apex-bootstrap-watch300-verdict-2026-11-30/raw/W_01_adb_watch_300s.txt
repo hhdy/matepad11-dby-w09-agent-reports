@@ -1,0 +1,7 @@
+watch_start=2026-11-30 17:52:07
+[t+0s] adb='none'
+[t+80s] adb='none'
+[t+160s] adb='none'
+[t+240s] adb='none'
+[t+300s] 300s window expired; adb never reached 'device'
+watch_end=2026-11-30 17:57:07

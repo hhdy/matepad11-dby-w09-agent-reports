@@ -1,0 +1,59 @@
+### 2026-11-30T05:46:23.284338Z  TOOLKIT FASTBOOT GETVAR (read-only)
+FASTBOOT=D:/解锁bl/assets/tools/fastboot.exe
+--version: fastboot version 37.0.0-14910828
+Installed as D:\����bl\assets\tools\fastboot.exe
+adb reboot bootloader rc=0
+fastboot online at attempt 4: <REDACTED_SERIAL>       fastboot
+CMD fastboot getvar product rc=0
+product: kona
+Finished. Total time: 0.003s
+CMD fastboot getvar unlocked rc=0
+getvar:unlocked                                    FAILED (remote: 'unknown command')
+Finished. Total time: 0.000s
+CMD fastboot getvar secure rc=0
+getvar:secure                                      FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+CMD fastboot getvar is-userspace rc=0
+getvar:is-userspace                                FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+CMD fastboot getvar partition-size:super rc=0
+getvar:partition-size:super                        FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+CMD fastboot getvar partition-size:ramdisk rc=0
+getvar:partition-size:ramdisk                      FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+CMD fastboot getvar partition-size:boot rc=0
+getvar:partition-size:boot                         FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.007s
+CMD fastboot getvar partition-size:dtbo rc=0
+partition-size:dtbo:  0x1800000
+Finished. Total time: 0.002s
+CMD fastboot getvar max-download-size rc=0
+getvar:max-download-size                           FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+CMD fastboot getvar maximum-download-size rc=0
+getvar:maximum-download-size                       FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+CMD fastboot getvar version rc=0
+getvar:version                                     FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+CMD fastboot getvar version-bootloader rc=0
+getvar:version-bootloader                          FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+CMD fastboot getvar baseband rc=0
+getvar:baseband                                    FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+== parsed ==
+product = kona
+unlocked = None
+secure = None
+is-userspace = None
+partition-size:super = None
+partition-size:ramdisk = None
+partition-size:boot = None
+partition-size:dtbo = 0x1800000
+max-download-size = None
+maximum-download-size = None
+version = None
+version-bootloader = None
+baseband = None

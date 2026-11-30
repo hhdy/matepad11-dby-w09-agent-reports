@@ -36,6 +36,26 @@
 
 每个文件都必须从本机重新计算 SHA 和大小。找不到、哈希不匹配或同名多份时，先输出 `INPUT_MISMATCH`，不得替换或重建成相似文件。
 
+## 1A. 已存在于用户资料库的输入包（必须先盘点，禁止要求用户重复上传）
+
+用户已经上传的文件已在本轮资料库中找到：
+
+| 文件 | 大小 | 身份/内容线索 | Agent 处理要求 |
+|---|---:|---|---|
+| `kernel-dby-w09-6.18-master.zip` | 19,350,122 B | SHA-256 `b9b8e33cd136ecd4e515585c4318d5ea10ecf778c35b46c286da692ae0f244f9`；归档根提交 `90cae935...` | 只读解包；内层 `kernel-port/kernel-changes.tar.gz` 已确认含 `dby-memory-private.dtsi`、`dby-w09-panel-data.h`、`panel-novatek-nt36523.c` 和 DBY DTS。计算内层 tar 与各私有文件 SHA；不上传这些文件。 |
+| `PREP03_WindowA_Device_Inputs.zip` | 206,133,919 B | 用户已上传的设备输入包 | 必须优先只读清点其中是否含 `kona618.dtb`、`dby_display_gpufix.dtb`、GPU firmware、stock/gpufix AVB boot 模板、THP firmware/plan table、ADB key；记录文件路径和哈希。 |
+| `PREP03_WindowB_Kernel_Inputs.zip` | 45,302,464 B | 用户已上传的内核输入包 | 必须优先检查是否含 `System.map`、精确 kernel source/patch/config、构建日志和 DTB；记录来源和哈希。 |
+| `boot_618_qseecom_cma_v35.img` | 100,663,296 B | SHA-256 `93925169b8ed5d0b395a50b717bf05219e736a5731e3e22144f4bbfb27897cfb` | 原始 kernel-only boot，仅为历史输入。 |
+| `ramdisk_initboot_a17_v2 (1).img` | 2,097,152 B | SHA-256 `73359388a16c32fff3ce47059bcd558627e25889bba71927e3f795bbeda59172` | 原始独立 ramdisk，仅为历史输入。 |
+
+本轮已经通过资料库只读取回并重算前四项中的 boot、ramdisk、master ZIP：
+- boot SHA 与上表一致。
+- ramdisk SHA 与上表一致。
+- master ZIP SHA 与上表一致。
+- `kernel-changes.tar.gz` 的 tar listing 已确认包含两份 DBY 私有 DTS/panel 输入；此事实只证明“归档里存在文件”，不证明其适合直接覆盖当前设备版本，必须核对文件内部身份、目标设备和版本。
+
+**不要因为 README 说私有输入不在 Gitee 分支，就忽略用户已经上传的 PREP03 输入包。先检查现有资产，再报告真实缺口。**
+
 ## 2. P0：固定输入与仓库审计
 
 1. 在隔离目录 clone Gitee，并 checkout 固定提交 `d2351c7...`。
@@ -301,3 +321,5 @@ GitHub 只提交文字报告、hash 清单、patch ledger、工具版本和验�
 完成全部 host-side 构建后追加各阶段报告。最后给用户 GitHub 提交 SHA 和链接。
 
 **最终状态在本轮必须是 HOST_ONLY / NOT_FLASHED。**
+
+<!-- Updated 2026-11-30: inventory pre-existing user uploads before reporting private-input blockers. -->

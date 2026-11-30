@@ -176,3 +176,15 @@ root 轮把「四个 BLOCKED」一次性变成「一个 PASS、三个有证据�
 ### 8.4 复跑条件
 
 电量 ≥60% → `getvar` 8 项核对 → super → ramdisk → boot 各写一次 → 一次 reboot → ≤180 s 首启判定。
+
+---
+
+## 9. 最终受控刷写轮（2026-11-30 13:05–13:07 UTC+8）— 全 Gate PASS 后写入被 bootloader 拒绝
+
+- 电量复核 94%（旧阻断解除）；候选/备份/设备身份/Fastboot getvar 全部重新实测 PASS。
+- 进入 Fastboot，按授权写入顺序第一步 `super`：SHA/长度写前 MATCH（`e2e5de8c…` / 3,025,839,616 B），`fastboot flash super ...` RC=1，错误 `Sending 'super' (2954921 KB) FAILED (remote: 'Requested download size is more than max allowed')`。
+- 根因：设备 bootloader 单次下载上限 < 2,885.7 MiB，download 阶段即拒，**super 未被写入**。
+- 按任务书 §5 立即停止：未写 ramdisk/boot，未尝试分段/绕过，未首启 reboot，未动 vbmeta/DTBO/veritymode。
+- 失败后设备只读复核：回到原厂 HOS 4.3（sdk=31、fingerprint 原样、`boot_completed=1`），live vbmeta `e9b6e8ac…` 未变，设备完好。
+- 结论：**`FLASH_BLOCKED_AT_SUPER_DOWNLOAD`**；新增阻断 `FASTBOOT_MAX_DOWNLOAD_SIZE`，解除需用户/AI1 授权新的写入方法。
+- 详细证据：`CONTROLLED_FLASH_ATTEMPT_FULL_REPORT_2026-11-30.zh-CN.md` 与 `raw/RF_10…RF_16`。

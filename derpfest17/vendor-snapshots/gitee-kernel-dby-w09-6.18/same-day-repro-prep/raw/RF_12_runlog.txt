@@ -1,0 +1,46 @@
+D:\workbuddy\2026-11-23-22-29-12\_execute_fastboot_getvar.py:16: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  w('### '+datetime.datetime.utcnow().isoformat()+'Z  FASTBOOT GETVAR (read-only, NO writes)')
+### 2026-11-30T05:05:26.546793Z  FASTBOOT GETVAR (read-only, NO writes)
+--- adb reboot bootloader --- rc=0 
+--- waiting for fastboot ---
+attempt=1 not-online 
+attempt=2 not-online 
+attempt=3 not-online 
+attempt=4 <REDACTED_SERIAL>       fastboot
+--- getvar raw ---
+CMD fastboot getvar product  RC=0
+product: kona
+Finished. Total time: 0.002s
+CMD fastboot getvar unlocked  RC=0
+unlocked: yes
+Finished. Total time: 0.001s
+CMD fastboot getvar secure  RC=0
+secure: yes
+Finished. Total time: 0.002s
+CMD fastboot getvar is-userspace  RC=0
+is-userspace: no
+Finished. Total time: 0.002s
+CMD fastboot getvar partition-size:super  RC=0
+partition-size:super:  0x1CA800000
+Finished. Total time: 0.002s
+CMD fastboot getvar partition-size:boot  RC=0
+partition-size:boot:  0x6000000
+Finished. Total time: 0.002s
+CMD fastboot getvar partition-size:ramdisk  RC=0
+partition-size:ramdisk:  0x200000
+Finished. Total time: 0.002s
+CMD fastboot getvar partition-size:dtbo  RC=0
+partition-size:dtbo:  0x1800000
+Finished. Total time: 0.002s
+--- parsed ---
+--- gate ---
+unlocked expected=yes actual=None FAIL
+secure expected=no actual=None FAIL
+is-userspace expected=no actual=None FAIL
+partition-size:super expected=7692353536 actual=None FAIL
+partition-size:boot expected=100663296 actual=None FAIL
+partition-size:ramdisk expected=2097152 actual=None FAIL
+partition-size:dtbo expected=25165824 actual=None FAIL
+GETVAR_GATE=BLOCKED
+product_observed=None
+WROTE rf12 35

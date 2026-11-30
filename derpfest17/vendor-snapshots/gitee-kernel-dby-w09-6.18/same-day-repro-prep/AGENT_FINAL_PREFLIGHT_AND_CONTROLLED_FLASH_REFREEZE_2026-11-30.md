@@ -14,7 +14,7 @@
 |---|---|---|---:|
 | boot | `boot_qcom_geni_earlycon_a17_v35.img` | `08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446` | 100,663,296 |
 | ramdisk | `ramdisk_noformat_a17_v35.img` | `3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9` | 2,097,152 |
-| super | `super_a17_aosp_v35_qsee_cma.img` | `e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73` | 3,025,839,616（sparse）；7,516,196,864（expanded） |
+| super | `super_a17_aosp_v35_qsee_cma.img` | `e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73` | 3,025,839,616（sparse）；7,516,192,768（expanded） |
 
 构建报告：`BUILD_REPORT_NOFORMAT_RAMDISK_QCOM_GENI_BOOT_2026-11-30.zh-CN.md`。
 
@@ -63,7 +63,7 @@
 2. 最新 root/ADB 会话中的 live FDT 是 `800,316 B / fefeaa04…`，与 PREP09 的 `800,324 B / dc0ab259…` 不同。使用最新 `LIVE_FDT_DELTA.md` 作为现状，不要拿旧 PREP09 覆盖新状态，也不要重复全量 PREP09–PREP14。
 3. 保持设备原厂 DTBO 不动。复核已有 R158 stock DTBO 的 idx=2、board-id=0x200e 条目证据；v35 单条目 DTBO 不刷。如果出现 index、board-id 或选中条目不一致，停止。
 4. 只读检查设备仍为 DBY-W09、bootloader 仍为 unlocked；进入 Bootloader Fastboot 后只读执行 getvar：product、unlocked、secure、is-userspace、partition-size:super、partition-size:boot、partition-size:ramdisk、partition-size:dtbo。必须与设备实测容量一致；Fastboot 不在线或不符即停止，不进入 EDL/9008。
-5. 重新确认 super sparse hash/长度，expanded 体积 `7,516,196,864 B` 不超过物理 super `7,692,353,536 B`。
+5. 重新确认 super sparse hash/长度，expanded 体积 `7,516,192,768 B` 不超过物理 super `7,692,353,536 B`。
 6. 首轮使用 ramdisk 内 API36 static `/init`；不把 system 中 API37 动态 PIE init 错当作 ramdisk first-stage init。保留现有 API36/API37 差异风险记录，不自行替换 init。
 
 ## 5. 允许的写入范围（沿用既有用户授权）

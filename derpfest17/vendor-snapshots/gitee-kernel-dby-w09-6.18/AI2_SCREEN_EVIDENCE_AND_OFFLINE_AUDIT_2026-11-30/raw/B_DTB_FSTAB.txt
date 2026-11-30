@@ -1,0 +1,187 @@
+FDT magic=d00dfeed totalsize=556524 version=17 struct@56(508364) strings@508420(48104)
+
+nodes matching firmware/android: 24
+
+=== /firmware/android
+   compatible       = android,firmware
+
+=== /firmware/android/fstab
+   compatible       = android,fstab
+
+=== /firmware/android/fstab/cust_erofs
+   mnt_point        = /cust
+   dev              = cust
+   type             = erofs
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,logical,avb
+   status           = ok
+
+=== /firmware/android/fstab/cust_ext4
+   mnt_point        = /cust
+   dev              = cust
+   type             = ext4
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,logical,avb
+   status           = ok
+
+=== /firmware/android/fstab/hw_product_erofs
+   mnt_point        = /hw_product
+   dev              = hw_product
+   type             = erofs
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,logical,avb
+   status           = ok
+
+=== /firmware/android/fstab/hw_product_ext4
+   mnt_point        = /hw_product
+   dev              = hw_product
+   type             = ext4
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,logical,avb
+   status           = ok
+
+=== /firmware/android/fstab/metadata
+   mnt_point        = /metadata
+   dev              = /dev/block/by-name/metadata
+   type             = ext4
+   mnt_flags        = rw,noatime,nosuid,nodev,discard
+   fsmgr_flags      = wait,first_stage_mount,check,formattable
+   status           = ok
+
+=== /firmware/android/fstab/odm_erofs
+   mnt_point        = /odm
+   dev              = odm
+   type             = erofs
+   mnt_flags        = ro
+   fsmgr_flags      = wait,logical,avb
+   status           = ok
+
+=== /firmware/android/fstab/odm_ext4
+   mnt_point        = /odm
+   dev              = odm
+   type             = ext4
+   mnt_flags        = ro
+   fsmgr_flags      = wait,logical,avb
+   status           = ok
+
+=== /firmware/android/fstab/patch_erofs
+   mnt_point        = /patch_hw
+   dev              = /dev/block/by-name/patch
+   type             = erofs
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,avb_keys=/patch_avb_key
+   status           = ok
+
+=== /firmware/android/fstab/patch_ext4
+   mnt_point        = /patch_hw
+   dev              = /dev/block/by-name/patch
+   type             = ext4
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,avb_keys=/patch_avb_key
+   status           = ok
+
+=== /firmware/android/fstab/preas_erofs
+   mnt_point        = /preas
+   dev              = /dev/block/by-name/preas
+   type             = erofs
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,avb
+   status           = ok
+
+=== /firmware/android/fstab/preas_ext4
+   mnt_point        = /preas
+   dev              = /dev/block/by-name/preas
+   type             = ext4
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,avb
+   status           = ok
+
+=== /firmware/android/fstab/preavs_erofs
+   mnt_point        = /vendor/preavs
+   dev              = /dev/block/by-name/preavs
+   type             = erofs
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,avb
+   status           = ok
+
+=== /firmware/android/fstab/preavs_ext4
+   mnt_point        = /vendor/preavs
+   dev              = /dev/block/by-name/preavs
+   type             = ext4
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,avb
+   status           = ok
+
+=== /firmware/android/fstab/preload_erofs
+   mnt_point        = /preload
+   dev              = /dev/block/by-name/preload
+   type             = erofs
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,avb
+   status           = ok
+
+=== /firmware/android/fstab/preload_ext4
+   mnt_point        = /preload
+   dev              = /dev/block/by-name/preload
+   type             = ext4
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,avb
+   status           = ok
+
+=== /firmware/android/fstab/system_erofs
+   mnt_point        = /system
+   dev              = system
+   type             = erofs
+   mnt_flags        = ro
+   fsmgr_flags      = wait,logical,avb
+   status           = ok
+
+=== /firmware/android/fstab/system_ext4
+   mnt_point        = /system
+   dev              = system
+   type             = ext4
+   mnt_flags        = ro
+   fsmgr_flags      = wait,logical,avb
+   status           = ok
+
+=== /firmware/android/fstab/vendor_erofs
+   mnt_point        = /vendor
+   dev              = vendor
+   type             = erofs
+   mnt_flags        = ro
+   fsmgr_flags      = wait,logical,avb
+   status           = ok
+
+=== /firmware/android/fstab/vendor_ext4
+   mnt_point        = /vendor
+   dev              = vendor
+   type             = ext4
+   mnt_flags        = ro
+   fsmgr_flags      = wait,logical,avb
+   status           = ok
+
+=== /firmware/android/fstab/version_erofs
+   mnt_point        = /version
+   dev              = /dev/block/by-name/version
+   type             = erofs
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,avb
+   status           = ok
+
+=== /firmware/android/fstab/version_ext4
+   mnt_point        = /version
+   dev              = /dev/block/by-name/version
+   type             = ext4
+   mnt_flags        = ro
+   fsmgr_flags      = wait,nofail,avb
+   status           = ok
+
+=== /firmware/android/vbmeta
+   compatible       = android,vbmeta
+   parts            = vbmeta,boot,ramdisk,eng_system,eng_vendor,vbmeta_system,vbmeta_vendor,vbmeta_odm,vbmeta_hw_product,vbmeta_cust,version,preload,dtbo
+   ta_parts         = boot,ramdisk,vbmeta_system,vbmeta_vendor,vbmeta_odm,vbmeta_hw_product,preas,preavs,vbmeta_cust,dtbo
+
+--- bootargs / model ---
+  //model = b'Qualcomm Technologies, Inc. kona v2.1 SoC\x00'
+  //qcom,board-id = b'\x00\x00\x00\x00\x00\x00\x00\x00'
+  chosen/bootargs = b'rcupdate.rcu_expedited=1 rcu_nocbs=0-7 kpti=off\x00'

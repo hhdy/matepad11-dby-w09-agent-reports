@@ -1,0 +1,57 @@
+### mount_all / fstab references in the flashed v35 vendor partition
+source: _ai2t/vendor_out (fsck.erofs 1.7.1 full extract of vendor_v35.img)
+
+--- init.target.rc around line 56 ---
+     1	    start logd
+     2	
+     3	on early-fs
+     4	    start vold
+     5	
+     6	on fs
+     7	    start hwservicemanager
+     8	    mkdir /mnt/vendor/spunvm 0660 system system
+     9	    mount_all /vendor/etc/fstab.qcom
+    10	    chown root system /mnt/vendor/persist
+    11	    chmod 0771 /mnt/vendor/persist
+    12	    restorecon_recursive /mnt/vendor/persist
+    13	    mkdir /mnt/vendor/persist/data 0700 system system
+
+--- grep mount_all across vendor/etc/init ---
+_ai2t/vendor_out/etc/init/charger/init.charger.rc:288:#    mount_all --late
+_ai2t/vendor_out/etc/init/hw/init.qcom.factory.rc:112:    # Mount fstab in init.{$device}.rc by mount_all with '--late' parameter
+_ai2t/vendor_out/etc/init/hw/init.qcom.factory.rc:114:    # specified in the previous mount_all command on the fs stage.
+_ai2t/vendor_out/etc/init/hw/init.target.rc:56:    mount_all /vendor/etc/fstab.qcom
+_ai2t/vendor_out/etc/init/vendor.qti.hardware.charger_monitor@1.0-service.rc:31:    mount_all /vendor/etc/charger_fstab.qti --early
+
+--- grep fstab (first 20) ---
+_ai2t/vendor_out/etc/init/hw/init.qcom.factory.rc:112:    # Mount fstab in init.{$device}.rc by mount_all with '--late' parameter
+_ai2t/vendor_out/etc/init/hw/init.target.rc:56:    mount_all /vendor/etc/fstab.qcom
+_ai2t/vendor_out/etc/init/init.huawei.device.rc:82:    swapon_all fstab.qcom
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:414:    swapon_all /vendor/etc/fstab.zram2240m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:424:    swapon_all /vendor/etc/fstab.zram4096m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:433:    swapon_all /vendor/etc/fstab.zram2240m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:443:    swapon_all /vendor/etc/fstab.zram2240m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:453:    swapon_all /vendor/etc/fstab.zram2800m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:463:    swapon_all /vendor/etc/fstab.zram6144m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:472:    swapon_all /vendor/etc/fstab.zram2800m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:482:    swapon_all /vendor/etc/fstab.zram2800m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:492:    swapon_all /vendor/etc/fstab.zram4096m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:502:    swapon_all /vendor/etc/fstab.zram8192m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:512:    swapon_all /vendor/etc/fstab.zram6144m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:529:    swapon_all /vendor/etc/fstab.zram8192m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:538:    swapon_all /vendor/etc/fstab.zram6144m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:554:    swapon_all /vendor/etc/fstab.zram4096m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:564:    swapon_all /vendor/etc/fstab.zram4096m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:574:    swapon_all /vendor/etc/fstab.zram4096m
+_ai2t/vendor_out/etc/init/init.huawei.os.rc:584:    swapon_all /vendor/etc/fstab.zram8192m
+
+--- vendor build.prop identity ---
+ro.product.first_api_level=31
+ro.board.platform=kona
+ro.vendor.build.date=Fri Aug 30 08:39:29 CST 2024
+ro.vendor.build.date.utc=1724978369
+ro.vendor.build.fingerprint=qti/kona/kona:11/RP1A.200720.011/huawei202408300839:user/dev-keys
+ro.vendor.build.version.release=11
+ro.vendor.build.version.release_or_codename=11
+ro.vendor.build.version.sdk=30
+ro.board.platform=kona

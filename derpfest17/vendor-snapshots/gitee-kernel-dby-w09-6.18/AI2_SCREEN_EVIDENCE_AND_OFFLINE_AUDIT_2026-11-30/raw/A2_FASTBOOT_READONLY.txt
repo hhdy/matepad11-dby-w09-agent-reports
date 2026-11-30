@@ -1,0 +1,90 @@
+### FASTBOOT READ-ONLY PROBE  2026-11-30 23:24:27
+host: PC-20251014WLPB  win: Windows 11
+tool: /d/解锁bl/assets/tools/fastboot.exe
+
+--- fastboot devices ---
+W3VBB21724204537	 fastboot
+
+--- getvar product ---
+product: kona
+Finished. Total time: 0.002s
+rc=0
+--- getvar serialno ---
+serialno: 3e815a6f
+Finished. Total time: 0.002s
+rc=0
+--- getvar version ---
+getvar:version                                     FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.004s
+rc=0
+--- getvar current-slot ---
+getvar:current-slot                                FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+rc=0
+--- getvar unlocked ---
+unlocked: yes
+Finished. Total time: 0.002s
+rc=0
+--- getvar secure ---
+secure: yes
+Finished. Total time: 0.002s
+rc=0
+--- getvar max-download-size ---
+max-download-size: 805306368
+Finished. Total time: 0.002s
+rc=0
+--- getvar partition-size:boot ---
+partition-size:boot:  0x6000000
+Finished. Total time: 0.002s
+rc=0
+--- getvar partition-size:ramdisk ---
+partition-size:ramdisk:  0x200000
+Finished. Total time: 0.003s
+rc=0
+--- getvar partition-size:super ---
+partition-size:super:  0x1CA800000
+Finished. Total time: 0.003s
+rc=0
+--- getvar partition-size:vbmeta ---
+partition-size:vbmeta:  0x100000
+Finished. Total time: 0.002s
+rc=0
+--- getvar battery-voltage ---
+battery-voltage: 4262
+Finished. Total time: 0.002s
+rc=0
+--- getvar off-mode-charge ---
+off-mode-charge: 0
+Finished. Total time: 0.002s
+rc=0
+### READ-ONLY PARTITION TYPE PROBE 2026-11-30 23:28:35
+--- getvar partition-type:userdata ---
+partition-type:userdata: f2fs
+Finished. Total time: 0.003s
+--- getvar partition-type:metadata ---
+partition-type:metadata: ext4
+Finished. Total time: 0.003s
+--- getvar partition-type:cache ---
+partition-type:cache: ext4
+Finished. Total time: 0.003s
+--- getvar partition-type:super ---
+partition-type:super: raw
+Finished. Total time: 0.002s
+--- getvar partition-type:system ---
+getvar:partition-type:system                       FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.006s
+--- getvar partition-type:vendor ---
+getvar:partition-type:vendor                       FAILED (remote: 'unknown command')
+Finished. Total time: 0.000s
+--- getvar has-slot:boot ---
+getvar:has-slot:boot                               FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+--- getvar has-slot:super ---
+getvar:has-slot:super                              FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+--- getvar is-logical:system ---
+getvar:is-logical:system                           FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+--- getvar is-logical:vendor ---
+getvar:is-logical:vendor                           FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s

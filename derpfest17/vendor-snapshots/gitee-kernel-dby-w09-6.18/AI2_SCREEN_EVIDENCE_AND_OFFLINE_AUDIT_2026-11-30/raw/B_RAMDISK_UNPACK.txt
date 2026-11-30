@@ -1,0 +1,52 @@
+decompressed=3758592
+entries=12
+NAME                                                             SIZE MODE/TARGET
+.                                                                   0 0775 
+debug_ramdisk                                                       0 0755 
+mnt                                                                 0 0755 
+first_stage_ramdisk                                                 0 0755 
+first_stage_ramdisk/fstab.qcom                                   2824 0644 
+second_stage_resources                                              0 0755 
+sys                                                                 0 0755 
+proc                                                                0 0755 
+dev                                                                 0 0755 
+metadata                                                            0 0755 
+init                                                          3753960 0750 
+TRAILER!!!                                                          0 0000 
+--- appended fstab ---
+### FILE first_stage_ramdisk/fstab.qcom (as extracted from the FLASHED ramdisk)
+sha256=1db12e7c6836a33f9c99f08e03105e56ba4e54b4c85b229e057336760bd6a64d
+size=2824
+lines=23
+----8<----
+# DBY-W09 first-stage fstab. Entries ported verbatim from the stock dtb
+# /firmware/android/fstab (ext4/erofs pairs kept, same order, same flags).
+system                        /system        ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+system                        /system        erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+vendor                        /vendor        ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+vendor                        /vendor        erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+odm                           /odm           ext4   ro                              wait,logical,avb=vbmeta,first_stage_mount
+odm                           /odm           erofs  ro                              wait,logical,avb=vbmeta,first_stage_mount
+cust                          /cust          ext4   ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+cust                          /cust          erofs  ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+hw_product                    /hw_product    ext4   ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+hw_product                    /hw_product    erofs  ro                              wait,nofail,logical,avb=vbmeta,first_stage_mount
+/dev/block/by-name/version    /version       ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/version    /version       erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preload    /preload       ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preload    /preload       erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preas      /preas         ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preas      /preas         erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preavs     /vendor/preavs ext4   ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/preavs     /vendor/preavs erofs  ro                              wait,nofail,avb=vbmeta,first_stage_mount
+/dev/block/by-name/metadata   /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check
+/dev/block/by-name/patch      /patch_hw      ext4   ro                              wait,nofail,avb_keys=/patch_avb_key,first_stage_mount
+/dev/block/by-name/patch      /patch_hw      erofs  ro                              wait,nofail,avb_keys=/patch_avb_key,first_stage_mount
+----8<----
+
+### grep: any /data or /userdata entry?
+21:/dev/block/by-name/metadata   /metadata      ext4   rw,noatime,nosuid,nodev,discard wait,first_stage_mount,check
+
+### boot image header of the ramdisk container
+magic=ANDROID! kernel_size=0 kernel_addr=0x10008000 ramdisk_size=1716471 ramdisk_addr=0x12000000 second=0 tags=0x10000100 page=2048
+cmdline=''

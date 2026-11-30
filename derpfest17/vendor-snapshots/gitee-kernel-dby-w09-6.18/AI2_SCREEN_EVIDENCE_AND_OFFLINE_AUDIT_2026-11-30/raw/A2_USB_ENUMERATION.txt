@@ -1,0 +1,22 @@
+### USB ENUMERATION (host side)  2026-11-30 23:24:37
+host=PC-20251014WLPB  ps=5.1.26100.6899
+
+--- Get-PnpDevice: Android / ADB / Bootloader / Fastboot / DBY / QUSB ---
+NONE
+--- USB devices with VID_18D1 / VID_05C6 / VID_12D1 ---
+
+Status Class FriendlyName                                      InstanceId                            
+------ ----- ------------                                      ----------                            
+OK     USB   @oem72.inf,%USB\VID_18D1&PID_D00D.DeviceDescTest% USB\VID_18D1&PID_D00D\W3VBB21724204537
+
+
+
+--- Win32_PnPEntity (USB, last 10 by name) ---
+count_usb_entities=20
+OK | @oem72.inf,%USB\VID_18D1&PID_D00D.DeviceDescTest% | USB\VID_18D1&PID_D00D\W3VBB21724204537
+
+--- usbipd / adb server state ---
+List of devices attached
+
+
+--- END ---

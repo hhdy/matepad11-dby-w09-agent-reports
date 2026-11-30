@@ -1,0 +1,27 @@
+== loop capacity -> APEX payload exact-match arithmetic ==
+generated: 2026-11-30 (host-local, read-only)
+
+loop       sectors        bytes  match                              fs_on_disk
+----------------------------------------------------------------------------------------
+loop0        83480     42741760  com.android.i18n.apex              ext4  EXACT
+loop1       225960    115691520  com.android.vndk.v30.apex          ext4  EXACT
+loop3       126216     64622592  com.android.virt.apex              erofs  EXACT
+loop2        24680     12636160  -                                  -  NO_EXACT (nearest com.android.runtime.apex +8 sectors)
+loop4         1704       872448  com.android.tzdata.apex            ext4  EXACT
+
+== raw payload sizes (from container parse, raw/A_13 + apex_survey) ==
+  com.android.i18n.apex                42741760 B  83480.000 sectors  fs=ext4  sha-n/a
+  com.android.runtime.apex             12640256 B  24688.000 sectors  fs=ext4  sha-n/a
+  com.android.tzdata.apex                872448 B  1704.000 sectors  fs=ext4  sha-n/a
+  com.android.virt.apex                64622592 B  126216.000 sectors  fs=erofs  sha-n/a
+  com.android.vndk.v30.apex           115691520 B  225960.000 sectors  fs=ext4  sha-n/a
+
+== on-screen mount order and timestamps ==
+  34.916190  EXT4-fs (loop1): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 r/w without journal
+  35.005076  erofs (device loop3): mounted with root inode @ nid 39.
+  35.136336  EXT4-fs (loop0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 r/w without journal
+  35.150541  EXT4-fs (loop4): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 r/w without journal
+  35.227320  EXT4-fs (loop2): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 r/w without journal
+
+last kernel line on screen = 35.227320  loop2 EXT4 mounted
+no further output for the remainder of the observed window

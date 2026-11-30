@@ -1,0 +1,122 @@
+SCREEN TRANSCRIPTION — post-patch boot (the boot started at 17:52:07 local, photo at 17:55:32)
+================================================================================
+Source        : single photo of the device screen, 2132x3530 px
+Method        : crop into 8 horizontal bands, then per-line max-zoom crops for the
+                numeric fields; every digit below was re-read at >=2.6x magnification
+Nature        : human/vision transcription of a photograph. Not a machine capture.
+Window shown  : kernel time 21.4 s .. 35.227 s (the visible last screenful)
+Serial / IMEI : not visible in this photo
+================================================================================
+
+CORRECTION LOG (first pass misreads, corrected on re-crop)
+--------------------------------------------------------------------------------
+  1st read        -> corrected      what it was
+  94.005706       -> 35.005076      erofs (device loop3) mount; the leading digit was
+                                    cut by the crop, it is 35 not 94
+  81940           -> 83480         loop0 capacity
+  126210          -> 126216        loop3 capacity
+  1701            -> 1704          loop4 capacity
+  74522e2e-84fa-5e4b-a13e-90e3a4420250
+                  -> 7d1522e1-9dfa-5edb-a43e-98e3a4d20250
+                                    four EXT4-fs lines; the low-res read was wrong,
+                                    the corrected value matches the payload s_uuid
+                                    parsed on the host byte for byte
+  Lesson: any 5-6 digit field or a UUID must be re-cropped at high zoom before use.
+                                    Both errors would have produced a wrong conclusion
+                                    (a fictitious 60 s stall, and a wrong loop map).
+
+
+=== EARLY INIT / FIRST STAGE REGION (visible window top) =====================
+21.4107   qcom_rpmh ... rpmh-controller: sync_state() pending due to ...
+21.52     qcom_rpmh-regulator ... sync_state() pending ...
+21.5x     (repeated rpmh / clock-controller sync_state lines)
+23.4x     SELinux: permission watch_mount in class file not defined in policy
+23.4x     SELinux: permission watch_mount in class dir not defined in policy
+23.5x     SELinux: permission watch_mount in class fifo_file not defined in policy
+23.4x     audit: type=1400 ... avc: denied { read } ...            (property reads)
+
+=== SECOND STAGE START =======================================================
+~23.79    init: init second stage started!
+24.3x     SELinux: Loaded file context from: /system/etc/selinux/plat_file_contexts
+24.3x-    SELinux: Loaded file context from: /system_ext/etc/selinux/...
+25.10     SELinux: Loaded file context from: /vendor/etc/selinux/vendor_file_contexts
+          (policy capability lines follow)
+
+=== PROPERTY / FILE CONTEXT PHASE  (~25.4 .. 30.3) ===========================
+          SELinux: Loaded file context from: /system/etc/selinux/plat_file_contexts
+          SELinux: Loaded file context from: /system_ext/etc/selinux/...
+          SELinux: Loaded file context from: /product/etc/selinux/...
+          SELinux: Loaded file context from: /vendor/etc/selinux/...
+25.819    init: (libfstab) Using Android DT directory /proc/device-tree/firmware/android
+25.79     init: Can't set ro.boot.boot device to ... (property already set)
+25.91     init: Overriding previous property 'ro.cp.system....'
+26.0x     init: do not have permissions to set 'ro.odm.secure' ...
+26.0 -    a dense block of avc denials, scontext=u:r:vendor_init:s0,
+26.5      tclass=property_service, mostly { read } on vendor properties
+26.7      init: /vendor/etc/init/hw/debug.rc: 7: ParseTriggers() failed:
+          unexported property trigger found: ro.rndude
+26.8      init: Ignoring duplicate trigger ...
+28.0x     init: Ignoring duplicate trigger ...
+29.4x     init: Parsing /vendor/etc/init/...   (vendor rc parsing)
+29.5x     init: Parsing /vendor/etc/init/init.qti.display_boot.rc ...
+30.32     init: cgroup: unknown subsys name 'schedtune'
+31.26     ueventd: ueventd started!
+31.26-    sepolicy: Loaded file context from: /system/etc/selinux/plat_file_contexts
+31.32     (and /system_ext, /product, /vendor file_contexts)
+31.34     ueventd: Parsing /vendor/etc/ueventd.rc ...
+31.46     ueventd: Added '/vendor/etc/ueventd.rc' to import list
+31.47     ueventd: Parsing /vendor/etc/ueventd.rc ...
+31.62     ueventd: Parsing /vendor/etc/ueventd.rc ...
+
+=== APEXD-BOOTSTRAP ==========================================================
+31.75     apexd-bootstrap: Scanning /system/apex for pre-installed APEXes
+31.770    apexd-bootstrap: Found pre-installed APEX /system/apex/com.android.adbd.capex
+31.771    apexd-bootstrap: Found pre-installed APEX /system/apex/com.android.devicelock.apex
+31.79     apexd-bootstrap: Found pre-installed APEX /system/apex/com.android.healthfitness.apex
+31.8-     apexd-bootstrap: Found pre-installed APEX ... webapp.capex
+33.8x     apexd-bootstrap: Found pre-installed APEX ... ipsec.capex
+33.80     apexd-bootstrap: Found pre-installed APEX ... compos.apex
+33.80     apexd-bootstrap: Found pre-installed APEX ... libcavbcast.apex   (name uncertain)
+
+=== AVC BLOCK: writer denied on /dev/kmsg =====================================
+33.915    audit: type=1400 audit(33.915:160): avc: denied { write }
+          for pid=75 comm="apexd" name="/dev/kmsg" dev="tmpfs"
+          scontext=u:r:apexd:s0 tcontext=u:object_r:device:s0
+          tclass=chr_file permissive=0
+33.955-   audit: type=1400 audit(33.955:161 .. 34.019:168): the same denial,
+34.019    seven more times, same pid/comm/name/scontext/tcontext
+
+=== LOOP DEVICES AND PAYLOAD MOUNTS =========================================
+34.723621 ] [274] loop0: detected capacity change from 0 to 83480
+34.727119 ] [271] loop1: detected capacity change from 0 to 225960
+34.727123 ] [??]  loop3: detected capacity change from 0 to 126216
+34.727150 ] [275] loop2: detected capacity change from 0 to 24680
+34.72xxxx ] [276] loop4: detected capacity change from 0 to 1704
+
+34.916190 ] [271] EXT4-fs (loop1): mounted filesystem
+                  7d1522e1-9dfa-5edb-a43e-98e3a4d20250 r/w without journal.
+                  Quota mode: none.
+35.005076 ] [273] erofs (device loop3): mounted with root inode @ nid 39.
+35.136336 ] [274] EXT4-fs (loop0): mounted filesystem
+                  7d1522e1-9dfa-5edb-a43e-98e3a4d20250 r/w without journal.
+                  Quota mode: none.
+35.150541 ] [275] EXT4-fs (loop4): mounted filesystem
+                  7d1522e1-9dfa-5edb-a43e-98e3a4d20250 r/w without journal.
+                  Quota mode: none.
+35.227320 ] [272] EXT4-fs (loop2): mounted filesystem
+                  7d1522e1-9dfa-5edb-a43e-98e3a4d20250 r/w without journal.
+                  Quota mode: none.
+
+=== END OF SCREEN ============================================================
+35.227320 is the LAST line. Nothing follows it. The screen was unchanged when the
+photo was taken at 17:55:32, i.e. roughly 2 minutes 40 s after the reboot command
+and about 2.5 minutes after the content above was printed.
+
+=== WHAT IS NOT IN THIS WINDOW ================================================
+  * No "DBYDIAG_BEFORE_APEXD_BOOTSTRAP" marker (injected at init.rc line 90)
+  * No "DBYDIAG_AFTER_APEXD_BOOTSTRAP_CFG" marker (line 94; would only appear if
+    apexd-bootstrap had returned, which it did not)
+  * No "output lines suppressed due to ratelimiting" notice anywhere in the window
+  * No "init: Command 'exec_start apexd-bootstrap' action=... returned"
+  * No "Failed to mount" / "Formatting" for /metadata
+  * No zygote, no surfaceflinger, no system_server, no vold

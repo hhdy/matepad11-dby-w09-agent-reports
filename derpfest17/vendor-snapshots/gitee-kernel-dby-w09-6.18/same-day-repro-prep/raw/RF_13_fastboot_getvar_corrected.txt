@@ -1,0 +1,43 @@
+### 2026-11-30T05:06:07.380163Z  FASTBOOT GETVAR PARSED (NO writes)
+fastboot getvar product -> rc=0
+product: kona
+Finished. Total time: 0.002s
+fastboot getvar unlocked -> rc=0
+unlocked: yes
+Finished. Total time: 0.001s
+fastboot getvar secure -> rc=0
+secure: yes
+Finished. Total time: 0.002s
+fastboot getvar is-userspace -> rc=0
+is-userspace: no
+Finished. Total time: 0.002s
+fastboot getvar partition-size:super -> rc=0
+partition-size:super:  0x1CA800000
+Finished. Total time: 0.002s
+fastboot getvar partition-size:boot -> rc=0
+partition-size:boot:  0x6000000
+Finished. Total time: 0.002s
+fastboot getvar partition-size:ramdisk -> rc=0
+partition-size:ramdisk:  0x200000
+Finished. Total time: 0.002s
+fastboot getvar partition-size:dtbo -> rc=0
+partition-size:dtbo:  0x1800000
+Finished. Total time: 0.005s
+--- parsed ---
+product = kona
+unlocked = yes
+secure = yes
+is-userspace = no
+partition-size:super = 0x1CA800000
+partition-size:boot = 0x6000000
+partition-size:ramdisk = 0x200000
+partition-size:dtbo = 0x1800000
+--- gate ---
+unlocked expected=yes actual=yes PASS
+is-userspace expected=no actual=no PASS
+partition-size:super expected=7692353536 actual=7692353536 PASS
+partition-size:boot expected=100663296 actual=100663296 PASS
+partition-size:ramdisk expected=2097152 actual=2097152 PASS
+partition-size:dtbo expected=25165824 actual=25165824 PASS
+product=kona secure=yes (recorded)
+GETVAR_GATE=PASS

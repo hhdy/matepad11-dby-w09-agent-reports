@@ -1,0 +1,67 @@
+#### VENDOR apex ####
+  .                                              type=2 size=64
+  ..                                             type=2 size=442
+  com.android.vndk.v30.apex                      type=1 size=115806170
+
+#### vendor v30 apex identity ####
+  /apex/com.android.vndk.v30.apex size=12 sha256=b5dafe8fd4c665def9fcbee45f9a1c5afe58374e601599239fb189ee5778455b
+  head16=5b434f4d505245535345445d
+   contains apex_manifest.pb     False
+   contains AndroidManifest.xml  False
+   contains apex_payload.img     False
+
+#### system build.prop full vndk/api keys ####
+  ro.system.build.fingerprint=Android/generic_system/generic:17/CP2A.260605.012/15430684:user/release-keys
+  ro.treble.enabled=true
+  ro.llndk.api_level=202604
+
+#### vendor/default.prop + vendor/etc/build.prop ####
+  -- /default.prop (905 B) --
+     ro.vndk.version=30
+     ro.adb.secure=0
+     ro.oem_unlock_supported=1
+     ro.zygote=zygote64_32
+     ro.logd.size.stats=64K
+     persist.sys.usb.config=manufacture,adb
+     ro.logd.kernel=true
+     audio.offload.disable=1
+     ro.factorytest=0
+     ro.surface_flinger.has_wide_color_display=true
+     ro.surface_flinger.has_HDR_display=true
+     ro.surface_flinger.use_color_management=true
+     ro.surface_flinger.wcg_composition_dataspace=143261696
+     ro.surface_flinger.protected_contents=true
+     ro.surface_flinger.set_touch_timer_ms=200
+     ro.surface_flinger.force_hwc_copy_for_virtual_displays=true
+     ro.bionic.arch=arm64
+     ro.bionic.cpu_variant=generic
+     ro.bionic.2nd_arch=arm
+     ro.bionic.2nd_cpu_variant=cortex-a9
+     persist.sys.dalvik.vm.lib.2=libart.so
+     dalvik.vm.isa.arm64.variant=generic
+     dalvik.vm.isa.arm64.features=default
+     dalvik.vm.isa.arm.variant=cortex-a9
+     dalvik.vm.isa.arm.features=default
+     ro.minui.pixel_format=RGBX_8888
+  MISSING /etc/build.prop
+  -- /build.prop [LZ4 compressed erofs extent, 12715 B] --
+
+#### odm props ####
+  MISSING /build.prop
+  -- /etc/build.prop (30 B) --
+     ro.product.first_api_level=29
+
+#### linker inputs under /system/etc ####
+  PRESENT /system/etc/llndk.libraries.txt            521 B sha256=59fc39f70089e5c1bcaa3374
+     'libEGL.so\nlibGLESv1_CM.so\nlibGLESv2.so\nlibGLESv3.so\nlibRS.so\nlibandroid_net.so\nlibapexsupport.so\nlibavf.so\nlibbinder_ndk.so\nlibc.so\nlibcamera_metadata.so\nlibcgrouprc.so\nlibclang_rt.asan-aarch64-android.so\nlibclang_rt.asan-arm-android.so\nlibclang_rt.hwasan-aarch64-android.so\nlibcom.android.tethering.connectivity_native.so\nlibdl.so\nlibft2.so\nliblog.so\nlibm.so\nlibmediandk.so\nlibnativewindow.so\nlibneu'
+  PRESENT /system/etc/linker.config.pb               1687 B sha256=8535a6f2c0572636c781ae87
+  MISSING /system/etc/vndkcore.libraries.txt        
+  MISSING /system/etc/vndkprivate.libraries.txt     
+  MISSING /system/etc/vndksp.libraries.txt          
+
+#### system/bin/linkerconfig + init ELF build-id ####
+  MISSING /system/bin/linkerconfig
+  /system/bin/init                 2596864 B build_id=NO_BUILD_ID
+  MISSING /system/bin/aconfigd
+  /system/bin/apexd                1077248 B build_id=NO_BUILD_ID
+  /system/bin/servicemanager        110592 B build_id=NO_BUILD_ID

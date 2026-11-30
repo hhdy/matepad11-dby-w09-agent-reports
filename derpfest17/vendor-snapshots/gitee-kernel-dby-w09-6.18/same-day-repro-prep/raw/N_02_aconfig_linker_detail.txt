@@ -1,0 +1,94 @@
+== /system/etc/aconfig four-file set ==
+  package.map  size=10683   sha256=7ffccfb76f514714bf1812e720f28da8c05d3355f1dc845258200eb32fafae76
+      magic=02000000 namelen=6 name=b'system'  next8=00bb290000b40000
+  flag.map     size=114706  sha256=4e6fdc0708e0106f6df11a53f58d1a03f7d02e36e5e864411538b91d93f4474f
+      magic=02000000 namelen=6 name=b'system'  next8=0112c00100b00700
+  flag.val     size=1995    sha256=779e88d585b3f45853f4abe1ceaafeee939a07b82a40cef12b9c7865bf846ab8
+      magic=02000000 namelen=6 name=b'system'  next8=02cb070000b00700
+  flag.info    size=1995    sha256=75aed977b03540ccf15e81099df262b75ef30f088b00d254be11b76839e4fb10
+      magic=02000000 namelen=6 name=b'system'  next8=03cb070000b00700
+
+== /system/system_ext/etc/aconfig ==
+  .                size=4096
+  ..               size=4096
+  flag.info        size=179
+  flag.map         size=8410
+  flag.val         size=179
+  package.map      size=656
+
+== linker.config.pb strings ==
+  b'\x1a\x12libaptX_encoder.so\x1a\x14libaptXHD_encoder.so\x1a\tlibEGL.so\x1a\x0clibGLESv2.so\x1a\x17heapprofd_client_api.so\x1a\tlibEGL.so\x1a\x0flibGLESv1_CM.so\x1a\x0clibGLESv2.so\x1a\x0clibGLESv3.so\x1a\x08libRS.so\x1a\x0clibaaudio.so\x1a\x0flibadbd_auth.so\x1a\rlibadbd_f'
+  strings: ['libaptX_encoder.so', 'libaptXHD_encoder.so', 'libEGL.so', 'libGLESv2.so', 'heapprofd_client_api.so', 'libEGL.so', 'libGLESv1_CM.so', 'libGLESv2.so', 'libGLESv3.so', 'libRS.so', 'libaaudio.so', 'libadbd_auth.so', 'libadbd_fs.so', 'libandroid.so', 'libandroid_net.so', 'libapexsupport.so', 'libartpalette-system.so', 'libbinder_ndk.so', 'libbinder_rpc_unstable.so', 'libc.so', 'libcamera_metadata.so', 'libcgrouprc.so', '#libclang_rt.asan-aarch64-android.so', 'libclang_rt.asan-arm-android.so', '%libclang_rt.hwasan-aarch64-android.so', 'libdl.so', 'libdl_android.so', 'libft2.so', 'libincident.so', 'libjnigraphics.so', 'liblog.so', 'libm.so', 'libmediametrics.so', 'libmediandk.so', 'libnativewindow.so', ' libneuralnetworks_packageinfo.so', 'libnpumanager.so', 'libselinux.so', 'libsync.so', 'libvendorsupport.so']
+
+== llndk.libraries.txt full ==
+libEGL.so
+libGLESv1_CM.so
+libGLESv2.so
+libGLESv3.so
+libRS.so
+libandroid_net.so
+libapexsupport.so
+libavf.so
+libbinder_ndk.so
+libc.so
+libcamera_metadata.so
+libcgrouprc.so
+libclang_rt.asan-aarch64-android.so
+libclang_rt.asan-arm-android.so
+libclang_rt.hwasan-aarch64-android.so
+libcom.android.tethering.connectivity_native.so
+libdl.so
+libft2.so
+liblog.so
+libm.so
+libmediandk.so
+libnativewindow.so
+libneuralnetworks.so
+libnpumanager.so
+libselinux.so
+libsync.so
+libvendorsupport.so
+libvndksupport.so
+libvulkan.so
+libwrapfd.so
+
+
+== init.rc / system init refs ==
+  -- /system/etc/init/hw/init.rc (56559 B, 1320 lines) --
+     import /system/etc/init/hw/init.${ro.zygote}.rc
+     # app mem cgroups, used by activity manager, lmkd and zygote
+     mkdir /linkerconfig/bootstrap 0755
+     mkdir /linkerconfig/default 0755
+     write /linkerconfig/bootstrap/ld.config.txt \#
+     write /linkerconfig/default/ld.config.txt \#
+     chmod 644 /linkerconfig/bootstrap/ld.config.txt
+     chmod 644 /linkerconfig/default/ld.config.txt
+     mount none /linkerconfig/bootstrap /linkerconfig bind rec
+     # Fix permissions before apexd reads /metadata
+     # Run apexd-bootstrap so that APEXes that provide critical libraries
+     exec_start apexd-bootstrap
+     import /system/etc/init/hw/init.boringssl.${ro.zygote}.rc
+     # Now we can start zygote.
+     trigger zygote-start
+     # Make sure that apexd is started in the default namespace
+     # and start apexd
+     # before starting apexd.
+     # /data/apex is now available. Start apexd to scan and activate APEXes.
+     # To handle userspace reboots, make sure that apexd is started cleanly here
+     # (set apexd.status="") and that it is restarted if it's already running.
+     setprop apexd.status ""
+     restart apexd
+     mkdir /data/misc/apexdata 0711 root root
+     wait_for_prop apexd.status activated
+     start system_aconfigd_socket_service
+     exec_start mainline_aconfigd_init
+     start mainline_aconfigd_socket_service
+     # Allow apexd to snapshot and restore device encrypted apex data in the case
+     # completed and apexd.status becomes "ready".
+     exec_start apexd-snapshotde
+     # to start-zygote in device's init.rc to unblock zygote start.
+     on zygote-start
+     start zygote
+     start zygote_secondary
+     # runtime, like per-SKU settings or sysprops. The service runs before apexd
+  -- /system/etc/init/hw/init.usb.rc (5763 B, 136 lines) --

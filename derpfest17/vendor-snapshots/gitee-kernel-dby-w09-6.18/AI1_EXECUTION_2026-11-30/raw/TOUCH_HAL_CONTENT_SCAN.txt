@@ -1,0 +1,38 @@
+### CONTENT-LEVEL TOUCH FIRMWARE SCAN (vendor AFE HAL, NT36523_THP_BIN marker)
+generated=2026-11-30T14:53:04Z
+
+--- candidate HAL libs in extracted vendor ---
+-rw-r--r-- 1 kerneldev kerneldev  624352 Sep 13 20:20 /tmp/vendor_x/lib64/libafehalW2599Z1100.so
+-rw-r--r-- 1 kerneldev kerneldev  624352 Sep 13 20:20 /tmp/vendor_x/lib64/libafehalW2599Z1300.so
+-rw-r--r-- 1 kerneldev kerneldev  624352 Sep 13 20:20 /tmp/vendor_x/lib64/libafehalW2599Z2700.so
+-rw-r--r-- 1 kerneldev kerneldev  722400 Sep 13 20:20 /tmp/vendor_x/lib64/libafehalW259AX1100.so
+-rw-r--r-- 1 kerneldev kerneldev  252576 Sep 13 20:20 /tmp/vendor_x/lib64/libafehalW295AI1500.so
+-rw-r--r-- 1 kerneldev kerneldev  280928 Sep 13 20:20 /tmp/vendor_x/lib64/libafehalW295AI1501.so
+-rw-r--r-- 1 kerneldev kerneldev 1138432 Sep 13 20:20 /tmp/vendor_x/lib64/libafehalW358AX1100.so
+-rw-r--r-- 1 kerneldev kerneldev 1138432 Sep 13 20:20 /tmp/vendor_x/lib64/libafehalW358AX1300.so
+
+--- grep -c marker per lib ---
+libafehalW2599Z1100.so  bytes=624352  marker_lines=1  sha256=d0635489e5638ca7b855463dbdb6ea1b50b79e965c7e596d35e7d1b2ef938045
+libafehalW2599Z1300.so  bytes=624352  marker_lines=1  sha256=226cfbb977c443404ad77237db4aa619a3a61b985bf4f239404e58a5c7a7cf07
+libafehalW2599Z2700.so  bytes=624352  marker_lines=1  sha256=4d3e05edc9a69769e1af20e1560ff88458229898191d90f33bd90d6eaff17bb0
+libafehalW259AX1100.so  bytes=722400  marker_lines=0  sha256=839de8e0d6c211aac448b2b94dc1a0df82c041105661b27ef1a054044eb4668b
+libafehalW295AI1500.so  bytes=252576  marker_lines=0  sha256=609de33dc23575a69966f46e6fa7c269808e344286050a394c86d1079c1652a1
+libafehalW295AI1501.so  bytes=280928  marker_lines=0  sha256=8120ebec0d545c480631f93d3f2048ab1250c4dd867edfb99f67bb711490e297
+libafehalW358AX1100.so  bytes=1138432  marker_lines=0  sha256=3909d3c8e0f2bef89ca451086d8513da3c13157baa83251a46f5d70b4f6f53ce
+libafehalW358AX1300.so  bytes=1138432  marker_lines=0  sha256=47c17cf470141093dbd078f822bc98b140a17e5ed328022e7bd63a6d9f43ae99
+
+--- all strings containing NT36523 or THP in vendor_x ---
+/tmp/vendor_x/lib64/libafehalW2599Z1100.so
+/tmp/vendor_x/lib64/libafehalW2599Z2700.so
+/tmp/vendor_x/lib64/libafehalW2599Z1300.so
+
+--- strings around marker in Z1300 ---
+8:NT36523_THP_BIN
+9:NT36523_THP_BIN_LEN
+10:NT36523_THP_CHECKSUM
+1161:THP_STATE_CLOSED
+1162:THP_STATE_PREWORKING
+1163:THP_STATE_WORKING
+1164:THP_STATE_STANDBY
+
+--- does any standalone .bin already exist in vendor? ---

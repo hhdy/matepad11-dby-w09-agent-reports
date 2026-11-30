@@ -1,0 +1,336 @@
+### POLL AFTER STOCK BOOT RESTORE  t0=2026-11-30 22:45:47     epoch=1796049947
+t+0s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+0s :  
+t+3s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+3s :  
+t+7s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+7s :  
+t+10s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+10s :  
+t+13s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+13s :  
+t+16s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+16s :  
+t+20s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+20s :  
+t+23s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+23s :  
+t+26s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+26s :  
+t+30s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+30s :  
+t+33s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+33s :  
+t+36s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+36s :  
+t+40s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+40s :  
+t+43s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+43s :  
+t+46s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+46s :  
+t+49s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+49s :  
+t+53s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+53s :  
+t+56s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+56s :  
+t+59s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+59s :  
+t+62s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+62s :  
+t+66s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+66s :  
+t+69s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+69s :  
+t+72s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+72s :  
+t+76s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+76s :  
+t+79s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+79s :  
+t+82s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+82s :  
+t+85s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+85s :  
+t+89s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+89s :  
+t+92s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+92s :  
+t+95s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+95s :  
+t+98s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+98s :  
+t+102s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+102s :  
+t+105s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+105s :  
+t+108s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+108s :  
+t+111s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+111s :  
+t+115s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+115s :  
+t+118s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+118s :  
+t+121s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+121s :  
+t+124s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+124s :  
+t+128s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+128s :  
+t+131s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+131s :  
+t+134s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+134s :  
+t+137s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+137s :  
+t+141s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+141s :  
+t+144s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+144s :  
+t+147s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+147s :  
+t+150s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+150s :  
+t+154s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+154s :  
+t+157s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+157s :  
+FASTBOOT_PRESENT  t+157s : W3VBB21724204537	 fastboot 
+t+160s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+160s :  
+FASTBOOT_PRESENT  t+160s : W3VBB21724204537	 fastboot 
+t+163s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+163s :  
+FASTBOOT_PRESENT  t+163s : W3VBB21724204537	 fastboot 
+t+167s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+167s :  
+FASTBOOT_PRESENT  t+167s : W3VBB21724204537	 fastboot 
+t+170s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+170s :  
+FASTBOOT_PRESENT  t+170s : W3VBB21724204537	 fastboot 
+t+173s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+173s :  
+FASTBOOT_PRESENT  t+173s : W3VBB21724204537	 fastboot 
+t+176s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+176s :  
+FASTBOOT_PRESENT  t+176s : W3VBB21724204537	 fastboot 
+t+180s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+180s :  
+FASTBOOT_PRESENT  t+180s : W3VBB21724204537	 fastboot 
+t+183s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+183s :  
+FASTBOOT_PRESENT  t+183s : W3VBB21724204537	 fastboot 
+t+186s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+186s :  
+FASTBOOT_PRESENT  t+186s : W3VBB21724204537	 fastboot 
+t+189s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+189s :  
+FASTBOOT_PRESENT  t+189s : W3VBB21724204537	 fastboot 
+t+193s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+193s :  
+FASTBOOT_PRESENT  t+193s : W3VBB21724204537	 fastboot 
+t+196s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+196s :  
+FASTBOOT_PRESENT  t+196s : W3VBB21724204537	 fastboot 
+t+199s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+199s :  
+FASTBOOT_PRESENT  t+199s : W3VBB21724204537	 fastboot 
+t+202s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+202s :  
+FASTBOOT_PRESENT  t+202s : W3VBB21724204537	 fastboot 
+t+206s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+206s :  
+FASTBOOT_PRESENT  t+206s : W3VBB21724204537	 fastboot 
+t+209s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+209s :  
+FASTBOOT_PRESENT  t+209s : W3VBB21724204537	 fastboot 
+t+212s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+212s :  
+FASTBOOT_PRESENT  t+212s : W3VBB21724204537	 fastboot 
+t+216s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+216s :  
+FASTBOOT_PRESENT  t+216s : W3VBB21724204537	 fastboot 
+t+219s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+219s :  
+FASTBOOT_PRESENT  t+219s : W3VBB21724204537	 fastboot 
+t+222s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+222s :  
+FASTBOOT_PRESENT  t+222s : W3VBB21724204537	 fastboot 
+t+226s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+226s :  
+FASTBOOT_PRESENT  t+226s : W3VBB21724204537	 fastboot 
+t+229s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+229s :  
+FASTBOOT_PRESENT  t+229s : W3VBB21724204537	 fastboot 
+t+232s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+232s :  
+FASTBOOT_PRESENT  t+232s : W3VBB21724204537	 fastboot 
+t+235s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+235s :  
+FASTBOOT_PRESENT  t+235s : W3VBB21724204537	 fastboot 
+t+239s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+239s :  
+FASTBOOT_PRESENT  t+239s : W3VBB21724204537	 fastboot 
+t+242s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+242s :  
+FASTBOOT_PRESENT  t+242s : W3VBB21724204537	 fastboot 
+t+245s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+245s :  
+FASTBOOT_PRESENT  t+245s : W3VBB21724204537	 fastboot 
+t+249s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+249s :  
+FASTBOOT_PRESENT  t+249s : W3VBB21724204537	 fastboot 
+t+252s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+252s :  
+FASTBOOT_PRESENT  t+252s : W3VBB21724204537	 fastboot 
+t+255s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+255s :  
+FASTBOOT_PRESENT  t+255s : W3VBB21724204537	 fastboot 
+t+258s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+258s :  
+FASTBOOT_PRESENT  t+258s : W3VBB21724204537	 fastboot 
+t+262s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+262s :  
+FASTBOOT_PRESENT  t+262s : W3VBB21724204537	 fastboot 
+t+265s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+265s :  
+FASTBOOT_PRESENT  t+265s : W3VBB21724204537	 fastboot 
+t+268s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+268s :  
+FASTBOOT_PRESENT  t+268s : W3VBB21724204537	 fastboot 
+t+271s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+271s :  
+FASTBOOT_PRESENT  t+271s : W3VBB21724204537	 fastboot 
+t+275s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+275s :  
+FASTBOOT_PRESENT  t+275s : W3VBB21724204537	 fastboot 
+t+278s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+278s :  
+FASTBOOT_PRESENT  t+278s : W3VBB21724204537	 fastboot 
+t+281s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+281s :  
+FASTBOOT_PRESENT  t+281s : W3VBB21724204537	 fastboot 
+t+285s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+285s :  
+FASTBOOT_PRESENT  t+285s : W3VBB21724204537	 fastboot 
+t+288s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+288s :  
+FASTBOOT_PRESENT  t+288s : W3VBB21724204537	 fastboot 
+t+291s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+291s :  
+FASTBOOT_PRESENT  t+291s : W3VBB21724204537	 fastboot 
+t+294s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+294s :  
+FASTBOOT_PRESENT  t+294s : W3VBB21724204537	 fastboot 
+t+298s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+298s :  
+FASTBOOT_PRESENT  t+298s : W3VBB21724204537	 fastboot 
+t+301s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+301s :  
+FASTBOOT_PRESENT  t+301s : W3VBB21724204537	 fastboot 
+t+304s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+304s :  
+FASTBOOT_PRESENT  t+304s : W3VBB21724204537	 fastboot 
+t+307s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+307s :  
+FASTBOOT_PRESENT  t+307s : W3VBB21724204537	 fastboot 
+t+311s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+311s :  
+FASTBOOT_PRESENT  t+311s : W3VBB21724204537	 fastboot 
+t+314s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+314s :  
+FASTBOOT_PRESENT  t+314s : W3VBB21724204537	 fastboot 
+t+317s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+317s :  
+FASTBOOT_PRESENT  t+317s : W3VBB21724204537	 fastboot 
+t+321s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+321s :  
+FASTBOOT_PRESENT  t+321s : W3VBB21724204537	 fastboot 
+t+324s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+324s :  
+FASTBOOT_PRESENT  t+324s : W3VBB21724204537	 fastboot 
+t+327s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+327s :  
+FASTBOOT_PRESENT  t+327s : W3VBB21724204537	 fastboot 
+t+330s adb=[ ] fastboot=[W3VBB21724204537	 fastboot ]
+ADB_ENUMERATED t+330s :  
+FASTBOOT_PRESENT  t+330s : W3VBB21724204537	 fastboot 
+t+334s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+334s :  
+t+337s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+337s :  
+t+340s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+340s :  
+t+344s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+344s :  
+t+347s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+347s :  
+t+350s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+350s :  
+t+353s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+353s :  
+t+356s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+356s :  
+t+360s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+360s :  
+t+363s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+363s :  
+t+366s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+366s :  
+t+369s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+369s :  
+t+373s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+373s :  
+t+376s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+376s :  
+t+379s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+379s :  
+t+382s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+382s :  
+t+386s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+386s :  
+t+389s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+389s :  
+t+392s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+392s :  
+t+395s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+395s :  
+t+399s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+399s :  
+t+402s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+402s :  
+t+405s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+405s :  
+t+408s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+408s :  
+t+412s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+412s :  
+t+415s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+415s :  
+t+418s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+418s :  
+t+421s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+421s :  
+t+425s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+425s :  
+t+428s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+428s :  
+t+431s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+431s :  
+t+435s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+435s :  
+t+438s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+438s :  
+t+441s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+441s :  
+t+444s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+444s :  
+t+448s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+448s :  
+t+451s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+451s :  
+t+454s adb=[ ] fastboot=[]
+ADB_ENUMERATED t+454s :  
+SCRIPT_END_EPOCH=1796050405

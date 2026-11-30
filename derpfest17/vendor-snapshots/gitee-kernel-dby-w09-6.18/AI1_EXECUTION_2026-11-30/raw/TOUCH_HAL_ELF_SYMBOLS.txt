@@ -1,0 +1,87 @@
+############ libafehalW2599 ############ Z1300
+### ELF SYMBOL ANALYSIS: libafehalW2599Z1300.so
+bytes = 624352
+
+section                type       addr         offset       size
+--------------------------------------------------------------------------------
+.dynsym                11         0x6d0        0x6d0        4272
+.dynstr                3          0x1780       0x1780       3143
+.rela.dyn              4          0x2550       0x2550       936
+.text                  1          0x3190       0x3190       160152
+.rodata                1          0x2a330      0x2a330      439591
+.data                  1          0xa8000      0x98000      56
+
+-- .dynsym (178 entries) --
+  name=NT36523_THP_BIN              bind=1 type=1 shndx=11     value=0x2a6a4      size=196608
+      -> defined in section '.rodata' (addr 0x2a330 off 0x2a330 size 439591)
+      -> file offset 0x2a6a4 ; first 32 bytes: 0002000000000000b7470100002002000000020047bc000015c4ddc98d91fa48
+  name=NT36523_THP_CHECKSUM         bind=1 type=1 shndx=11     value=0x2a6a0      size=4
+      -> defined in section '.rodata' (addr 0x2a330 off 0x2a330 size 439591)
+      -> file offset 0x2a6a0 ; first 32 bytes: b89befc10002000000000000b7470100002002000000020047bc000015c4ddc9
+  name=NT36523_THP_BIN_LEN          bind=1 type=1 shndx=11     value=0x5a6a4      size=4
+      -> defined in section '.rodata' (addr 0x2a330 off 0x2a330 size 439591)
+      -> file offset 0x5a6a4 ; first 32 bytes: 0000030032000000320000003200000032000000320000003200000002000000
+
+-- .symtab: absent
+-- offsets of marker strings in raw file --
+  offset=0x17db     section=.dynstr
+  offset=0x17eb     section=.dynstr
+
+############ libafehalW2599 ############ Z1100
+### ELF SYMBOL ANALYSIS: libafehalW2599Z1100.so
+bytes = 624352
+
+section                type       addr         offset       size
+--------------------------------------------------------------------------------
+.dynsym                11         0x6d0        0x6d0        4272
+.dynstr                3          0x1780       0x1780       3143
+.rela.dyn              4          0x2550       0x2550       936
+.text                  1          0x3190       0x3190       160152
+.rodata                1          0x2a330      0x2a330      439591
+.data                  1          0xa8000      0x98000      56
+
+-- .dynsym (178 entries) --
+  name=NT36523_THP_BIN              bind=1 type=1 shndx=11     value=0x2a6a4      size=196608
+      -> defined in section '.rodata' (addr 0x2a330 off 0x2a330 size 439591)
+      -> file offset 0x2a6a4 ; first 32 bytes: 0002000000000000ab460100002002000000020047bc0000e2478642e78e7145
+  name=NT36523_THP_CHECKSUM         bind=1 type=1 shndx=11     value=0x2a6a0      size=4
+      -> defined in section '.rodata' (addr 0x2a330 off 0x2a330 size 439591)
+      -> file offset 0x2a6a0 ; first 32 bytes: f84ef3680002000000000000ab460100002002000000020047bc0000e2478642
+  name=NT36523_THP_BIN_LEN          bind=1 type=1 shndx=11     value=0x5a6a4      size=4
+      -> defined in section '.rodata' (addr 0x2a330 off 0x2a330 size 439591)
+      -> file offset 0x5a6a4 ; first 32 bytes: 0000030032000000320000003200000032000000320000003200000002000000
+
+-- .symtab: absent
+-- offsets of marker strings in raw file --
+  offset=0x17db     section=.dynstr
+  offset=0x17eb     section=.dynstr
+
+############ libafehalW2599 ############ Z2700
+### ELF SYMBOL ANALYSIS: libafehalW2599Z2700.so
+bytes = 624352
+
+section                type       addr         offset       size
+--------------------------------------------------------------------------------
+.dynsym                11         0x6d0        0x6d0        4272
+.dynstr                3          0x1780       0x1780       3143
+.rela.dyn              4          0x2550       0x2550       936
+.text                  1          0x3190       0x3190       159948
+.rodata                1          0x2a260      0x2a260      439591
+.data                  1          0xa8000      0x98000      52
+
+-- .dynsym (178 entries) --
+  name=NT36523_THP_BIN              bind=1 type=1 shndx=11     value=0x2a5d4      size=196608
+      -> defined in section '.rodata' (addr 0x2a260 off 0x2a260 size 439591)
+      -> file offset 0x2a5d4 ; first 32 bytes: 000200000000000047450100002002000000020047bc000043d9f018dbd674b6
+  name=NT36523_THP_CHECKSUM         bind=1 type=1 shndx=11     value=0x2a5d0      size=4
+      -> defined in section '.rodata' (addr 0x2a260 off 0x2a260 size 439591)
+      -> file offset 0x2a5d0 ; first 32 bytes: 3b71032b000200000000000047450100002002000000020047bc000043d9f018
+  name=NT36523_THP_BIN_LEN          bind=1 type=1 shndx=11     value=0x5a5d4      size=4
+      -> defined in section '.rodata' (addr 0x2a260 off 0x2a260 size 439591)
+      -> file offset 0x5a5d4 ; first 32 bytes: 0000030032000000320000003200000032000000320000003200000002000000
+
+-- .symtab: absent
+-- offsets of marker strings in raw file --
+  offset=0x17db     section=.dynstr
+  offset=0x17eb     section=.dynstr
+

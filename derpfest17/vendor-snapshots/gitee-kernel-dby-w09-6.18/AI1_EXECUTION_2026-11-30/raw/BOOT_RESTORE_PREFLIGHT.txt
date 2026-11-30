@@ -1,0 +1,52 @@
+### BOOT RESTORE PREFLIGHT 2026-11-30 22:28:49    
+--- fastboot devices ---
+W3VBB21724204537	 fastboot
+--- getvar product ---
+product: kona
+Finished. Total time: 0.002s
+--- getvar partition-size:boot ---
+partition-size:boot:  0x6000000
+Finished. Total time: 0.002s
+--- getvar partition-type:boot ---
+partition-type:boot: raw
+Finished. Total time: 0.002s
+--- getvar current-slot ---
+getvar:current-slot                                FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+--- getvar serialno ---
+getvar:serialno                                    FAILED (remote: 'unknown command')
+Finished. Total time: 0.001s
+--- getvar is-userspace ---
+getvar:is-userspace                                FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+--- getvar hw-revision ---
+getvar:hw-revision                                 FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+--- getvar device-unlocked ---
+getvar:device-unlocked                             FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+--- getvar slot-count ---
+getvar:slot-count                                  FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+--- getvar secure ---
+getvar:secure                                      FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+--- getvar all ---
+getvar:all                                         FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.002s
+--- oem device-info ---
+FAILED (remote: 'unknown command')
+fastboot: error: Command failed
+--- getvar max-download-size ---
+getvar:max-download-size                           FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.004s
+--- devices ---
+W3VBB21724204537	 fastboot
+--- getvar partition-size:boot (again) ---
+getvar:partition-size:boot                         FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.003s
+--- post-recovery vars t=22:30:53 ---
+product                product: kona
+max-download-size      getvar:max-download-size                           FAILED (remote: 'GetVar Variable Not found')
+partition-size:boot    getvar:partition-size:boot                         FAILED (remote: 'GetVar Variable Not found')
+partition-type:boot    getvar:partition-type:boot                         FAILED (remote: 'GetVar Variable Not found')

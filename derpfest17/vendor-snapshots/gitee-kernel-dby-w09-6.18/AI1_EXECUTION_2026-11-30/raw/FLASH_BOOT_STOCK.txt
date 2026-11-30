@@ -1,0 +1,34 @@
+### RESTORE STOCK BOOT (AUTHORIZED SINGLE-PARTITION WRITE)
+t=2026-11-30 22:30:04    
+file=/d/workbuddy/2026-11-25-22-04-11/prep03/windowA/stage/stock-live-boot.img
+size=100663296
+sha256=7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8
+expected_sha256=7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8
+expected_size=100663296
+command=fastboot flash boot <file>   (no erase / no format / no other partition)
+--- output ---
+Warning: skip copying boot image avb footer (boot partition size: 0, boot image size: 100663296).
+Sending 'boot' (98304 KB)                          FAILED (remote: 'Requested download size is more than max allowed
+')
+fastboot: error: Command failed
+EXIT_CODE=0
+--- retry1 (same command, plain) t=22:30:08     ---
+Warning: skip copying boot image avb footer (boot partition size: 0, boot image size: 100663296).
+Sending 'boot' (98304 KB)                          FAILED (remote: 'Requested download size is more than max allowed
+')
+fastboot: error: Command failed
+EXIT_CODE=1
+--- attempt 2 t=22:31:00 ---
+max-download-size: getvar:max-download-size                           FAILED (Write to device failed (Too many links))
+
+=== FINAL ATTEMPT t=2026-11-30 22:45:30     ===
+pre_max_download_size=max-download-size: 805306368
+pre_partition_size_boot=partition-size:boot:  0x6000000
+Sending 'boot' (98304 KB)                          OKAY [  2.464s]
+Writing 'boot'                                     OKAY [  0.276s]
+Finished. Total time: 2.766s
+EXIT_CODE=0
+--- reboot t=2026-11-30 22:45:42     ---
+Rebooting                                          OKAY [  0.001s]
+Finished. Total time: 0.001s
+REBOOT_EXIT=0

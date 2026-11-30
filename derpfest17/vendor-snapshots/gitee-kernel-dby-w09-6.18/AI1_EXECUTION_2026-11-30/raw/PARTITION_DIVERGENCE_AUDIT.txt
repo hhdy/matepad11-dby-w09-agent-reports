@@ -1,0 +1,25 @@
+### PARTITION DIVERGENCE AUDIT (device original vs official HOS 4.3 package)
+
+partition            device_original_sha256                                               official_package_sha256                                              verdict
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+boot                 7a95c897c14a6f9151b6d22308b8086b8f6395d4bd9aa438faab126ae39d24a8     027f88fd6f318523925ca27a4d681d17a9bbca904b0c471ccc05e651d3da19b8     DIVERGENT
+ramdisk              4dd6d91a2d456e1cccbf86acd799cbfd6971f52ba2bfe3c879bb73940a3cfdbb     5c20e4781f701e075ab30d3f8389172435e5591579bb5971f1b29331862fddc0     DIVERGENT
+vbmeta               e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d     c797232b437c483ad2332e8754d880ce61f0d211676dfc6397d98160230bbce7     DIVERGENT
+dtbo                 51a5d7b81bc149765c1b4038e9aba5917392cd7370e029ea9f1b2933a8970c0c     51a5d7b81bc149765c1b4038e9aba5917392cd7370e029ea9f1b2933a8970c0c     IDENTICAL
+vbmeta_system        8cf59433d16973adf542ec570c1656a773cdf77a0efb82f6544a7ce9fa735bf6     8cf59433d16973adf542ec570c1656a773cdf77a0efb82f6544a7ce9fa735bf6     IDENTICAL
+vbmeta_vendor        375ec9c09cc829736359b86b2b09179b46995fba68a661d0cbf2e11df6c61a0a     375ec9c09cc829736359b86b2b09179b46995fba68a661d0cbf2e11df6c61a0a     IDENTICAL
+vbmeta_odm           c99184823142b9351b601e101a80ebecd947845002d561d9c9f3a42623420747     c99184823142b9351b601e101a80ebecd947845002d561d9c9f3a42623420747     IDENTICAL
+vbmeta_hw_product    387d5307048a4036525f61a9fd6ba30ad9302fb4e7c497cde74e6bb98161311d     387d5307048a4036525f61a9fd6ba30ad9302fb4e7c497cde74e6bb98161311d     IDENTICAL
+vbmeta_cust          eb517a9776581677d6550d35689301b19c8a528fb9c8070d0180c9d8d3fe511f     eb517a9776581677d6550d35689301b19c8a528fb9c8070d0180c9d8d3fe511f     IDENTICAL
+misc                 5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee     1aa24bb3a52cdff0d00d1a04518768743dd83a87fb2e3a8421e564a8bc010b32     DIVERGENT
+
+### misc BYTE-LEVEL DIFF (the only divergent partition that matters for boot path)
+device_len=2097152 official_len=2097152
+differing_bytes=19 first=0 last=18
+device  [0:64] = 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+official[0:64] = 626f6f746f6e63652d626f6f746c6f61646572000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+official offset0 command field = b'bootonce-bootloader'  (len=19)
+device   offset0 command field = b''
+
+BCB layout reminder: struct bootloader_message { char command[32]; char status[32]; ... }
+=> official misc.img carries a ONE-SHOT command, device original carries NONE.

@@ -1,0 +1,29 @@
+### PROJECT-SPECIFIC ADB KEYPAIR
+generated=2026-11-30 22:53:41    
+tool=/d/解锁bl/assets/tools/adb.exe keygen
+isolated_HOME=_ai1/adbhome  (user default ~/.android untouched)
+
+--- files ---
+total 8
+drwxr-xr-x 1 Administrator 197108    0 Nov 30 22:53 .
+drwxr-xr-x 1 Administrator 197108    0 Nov 30 22:53 ..
+-rw-r--r-- 1 Administrator 197108 1732 Nov 30 22:53 dby_w09_project
+-rw-r--r-- 1 Administrator 197108  730 Nov 30 22:53 dby_w09_project.pub
+
+--- sha256 ---
+bc166c738fe8a534267d4f7ea52c787e1c87c1439f186ff6defc2c764ae5c289 *local/private/adb/dby_w09_project
+badb123ff823714b2ae759bfa5628f5d9026f68504efa822f71dcf245b41ab2c *local/private/adb/dby_w09_project.pub
+
+--- fingerprint of public key ---
+pubkey_bytes_len = 730
+decoded_blob_len = 524
+md5_fingerprint  = 90:7b:da:4a:4c:ae:2b:74:f1:fa:bf:45:b4:9a:e9:68
+sha256_fp        = RRVnlmh7WH2aMBokb74h5C4HpeLiGMdYF3NFGAHgasc
+comment = Administrator@PC-20251014WLPB
+
+--- user default key untouched? ---
+-rw-r--r-- 1 Administrator 197108 1732 Nov 11  2025 /c/Users/Administrator/.android/adbkey
+-rw-r--r-- 1 Administrator 197108  710 Nov 11  2025 /c/Users/Administrator/.android/adbkey.pub
+
+--- DIFFER from user default pub? ---
+identical = False

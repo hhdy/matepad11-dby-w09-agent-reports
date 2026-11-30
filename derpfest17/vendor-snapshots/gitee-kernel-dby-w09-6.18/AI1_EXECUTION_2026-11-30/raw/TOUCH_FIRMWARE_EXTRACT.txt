@@ -1,0 +1,24 @@
+### EXTRACT EMBEDDED NT36523 THP FIRMWARE FROM AFE HAL .rodata
+target_md5_expected = 777df0f42cbbe0628ce22b78c98a8cf1
+symbol NT36523_THP_BIN declared size = 196608 bytes (0x30000)
+
+Z1300  offset=0x2a6a4   len=196608
+   md5    = 777df0f42cbbe0628ce22b78c98a8cf1   <<< MATCH
+   sha256 = bf0faac1934a0e2b41631dd82336ce951dc0b22d493eec24ac8d9144d5188533
+   head32 = 0002000000000000b7470100002002000000020047bc000015c4ddc98d91fa48
+   saved  = /mnt/d/workbuddy/2026-11-23-22-29-12/local/private/touch/nt36523_thp_Z1300.bin
+
+Z1100  offset=0x2a6a4   len=196608
+   md5    = 431330008deee4905379e302fc7f6276
+   sha256 = c55ee434b35385c821105ee6d67ff9cde04c79cca28980aaf56f53460665aa82
+   head32 = 0002000000000000ab460100002002000000020047bc0000e2478642e78e7145
+   saved  = /mnt/d/workbuddy/2026-11-23-22-29-12/local/private/touch/nt36523_thp_Z1100.bin
+
+Z2700  offset=0x2a5d4   len=196608
+   md5    = 0ab358e6db5f3d6b8b2bd5d7af6dec59
+   sha256 = b7633e1ef2a271348d2142950e6235238bb4997b98b010bae0df6bc4a4af5b6b
+   head32 = 000200000000000047450100002002000000020047bc000043d9f018dbd674b6
+   saved  = /mnt/d/workbuddy/2026-11-23-22-29-12/local/private/touch/nt36523_thp_Z2700.bin
+
+### VERDICT
+MATCH_CONFIRMED tag=Z1300 md5=777df0f42cbbe0628ce22b78c98a8cf1 sha256=bf0faac1934a0e2b41631dd82336ce951dc0b22d493eec24ac8d9144d5188533

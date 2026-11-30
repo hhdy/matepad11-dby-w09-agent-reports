@@ -1,0 +1,10 @@
+### ANDROID FLASH PREFLIGHT 2026-11-30 22:49:41
+product                      product: kona
+partition-size:boot          partition-size:boot:  0x6000000
+partition-size:ramdisk       partition-size:ramdisk:  0x200000
+partition-size:super         partition-size:super:  0x1CA800000
+partition-size:userdata      partition-size:userdata:  0x1AAA000000
+partition-size:vbmeta        partition-size:vbmeta:  0x100000
+max-download-size            max-download-size: 805306368
+battery-voltage              battery-voltage: 4261
+battery-soc                  getvar:battery-soc                                 FAILED (remote: 'GetVar Variable Not found')

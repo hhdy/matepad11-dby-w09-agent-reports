@@ -41,13 +41,13 @@ jobs:
           repo = Path("/tmp/gitee-rb5")
           out = Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
           rev = "refs/remotes/origin/real-device-rb5-vendor"
-          raw = subprocess.check_output(["git", "-C", str(repo), "ls-tree", "-rlz", rev])
+          raw = subprocess.check_output(["git", "-C", str(repo), "ls-tree", "-rz", rev])
           rb5 = {}
           for rec in raw.split(b"\0"):
               if not rec: continue
               meta, name = rec.split(b"\t", 1)
-              mode, kind, oid, size = meta.decode("ascii").split()
-              rb5[name.decode("utf-8", "replace")] = (oid, int(size), mode)
+              mode, kind, oid = meta.decode("ascii").split()
+              rb5[name.decode("utf-8", "replace")] = (oid, -1, mode)
 
           base_file = out / "LATEST_SOURCE_FILELIST.tsv"
           if not base_file.exists():
@@ -61,7 +61,7 @@ jobs:
 
           added = sorted(set(rb5) - set(master))
           removed = sorted(set(master) - set(rb5))
-          changed = sorted(n for n in set(rb5) & set(master) if rb5[n][:2] != master[n][:2])
+          changed = sorted(n for n in set(rb5) & set(master) if rb5[n][0] != master[n][0])
           lines = [
               "# Gitee real-device-rb5-vendor branch vs master",
               "",
@@ -76,20 +76,20 @@ jobs:
               "",
               "## Added paths",
           ]
-          lines += [f"- {n} | {rb5[n][1]} B | blob {rb5[n][0]}" for n in added]
+          lines += [f"- {n} | size not fetched | blob {rb5[n][0]}" for n in added]
           lines += ["", "## Removed paths"]
           lines += [f"- {n} | {master[n][1]} B | master blob {master[n][0]}" for n in removed]
           lines += ["", "## Changed paths"]
           for n in changed:
-              lines += [f"- {n}", f"  - master: {master[n][1]} B | {master[n][0]}", f"  - RB5: {rb5[n][1]} B | {rb5[n][0]}"]
-          lines += ["", "## Largest RB5 files"]
-          lines += [f"- {size:,} B | {oid} | {n}" for n,(oid,size,mode) in sorted(rb5.items(), key=lambda kv: kv[1][1], reverse=True)[:50]]
+              lines += [f"- {n}", f"  - master: {master[n][1]} B | {master[n][0]}", f"  - RB5: size not fetched | {rb5[n][0]}"]
+          lines += ["", "## RB5 paths (size intentionally not fetched)"]
+          lines += [f"- {n} | {oid}" for n,(oid,size,mode) in sorted(rb5.items())]
           lines += [
               "",
               "## Interpretation guardrails",
               "- This is an exact Git tree/blob comparison, not a claim that the branch boots.",
               "- A branch name containing RB5 does not by itself prove the intended target board or successful boot.",
-              "- Large image blobs are represented by size and Git object ID; no image is flashed or modified.",
+              "- Blob sizes are intentionally not requested because partial-clone size lookup can download all large blobs; object IDs and paths are sufficient for exact tree comparison. No image is flashed or modified.",
               "- Next step is to selectively fetch and inspect the branch's boot/ramdisk/vendor/super/DTB/log files, then validate real-device success evidence.",
               ""
           ]
@@ -113,3 +113,5 @@ jobs:
           git push origin HEAD:derpfest17-r14-port
 
 # Fix Python literal escaping in branch-tree and TSV parsing.
+
+# Avoid -l object-size lookup on a partial clone: it lazily downloads every large blob.

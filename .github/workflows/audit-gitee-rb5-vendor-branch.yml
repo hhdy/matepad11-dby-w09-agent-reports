@@ -1,0 +1,113 @@
+name: Audit Gitee real-device RB5 vendor branch against v35 master
+
+on:
+  push:
+    branches: [derpfest17-r14-port]
+    paths:
+      - .github/workflows/audit-gitee-rb5-vendor-branch.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: derpfest17-r14-port
+          fetch-depth: 0
+
+      - name: Fetch RB5 branch tree without checking out large blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gitee-rb5
+          git -C /tmp/gitee-rb5 init
+          git -C /tmp/gitee-rb5 remote add origin https://gitee.com/wqsqsqw/kernel-dby-w09-6.18.git
+          git ls-remote --heads --tags origin > /tmp/gitee-all-refs.txt
+          git -C /tmp/gitee-rb5 -c protocol.version=2 fetch --depth=1 --filter=blob:none origin refs/heads/real-device-rb5-vendor:refs/remotes/origin/real-device-rb5-vendor
+          echo "RB5_SHA=$(git -C /tmp/gitee-rb5 rev-parse refs/remotes/origin/real-device-rb5-vendor)" >> "$GITHUB_ENV"
+          echo "RB5_SUBJECT=$(git -C /tmp/gitee-rb5 log -1 --format=%s refs/remotes/origin/real-device-rb5-vendor)" >> "$GITHUB_ENV"
+
+      - name: Compare exact tree against captured v35 master manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess, os, hashlib
+          repo = Path("/tmp/gitee-rb5")
+          out = Path("derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18")
+          rev = "refs/remotes/origin/real-device-rb5-vendor"
+          raw = subprocess.check_output(["git", "-C", str(repo), "ls-tree", "-rlz", rev])
+          rb5 = {}
+          for rec in raw.split(b"\\0"):
+              if not rec: continue
+              meta, name = rec.split(b"\\t", 1)
+              mode, kind, oid, size = meta.decode("ascii").split()
+              rb5[name.decode("utf-8", "replace")] = (oid, int(size), mode)
+
+          base_file = out / "LATEST_SOURCE_FILELIST.tsv"
+          if not base_file.exists():
+              raise SystemExit("Missing prior master file manifest; cannot compare safely")
+          master = {}
+          for line in base_file.read_text(encoding="utf-8", errors="replace").splitlines()[1:]:
+              cols = line.split("\\t", 2)
+              if len(cols) == 3:
+                  size, oid, name = cols
+                  master[name] = (oid, int(size), "")
+
+          added = sorted(set(rb5) - set(master))
+          removed = sorted(set(master) - set(rb5))
+          changed = sorted(n for n in set(rb5) & set(master) if rb5[n][:2] != master[n][:2])
+          lines = [
+              "# Gitee real-device-rb5-vendor branch vs master",
+              "",
+              f"- RB5 branch commit: {os.environ.get('RB5_SHA','unknown')}",
+              f"- RB5 latest commit subject: {os.environ.get('RB5_SUBJECT','unknown')}",
+              "- Master baseline: 8a9b6649eb0ef70b3fc7ee19a62a02b709929fab (captured in previous inventory)",
+              f"- Master files: {len(master)}",
+              f"- RB5 files: {len(rb5)}",
+              f"- Added paths: {len(added)}",
+              f"- Removed paths: {len(removed)}",
+              f"- Changed blobs/sizes: {len(changed)}",
+              "",
+              "## Added paths",
+          ]
+          lines += [f"- {n} | {rb5[n][1]} B | blob {rb5[n][0]}" for n in added]
+          lines += ["", "## Removed paths"]
+          lines += [f"- {n} | {master[n][1]} B | master blob {master[n][0]}" for n in removed]
+          lines += ["", "## Changed paths"]
+          for n in changed:
+              lines += [f"- {n}", f"  - master: {master[n][1]} B | {master[n][0]}", f"  - RB5: {rb5[n][1]} B | {rb5[n][0]}"]
+          lines += ["", "## Largest RB5 files"]
+          lines += [f"- {size:,} B | {oid} | {n}" for n,(oid,size,mode) in sorted(rb5.items(), key=lambda kv: kv[1][1], reverse=True)[:50]]
+          lines += [
+              "",
+              "## Interpretation guardrails",
+              "- This is an exact Git tree/blob comparison, not a claim that the branch boots.",
+              "- A branch name containing RB5 does not by itself prove the intended target board or successful boot.",
+              "- Large image blobs are represented by size and Git object ID; no image is flashed or modified.",
+              "- Next step is to selectively fetch and inspect the branch's boot/ramdisk/vendor/super/DTB/log files, then validate real-device success evidence.",
+              ""
+          ]
+          (out / "GITEE_REAL_DEVICE_RB5_VENDOR_BRANCH_AUDIT.md").write_text("\\n".join(lines), encoding="utf-8")
+          (out / "GITEE_REAL_DEVICE_RB5_VENDOR_BRANCH_FILELIST.tsv").write_text(
+              "size_bytes\\tblob_sha\\tpath\\n" +
+              "".join(f"{size}\\t{oid}\\t{name}\\n" for name,(oid,size,mode) in sorted(rb5.items())),
+              encoding="utf-8")
+          (out / "LATEST_GITEE_REMOTE_REFS.txt").write_text(Path("/tmp/gitee-all-refs.txt").read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
+          print(f"rb5_files={len(rb5)} added={len(added)} removed={len(removed)} changed={len(changed)}")
+          PY
+
+      - name: Commit branch audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_REAL_DEVICE_RB5_VENDOR_BRANCH_AUDIT.md derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/GITEE_REAL_DEVICE_RB5_VENDOR_BRANCH_FILELIST.tsv derpfest17/vendor-snapshots/gitee-kernel-dby-w09-6.18/LATEST_GITEE_REMOTE_REFS.txt
+          git commit -m "Audit Gitee real-device RB5 vendor branch against v35 master"
+          git push origin HEAD:derpfest17-r14-port

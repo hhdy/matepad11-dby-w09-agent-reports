@@ -1,0 +1,64 @@
+### TRACK A: LINARO db845c super.img.gz DOWNLOAD INTEGRITY FAILURE
+
+artifact  : _rb5run/dl/super.img.gz
+url       : https://releases.devboardsforandroid.linaro.org/android15-release/db845c-userdebug/super.img.gz
+method    : 94 x 8 MiB ranged chunks, 24 parallel curl workers, concatenated in order
+recorded  : 2026-11-30 23:00-23:05 CST
+
+--- orchestrator reported success ---
+chunks=94 chunk_size=8388608 total=784269226
+workers_done=1796050626
+chunks_on_disk=94
+chunks_bad=0
+final_size=784269226 expected=784269226
+sha256 4a3a9c4190effe828bd8ad7c7c791678fca2b59c893a8eb95e202b291adf681d
+
+--- but gzip disagrees ---
+$ gzip -t dl/super.img.gz
+gzip: dl/super.img.gz: invalid compressed data--format violated
+exit=1  elapsed=0.941s   (fails immediately, so damage is near the start of the stream)
+
+--- chunk sizes are all correct ---
+93 x 8388608
+ 1 x 4128682   (c093, the final partial chunk)
+784269226 == expected, so size is not the discriminator.
+
+--- locate the corrupt offset by incremental inflate ---
+FAIL at input offset ~257949696 (246.00 MiB) : Error -3 while decompressing data: invalid stored block lengths
+chunk_index_at_fail = 30   (c030 spans 251658240..260046848)
+
+DEFLATE is not error-tolerant: everything before 246 MiB inflates cleanly, so c000..c029
+are byte-correct. Damage starts inside c030.
+
+--- same range fetched twice gives different content ---
+range 30 (offset 251658240..260046847):
+  c030 first  sha256 7bd16ccd230d3d819768f8abda52bbcc73bf32f1c6fb7aba2a7858290368702c  size 8388608
+  c030 second sha256 91336ec5c3eeef49baeaba8a98e5d6b1d7e1dcc9e96215477b83a64b1699c191  size 8388608
+  => identical size, different bytes. The chunk is not reproducible.
+
+--- direct determinism test: same range, two fetches ---
+  rt1.bin  size 4125200   (expected 8388608)
+  rt2.bin  size 2609152   (expected 8388608)
+  => both truncated, and truncated to DIFFERENT lengths.
+
+--- root cause ---
+The origin drops the connection mid-transfer. curl is invoked with -m 1800/-m 300
+but still exits 0 after a truncated body, leaving a short file. Worse, when a
+stalled transfer is overwritten or interleaved by a second worker writing the same
+chunk file, the result can reach the correct byte count while holding mixed bytes.
+
+So "size == expected" is NOT a valid integrity check for this source. It passes on
+both truncated-then-padded and interleaved results.
+
+--- required fix (not applied) ---
+1. Validate each chunk against the Content-Range header and require the full
+   requested span, not just a byte count.
+2. Better: fetch the whole file single-stream with resume (-C -) and verify
+   `gzip -t` before use; fall back to ranged only for the failed spans.
+3. Accept nothing as complete without `gzip -t` + sha256 recorded from an
+   independent source (Linaro publishes no per-file checksum for this build).
+
+--- status ---
+Track A remains BLOCKED. No vendor identity claim is made from this artifact.
+The old Huawei vendor extracted from the device remains the only verified
+firmware source; it must not be presented as RB5 vendor.

@@ -1,0 +1,49 @@
+D:\workbuddy\2026-11-23-22-29-12\_execute_collect.py:19: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  w('### '+datetime.datetime.utcnow().isoformat()+'Z  FINAL GATES (ADB read-only)')
+### 2026-11-30T05:05:03.729718Z  FINAL GATES (ADB read-only)
+--- adb devices ---
+List of devices attached
+<REDACTED_SERIAL>       device product:DBY-W09 model:DBY_W09 device:HWDBY transport_id:7
+
+
+--- identity props ---
+ro.product.device = HWDBY
+ro.product.model = DBY-W09
+ro.product.name = DBY-W09
+ro.build.version.sdk = 31
+ro.boot.verifiedbootstate = orange
+ro.boot.flash.locked = 0
+ro.boot.dtbo_idx = 2
+ro.boot.slot_suffix = 
+sys.boot_completed = 1
+ro.build.version.incremental = 104.3.0.196C00
+ro.build.fingerprint = HUAWEI/DBY-W09/HWDBY:12/HUAWEIDBY-W09/104.3.0.196C00:user/release-keys
+--- battery ---
+Current Battery Service state:
+  AC powered: false
+  USB powered: true
+  Wireless powered: false
+  Max charging current: 500000
+  Max charging voltage: 5000000
+  Charge counter: 6175674
+  status: 2
+  health: 2
+  present: true
+  level: 94
+  scale: 100
+  voltage: 4238
+  temperature: 254
+  technology: Li-ion
+--- su ---
+rc=0 uid=0(root) gid=0(root) groups=0(root) context=u:r:ksu:s0 
+--- super mapping/size ---
+readlink -f /dev/block/by-name/super => rc=0 /dev/block/sda37 
+blockdev --getsize64 /dev/block/by-name/super => rc=0 7692353536 
+blockdev --getsize64 /dev/block/sde9 => rc=0 100663296 
+blockdev --getsize64 /dev/block/sde13 => rc=0 25165824 
+sha256sum /dev/block/sde12 => rc=0 e9b6e8ac9dbcc31ce30234f2cb8ab129c7b2912c7531caef70ea2a2547a2741d  /dev/block/sde12 
+--- cmdline dtbo/stack ---
+cgroup_disable=pressure rcupdate.rcu_expedited=1 rcu_nocbs=0-7 kpti=off earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.console=ttyMSM0 androidboot.memcg=1 lpm_levels.sleep_disabled=1 video=vfb:640x400,bpp=32,memsize=3072000 msm_rtb.filter=0x237 service_locator.enable=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 cgroup.memory=nokmem,nosocket reboot=panic_warm androidboot.selinux=enforce unmovable_isolate1=2:256M,3:312M,4:348M buildvariant=user nokaslr androidboot.verifiedbootstate=orange androidboot.keymaster=1  androidboot.bootdevice=1d84000.ufshc androidboot.fstab_suffix=default androidboot.boot_devices=soc/1d84000.ufshc androidboot.serialno=W3VBB21724204537 androidboot.swtype=normal fg_cali=0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0 direct_charger=0,0,0,0 androidboot.hwsim=single normal_reset_type=NORMALBOOT reboot_reason=NORMALBOOT sreason=D_PS_HOLD reset_type=COLD oba_version=20230714121121_OBA_VERSION HIMNTN=0x401C85F2FE console=NULL loglevel=0 androidboot.baseband=mdm msm_drm.dsi_display0=lcd_kit_debussy_290_20d_10p9_qcom: hw_backlight=hw_rt8555 TP_COLOR=210  panel_sn=23021068611T17D03SS1A  enter_recovery=0 devmodel=DBY-W09 marketingName="HUAWEI MatePad 11" androidboot.product.hardware.sku=DBY-W09 check_vc=1 androidboot.dtbo_idx=2 usb_macbt=normal androidboot.odm.conn.chiptype=Q userlock=locked androidboot.oemmode=rd  boot_detector_enable=1  boot_recovery_enable=1 bopd_mem_sp=on bopd.mode=0x bootfailno=0x  userdata_2mb_align=true ro.boot.powerkey_restart_type=1
+--- live vbmeta flags byte ---
+3
+WROTE _refreeze/out/raw/RF_11_final_gates_adb.txt 2967

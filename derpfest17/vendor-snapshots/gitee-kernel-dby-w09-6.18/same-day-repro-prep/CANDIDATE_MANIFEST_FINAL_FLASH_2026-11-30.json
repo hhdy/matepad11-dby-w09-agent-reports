@@ -1,0 +1,37 @@
+{
+  "schema": "final-controlled-flash-attempt",
+  "date": "2026-11-30",
+  "branch": "derpfest17-wqsqw-v35-parity",
+  "taskbook": "AGENT_FINAL_PREFLIGHT_AND_CONTROLLED_FLASH_REFREEZE_2026-11-30.md",
+  "overall": "FLASH_BLOCKED_AT_SUPER_DOWNLOAD",
+  "candidates": {
+    "boot": {"path": "_build/out/boot_qcom_geni_earlycon_a17_v35.img", "sha256": "08a756b0ac58ab62bdac4dceef484bc37c8b678dd4e416eeb3ab8eb0a9349446", "bytes": 100663296, "verified_this_round": true},
+    "ramdisk": {"path": "_build/out/ramdisk_noformat_a17_v35.img", "sha256": "3318a38f7174cdd094c927f2d2a40e830ffabc20a0bc2ae1875630615c704ff9", "bytes": 2097152, "verified_this_round": true},
+    "super": {"path": "D:/Downloads/super_a17_aosp_v35_qsee_cma.img", "sha256": "e2e5de8c0eed6ca499972ed2888c021d9c8ecfb9aa89380cedcb77e50c544c73", "bytes": 3025839616, "expanded_bytes": 7516192768, "verified_this_round": true}
+  },
+  "backup": {
+    "super_current_state": {"path_local": "_backup_super/super_current_state_2026-11-30.img", "sha256": "4c08967dd6664c7018f5f9d018d31f8a506e6e0f07963da677fbab061cb043bb", "bytes": 7692353536, "scope": "device-current-state, NOT HOS factory", "uploaded": false, "revalidated_this_round": true}
+  },
+  "gates": {
+    "battery_level_percent": 94,
+    "verify_40_of_40": "PASS",
+    "deep_check_54_of_54": "PASS",
+    "fastboot_getvar": "PASS",
+    "fastboot_download_size": "FAIL - max download < 2885.7 MiB",
+    "partitions_written": 0,
+    "flash_first_boot": "NOT_EXECUTED"
+  },
+  "write_attempt": {
+    "order": ["super", "ramdisk", "boot"],
+    "executed": ["super"],
+    "super_result": "RC=1 remote: Requested download size is more than max allowed",
+    "ramdisk_result": "NOT_EXECUTED",
+    "boot_result": "NOT_EXECUTED",
+    "device_after": "back to stock HOS 4.3, sdk=31, boot_completed=1, live vbmeta e9b6e8ac unchanged, super not written"
+  },
+  "developer_conventions": {
+    "source_artifacts": "gh mashiro",
+    "no_binary_upload": true,
+    "serial_redacted": true
+  }
+}

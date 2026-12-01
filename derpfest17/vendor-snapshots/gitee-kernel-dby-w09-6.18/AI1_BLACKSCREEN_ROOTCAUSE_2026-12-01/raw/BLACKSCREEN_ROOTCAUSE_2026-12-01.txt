@@ -1,0 +1,64 @@
+AI1_BLACKSCREEN_ROOTCAUSE_2026-12-01
+=====================================
+
+# 首次启动黑屏诊断与重建（进行中）
+
+## 实验矩阵（变量隔离）
+
+| 实验 | boot 构建方 | 补丁系列 | config | 结果 |
+|---|---|---|---|---|
+| 1 探针 boot `08a756b0` | 群主（Ubuntu clang 15.0.7） | ~0001-0015 | 群主真实 config | logo 后日志滚动 ✓ |
+| 2 repro boot `out_boot_k1_repro_avb.img` | 我们（clang 15.0.6） | 0001-0015 | gpufix.config | logo 后黑屏无日志 ✗ |
+| 3 notouch boot `69a96fa0` | 我们（clang 15.0.6） | 0001-0018 | no-touch | 黑屏 ✗ |
+
+→ 收敛：问题在我们的构建本身，与 no-touch 改动无关。
+
+## 已排除项（证据）
+- boot 头部字段（kernel_addr 0x8000 / ramdisk_addr 0x05000000 / dtb_addr 0x01f00000 / hv2）两份完全一致。
+- dtb 语义 0 差异（dtc 反编译逐节点比对，仅文件内偏移不同）。
+- Image 格式一致：两者均为 gzip Image.gz（1f 8b 08），解压后 ARM64 头完全一致
+  （64 MiB，text_offset=0x80000，image_size=0x4000000，flags=0xa）。
+- 内核显示链静态配置完整（DRM_MSM_KMS/MDSS/DSI/panel/fbdev emulation/FRAMEBUFFER_CONSOLE/VT 全 =y）。
+
+## 关键证据 1：IKCONFIG 提取
+两份 Image 均内嵌 IKCONFIG，提取出真实编译配置：
+- config_author_from_image.txt （群主 boot，242064 B）
+- config_ours_from_image.txt  （我们 repro boot，242110 B）
+
+## 关键证据 2：config 差异（仅 17+25 行）
+作者有而我们没有（或反向）的实质差异：
+- 工具链：作者 CONFIG_CC_VERSION_TEXT="Ubuntu clang version 15.0.7"；我们="clang version 15.0.6"
+- 我们多开：CONFIG_HWSPINLOCK_QCOM=y、CONFIG_QCOM_Q6V5_PAS=y、CONFIG_QCOM_SYSMON=y、
+  CONFIG_QCOM_PD_MAPPER=y、CONFIG_QRTR=y、CONFIG_QRTR_SMD=y、CONFIG_RPMSG_QCOM_GLINK_SMEM=y、
+  CONFIG_QCOM_SMSM=y、CONFIG_QCOM_SOCINFO=y、CONFIG_CHR_DEV_SG=y、CONFIG_ARM_QCOM_CPUFREQ_HW=y、
+  CONFIG_U_SERIAL_CONSOLE=y
+- 群主的真实内核里以上 QCOM rproc/qrtr/hwspinlock 栈全部未启用。
+
+## 关键证据 3：工具链敏感性的文档支撑
+gitee 仓库 README（real-device 分支）明示：编译器用 clang 15；clang 21 编出的内核在该机直接崩。
+→ 该设备对工具链版本真实敏感。我们用上游 LLVM 发布包 15.0.6（ubuntu-18.04 构建），
+群主用 Ubuntu 22.04 jammy 发行版 clang-15（=15.0.7）。
+
+## 修复动作
+1. apt-get download 清华镜像 jammy 的 clang-15 全家桶（8 个 deb，15.0.7-0ubuntu0.22.04.3），
+   dpkg-deb -x 解包到 ~/clang15-root（免 root，同 erofs-utils 模式）。
+   验证：`Ubuntu clang version 15.0.7` / `Ubuntu LLD 15.0.7`，与群主 IKCONFIG 字符串逐字一致。
+2. config 直接采用群主 boot 的 IKCONFIG（config_author_from_image.txt → kernel/config/author_probe.config）。
+3. 重建脚本 kernel/tools/build_repro1507.sh（build.sh 变体）：
+   - 工具链路径 → ~/clang15-root/usr/lib/llvm-15/bin + LD_LIBRARY_PATH
+   - config → author_probe.config；olddefconfig 后 diff 落盘不硬失败
+   - src 树钉住 ebca9be（5408d78 base + 0001-0015；上游 f35dd806 已随上游重新 fetch 丢失，
+     USTC/tuna 均不可得，gitee 仓库亦无内核树——采用 5408d78+0015 近似基线做工具链/config 实验）
+   - 输出隔离：K1/out/boot_repro1507.img
+4. 全新 out 目录（rm -rf），防 15.0.6 旧产物混链。
+
+## 源码考古（备查）
+- k1root/upstream/aosp-common-6.18 已被重新 fetch：HEAD=5408d78（仅 1 commit，伪浅克隆），f35dd806 丢失。
+- f35dd806 真实身份：清华 AOSP kernel/common 分支 android17-6.18 的提交（见 kernel-port/README.txt）。
+- src（build/kernel/src）现处 ebca9be = 5408d78 + 0001-0015，补丁历史完整。
+- 清华镜像 SHA 直 fetch 触发匿名队列（位置 336），USTC 无响应；本决策：以 5408d78 基线先做
+  工具链/config 实验。若实验通过、结论成立，最终候选再评估是否需要 f35dd806 精确基线。
+
+## 构建状态
+- build1507.log 启动正常，clang 并行编译中（nproc 并发）。
+- 构建完成后：pack_boot.py 打包 → 校验 sha/cmdline/dtb → 刷机实验。

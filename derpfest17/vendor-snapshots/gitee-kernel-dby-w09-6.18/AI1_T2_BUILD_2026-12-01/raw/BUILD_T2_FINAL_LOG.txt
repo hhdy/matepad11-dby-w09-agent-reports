@@ -1,0 +1,60 @@
+ADD /overlay/config (dir)
+ADD /overlay/config/config.xml (file)
+MOD /usr (nlink)
+ADD /usr/idc (dir)
+ADD /usr/idc/nt36523-thp-touch.idc (file)
+RB5=834 vendor=866 changed=76 unexpected=0
+A17 /system/bin/secilc: split policy v30 compiled
+A17 /system/bin/secilc: split policy v33 compiled
+RB5 sh syntax, RB5/A17 toybox applets and A17 logcat rotation options: OK
+VNDK: vendor=34, GSI guard bypassed by import selection, matching APEX present. Runtime namespace pending.
+A17 idmap2 RRO checks (DbyFrameworkOverlay + DbySettingsOverlay + DbyWifiOverlay): OK
+DBY ILights V2 + IHealth V2 + IVibrator V2 + IUsb V1 + ADSP/SLPI firmware: OK
+match       hidl android.frameworks.sensorservice
+match       hidl android.hidl.allocator
+match       hidl android.hidl.manager
+match       hidl android.hidl.memory
+match       hidl android.hidl.token
+match       hidl android.system.wifi.keystore
+SDK required=['35'] available=['29', '30', '31', '32', '33', '34', '35', '36', '37']
+O: Kernel target-level 202604, gpufix 6.18.33 >= listed 6.18.0; no configs in that row.
+U: libvintf compatibility, matrix merge, APEX activation and runtime registration.
+ramdisk: image_size=0x1a4000 sha256=611aabad21f18282c50e965f3f27899ba188d4262e7640581c2e820f53a28dde
+wrote build/T2/stage/ramdisk_t2_avb.img: vbmeta@0x1a4000 size=0x1cb partition=2097152
+ramdisk v0, page=2048, bytes=2097152; only fstab.qcom changed
+AVB 1.0 template/digest OK: baseline (1, 0, 1720320, 1720320, 459); T2 (1, 0, 1720320, 1720320, 459)
+== local/baseline/ramdisk_initboot_a17_v2_avb.img footer=1.0 original=1720320 vbmeta_offset=1720320 vbmeta_size=459
+== local/baseline/ramdisk_initboot_a17_v2_avb.img  flags=0 algorithm=0
+   hash: ramdisk image_size=1720320
+== build/T2/stage/ramdisk_t2_avb.img footer=1.0 original=1720320 vbmeta_offset=1720320 vbmeta_size=459
+== build/T2/stage/ramdisk_t2_avb.img  flags=0 algorithm=0
+   hash: ramdisk image_size=1720320
+LP 10.0 super: 7516192768 bytes, end of payload=2001940480
+raw_bytes=7516192768
+geometry=primary+backup checksum OK; metadata_max_size=65536; metadata_slot_count=2; logical_block_size=4096
+slot=0 primary=af09a3d6e2b3ce569ec080334fc1fe0176c27f4cc07ff384181771a04632d558 backup=af09a3d6e2b3ce569ec080334fc1fe0176c27f4cc07ff384181771a04632d558
+metadata_version=10.0; header_flags=0x0 -
+device super size=7516192768 first_logical_sector=2048 alignment=1048576 alignment_offset=0 flags=0x0 -
+group default max_size=0 flags=0x0 -
+group qti_dynamic_partitions max_size=7516192768 flags=0x0 -
+partition system group=qti_dynamic_partitions slot_suffix=- bytes=1904779264 attrs=0x1 readonly
+  extent sectors=3720272 type=0 target=2048 source=0
+partition vendor group=qti_dynamic_partitions slot_suffix=- bytes=95629312 attrs=0x1 readonly
+  extent sectors=186776 type=0 target=3723264 source=0
+slot=1 primary=af09a3d6e2b3ce569ec080334fc1fe0176c27f4cc07ff384181771a04632d558 backup=af09a3d6e2b3ce569ec080334fc1fe0176c27f4cc07ff384181771a04632d558
+metadata_version=10.0; header_flags=0x0 -
+device super size=7516192768 first_logical_sector=2048 alignment=1048576 alignment_offset=0 flags=0x0 -
+group default max_size=0 flags=0x0 -
+group qti_dynamic_partitions max_size=7516192768 flags=0x0 -
+partition system group=qti_dynamic_partitions slot_suffix=- bytes=1904779264 attrs=0x1 readonly
+  extent sectors=3720272 type=0 target=2048 source=0
+partition vendor group=qti_dynamic_partitions slot_suffix=- bytes=95629312 attrs=0x1 readonly
+  extent sectors=186776 type=0 target=3723264 source=0
+system: 1904779264 bytes at 1048576; identical to input sha256=c0f4a0552b460dec69d62cd074b644b176cf05cef6ea0cce6ca81f20987dbb0e
+vendor: 95629312 bytes at 1906311168; identical to input sha256=01b77e573fbf07bfb847908a8e8ee7546569c492126c897f7cb090e7120e3853
+blocks 1835008 chunks 61 active 488755
+raw size 7516192768
+Sparse → raw full-image byte comparison: OK
+ramdisk_t2_avb.img: OK
+super_t2.img: OK
+T2 build and offline checks completed: build/T2/out

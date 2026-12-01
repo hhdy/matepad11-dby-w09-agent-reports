@@ -1,0 +1,8 @@
+cmdline byte-identical to author       PASS
+AVB footer present                     PASS
+embedded DTB == author bytes           PASS
+shim slot @0x4880 == author shim       PASS
+IKCONFIG == author boot config         PASS
+
+boot_1to1d.img sha256: bdab6bc2aab8b3b6b80aaf417c4a93dd84d1315f537f2f5804ec3a073182a508
+RESULT: ALL PASS

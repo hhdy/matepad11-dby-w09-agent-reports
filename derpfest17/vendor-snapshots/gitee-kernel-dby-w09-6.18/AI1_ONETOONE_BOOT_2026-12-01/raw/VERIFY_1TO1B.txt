@@ -1,0 +1,5 @@
+cmdline identical to author: False
+payload kernel: 67108864 B
+embedded tree == author bytes: True
+IKCONFIG == author config: True
+boot size: 100663296 tail: b'AVBf'

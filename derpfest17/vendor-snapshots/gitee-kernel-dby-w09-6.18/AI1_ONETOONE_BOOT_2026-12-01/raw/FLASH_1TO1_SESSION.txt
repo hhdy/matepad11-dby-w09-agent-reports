@@ -1,0 +1,36 @@
+AI1 一比一复刻 boot 实机刷写记录（2026-12-01 15:03-15:20，全部经 USB 2.0 口、-S 32M 分片、无外部超时强杀）
+
+=== V6: boot_repro1507c.img（sha 68047776…；clang 15.0.7 + 作者 config + 作者内嵌 MTP 树 + cmdline 对齐；源码基线仍为 5408d78+0015 补丁） ===
+设备经用户整机关机后进入 fastboot（W3VBB21724204537）。
+$ fastboot -S 32M flash boot C:\flash_staging\boot_repro1507c.img
+Sending sparse 'boot' 1/1 (15904 KB)               OKAY [  0.399s]
+Writing 'boot'                                     OKAY [  0.576s]
+Finished. Total time: 1.048s   EXIT=0
+（刷前 fetch 探测为 fastboot 37 自带行为，设备返回 unknown command，无害跳过；我方未主动发起 fetch）
+$ fastboot reboot  → OKAY
+结果：logo 后黑屏、无日志、无 USB 枚举。adb 监控 5 分钟未上线。
+结论：工具链/config/内嵌树/cmdline 全对齐仍黑屏 ⇒ 剩余变量收敛到内核源码基线。
+
+=== V7: boot_1to1b.img（sha 212815d6…；f35dd806（官方 googlesource 浅拉）+ kernel-changes.tar.gz 2645 文件覆盖 + 作者 IKCONFIG 原样 + clang 15.0.7 + 作者内嵌 MTP 树；shim 为本机重生成 132212B，漂移 +367B） ===
+$ fastboot -S 32M flash boot C:\flash_staging\boot_1to1b.img
+Sending sparse 'boot' 1/1 (15896 KB)               OKAY [  0.387s]
+Writing 'boot'                                     OKAY [  0.514s]
+Finished. Total time: 0.967s   EXIT=0
+$ fastboot reboot  → OKAY
+结果：内核日志大幅推进——geni_i2c/serial/regulator/panel 等驱动 probe 到 8.486s 段，随后黑屏；
+用户追加观察：随后花屏（背光点亮、竖条纹乱序），照片 screen_garbled_panel.jpg。
+日志中可见 panel live dt: could not find property 'regulator-panel-...' 系列报错。
+打包器 D7 记录：shim DTB replaced: template 131825B -> new 132212B (vintage drift)。
+结论：源码基线为第一关键变量（日志从 logo 前暴死 → 跑到面板阶段）；花屏指向 shim 树面板供电配置缺失。
+
+=== V8: boot_1to1d.img（sha bdab6bc2…；在 V7 基础上 payload shim 槽位替换为群主 boot 原字节 131825B，D7 记录零漂移；cmdline/AVB 重对齐） ===
+五项刷前验证（raw/VERIFY_1TO1D.txt）：cmdline 逐字节一致 / AVBf / 内嵌树原字节 / shim 槽位原字节 @0x4880 / IKCONFIG 逐字节一致 — ALL PASS。
+$ fastboot -S 32M flash boot C:\flash_staging\boot_1to1d.img
+Sending sparse 'boot' 1/1 (15900 KB)               OKAY [  0.391s]
+Writing 'boot'                                     OKAY [  0.566s]
+Finished. Total time: 1.019s   EXIT=0
+$ fastboot reboot  → OKAY
+结果（用户目视确认）：内核日志持续滚动、不花屏、不黑屏——显示路径打通，行为与作者可启动探针 boot 一致。
+adb 监控 5 分钟未上线（预期内：USB UDC 用户空间链是下一个已知战场）。
+
+约束遵守：本轮零 erase/format、零 vbmeta/dtbo/bootloader 写入、零 fetch（设备侧 unknown command 拒绝为 fastboot 37 自带探测）、设备侧零 reboot 命令之外的写操作。
